@@ -4,6 +4,8 @@
 
 let springs = [];
 let isUnlocked = false;
+// 区分「用户点击切页」和「浏览器前进后退」：后者不再写入历史，否则返回键会越点越多
+let navFromHistory = false;
 
 const slides = Array.from(document.querySelectorAll('.slide'));
 const menuLinks = Array.from(document.querySelectorAll('.sidebar-menu a'));
@@ -53,12 +55,14 @@ function slideFromHash(hash) {
   return null;
 }
 
-function syncHash(i, force) {
+function syncHash(i, force, push) {
   const key = SLIDE_KEYS[i];
   if (!key) return;
   const next = '#' + key;
   if (!force && location.hash === next) return;
-  try { history.replaceState(null, '', next); }
+  // 用户主动切页时写入历史，浏览器前进/后退才能逐页返回
+  const method = push ? 'pushState' : 'replaceState';
+  try { history[method](null, '', next); }
   catch (e) { if (location.hash !== next) location.hash = next; }
 }
 
@@ -227,11 +231,14 @@ function renderSplitCardHTML(c) {
   const onerr = c.iconFallback ? `onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"` : '';
   const icon = c.icon ? `<img src="${c.icon}" class="split-header-icon" alt="" ${onerr}>${fallback}` : '';
   const rawItems = (c.items || []).filter(it => it && (it.action || it.url));
-  // 子项图标若全都一样（或跟卡头图标相同），看着只会重复、没有任何辨识作用，直接不画
-  const iconKeys = new Set(rawItems.map(it => it.icon || ''));
+  // 子项图标：点开弹窗的按钮（action）背后没有具体网站，图标只会误导，统一不画；
+  // 剩下的如果全都一样，看着只是重复，也一样不画。
+  const itemIconOf = (it) => (it && it.action ? '' : (it && it.icon) || '');
+  const iconKeys = new Set(rawItems.map(itemIconOf));
   const showItemIcons = rawItems.length > 1 && iconKeys.size > 1;
   const items = rawItems.map(it => {
-    const iIcon = (showItemIcons && it.icon) ? `<img src="${it.icon}" class="split-favicon" alt="" onerror="this.style.display='none';">` : '';
+    const iconSrc = itemIconOf(it);
+    const iIcon = (showItemIcons && iconSrc) ? `<img src="${iconSrc}" class="split-favicon" alt="" onerror="this.style.display='none';">` : '';
     const label = `<span>${tx(it.label)}</span>`;
     if (it.action) {
       return `<button type="button" class="split-item split-item-action" data-action="${it.action}">${iIcon}${label}</button>`;
@@ -272,11 +279,12 @@ function renderCards() {
     const el = document.querySelector(sel);
     if (!el || !list) return;
     el.innerHTML = list.map(c => {
-      const target = (c.url && c.url.startsWith('mailto:')) ? '' : 'target="_blank" rel="noopener"';
-      return `<a class="link-card" href="${c.url || '#'}" ${target}>
-        <div class="link-title">${iconHTML(c)}${titleHTML(c)}</div>
-        ${descHTML(c)}
-      </a>`;
+      // 合集（type: 'split'）在百宝箱里也要按 poki 那种可展开的卡片画，否则子项会被整张吞掉
+      if (c.type === 'split') return renderSplitCardHTML(c);
+      const inner = `<div class="link-title">${iconHTML(c)}${titleHTML(c)}</div>${descHTML(c)}`;
+      if (!c.url) return `<div class="link-card">${inner}</div>`;
+      const target = c.url.startsWith('mailto:') ? '' : 'target="_blank" rel="noopener"';
+      return `<a class="link-card" href="${c.url}" ${target}>${inner}</a>`;
     }).join('');
   }
   renderLinksGroup('[data-cards="about"]', D.cards.about);
@@ -325,6 +333,23 @@ function bindSplitCards() {
     card.addEventListener('mouseenter', () => {
       document.querySelectorAll('.split-card.is-split').forEach(c => { if (c !== card) collapseSplitCard(c); });
       expandSplitCard(card);
+    });
+    // 键盘用户：焦点进来就展开，离开/按 Esc 收起（以前只能用鼠标悬停才能看到子项）
+    card.addEventListener('focusin', () => {
+      document.querySelectorAll('.split-card.is-split').forEach(c => { if (c !== card) collapseSplitCard(c); });
+      expandSplitCard(card);
+    });
+    card.addEventListener('focusout', (e) => {
+      if (!card.contains(e.relatedTarget)) collapseSplitCard(card);
+    });
+    card.addEventListener('keydown', (e) => {
+      if (e.target !== card) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (card.classList.contains('is-split')) collapseSplitCard(card); else expandSplitCard(card);
+      } else if (e.key === 'Escape') {
+        collapseSplitCard(card);
+      }
     });
   });
 }
@@ -510,7 +535,8 @@ function go(target) {
   safeSet('site_slide', String(idx));
   updateNav();
   updateDocumentTitle();
-  syncHash(idx);
+  syncHash(idx, false, !navFromHistory);
+  if (target === 2) setTimeout(() => document.querySelectorAll('.vote-grid').forEach(g => applyVoteLayout(g)), 60);
   playSprings(idx);
   const settingsMenu = document.getElementById('settingsMenu');
   if (settingsMenu) {
@@ -1201,6 +1227,8 @@ function initMobileSettingsPanel() {
    ========================================================= */
 function applyLanguage(lang) {
   applyLanguageText(lang);
+  // 卡片里存在跟着语言走的地址（poki 的 /{lang}），换语言必须重画一遍，否则链接还停在旧语言
+  if (typeof window.renderCards === 'function') window.renderCards();
   const holder = document.getElementById('festival-cards-holder');
   if (!holder) return;
   holder.innerHTML = '';
@@ -1313,6 +1341,9 @@ function applyLanguage(lang) {
   window.addEventListener('hashchange', () => {
     const target = slideFromHash(location.hash);
     if (target === null) { syncHash(idx, true); return; }
-    if (target !== idx) go(target);
+    if (target !== idx) {
+      navFromHistory = true;
+      try { go(target); } finally { navFromHistory = false; }
+    }
   });
 })();
