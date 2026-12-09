@@ -35,6 +35,7 @@ window.SITE_DATA = {
       trap_hint: '长按 3 秒解锁隐藏彩蛋',
       card_trap: '千万别点',
       hullqin_modal_title: '桌游合集', hullqin_modal_close: '关闭',
+      poki_modal_title: '精选 poki 游戏', bloxd_modal_title: 'bloxd 精选游戏', poki_modal_close: '关闭',
       toast_eggs_unlocked: '发现全部隐藏彩蛋！',
       toast_copied: '已复制链接：{url}',
       toast_copy_failed: '复制失败，请手动复制',
@@ -61,6 +62,7 @@ window.SITE_DATA = {
       trap_hint: '長按 3 秒解鎖隱藏彩蛋',
       card_trap: '千萬別點',
       hullqin_modal_title: 'Board Games', hullqin_modal_close: 'Close',
+      poki_modal_title: '精選 poki 遊戲', bloxd_modal_title: 'bloxd 精選遊戲', poki_modal_close: '關閉',
       toast_eggs_unlocked: '發現全部隱藏彩蛋！',
       toast_copied: '已複製鏈接：{url}',
       toast_copy_failed: '複製失敗，請手動複製',
@@ -87,6 +89,7 @@ window.SITE_DATA = {
       trap_hint: 'Press and hold for 3 seconds to unlock hidden eggs',
       card_trap: 'DO NOT CLICK',
       hullqin_modal_title: 'Board Games', hullqin_modal_close: 'Close',
+      poki_modal_title: 'Featured poki Games', bloxd_modal_title: 'Bloxd featured games', poki_modal_close: 'Close',
       toast_eggs_unlocked: 'Hidden eggs unlocked!',
       toast_copied: 'Link copied: {url}',
       toast_copy_failed: 'Copy failed, please copy manually',
@@ -113,6 +116,7 @@ window.SITE_DATA = {
       trap_hint: '3 秒間長押しで隠し要素を解除',
       card_trap: '絶対にクリックしないで',
       hullqin_modal_title: 'Board Games', hullqin_modal_close: 'Close',
+      poki_modal_title: '注目の poki ゲーム', bloxd_modal_title: 'bloxd おすすめゲーム', poki_modal_close: '閉じる',
       toast_eggs_unlocked: '隠し要素をすべて解除しました！',
       toast_copied: 'リンクをコピーしました：{url}',
       toast_copy_failed: 'コピーに失敗しました。手動でコピーしてください',
@@ -139,6 +143,7 @@ window.SITE_DATA = {
       trap_hint: '3초간 길게 눌러 숨겨진 요소 해제',
       card_trap: '절대 누르지 마세요',
       hullqin_modal_title: 'Board Games', hullqin_modal_close: 'Close',
+      poki_modal_title: '추천 poki 게임', bloxd_modal_title: 'bloxd 추천 게임', poki_modal_close: '닫기',
       toast_eggs_unlocked: '모든 숨겨진 요소를 해제했습니다!',
       toast_copied: '링크 복사됨: {url}',
       toast_copy_failed: '복사 실패, 수동으로 복사해 주세요',
@@ -165,6 +170,7 @@ window.SITE_DATA = {
       trap_hint: 'Maintenez 3 secondes pour débloquer les œufs cachés',
       card_trap: 'NE PAS CLIQUER',
       hullqin_modal_title: 'Board Games', hullqin_modal_close: 'Close',
+      poki_modal_title: 'Jeux poki sélectionnés', bloxd_modal_title: 'Jeux bloxd sélectionnés', poki_modal_close: 'Fermer',
       toast_eggs_unlocked: 'Tous les œufs cachés sont débloqués !',
       toast_copied: 'Lien copié : {url}',
       toast_copy_failed: 'Échec de la copie, copiez manuellement',
@@ -207,6 +213,33 @@ window.SITE_DATA = {
       { title: { zh: 'chrome小恐龙', 'zh-TW': 'chrome小恐龍', en: 'Chrome Dino', ja: 'Chrome 恐竜', ko: 'Chrome 공룡', fr: 'Chrome Dino' },
         desc: { zh: '点击复制链接后用 Chrome 打开', 'zh-TW': '點擊複製鏈接後用 Chrome 打開', en: 'Copy link and open in Chrome', ja: 'リンクをコピーして Chrome で開く', ko: '링크 복사 후 Chrome에서 열기', fr: 'Copiez le lien et ouvrez-le dans Chrome' },
         copy: 'chrome://dino/' },
+      { type: 'split',
+        title: 'bloxd.io',
+        desc: { zh: '在线多人方块世界', 'zh-TW': '線上多人方塊世界', en: 'Multiplayer block world', ja: 'オンライン多人ブロックワールド', ko: '온라인 멀티 블록 월드', fr: 'Monde de blocs multijoueur' },
+        icon: 'https://bloxd.io/favicon.svg', iconFallback: 'B',
+        items: [
+          { label: { zh: 'bloxd 主站', 'zh-TW': 'bloxd 主站', en: 'bloxd Home', ja: 'bloxd ホーム', ko: 'bloxd 홈', fr: 'bloxd Accueil' },
+            url: 'https://bloxd.io/', icon: 'https://bloxd.io/favicon.svg' },
+          { label: { zh: '精选游戏', 'zh-TW': '精選遊戲', en: 'Featured Games', ja: 'おすすめゲーム', ko: '추천 게임', fr: 'Jeux sélectionnés' },
+            action: 'bloxd',
+            icon: 'https://bloxd.io/favicon.svg' }
+        ] },
+      { title: { zh: 'Little Alchemy', 'zh-TW': 'Little Alchemy', en: 'Little Alchemy', ja: 'Little Alchemy', ko: 'Little Alchemy', fr: 'Little Alchemy' },
+        desc: { zh: '四种元素合成万物，一玩就到深夜', 'zh-TW': '四種元素合成萬物，一玩就到深夜', en: 'Combine four elements into everything', ja: '4つの元素から万物を作る', ko: '네 가지 원소로 만물 만들기', fr: 'Quatre éléments pour tout créer' },
+        type: 'split', icon: 'https://littlealchemy2.com/static/img/icon-96x96.png', iconFallback: '⚗',
+        items: [
+          { label: { zh: '二代（推荐）', 'zh-TW': '二代（推薦）', en: 'Alchemy 2 (best)', ja: '2（おすすめ）', ko: '2 (추천)', fr: 'Alchemy 2 (conseillé)' }, url: 'https://littlealchemy2.com/' },
+          { label: { zh: '一代', 'zh-TW': '一代', en: 'Alchemy 1', ja: '1', ko: '1', fr: 'Alchemy 1' }, url: 'https://littlealchemy.com/' }
+        ] },
+      { title: 'OpenGuessr',
+        desc: { zh: '免费版 GeoGuessr，随机街景猜位置', 'zh-TW': '免費版 GeoGuessr，隨機街景猜位置', en: 'Free GeoGuessr: guess where you are', ja: '無料のGeoGuessr、街並みから場所当て', ko: '무료 GeoGuessr, 거리 사진으로 위치 맞히기', fr: 'GeoGuessr gratuit : devinez le lieu' },
+        url: 'https://openguessr.com/', icon: 'https://openguessr.com/img/favicon.svg', iconFallback: '🌍' },
+      { title: 'Sandspiel',
+        desc: { zh: '落沙物理沙盘，沙子和火焰随便玩', 'zh-TW': '落沙物理沙盤，沙子和火焰隨便玩', en: 'Falling-sand physics playground', ja: '砂と炎の物理シミュレーター', ko: '모래 물리 시뮬레이터', fr: 'Bac à sable physique de sable' },
+        url: 'https://sandspiel.club/', icon: 'https://sandspiel.club/assets/favicon-32x32.png', iconFallback: '⏳' },
+      { title: 'ZoomQuilt',
+        desc: { zh: '无限缩放的名画，越看越深', 'zh-TW': '無限縮放的名畫，越看越深', en: 'An endlessly zooming painting', ja: '無限にズームする絵画', ko: '끝없이 확대되는 그림', fr: "Un tableau qui zoome à l'infini" },
+        url: 'https://zoomquilt.org/', icon: 'https://zoomquilt.org/img/favicon-32x32.png', iconFallback: '🌀' },
       { title: { zh: '塔防（1）', 'zh-TW': '塔防（1）', en: 'Tower Defense (1)', ja: 'タワーディフェンス (1)', ko: '타워 디펜스 (1)', fr: 'Tower Defense (1)' },
         desc: { zh: '经典塔防小游戏', 'zh-TW': '經典塔防小遊戲', en: 'Classic mini-game', ja: 'クラシックなミニゲーム', ko: '클래식 미니게임', fr: 'Mini-jeu classique' },
         url: 'https://tafang123.com/' },
@@ -219,9 +252,19 @@ window.SITE_DATA = {
       { title: { zh: '花朵', 'zh-TW': '花朵', en: 'Florr', ja: 'Florr', ko: 'Florr', fr: 'Florr' },
         desc: { zh: 'Florr.io 花朵生存游戏', 'zh-TW': 'Florr.io 花朵生存遊戲', en: 'Florr.io survival game', ja: 'Florr.io サバイバルゲーム', ko: 'Florr.io 생존 게임', fr: 'Jeu de survie Florr.io' },
         url: 'https://florr.io/', icon: 'https://florr.io/favicon.ico' },
-      { title: 'poki',
-        desc: { zh: '在线免费小游戏平台', 'zh-TW': '在線免費小遊戲平台', en: 'Free online games', ja: '無料オンラインゲーム', ko: '무료 온라인 게임', fr: 'Jeux en ligne gratuits' },
-        url: 'https://poki.com', icon: 'https://poki.com/favicon.ico' },
+      { type: 'split',
+        title: 'poki',
+        desc: { zh: '在线免费小游戏平台', 'zh-TW': '線上免費小遊戲平台', en: 'Free online games', ja: '無料オンラインゲーム', ko: '무료 온라인 게임', fr: 'Jeux en ligne gratuits' },
+        icon: 'https://poki.com/favicon.ico',
+        iconFallback: 'P',
+        items: [
+          { label: { zh: 'poki 主站', 'zh-TW': 'poki 主站', en: 'poki Home', ja: 'poki ホーム', ko: 'poki 홈', fr: 'poki Accueil' },
+            url: 'https://poki.com/{lang}',
+            icon: 'https://poki.com/favicon.ico' },
+          { label: { zh: '精选游戏', 'zh-TW': '精選遊戲', en: 'Featured Games', ja: '注目ゲーム', ko: '추천 게임', fr: 'Jeux sélectionnés' },
+            action: 'poki',
+            icon: 'https://img.poki-cdn.com/cdn-cgi/image/q=78,scq=50,width=80,height=80,fit=cover,f=auto/1f03e11a55d301fbaab4408e8ec721e0/polytrack-logo.png' }
+        ] },
       { title: 'slay.one',
         desc: { zh: '多人在线射击 IO 游戏', 'zh-TW': '多人在線射擊 IO 遊戲', en: 'Multiplayer IO shooter', ja: 'マルチプレイヤー IO シューター', ko: '멀티플레이어 IO 슈터', fr: 'Shooter IO multijoueur' },
         url: 'https://slay.one/' },
@@ -231,6 +274,28 @@ window.SITE_DATA = {
     ],
 
     tools: [
+      { title: 'Photopea',
+        desc: { zh: '网页版 PS，打开就能修图', 'zh-TW': '網頁版 PS，打開就能修圖', en: 'Photoshop in the browser', ja: 'ブラウザで動くPhotoshop', ko: '브라우저에서 쓰는 포토샵', fr: 'Photoshop dans le navigateur' },
+        url: 'https://www.photopea.com/', icon: 'https://www.photopea.com/promo/icon512.png', iconFallback: '🖌' },
+      { title: 'Monkeytype',
+        desc: { zh: '极简打字练习，敲击手感上瘾', 'zh-TW': '極簡打字練習，敲擊手感上癮', en: 'Minimal typing trainer that feels great', ja: 'ミニマルなタイピング練習', ko: '미니멀 타자 연습', fr: 'Entraîneur de frappe minimaliste' },
+        url: 'https://monkeytype.com/', icon: 'https://monkeytype.com/images/favicon/favicon.ico', iconFallback: '⌨' },
+      { type: 'split',
+        title: 'Desmos',
+        desc: { zh: '输入公式立刻出图，数学神器', 'zh-TW': '輸入公式立刻出圖，數學神器', en: 'Type a formula, see the graph', ja: '式を入れるとグラフが出る', ko: '식을 입력하면 그래프가 나옵니다', fr: 'Tapez une formule, voyez la courbe' },
+        icon: 'https://www.desmos.com/assets/img/apps/graphing/favicon.ico', iconFallback: '📈',
+        items: [
+          { label: { zh: '图形计算器', 'zh-TW': '圖形計算器', en: 'Graphing', ja: 'グラフ', ko: '그래프', fr: 'Graphique' }, url: 'https://www.desmos.com/calculator' },
+          { label: { zh: '科学计算器', 'zh-TW': '科學計算器', en: 'Scientific', ja: '関数電卓', ko: '공학용 계산기', fr: 'Scientifique' }, url: 'https://www.desmos.com/scientific' },
+          { label: { zh: '几何', 'zh-TW': '幾何', en: 'Geometry', ja: '幾何', ko: '기하', fr: 'Géométrie' }, url: 'https://www.desmos.com/geometry' },
+          { label: { zh: '三维', 'zh-TW': '三維', en: '3D', ja: '3D', ko: '3D', fr: '3D' }, url: 'https://www.desmos.com/3d' }
+        ] },
+      { title: 'Excalidraw',
+        desc: { zh: '手绘风白板，画流程图超快', 'zh-TW': '手繪風白板，畫流程圖超快', en: 'Hand-drawn whiteboard for diagrams', ja: '手描き風ホワイトボード', ko: '손그림 화이트보드', fr: 'Tableau blanc façon croquis' },
+        url: 'https://excalidraw.com/', icon: 'https://excalidraw.com/favicon.ico', iconFallback: '✏' },
+      { title: 'Squoosh',
+        desc: { zh: 'Google 出的图片压缩，肉眼无损', 'zh-TW': 'Google 出的圖片壓縮，肉眼無損', en: 'Google image compressor, near-lossless', ja: 'Google製の画像圧縮', ko: '구글 이미지 압축 도구', fr: "Compresseur d'images de Google" },
+        url: 'https://squoosh.app/', icon: 'https://squoosh.app/c/favicon-c9cf50ef.ico', iconFallback: '🗜' },
       { title: { zh: '综合工具箱', 'zh-TW': '綜合工具箱', en: 'Toolbox', ja: 'ツールボックス', ko: '도구함', fr: 'Boîte à outils' },
         desc: { zh: 'tool.lu 在线工具集', 'zh-TW': 'tool.lu 在線工具集', en: 'tool.lu online tools', ja: 'tool.lu オンラインツール', ko: 'tool.lu 온라인 도구', fr: 'Outils en ligne tool.lu' },
         url: 'https://tool.lu/', icon: 'https://tool.lu/favicon.ico' },
@@ -272,7 +337,7 @@ window.SITE_DATA = {
           { label: { zh: 'DNSHE 官网', 'zh-TW': 'DNSHE 官網', en: 'DNSHE Official', ja: 'DNSHE Official', ko: 'DNSHE Official', fr: 'DNSHE Official' }, url: 'https://circlexhy.de5.net/', icon: 'https://circlexhy.de5.net/icon.png' },
           { label: { zh: 'GitHub Pages 官网', 'zh-TW': 'GitHub Pages 官網', en: 'GitHub Pages Official', ja: 'GitHub Pages 公式', ko: 'GitHub Pages 공식', fr: 'GitHub Pages Officiel' }, url: 'https://circlexhy.github.io/', icon: 'https://circlexhy.github.io/untitled.svg' }
         ] }
-    ]
+    ],
   },
 
   festivals: [
@@ -320,6 +385,33 @@ window.SITE_DATA = {
       name: { zh: '🎄 圣诞节', 'zh-TW': '🎄 聖誕節', en: '🎄 Christmas', ja: '🎄 クリスマス', ko: '🎄 크리스마스', fr: '🎄 Noël' },
       desc: { zh: 'Merry Christmas!', 'zh-TW': 'Merry Christmas!', en: 'Merry Christmas!', ja: 'メリークリスマス！', ko: '메리 크리스마스!', fr: 'Joyeux Noël !' },
       check: d => d.getMonth() === 11 && d.getDate() === 25, emojis: ['❄️', '🎄', '🎁', '🎅'], effect: 'jingle', brightness: 1.5 }
+  ],
+
+  pokiGames: [
+    { name: 'Level Devil', slug: 'level-devil',
+      img: 'https://img.poki-cdn.com/cdn-cgi/image/q=78,scq=50,width=80,height=80,fit=cover,f=auto/701e10b108ed7a0c68c738c46c9a705a/level-devil-logo.png',
+      desc: { zh: '恶意平台跳跃，陷阱无处不在，越玩越怀疑一切', en: 'A malicious platformer full of traps' } },
+    { name: 'Drive Mad', slug: 'drive-mad',
+      img: 'https://img.poki-cdn.com/cdn-cgi/image/q=78,scq=50,width=80,height=80,fit=cover,f=auto/591d984dcac4fb694f3f8195bb8f6118/drive-mad-logo.png',
+      desc: { zh: '物理赛车，平衡比速度更重要，250 关层层递进', en: 'Physics racing, balance over speed' } },
+    { name: 'PolyTrack', slug: 'polytrack',
+      img: 'https://img.poki-cdn.com/cdn-cgi/image/q=78,scq=50,width=80,height=80,fit=cover,f=auto/1f03e11a55d301fbaab4408e8ec721e0/polytrack-logo.png',
+      desc: { zh: '低多边形竞速，追逐最快圈速，挑战零点几秒的差距', en: 'Low-poly racing, chasing the fastest lap' } }
+  ],
+
+  bloxdGames: [
+    { name: 'Frontline', path: 'game/frontline', emoji: '⚔️',
+      desc: { zh: '抢点对抗，两队争夺前线哨站', en: 'Objective-based team shooter' } },
+    { name: 'Bedwars', path: 'game/bedwars', emoji: '🛏',
+      desc: { zh: '起床战争，护住自己的床再拆对面的', en: 'Protect your bed, break theirs' } },
+    { name: 'One Block', path: 'game/oneBlock', emoji: '🧱',
+      desc: { zh: '单方块生存，从一块草方块起家', en: 'Survive starting from a single block' } },
+    { name: 'Skywars', path: 'game/skywars', emoji: '☁️',
+      desc: { zh: '空岛战争，掉下去就出局', en: 'Sky islands: fall and you are out' } },
+    { name: 'Survival', path: 'game/survival', emoji: '🏝',
+      desc: { zh: '沙盒生存，挖矿、建房、造装备', en: 'Sandbox survival: mine, build, craft' } },
+    { name: 'Cube Warfare', path: 'game/shooting', emoji: '🔫',
+      desc: { zh: '方块世界里的枪战', en: 'Gun fights in a blocky world' } }
   ],
 
   boardGames: [
