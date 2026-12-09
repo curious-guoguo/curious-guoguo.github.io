@@ -215,7 +215,8 @@ function descHTML(c) {
 }
 
 function resolveSplitUrl(url) {
-  if (typeof url !== 'string') return url;
+  // 防御：地址缺失时不要渲染成 href="undefined"，否则会跳到 /undefined
+  if (typeof url !== 'string' || !url.trim()) return '#';
   if (!url.includes('{lang}')) return url;
   const meta = LANG_META[currentLang] || LANG_META.zh;
   return url.replace('{lang}', meta.poki || 'zh');
@@ -225,8 +226,12 @@ function renderSplitCardHTML(c) {
   const fallback = c.iconFallback ? `<span class="card-fallback" aria-hidden="true">${c.iconFallback}</span>` : '';
   const onerr = c.iconFallback ? `onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"` : '';
   const icon = c.icon ? `<img src="${c.icon}" class="split-header-icon" alt="" ${onerr}>${fallback}` : '';
-  const items = c.items.map(it => {
-    const iIcon = it.icon ? `<img src="${it.icon}" class="split-favicon" alt="" onerror="this.style.display='none';">` : '';
+  const rawItems = (c.items || []).filter(it => it && (it.action || it.url));
+  // 子项图标若全都一样（或跟卡头图标相同），看着只会重复、没有任何辨识作用，直接不画
+  const iconKeys = new Set(rawItems.map(it => it.icon || ''));
+  const showItemIcons = rawItems.length > 1 && iconKeys.size > 1;
+  const items = rawItems.map(it => {
+    const iIcon = (showItemIcons && it.icon) ? `<img src="${it.icon}" class="split-favicon" alt="" onerror="this.style.display='none';">` : '';
     const label = `<span>${tx(it.label)}</span>`;
     if (it.action) {
       return `<button type="button" class="split-item split-item-action" data-action="${it.action}">${iIcon}${label}</button>`;
@@ -284,6 +289,7 @@ function renderCards() {
       const inner = `<div class="link-title">${iconHTML(c)}${titleHTML(c)}</div>${descHTML(c)}`;
       if (c.copy) return `<div class="link-card" role="button" tabindex="0" data-copy="${c.copy}">${inner}</div>`;
       if (c.action === 'boardgames') return `<div class="link-card" id="boardGamesCard" role="button" tabindex="0">${inner}</div>`;
+      if (!c.url) return `<div class="link-card">${inner}</div>`;
       return `<a class="link-card" href="${c.url}" target="_blank" rel="noopener">${inner}</a>`;
     }).join('');
   }
@@ -295,6 +301,12 @@ function renderCards() {
       const fallback = c.iconFallback ? `<span class="card-fallback" aria-hidden="true">${c.iconFallback}</span>` : '';
       const onerr = c.iconFallback ? `onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"` : '';
       const icon = c.icon ? `<img src="${c.icon}" class="${c.iconClass || 'card-favicon'}${invertClass(c)}" alt="" ${onerr}>${fallback}` : '';
+      if (!c.url) {
+        return `<div class="link-card">
+        <div class="link-title">${icon}<span>${tx(c.title)}</span></div>
+        ${c.desc != null ? `<div class="desc">${tx(c.desc)}</div>` : ''}
+      </div>`;
+      }
       return `<a class="link-card" href="${c.url}" target="_blank" rel="noopener">
         <div class="link-title">${icon}<span>${tx(c.title)}</span></div>
         ${c.desc != null ? `<div class="desc">${tx(c.desc)}</div>` : ''}
@@ -878,7 +890,7 @@ const HULLQIN_BASE = 'https://game.hullqin.cn/';
 let boardGamesOverlay = null;
 
 function buildBoardGamesGridHTML() {
-  return SITE_DATA.boardGames.map(g =>
+  return SITE_DATA.boardGames.filter(g => g && g.path).map(g =>
     `<a class="boardgames-item" href="${HULLQIN_BASE}${g.path}" target="_blank" rel="noopener">${g.name}</a>`
   ).join('');
 }
@@ -937,7 +949,7 @@ let gridOverlay = null;
 
 function buildPokiGamesGridHTML() {
   const lang = (LANG_META[currentLang] || LANG_META.zh).poki || 'zh';
-  return (SITE_DATA.pokiGames || []).map(g =>
+  return (SITE_DATA.pokiGames || []).filter(g => g && g.slug).map(g =>
     `<a class="poki-game" href="https://poki.com/${lang}/g/${g.slug}" target="_blank" rel="noopener">
       <img src="${g.img}" alt="" loading="lazy">
       <span class="poki-game-name">${g.name}</span>
@@ -946,14 +958,30 @@ function buildPokiGamesGridHTML() {
   ).join('');
 }
 
+/* bloxd 各小游戏官方封面（取自官网页面的 og:image 缩略图），按 game path 对应 */
+const BLOXD_COVERS = {
+  'game/frontline': 'https://bloxd.io/textures/games/frontline/bloxd_frontline_thumbnail_small.jpg',
+  'game/bedwars': 'https://bloxd.io/textures/games/bedwars/bloxd_bedwars_thumbnail_small_2.jpg',
+  'game/oneBlock': 'https://bloxd.io/textures/games/oneBlock/bloxd_oneblock_thumbnail_small_1.jpg',
+  'game/skywars': 'https://bloxd.io/textures/games/skywars/bloxd_skywars_thumbnail_small.jpg',
+  'game/survival': 'https://bloxd.io/textures/games/classic_survival/bloxd_survival_thumbnail_small.jpg',
+  'game/shooting': 'https://bloxd.io/textures/games/shooting/bloxd_warfare_thumbnail_small_gun.jpg'
+};
+const COVER_STYLE = 'width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;border-radius:10px;display:block;background:rgba(255,255,255,.06);';
+const COVER_CARD_STYLE = ' style="align-items:stretch;text-align:left;padding:10px;gap:6px;"';
+
 function buildBloxdGamesGridHTML() {
-  return (SITE_DATA.bloxdGames || []).map(g =>
-    `<a class="poki-game no-img" href="https://bloxd.io/${g.path}" target="_blank" rel="noopener">
-      <span class="poki-game-tile" aria-hidden="true">${g.emoji || '🎮'}</span>
+  return (SITE_DATA.bloxdGames || []).filter(g => g && g.path).map(g => {
+    const src = BLOXD_COVERS[g.path] || g.img || '';
+    const cover = src
+      ? `<img class="poki-game-cover" src="${src}" alt="" loading="lazy" style="${COVER_STYLE}" onerror="this.style.display='none';">`
+      : `<span class="poki-game-tile" aria-hidden="true">🎮</span>`;
+    return `<a class="poki-game${src ? ' has-cover' : ' no-img'}" href="https://bloxd.io/${g.path}" target="_blank" rel="noopener"${src ? COVER_CARD_STYLE : ''}>
+      ${cover}
       <span class="poki-game-name">${g.name}</span>
       <span class="poki-game-desc">${tx(g.desc)}</span>
-    </a>`
-  ).join('');
+    </a>`;
+  }).join('');
 }
 
 function openGameGridModal(fromCard, title, gridHTML) {
