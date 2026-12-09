@@ -8,12 +8,12 @@ function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 const i18n = window.SITE_DATA.i18n;
 
 const LANG_META = {
-  'zh':    { html: 'zh-CN', giscus: 'zh-CN', label: '中文' },
-  'zh-TW': { html: 'zh-TW', giscus: 'zh-TW', label: '繁體中文' },
-  'en':    { html: 'en',    giscus: 'en',    label: 'English' },
-  'ja':    { html: 'ja',    giscus: 'ja',    label: '日本語' },
-  'ko':    { html: 'ko',    giscus: 'ko',    label: '한국어' },
-  'fr':    { html: 'fr',    giscus: 'fr',    label: 'Français' }
+  'zh':    { html: 'zh-CN', giscus: 'zh-CN', poki: 'zh',    label: '中文' },
+  'zh-TW': { html: 'zh-TW', giscus: 'zh-TW', poki: 'zh',    label: '繁體中文' },
+  'en':    { html: 'en',    giscus: 'en',    poki: 'en',    label: 'English' },
+  'ja':    { html: 'ja',    giscus: 'ja',    poki: 'ja',    label: '日本語' },
+  'ko':    { html: 'ko',    giscus: 'ko',    poki: 'kr',    label: '한국어' },
+  'fr':    { html: 'fr',    giscus: 'fr',    poki: 'fr',    label: 'Français' }
 };
 const LANGS = Object.keys(LANG_META).map(code => ({ code, label: LANG_META[code].label }));
 
