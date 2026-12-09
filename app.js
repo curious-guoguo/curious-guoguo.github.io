@@ -16,9 +16,56 @@ const shortcutLinks = mobileBottomNav
   : [];
 
 /* =========================================================
+   URL 锚点路由
+   ---------------------------------------------------------
+   每一页对应一个可分享的网址，例如：
+     https://curious-guoguo.github.io/#links     → 友情链接
+     https://curious-guoguo.github.io/#arcade    → 游乐场
+     https://curious-guoguo.github.io/#tools     → 百宝箱
+   ========================================================= */
+const SLIDE_KEYS = ['home', 'guestbook', 'vote', 'about', 'arcade', 'tools', 'links', 'secret'];
+const HASH_ALIASES = {
+  '': 0, 'home': 0, 'index': 0, 'main': 0, 'start': 0,
+  'guestbook': 1, 'message': 1, 'messages': 1, 'board': 1,
+  'vote': 2, 'voting': 2, 'rank': 2,
+  'about': 3, 'profile': 3, 'me': 3,
+  'arcade': 4, 'game': 4, 'games': 4, 'play': 4,
+  'tools': 5, 'tool': 5, 'toolbox': 5,
+  'links': 6, 'link': 6, 'friend': 6, 'friends': 6,
+  'secret': 7, 'hidden': 7, 'other': 7
+};
+
+// 隐藏关固定在最后一页，索引动态计算，避免新增板块后错位
+const HIDDEN_IDX = (function () {
+  const el = document.getElementById('other-slide');
+  const i = el ? slides.indexOf(el) : -1;
+  return i >= 0 ? i : Math.max(slides.length - 1, 0);
+})();
+
+function slideFromHash(hash) {
+  const raw = String(hash || '').replace(/^#\/?/, '').trim().toLowerCase();
+  if (raw === '') return 0;
+  if (Object.prototype.hasOwnProperty.call(HASH_ALIASES, raw)) return HASH_ALIASES[raw];
+  if (/^\d+$/.test(raw)) {
+    const n = parseInt(raw, 10);
+    if (n >= 0 && n < slides.length) return n;
+  }
+  return null;
+}
+
+function syncHash(i, force) {
+  const key = SLIDE_KEYS[i];
+  if (!key) return;
+  const next = '#' + key;
+  if (!force && location.hash === next) return;
+  try { history.replaceState(null, '', next); }
+  catch (e) { if (location.hash !== next) location.hash = next; }
+}
+
+/* =========================================================
    投票卡布局
    ---------------------------------------------------------
-   主卡宽 = max(容器×50%(移动端) / 容器×1/3(桌面), info宽)，封顶容器
+   主卡宽 = max(容器×100%(移动端) / 容器×50%(桌面), info宽)，封顶容器
    主卡高 = 主卡宽 ÷ 主卡AR
    次卡高 = 主卡高
    次卡卡片宽 = 主卡宽（统一）
@@ -93,7 +140,6 @@ function applyVoteLayout(grid) {
     ars.forEach((ar, i) => { if (ar > maxAr) { maxAr = ar; primaryIndex = i; } });
     if (maxAr === 0) primaryIndex = 0;
 
-    cards.forEach((c, i) => c.classList.toggle('primary', i === primaryIndex));
     const pAr = ars[primaryIndex] > 0 ? ars[primaryIndex] : 1;
     const pPad = padX(cards[primaryIndex]);
     const pThumbW = Math.max(cardW - pPad, 10);
@@ -168,6 +214,38 @@ function descHTML(c) {
   return '';
 }
 
+function resolveSplitUrl(url) {
+  if (typeof url !== 'string') return url;
+  if (!url.includes('{lang}')) return url;
+  const meta = LANG_META[currentLang] || LANG_META.zh;
+  return url.replace('{lang}', meta.poki || 'zh');
+}
+
+function renderSplitCardHTML(c) {
+  const fallback = c.iconFallback ? `<span class="card-fallback" aria-hidden="true">${c.iconFallback}</span>` : '';
+  const onerr = c.iconFallback ? `onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"` : '';
+  const icon = c.icon ? `<img src="${c.icon}" class="split-header-icon" alt="" ${onerr}>${fallback}` : '';
+  const items = c.items.map(it => {
+    const iIcon = it.icon ? `<img src="${it.icon}" class="split-favicon" alt="" onerror="this.style.display='none';">` : '';
+    const label = `<span>${tx(it.label)}</span>`;
+    if (it.action) {
+      return `<button type="button" class="split-item split-item-action" data-action="${it.action}">${iIcon}${label}</button>`;
+    }
+    return `<a class="split-item" href="${resolveSplitUrl(it.url)}" target="_blank" rel="noopener">${iIcon}${label}</a>`;
+  }).join('');
+  return `<div class="link-card split-card" tabindex="0" aria-expanded="false">
+    <div class="split-header">
+      ${icon}
+      <div class="split-header-text">
+        <span class="split-title">${tx(c.title)}</span>
+        <span class="split-sep" aria-hidden="true">·</span>
+        <span class="split-sub">${tx(c.desc)}</span>
+      </div>
+    </div>
+    <div class="split-items">${items}</div>
+  </div>`;
+}
+
 function renderCards() {
   const D = SITE_DATA;
   if (!D || !D.cards) return;
@@ -175,7 +253,7 @@ function renderCards() {
   const voteGrid = document.querySelector('[data-cards="vote"]');
   if (voteGrid && D.cards.vote) {
     voteGrid.innerHTML = D.cards.vote.map((v, i) => `
-      <a class="vote-card${i === 0 ? ' primary' : ''}" href="${v.url}">
+      <a class="vote-card" href="${v.url}">
         <div class="vote-thumb"><img src="${v.img}" alt="${tx(v.name)}" loading="lazy"></div>
         <div class="vote-info">
           <span class="vote-name">${tx(v.name)}</span>
@@ -202,6 +280,7 @@ function renderCards() {
   const arcadeEl = document.querySelector('[data-cards="arcade"]');
   if (arcadeEl && D.cards.arcade) {
     arcadeEl.innerHTML = D.cards.arcade.map(c => {
+      if (c.type === 'split') return renderSplitCardHTML(c);
       const inner = `<div class="link-title">${iconHTML(c)}${titleHTML(c)}</div>${descHTML(c)}`;
       if (c.copy) return `<div class="link-card" role="button" tabindex="0" data-copy="${c.copy}">${inner}</div>`;
       if (c.action === 'boardgames') return `<div class="link-card" id="boardGamesCard" role="button" tabindex="0">${inner}</div>`;
@@ -212,26 +291,7 @@ function renderCards() {
   const linksEl = document.querySelector('[data-cards="links"]');
   if (linksEl && D.cards.links) {
     linksEl.innerHTML = D.cards.links.map(c => {
-      if (c.type === 'split') {
-        const fallback = c.iconFallback ? `<span class="card-fallback" aria-hidden="true">${c.iconFallback}</span>` : '';
-        const onerr = c.iconFallback ? `onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"` : '';
-        const icon = c.icon ? `<img src="${c.icon}" class="split-header-icon" alt="" ${onerr}>${fallback}` : '';
-        const items = c.items.map(it => {
-          const iIcon = it.icon ? `<img src="${it.icon}" class="split-favicon" alt="" onerror="this.style.display='none';">` : '';
-          return `<a class="split-item" href="${it.url}" target="_blank" rel="noopener">${iIcon}<span>${tx(it.label)}</span></a>`;
-        }).join('');
-        return `<div class="link-card split-card" tabindex="0" aria-expanded="false">
-          <div class="split-header">
-            ${icon}
-            <div class="split-header-text">
-              <span class="split-title">${tx(c.title)}</span>
-              <span class="split-sep" aria-hidden="true">·</span>
-              <span class="split-sub">${tx(c.desc)}</span>
-            </div>
-          </div>
-          <div class="split-items">${items}</div>
-        </div>`;
-      }
+      if (c.type === 'split') return renderSplitCardHTML(c);
       const fallback = c.iconFallback ? `<span class="card-fallback" aria-hidden="true">${c.iconFallback}</span>` : '';
       const onerr = c.iconFallback ? `onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"` : '';
       const icon = c.icon ? `<img src="${c.icon}" class="${c.iconClass || 'card-favicon'}${invertClass(c)}" alt="" ${onerr}>${fallback}` : '';
@@ -438,6 +498,7 @@ function go(target) {
   safeSet('site_slide', String(idx));
   updateNav();
   updateDocumentTitle();
+  syncHash(idx);
   playSprings(idx);
   const settingsMenu = document.getElementById('settingsMenu');
   if (settingsMenu) {
@@ -445,7 +506,7 @@ function go(target) {
     else settingsMenu.classList.remove('show');
   }
   if (target === 1) { setTimeout(syncGiscusLang, 500); scheduleGuestbookScroll(); }
-  if (target === 7) requestAnimationFrame(startEscapeLoop);
+  if (target === HIDDEN_IDX) requestAnimationFrame(startEscapeLoop);
   syncEscapeCardVisibility();
 }
 
@@ -542,9 +603,6 @@ function renderFestivalCard(f) {
     card.tabIndex = 0;
     card.innerHTML = `<div class="link-title" style="color: #ff9d00;">${nameStr}</div><div class="desc">${descStr}</div>`;
     card.addEventListener('click', () => playFestivalEffect(f));
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); playFestivalEffect(f); }
-    });
   }
   cardsHolder.appendChild(card);
 }
@@ -553,7 +611,7 @@ function renderFestivalCard(f) {
 function syncEscapeCardVisibility() {
   const card = document.getElementById('card-april_fool');
   if (!card) return;
-  card.style.display = (idx === 7 && card.dataset.ready === '1') ? 'block' : 'none';
+  card.style.display = (idx === HIDDEN_IDX && card.dataset.ready === '1') ? 'block' : 'none';
 }
 
 let brightnessToken = 0;
@@ -666,7 +724,12 @@ if (trapCard) {
     endTrapPress();
   });
   trapCard.addEventListener('pointercancel', () => { activePointerId = null; cancelTrapPress(); });
-  trapCard.addEventListener('pointerleave', () => { if (!isLongPressed) cancelTrapPress(); activePointerId = null; });
+  trapCard.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') {
+      if (!isLongPressed) cancelTrapPress();
+      activePointerId = null;
+    }
+  });
   trapCard.addEventListener('contextmenu', e => e.preventDefault());
   trapCard.addEventListener('keydown', (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); startTrapPress(); }
@@ -868,6 +931,91 @@ function openBoardGamesModal(fromCard) {
 }
 
 /* =========================================================
+   精选游戏浮层（poki / bloxd 共用）
+   ========================================================= */
+let gridOverlay = null;
+
+function buildPokiGamesGridHTML() {
+  const lang = (LANG_META[currentLang] || LANG_META.zh).poki || 'zh';
+  return (SITE_DATA.pokiGames || []).map(g =>
+    `<a class="poki-game" href="https://poki.com/${lang}/g/${g.slug}" target="_blank" rel="noopener">
+      <img src="${g.img}" alt="" loading="lazy">
+      <span class="poki-game-name">${g.name}</span>
+      <span class="poki-game-desc">${tx(g.desc)}</span>
+    </a>`
+  ).join('');
+}
+
+function buildBloxdGamesGridHTML() {
+  return (SITE_DATA.bloxdGames || []).map(g =>
+    `<a class="poki-game no-img" href="https://bloxd.io/${g.path}" target="_blank" rel="noopener">
+      <span class="poki-game-tile" aria-hidden="true">${g.emoji || '🎮'}</span>
+      <span class="poki-game-name">${g.name}</span>
+      <span class="poki-game-desc">${tx(g.desc)}</span>
+    </a>`
+  ).join('');
+}
+
+function openGameGridModal(fromCard, title, gridHTML) {
+  if (gridOverlay) return;
+  const fromRect = fromCard.getBoundingClientRect();
+  const overlay = document.createElement('div');
+  overlay.className = 'boardgames-overlay';
+  overlay.innerHTML = `
+    <div class="boardgames-panel" role="dialog" aria-modal="true">
+      <div class="boardgames-head">
+        <h3>${title}</h3>
+        <button type="button" class="boardgames-close" aria-label="${t('poki_modal_close')}">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="boardgames-grid poki-grid">${gridHTML}</div>
+    </div>`;
+  document.body.appendChild(overlay);
+  gridOverlay = overlay;
+  const panel = overlay.querySelector('.boardgames-panel');
+  const toRect = panel.getBoundingClientRect();
+  panel.style.transition = 'none';
+  panel.style.transformOrigin = 'top left';
+  const scaleX = Math.max(fromRect.width / toRect.width, 0.05);
+  const scaleY = Math.max(fromRect.height / toRect.height, 0.05);
+  const dx = fromRect.left - toRect.left;
+  const dy = fromRect.top - toRect.top;
+  panel.style.transform = `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`;
+  panel.style.opacity = '0';
+  requestAnimationFrame(() => {
+    overlay.classList.add('show');
+    panel.style.transition = 'transform .42s cubic-bezier(.22,1.2,.36,1), opacity .28s ease';
+    panel.style.transform = 'translate(0, 0) scale(1, 1)';
+    panel.style.opacity = '1';
+  });
+  const close = () => {
+    if (gridOverlay !== overlay) return;
+    panel.style.transition = 'transform .32s ease, opacity .22s ease';
+    panel.style.transform = `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`;
+    panel.style.opacity = '0';
+    overlay.classList.remove('show');
+    document.removeEventListener('keydown', onKey);
+    setTimeout(() => {
+      overlay.remove();
+      if (gridOverlay === overlay) gridOverlay = null;
+    }, 340);
+  };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  overlay.querySelector('.boardgames-close').addEventListener('click', close);
+}
+
+function openPokiModal(fromCard) {
+  openGameGridModal(fromCard, t('poki_modal_title'), buildPokiGamesGridHTML());
+}
+
+function openBloxdModal(fromCard) {
+  openGameGridModal(fromCard, t('bloxd_modal_title'), buildBloxdGamesGridHTML());
+}
+
+/* =========================================================
    Toast / copyLink
    ========================================================= */
 let toastTimer = null;
@@ -902,6 +1050,12 @@ document.addEventListener('click', (e) => {
 document.addEventListener('click', (e) => {
   const bgCard = e.target.closest('#boardGamesCard');
   if (bgCard) openBoardGamesModal(bgCard);
+});
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action="poki"]');
+  if (btn) openPokiModal(btn);
+  const bloxdBtn = e.target.closest('[data-action="bloxd"]');
+  if (bloxdBtn) openBloxdModal(bloxdBtn);
 });
 
 /* =========================================================
@@ -1028,10 +1182,7 @@ function applyLanguage(lang) {
     initHolidays();
   }
   syncEscapeCardVisibility();
-  if (idx === 7) {
-    requestAnimationFrame(startEscapeLoop);
-    playSprings(idx);
-  }
+  if (idx === HIDDEN_IDX) requestAnimationFrame(startEscapeLoop);
 }
 
 /* =========================================================
@@ -1043,12 +1194,18 @@ function applyLanguage(lang) {
     return;
   }
 
+  // 优先使用网址里的锚点（#links / #tools …），否则回退到上次浏览的页面
+  const hashTarget = slideFromHash(location.hash);
   const saved = parseInt(safeGet('site_slide'), 10);
-  if (Number.isFinite(saved) && saved > 0 && saved < slides.length) {
+  let startIdx = 0;
+  if (hashTarget !== null) startIdx = hashTarget;
+  else if (Number.isFinite(saved) && saved > 0 && saved < slides.length) startIdx = saved;
+  if (startIdx > 0 && slides[startIdx]) {
     if (slides[idx]) slides[idx].classList.remove('active');
-    idx = saved;
-    if (slides[idx]) slides[idx].classList.add('active');
+    idx = startIdx;
+    slides[idx].classList.add('active');
   }
+  if (hashTarget !== null) syncHash(idx, true);
 
   initSettingsMenu();
   initMobileSettingsPanel();
@@ -1057,7 +1214,7 @@ function applyLanguage(lang) {
   applyTheme(themePreference);
   updateNav();
 
-  if (idx === 7) requestAnimationFrame(startEscapeLoop);
+  if (idx === HIDDEN_IDX) requestAnimationFrame(startEscapeLoop);
   else playSprings(idx);
   if (idx === 1) scheduleGuestbookScroll();
   syncEscapeCardVisibility();
@@ -1123,4 +1280,11 @@ function applyLanguage(lang) {
   }
   if (mobileDrawerOverlay) mobileDrawerOverlay.addEventListener('click', closeMobileDrawer);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMobileDrawer(); });
+
+  // 手动修改地址栏锚点 / 前进后退时同步页面
+  window.addEventListener('hashchange', () => {
+    const target = slideFromHash(location.hash);
+    if (target === null) { syncHash(idx, true); return; }
+    if (target !== idx) go(target);
+  });
 })();
