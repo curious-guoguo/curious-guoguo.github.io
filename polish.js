@@ -26,7 +26,10 @@
 /* 列式排布：列内纵向流，展开只影响本列 */
 .card-container.card-cols{display:flex!important;align-items:flex-start;gap:1rem;}
 .card-cols > .cg-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:1rem;}
-.card-cols .link-card{min-height:104px;}
+/* 等高卡片：描述固定预留两行、卡片统一高度，行与行永远对齐 */
+.card-cols .link-card{height:7rem;min-height:7rem;display:flex;flex-direction:column;justify-content:center;}
+.card-cols .split-card.is-split{height:auto!important;}
+.card-cols .link-card .desc{min-height:3.1em;}
 .card-cols .link-card .desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 
 /* 展开动效：按真实内容高度伸展（不再被 300px 上限截断），子项逐条浮现 */
@@ -41,11 +44,8 @@
 .card-cols .split-card.is-split .split-items > *:nth-child(3){transition-delay:.17s;}
 .card-cols .split-card.is-split .split-items > *:nth-child(4){transition-delay:.23s;}
 .card-cols .split-card.is-split .split-items > *:nth-child(n+5){transition-delay:.29s;}
-/* 展开中的卡片浮到上层，阴影不被相邻卡压住 */
-.card-cols .split-card.is-split{z-index:3;
-  box-shadow:0 18px 46px rgba(0,0,0,.44), 0 2px 8px rgba(0,0,0,.28)!important;}
-html[data-theme="light"] .card-cols .split-card.is-split{
-  box-shadow:0 18px 40px rgba(60,80,120,.22), 0 2px 8px rgba(60,80,120,.12)!important;}
+/* 展开中的卡片浮到上层（不加光晕，只保证不被相邻卡压住） */
+.card-cols .split-card.is-split{z-index:3;}
 /* 展开后：标题与子项之间一条极细分隔线，子项更像一组菜单 */
 .card-cols .split-card.is-split .split-items{border-top:1px solid rgba(255,255,255,.12);
   padding-top:9px;}
@@ -129,6 +129,18 @@ html[data-theme="light"] .slide-title{color:#16223a;}
     return n > 0 ? n : 1;
   }
 
+  // 排列逻辑：优先用最多的列，但绝不让最后一行只剩 1 张（孤卡看着像没排完）
+  // 例：13 张 6 列会变成 6/6/1 → 自动降到 5 列（5/5/3）；16 张仍是 6/6/4
+  function pickCols(n, max, hostW) {
+    if (n <= 0) return 1;
+    const fits = (c) => !hostW || hostW / c <= 340;   // 别为了凑整把卡撑得太宽
+    for (let c = max; c >= 2; c--) {
+      const rem = n % c;
+      if ((rem === 0 || rem >= 2) && fits(c)) return c;
+    }
+    return max;
+  }
+
   function columnize(c) {
     if (!c) return;
     const oldCols = Array.from(c.children).filter((el) => el.classList.contains('cg-col'));
@@ -141,7 +153,8 @@ html[data-theme="light"] .slide-title{color:#16223a;}
     }
     if (!cards.length) return;
 
-    const n = trackCount(c);
+    const n = pickCols(cards.length, trackCount(c), c.getBoundingClientRect().width);
+    c.style.setProperty('--cg-cols', String(n));
     const cols = [];
     for (let i = 0; i < n; i++) {
       const d = document.createElement('div');
