@@ -29,6 +29,30 @@
 .card-cols .link-card{min-height:104px;}
 .card-cols .link-card .desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 
+/* 展开动效：按真实内容高度伸展（不再被 300px 上限截断），子项逐条浮现 */
+.card-cols .split-items{transition:max-height .5s cubic-bezier(.16,1,.3,1), opacity .26s ease,
+  margin-top .5s cubic-bezier(.16,1,.3,1);}
+.card-cols .split-items > *{opacity:0;transform:translateY(7px) scale(.985);transform-origin:top center;
+  transition:opacity .26s ease, transform .38s cubic-bezier(.16,1,.3,1),
+  background .2s ease, border-color .2s ease, color .2s ease;}
+.card-cols .split-card.is-split .split-items > *{opacity:1;transform:none;}
+.card-cols .split-card.is-split .split-items > *:nth-child(1){transition-delay:.05s;}
+.card-cols .split-card.is-split .split-items > *:nth-child(2){transition-delay:.11s;}
+.card-cols .split-card.is-split .split-items > *:nth-child(3){transition-delay:.17s;}
+.card-cols .split-card.is-split .split-items > *:nth-child(4){transition-delay:.23s;}
+.card-cols .split-card.is-split .split-items > *:nth-child(n+5){transition-delay:.29s;}
+/* 展开中的卡片浮到上层，阴影不被相邻卡压住 */
+.card-cols .split-card.is-split{z-index:3;
+  box-shadow:0 18px 46px rgba(0,0,0,.44), 0 2px 8px rgba(0,0,0,.28)!important;}
+html[data-theme="light"] .card-cols .split-card.is-split{
+  box-shadow:0 18px 40px rgba(60,80,120,.22), 0 2px 8px rgba(60,80,120,.12)!important;}
+/* 展开后：标题与子项之间一条极细分隔线，子项更像一组菜单 */
+.card-cols .split-card.is-split .split-items{border-top:1px solid rgba(255,255,255,.12);
+  padding-top:9px;}
+html[data-theme="light"] .card-cols .split-card.is-split .split-items{border-top-color:rgba(40,55,80,.12);}
+.card-cols .split-items{gap:5px;}
+.card-cols .split-items > *{border-radius:9px;}
+
 /* 顶部阅读进度条 */
 #readingBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:9998;pointer-events:none;
   transform:scaleX(0);transform-origin:0 50%;opacity:0;
@@ -128,6 +152,7 @@ html[data-theme="light"] .slide-title{color:#16223a;}
     oldCols.forEach((col) => col.remove());
     cols.forEach((d) => c.appendChild(d));
     c.classList.add('card-cols');
+    if (typeof window.__syncSplitHeights === 'function') window.__syncSplitHeights();
   }
 
   const needsWork = (c) => {
@@ -155,6 +180,49 @@ html[data-theme="light"] .slide-title{color:#16223a;}
     clearTimeout(timer);
     timer = setTimeout(() => containers().forEach(columnize), 180);
   });
+})();
+
+/* ---------- 卡片伸展：按内容真实高度作动画，撑开多少就动画到多少 ---------- */
+(function initSmoothExpand() {
+  const mo = new MutationObserver((records) => {
+    records.forEach((r) => {
+      const card = r.target;
+      if (!card || !card.classList || !card.classList.contains('split-card')) return;
+      sync(card);
+    });
+  });
+
+  function sync(card) {
+    const box = card.querySelector('.split-items');
+    if (!box) return;
+    if (card.classList.contains('is-split')) {
+      box.style.maxHeight = 'none';
+      const h = box.scrollHeight + 2;           // 内容真实高度（多留 2px，避免分隔线/圆角被切）
+      box.style.maxHeight = h + 'px';
+    } else {
+      const h = box.getBoundingClientRect().height;
+      box.style.maxHeight = h + 'px';           // 先钉住当前高度，再收回 0，收起才平滑
+      void box.offsetHeight;
+      box.style.maxHeight = '0px';
+    }
+  }
+
+  function bind() {
+    document.querySelectorAll('.split-card').forEach((card) => {
+      if (card.dataset.heightBound) return;
+      card.dataset.heightBound = '1';
+      mo.observe(card, { attributes: true, attributeFilter: ['class'] });
+      if (card.classList.contains('is-split')) sync(card);
+    });
+  }
+
+  window.__syncSplitHeights = bind;
+  bind();
+  // 语言切换会整块重建卡片，重建后重新绑定
+  try {
+    const watch = new MutationObserver(() => bind());
+    document.querySelectorAll('.card-container[data-cards]').forEach((c) => watch.observe(c, { childList: true, subtree: true }));
+  } catch (_) {}
 })();
 
 /* ---------- 顶部阅读进度条 ---------- */
