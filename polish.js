@@ -6,8 +6,8 @@
       重排按序号还原，窗口缩放不会把宝藏排序搅乱
    4) 卡片悬停时四周留出余量，不再被裁掉；没有斜向高光
    5) 展开区沿用 style.css 的整宽胶囊，按真实内容高度伸展
-   6) 列顶阶梯错位：每列比左边一列多下沉 16px，首屏就有参差
-   7) 首页：问候时钟、站点统计徽章、随便逛逛
+   6) 卡片齐顶排列，像砖块一样一层一层码齐（不做阶梯错位）
+   7) 首页：问候时钟、站点统计（带说明文字）、随便逛逛
    8) 全站方向键在卡片间移动焦点；关于页带版本戳
    9) 游乐场 / 百宝箱按宝藏程度重排
    10) 顶部阅读进度条 + 键盘彩蛋
@@ -50,17 +50,24 @@ html[data-theme="light"] .slide-title{color:#16223a;}
 /* 首页：问候时钟 / 统计徽章 / 随便逛逛 */
 .polish-clock{margin-top:.85rem;font-size:.9rem;letter-spacing:.02em;color:rgba(220,233,255,.62);}
 .polish-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:1.05rem;}
+.polish-chips-label{font-size:.76rem;letter-spacing:.05em;color:rgba(206,222,255,.52);margin-right:1px;}
 .polish-chip{font-size:.78rem;padding:4px 11px;border-radius:999px;
-  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);
-  color:rgba(226,238,255,.86);}
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);
+  color:rgba(226,238,255,.84);}
+.polish-chip-sum{color:#e9f0ff;border-color:rgba(150,180,255,.3);background:rgba(126,158,255,.1);}
 .polish-dice{cursor:pointer;font:inherit;font-size:.78rem;padding:5px 13px;border-radius:999px;
+  margin-left:2px;
   border:1px solid rgba(140,170,255,.45);background:rgba(120,150,255,.16);color:#e6efff;
   transition:background .2s ease,border-color .2s ease,transform .2s ease;}
 .polish-dice:hover{background:rgba(140,170,255,.28);border-color:rgba(170,195,255,.6);}
 .polish-dice:active{transform:scale(.97);}
+.polish-hint{font-size:.74rem;color:rgba(200,218,255,.4);}
 html[data-theme="light"] .polish-clock{color:rgba(40,58,88,.6);}
-html[data-theme="light"] .polish-chip{border-color:rgba(90,120,170,.25);background:rgba(255,255,255,.7);color:#2b3b57;}
+html[data-theme="light"] .polish-chips-label{color:rgba(46,64,96,.55);}
+html[data-theme="light"] .polish-chip{border-color:rgba(90,120,170,.22);background:rgba(255,255,255,.7);color:#2b3b57;}
+html[data-theme="light"] .polish-chip-sum{border-color:rgba(90,120,180,.4);background:rgba(120,150,220,.12);color:#16233a;}
 html[data-theme="light"] .polish-dice{border-color:rgba(90,130,210,.45);background:rgba(90,130,210,.12);color:#1b2b47;}
+html[data-theme="light"] .polish-hint{color:rgba(46,64,96,.42);}
 
 /* 被“随便逛逛”点中的卡片闪一下 */
 .polish-hit{animation:polishHit 1.6s ease;}
@@ -107,8 +114,6 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
 /* ---------- 列式排布：展开只推下本列的卡 ---------- */
 (function initColumnLayout() {
   let seq = 0;
-  const STEP = 16;      // 每列比左边一列多下沉的像素
-  const STEPS = 5;      // 最多错开 5 级（0/16/32/48/64）
   // 只处理由 data.js 渲染出来的卡片容器；隐藏关的 #otherContainer 里有彩蛋卡、位置固定，不能拆列
   const containers = () => Array.from(document.querySelectorAll('.card-container[data-cards]'));
 
@@ -157,8 +162,8 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
     }
     cards.forEach((card, i) => cols[i % n].appendChild(card));
     oldCols.forEach((col) => col.remove());
-    // 列顶阶梯错位：第 1 列贴顶，之后每列再往下让一级，最多 5 级
-    cols.forEach((d, i) => { d.style.paddingTop = (Math.min(i, STEPS - 1) * STEP) + 'px'; });
+    // 齐顶排列：所有列从同一条基线开始，卡片像砖块一样码齐
+    cols.forEach((d) => { d.style.paddingTop = '0px'; });
     cols.forEach((d) => c.appendChild(d));
     c.classList.add('card-cols');
     if (typeof window.__syncSplitHeights === 'function') window.__syncSplitHeights();
@@ -265,12 +270,12 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
 /* ---------- 首页：问候时钟 + 站点统计 + 随便逛逛 ---------- */
 (function initHomeExtras() {
   const TABLE = {
-    zh:      { m: '早上好', a: '下午好', e: '晚上好', n: '夜深了', now: '现在是', unit: '个入口', rnd: '随便逛逛', all: '个站点' },
-    'zh-TW': { m: '早安', a: '午安', e: '晚安', n: '夜深了', now: '現在是', unit: '個入口', rnd: '隨便逛逛', all: '個站點' },
-    en:      { m: 'Good morning', a: 'Good afternoon', e: 'Good evening', n: 'Late night', now: "It's", unit: 'entrances', rnd: 'Surprise me', all: 'sites' },
-    ja:      { m: 'おはよう', a: 'こんにちは', e: 'こんばんは', n: '深夜', now: '現在', unit: '件の入口', rnd: 'ランダム', all: 'サイト' },
-    ko:      { m: '좋은 아침', a: '좋은 오후', e: '좋은 저녁', n: '늦은 밤', now: '지금', unit: '개 입구', rnd: '랜덤', all: '사이트' },
-    fr:      { m: 'Bonjour', a: 'Bon après-midi', e: 'Bonsoir', n: 'Il est tard', now: 'Il est', unit: 'entrées', rnd: 'Au hasard', all: 'sites' },
+    zh:      { m: '早上好', a: '下午好', e: '晚上好', n: '夜深了', now: '现在是', label: '站内收藏', sum: '合计', all: '个站点', rnd: '随便逛逛', hint: '点它随机跳到一张卡' },
+    'zh-TW': { m: '早安', a: '午安', e: '晚安', n: '夜深了', now: '現在是', label: '站內收藏', sum: '合計', all: '個站點', rnd: '隨便逛逛', hint: '點它隨機跳到一張卡' },
+    en:      { m: 'Good morning', a: 'Good afternoon', e: 'Good evening', n: 'Late night', now: "It's", label: 'Collection', sum: 'Total', all: 'sites', rnd: 'Surprise me', hint: 'jumps to a random card' },
+    ja:      { m: 'おはよう', a: 'こんにちは', e: 'こんばんは', n: '深夜', now: '現在', label: 'コレクション', sum: '合計', all: 'サイト', rnd: 'ランダム', hint: '押すと1枚へジャンプ' },
+    ko:      { m: '좋은 아침', a: '좋은 오후', e: '좋은 저녁', n: '늦은 밤', now: '지금', label: '모음', sum: '합계', all: '사이트', rnd: '랜덤', hint: '누르면 한 장으로' },
+    fr:      { m: 'Bonjour', a: 'Bon après-midi', e: 'Bonsoir', n: 'Il est tard', now: 'Il est', label: 'Collection', sum: 'Total', all: 'sites', rnd: 'Au hasard', hint: 'saute à une carte au hasard' },
   };
   const lang = () => {
     try {
@@ -314,6 +319,11 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
 
     const bar = document.createElement('div');
     bar.className = 'polish-chips';
+    // 先说这一排是什么，再列数字，最后给按钮一句说明，避免一串数字被人看不懂
+    const lab = document.createElement('span');
+    lab.className = 'polish-chips-label';
+    lab.textContent = tr('label');
+    bar.appendChild(lab);
     rows.forEach(([k, name]) => {
       const s = document.createElement('span');
       s.className = 'polish-chip';
@@ -323,15 +333,16 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
     const total = rows.reduce((n, [k]) => n + C[k].length, 0);
     if (total) {
       const s = document.createElement('span');
-      s.className = 'polish-chip';
-      s.textContent = total + ' ' + tr('all');
+      s.className = 'polish-chip polish-chip-sum';
+      s.textContent = tr('sum') + ' ' + total + ' ' + tr('all');
       bar.appendChild(s);
     }
 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'polish-dice';
-    btn.textContent = tr('rnd');
+    btn.textContent = '🎲 ' + tr('rnd');
+    btn.title = tr('hint');
     btn.addEventListener('click', () => {
       const pool = [];
       ['arcade', 'tools', 'links'].forEach((k) => {
@@ -352,6 +363,10 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
       }, 620);
     });
     bar.appendChild(btn);
+    const tip = document.createElement('span');
+    tip.className = 'polish-hint';
+    tip.textContent = tr('hint');
+    bar.appendChild(tip);
 
     const anchor = hero.querySelector('.home-stat') || null;
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(bar, anchor);
@@ -366,7 +381,7 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
     const host = grid.closest('.slide-body') || grid;
     const el = document.createElement('div');
     el.className = 'polish-stamp';
-    el.textContent = '3.3.0 · polish.js · 2026-12-11';
+    el.textContent = '3.3.1 · polish.js · 2026-12-11';
     host.appendChild(el);
   }
 
