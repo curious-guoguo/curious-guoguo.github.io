@@ -2,9 +2,11 @@
    polish.js —— 4.2 的界面细节与彩蛋（纯增强层，不改动 app.js）
    1) 合集子项小图标统一隐藏
    2) 卡片按「列」排布：某张卡展开时只推下同一列下面的卡，不影响别列
-   3) 卡片悬停时四周留出余量，不再被裁掉
-   4) 游乐场 / 百宝箱按宝藏程度重排
-   5) 顶部阅读进度条 + 键盘彩蛋
+      卡片统一 7rem 等高，重排按序号还原，不会把宝藏排序搅乱
+   3) 卡片悬停时四周留出余量，不再被裁掉；不再有斜向高光扫过
+   4) 展开区做成紧凑的两列菜单行，卡片不会被戳成一长条
+   5) 游乐场 / 百宝箱按宝藏程度重排
+   6) 顶部阅读进度条 + 键盘彩蛋
    ========================================================= */
 
 (function injectPolishStyle() {
@@ -46,12 +48,15 @@
 .card-cols .split-card.is-split .split-items > *:nth-child(n+5){transition-delay:.29s;}
 /* 展开中的卡片浮到上层（不加光晕，只保证不被相邻卡压住） */
 .card-cols .split-card.is-split{z-index:3;}
-/* 展开后：标题与子项之间一条极细分隔线，子项更像一组菜单 */
-.card-cols .split-card.is-split .split-items{border-top:1px solid rgba(255,255,255,.12);
-  padding-top:9px;}
-html[data-theme="light"] .card-cols .split-card.is-split .split-items{border-top-color:rgba(40,55,80,.12);}
-.card-cols .split-items{gap:5px;}
-.card-cols .split-items > *{border-radius:9px;}
+/* 展开区：子项排成紧凑网格（3 项以上两列），做成轻量菜单行而不是一摞按钮 */
+.card-cols .split-items{display:grid;grid-template-columns:1fr;gap:2px;margin-top:9px;}
+.card-cols .split-card.split-grid .split-items{grid-template-columns:repeat(2,minmax(0,1fr));}
+.card-cols .split-items > *{border:0!important;box-shadow:none!important;border-radius:8px!important;
+  background:rgba(255,255,255,.07);padding:6px 10px;font-size:.76rem;line-height:1.25;
+  justify-content:flex-start!important;text-align:left;}
+.card-cols .split-items > *:hover{background:rgba(255,255,255,.16);}
+html[data-theme="light"] .card-cols .split-items > *{background:rgba(120,150,200,.12);}
+html[data-theme="light"] .card-cols .split-items > *:hover{background:rgba(90,130,210,.2);}
 
 /* 顶部阅读进度条 */
 #readingBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:9998;pointer-events:none;
@@ -59,13 +64,6 @@ html[data-theme="light"] .card-cols .split-card.is-split .split-items{border-top
   background:linear-gradient(90deg,#7aa2ff,#c9a2ff 55%,#ff9ad5);
   box-shadow:0 0 14px rgba(150,150,255,.55);
   transition:opacity .35s ease,transform .12s linear;}
-
-/* 卡片悬停高光扫过 */
-.link-card::after{content:'';position:absolute;inset:-40% -60%;pointer-events:none;opacity:0;
-  background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);
-  transform:translateX(-45%) rotate(6deg);
-  transition:opacity .3s ease,transform .8s cubic-bezier(.22,1,.36,1);}
-.link-card:hover::after{opacity:1;transform:translateX(45%) rotate(6deg);}
 
 /* 浅色模式：卡片提亮、文字加深 */
 html[data-theme="light"] .link-card{
@@ -79,11 +77,7 @@ html[data-theme="light"] .link-card .desc{color:rgba(55,72,100,.78);}
 html[data-theme="light"] .split-item{background:rgba(255,255,255,.9);
   border-color:rgba(120,150,200,.28);color:#22304a;}
 html[data-theme="light"] .split-item:hover{background:#fff;border-color:rgba(90,130,210,.45);}
-html[data-theme="light"] .slide-title{color:#16223a;}
-
-@media (prefers-reduced-motion:reduce){
-  .link-card::after{transition:none!important;}
-}`;
+html[data-theme="light"] .slide-title{color:#16223a;}`;
   document.head.appendChild(st);
 })();
 
@@ -118,6 +112,7 @@ html[data-theme="light"] .slide-title{color:#16223a;}
 
 /* ---------- 列式排布：展开只推下本列的卡 ---------- */
 (function initColumnLayout() {
+  let seq = 0;
   // 只处理由 data.js 渲染出来的卡片容器；隐藏关的 #otherContainer 里有彩蛋卡、位置固定，不能拆列
   const containers = () => Array.from(document.querySelectorAll('.card-container[data-cards]'));
 
@@ -144,14 +139,17 @@ html[data-theme="light"] .slide-title{color:#16223a;}
   function columnize(c) {
     if (!c) return;
     const oldCols = Array.from(c.children).filter((el) => el.classList.contains('cg-col'));
-    let cards;
-    if (oldCols.length) {
-      cards = [];
-      oldCols.forEach((col) => { cards.push(...Array.from(col.children)); });
-    } else {
-      cards = Array.from(c.children);
-    }
+    const cards = [];
+    // 首次出现时发一个递增序号，之后无论重排多少次都按序号还原，
+    // 避免「列 → 重组 → 再分列」来回一次把宝藏排序搅乱
+    const push = (el) => {
+      if (!el.dataset.cgI) el.dataset.cgI = String(++seq);
+      cards.push(el);
+    };
+    if (oldCols.length) oldCols.forEach((col) => Array.from(col.children).forEach(push));
+    else Array.from(c.children).forEach(push);
     if (!cards.length) return;
+    cards.sort((a, b) => Number(a.dataset.cgI) - Number(b.dataset.cgI));
 
     const n = pickCols(cards.length, trackCount(c), c.getBoundingClientRect().width);
     c.style.setProperty('--cg-cols', String(n));
@@ -224,6 +222,9 @@ html[data-theme="light"] .slide-title{color:#16223a;}
     document.querySelectorAll('.split-card').forEach((card) => {
       if (card.dataset.heightBound) return;
       card.dataset.heightBound = '1';
+      // 子项 ≥3 个排成两列，卡片展开后不会变成一根长条
+      const box = card.querySelector('.split-items');
+      if (box && box.children.length >= 3) card.classList.add('split-grid');
       mo.observe(card, { attributes: true, attributeFilter: ['class'] });
       if (card.classList.contains('is-split')) sync(card);
     });
