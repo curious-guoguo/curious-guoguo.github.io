@@ -1,10 +1,10 @@
 /* =========================================================
    polish.js —— 4.2 的界面细节与彩蛋（纯增强层，不改动 app.js）
-   1) 合集子项小图标统一隐藏（卡片头部的大图标已经足够）
-   2) 顶部阅读进度条
-   3) 标题进场动画 + 渐变短横
-   4) 卡片悬停高光扫过
-   5) 键盘彩蛋：口令 guoguo / 上上下下左右左右BA
+   1) 合集子项小图标统一隐藏
+   2) 卡片按「列」排布：某张卡展开时只推下同一列下面的卡，不影响别列
+   3) 卡片悬停时四周留出余量，不再被裁掉
+   4) 游乐场 / 百宝箱按宝藏程度重排
+   5) 顶部阅读进度条 + 键盘彩蛋
    ========================================================= */
 
 (function injectPolishStyle() {
@@ -14,33 +14,147 @@
   st.textContent = `
 /* 合集卡子项不再显示小图标（重复且无意义） */
 .split-favicon{display:none!important;}
+
+/* 卡片悬停余量：把滚动区本身撑开一点再收回来，阴影与上浮不会被裁 */
+.slide-body{padding-left:18px!important;margin-left:-18px;
+  padding-right:18px!important;margin-right:-14px;
+  padding-top:12px;margin-top:-12px;}
+/* 悬停阴影收得紧一点，既好看也放得进上面留出的余量里 */
+.link-card:hover{box-shadow:0 14px 34px rgba(0,0,0,.42), 0 2px 6px rgba(0,0,0,.26),
+  inset 0 1px 0 rgba(255,255,255,.45)!important;}
+
+/* 列式排布：列内纵向流，展开只影响本列 */
+.card-container.card-cols{display:flex!important;align-items:flex-start;gap:1rem;}
+.card-cols > .cg-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:1rem;}
+.card-cols .link-card{min-height:104px;}
+.card-cols .link-card .desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
 /* 顶部阅读进度条 */
 #readingBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:9998;pointer-events:none;
   transform:scaleX(0);transform-origin:0 50%;opacity:0;
   background:linear-gradient(90deg,#7aa2ff,#c9a2ff 55%,#ff9ad5);
   box-shadow:0 0 14px rgba(150,150,255,.55);
   transition:opacity .35s ease,transform .12s linear;}
-/* 标题进场 + 渐变短横 */
-.slide-title{position:relative;}
-.slide.active .slide-title{animation:polishTitleIn .55s cubic-bezier(.22,1,.36,1) both;}
-.slide-title::after{content:'';display:block;width:0;height:4px;margin-top:10px;border-radius:99px;
-  background:linear-gradient(90deg,rgba(122,162,255,.95),rgba(201,162,255,.12));
-  transition:width .6s cubic-bezier(.22,1,.36,1);}
-.slide.active .slide-title::after{width:68px;}
-html[data-theme="light"] .slide-title::after{background:linear-gradient(90deg,rgba(58,102,226,.9),rgba(140,104,226,.1));}
-@keyframes polishTitleIn{from{opacity:0;transform:translateY(12px);filter:blur(4px);}
-  to{opacity:1;transform:none;filter:none;}}
+
 /* 卡片悬停高光扫过 */
 .link-card::after{content:'';position:absolute;inset:-40% -60%;pointer-events:none;opacity:0;
   background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);
   transform:translateX(-45%) rotate(6deg);
   transition:opacity .3s ease,transform .8s cubic-bezier(.22,1,.36,1);}
 .link-card:hover::after{opacity:1;transform:translateX(45%) rotate(6deg);}
+
+/* 浅色模式：卡片提亮、文字加深 */
+html[data-theme="light"] .link-card{
+  background:rgba(255,255,255,.8);
+  border-color:rgba(255,255,255,.98);
+  box-shadow:0 10px 28px rgba(70,100,170,.13), 0 2px 6px rgba(70,100,170,.07), inset 0 1px 0 #fff;}
+html[data-theme="light"] .link-card:hover{
+  box-shadow:0 16px 36px rgba(70,100,170,.22), 0 2px 8px rgba(70,100,170,.1), inset 0 1px 0 #fff!important;}
+html[data-theme="light"] .link-card .link-title{color:#182235;}
+html[data-theme="light"] .link-card .desc{color:rgba(55,72,100,.78);}
+html[data-theme="light"] .split-item{background:rgba(255,255,255,.9);
+  border-color:rgba(120,150,200,.28);color:#22304a;}
+html[data-theme="light"] .split-item:hover{background:#fff;border-color:rgba(90,130,210,.45);}
+html[data-theme="light"] .slide-title{color:#16223a;}
+
 @media (prefers-reduced-motion:reduce){
-  .slide.active .slide-title{animation:none!important;}
-  .slide-title::after,.link-card::after{transition:none!important;}
+  .link-card::after{transition:none!important;}
 }`;
   document.head.appendChild(st);
+})();
+
+/* ---------- 按宝藏程度重排（只改内存里的顺序，data.js 不动） ---------- */
+(function applyRanking() {
+  const RANK = {
+    arcade: ['bloxd.io', 'poki', 'slither.io', 'Little Alchemy', 'Sandboxels', 'Sandspiel',
+      'ZoomQuilt', 'OpenGuessr', 'Line Rider', 'slay.one', '花朵',
+      '塔防（1）', '塔防（2）', '塔防（3）', 'HullQin 桌游', 'chrome小恐龙'],
+    tools: ['Photopea', 'IT-Tools', 'Squoosh', 'Desmos', 'Excalidraw', 'Monkeytype', 'Carbon',
+      '综合工具箱', '云端剪贴板', '轻松传', '信奥工具', '建站工具', 'DeepSeek AI'],
+  };
+  const keyOf = (c) => (typeof c.title === 'string' ? c.title : (c.title && c.title.zh) || '');
+  try {
+    if (typeof SITE_DATA === 'undefined' || !SITE_DATA.cards) return;
+    let changed = false;
+    Object.keys(RANK).forEach((section) => {
+      const list = SITE_DATA.cards[section];
+      if (!Array.isArray(list) || !list.length) return;
+      const order = RANK[section];
+      const rank = (c) => {
+        const i = order.indexOf(keyOf(c));
+        return i < 0 ? 999 : i;
+      };
+      const before = list.map(keyOf).join('|');
+      list.sort((a, b) => rank(a) - rank(b));
+      if (list.map(keyOf).join('|') !== before) changed = true;
+    });
+    if (changed && typeof window.renderCards === 'function') window.renderCards();
+  } catch (_) { /* 排序失败就保持 data.js 原顺序 */ }
+})();
+
+/* ---------- 列式排布：展开只推下本列的卡 ---------- */
+(function initColumnLayout() {
+  // 只处理由 data.js 渲染出来的卡片容器；隐藏关的 #otherContainer 里有彩蛋卡、位置固定，不能拆列
+  const containers = () => Array.from(document.querySelectorAll('.card-container[data-cards]'));
+
+  function trackCount(c) {
+    c.classList.remove('card-cols');
+    const tpl = getComputedStyle(c).gridTemplateColumns || '';
+    c.classList.add('card-cols');
+    const n = tpl.split(/\s+/).filter((v) => v && v !== 'none').length;
+    return n > 0 ? n : 1;
+  }
+
+  function columnize(c) {
+    if (!c) return;
+    const oldCols = Array.from(c.children).filter((el) => el.classList.contains('cg-col'));
+    let cards;
+    if (oldCols.length) {
+      cards = [];
+      oldCols.forEach((col) => { cards.push(...Array.from(col.children)); });
+    } else {
+      cards = Array.from(c.children);
+    }
+    if (!cards.length) return;
+
+    const n = trackCount(c);
+    const cols = [];
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('div');
+      d.className = 'cg-col';
+      cols.push(d);
+    }
+    cards.forEach((card, i) => cols[i % n].appendChild(card));
+    oldCols.forEach((col) => col.remove());
+    cols.forEach((d) => c.appendChild(d));
+    c.classList.add('card-cols');
+  }
+
+  const needsWork = (c) => {
+    const kids = Array.from(c.children);
+    if (!kids.length) return false;
+    return !kids.every((k) => k.classList.contains('cg-col'));
+  };
+
+  containers().forEach(columnize);
+
+  try {
+    const mo = new MutationObserver((records) => {
+      const hit = new Set();
+      records.forEach((r) => {
+        const t = r.target;
+        if (t && t.classList && t.classList.contains('card-container')) hit.add(t);
+      });
+      hit.forEach((c) => { if (needsWork(c)) columnize(c); });
+    });
+    containers().forEach((c) => mo.observe(c, { childList: true }));
+  } catch (_) {}
+
+  let timer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => containers().forEach(columnize), 180);
+  });
 })();
 
 /* ---------- 顶部阅读进度条 ---------- */
@@ -66,8 +180,8 @@ html[data-theme="light"] .slide-title::after{background:linear-gradient(90deg,rg
   window.addEventListener('resize', update);
   try {
     const mo = new MutationObserver(update);
-    document.querySelectorAll('.slide').forEach(s => mo.observe(s, { attributes: true, attributeFilter: ['class'] }));
-  } catch (_) { /* 老浏览器就别观测了 */ }
+    document.querySelectorAll('.slide').forEach((s) => mo.observe(s, { attributes: true, attributeFilter: ['class'] }));
+  } catch (_) {}
   setTimeout(update, 200);
 })();
 
@@ -98,11 +212,11 @@ html[data-theme="light"] .slide-title::after{background:linear-gradient(90deg,rg
     try {
       if (typeof isUnlocked !== 'undefined' && !isUnlocked) {
         isUnlocked = true;
-        SITE_DATA.festivals.forEach(f => renderFestivalCard(f));
+        SITE_DATA.festivals.forEach((f) => renderFestivalCard(f));
         syncEscapeCardVisibility();
         playSprings(idx);
       }
-    } catch (_) { /* 解锁失败不影响下面的特效 */ }
+    } catch (_) {}
     try {
       const fake = kind === 'konami'
         ? { id: 'egg_konami', emojis: ['🎉', '✨', '🎊'], effect: 'firework', brightness: 1.5 }
@@ -115,8 +229,7 @@ html[data-theme="light"] .slide-title::after{background:linear-gradient(90deg,rg
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (isTypingElsewhere(e.target)) return;
-    const raw = e.key || '';
-    const k = raw.toLowerCase();
+    const k = (e.key || '').toLowerCase();
     if (!k) return;
     keys.push(k);
     if (keys.length > 32) keys = keys.slice(-32);
