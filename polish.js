@@ -6,8 +6,11 @@
       重排按序号还原，窗口缩放不会把宝藏排序搅乱
    4) 卡片悬停时四周留出余量，不再被裁掉；没有斜向高光
    5) 展开区沿用 style.css 的整宽胶囊，按真实内容高度伸展
-   6) 游乐场 / 百宝箱按宝藏程度重排
-   7) 顶部阅读进度条 + 键盘彩蛋
+   6) 列顶阶梯错位：每列比左边一列多下沉 16px，首屏就有参差
+   7) 首页：问候时钟、站点统计徽章、随便逛逛
+   8) 全站方向键在卡片间移动焦点；关于页带版本戳
+   9) 游乐场 / 百宝箱按宝藏程度重排
+   10) 顶部阅读进度条 + 键盘彩蛋
    ========================================================= */
 
 (function injectPolishStyle() {
@@ -42,7 +45,33 @@
   box-shadow:0 0 14px rgba(150,150,255,.55);
   transition:opacity .35s ease,transform .12s linear;}
 
-html[data-theme="light"] .slide-title{color:#16223a;}`;
+html[data-theme="light"] .slide-title{color:#16223a;}
+
+/* 首页：问候时钟 / 统计徽章 / 随便逛逛 */
+.polish-clock{margin-top:.85rem;font-size:.9rem;letter-spacing:.02em;color:rgba(220,233,255,.62);}
+.polish-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:1.05rem;}
+.polish-chip{font-size:.78rem;padding:4px 11px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);
+  color:rgba(226,238,255,.86);}
+.polish-dice{cursor:pointer;font:inherit;font-size:.78rem;padding:5px 13px;border-radius:999px;
+  border:1px solid rgba(140,170,255,.45);background:rgba(120,150,255,.16);color:#e6efff;
+  transition:background .2s ease,border-color .2s ease,transform .2s ease;}
+.polish-dice:hover{background:rgba(140,170,255,.28);border-color:rgba(170,195,255,.6);}
+.polish-dice:active{transform:scale(.97);}
+html[data-theme="light"] .polish-clock{color:rgba(40,58,88,.6);}
+html[data-theme="light"] .polish-chip{border-color:rgba(90,120,170,.25);background:rgba(255,255,255,.7);color:#2b3b57;}
+html[data-theme="light"] .polish-dice{border-color:rgba(90,130,210,.45);background:rgba(90,130,210,.12);color:#1b2b47;}
+
+/* 被“随便逛逛”点中的卡片闪一下 */
+.polish-hit{animation:polishHit 1.6s ease;}
+@keyframes polishHit{
+  0%,100%{box-shadow:0 20px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.35);}
+  18%,62%{box-shadow:0 0 0 3px rgba(150,180,255,.6), 0 18px 44px rgba(0,0,0,.4);}
+}
+
+/* 关于页的版本戳 */
+.polish-stamp{margin-top:1.4rem;font-size:.74rem;letter-spacing:.03em;color:rgba(210,225,255,.4);}
+html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
   document.head.appendChild(st);
 })();
 
@@ -78,6 +107,8 @@ html[data-theme="light"] .slide-title{color:#16223a;}`;
 /* ---------- 列式排布：展开只推下本列的卡 ---------- */
 (function initColumnLayout() {
   let seq = 0;
+  const STEP = 16;      // 每列比左边一列多下沉的像素
+  const STEPS = 5;      // 最多错开 5 级（0/16/32/48/64）
   // 只处理由 data.js 渲染出来的卡片容器；隐藏关的 #otherContainer 里有彩蛋卡、位置固定，不能拆列
   const containers = () => Array.from(document.querySelectorAll('.card-container[data-cards]'));
 
@@ -126,6 +157,8 @@ html[data-theme="light"] .slide-title{color:#16223a;}`;
     }
     cards.forEach((card, i) => cols[i % n].appendChild(card));
     oldCols.forEach((col) => col.remove());
+    // 列顶阶梯错位：第 1 列贴顶，之后每列再往下让一级，最多 5 级
+    cols.forEach((d, i) => { d.style.paddingTop = (Math.min(i, STEPS - 1) * STEP) + 'px'; });
     cols.forEach((d) => c.appendChild(d));
     c.classList.add('card-cols');
     if (typeof window.__syncSplitHeights === 'function') window.__syncSplitHeights();
@@ -227,6 +260,165 @@ html[data-theme="light"] .slide-title{color:#16223a;}`;
     document.querySelectorAll('.slide').forEach((s) => mo.observe(s, { attributes: true, attributeFilter: ['class'] }));
   } catch (_) {}
   setTimeout(update, 200);
+})();
+
+/* ---------- 首页：问候时钟 + 站点统计 + 随便逛逛 ---------- */
+(function initHomeExtras() {
+  const TABLE = {
+    zh:      { m: '早上好', a: '下午好', e: '晚上好', n: '夜深了', now: '现在是', unit: '个入口', rnd: '随便逛逛', all: '个站点' },
+    'zh-TW': { m: '早安', a: '午安', e: '晚安', n: '夜深了', now: '現在是', unit: '個入口', rnd: '隨便逛逛', all: '個站點' },
+    en:      { m: 'Good morning', a: 'Good afternoon', e: 'Good evening', n: 'Late night', now: "It's", unit: 'entrances', rnd: 'Surprise me', all: 'sites' },
+    ja:      { m: 'おはよう', a: 'こんにちは', e: 'こんばんは', n: '深夜', now: '現在', unit: '件の入口', rnd: 'ランダム', all: 'サイト' },
+    ko:      { m: '좋은 아침', a: '좋은 오후', e: '좋은 저녁', n: '늦은 밤', now: '지금', unit: '개 입구', rnd: '랜덤', all: '사이트' },
+    fr:      { m: 'Bonjour', a: 'Bon après-midi', e: 'Bonsoir', n: 'Il est tard', now: 'Il est', unit: 'entrées', rnd: 'Au hasard', all: 'sites' },
+  };
+  const lang = () => {
+    try {
+      const l = (typeof currentLang === 'string') ? currentLang : 'zh';
+      return TABLE[l] ? l : 'zh';
+    } catch (_) { return 'zh'; }
+  };
+  const tr = (k) => (TABLE[lang()] || TABLE.zh)[k];
+  const cards = () => {
+    try { return (typeof SITE_DATA !== 'undefined' && SITE_DATA.cards) ? SITE_DATA.cards : {}; }
+    catch (_) { return {}; }
+  };
+  const titleOf = (c) => (typeof c.title === 'string' ? c.title : (c.title && (c.title[lang()] || c.title.zh)) || '');
+
+  function paint() {
+    const hero = document.querySelector('.hero-body .hero');
+    if (!hero || hero.dataset.polished === '1') return;
+    hero.dataset.polished = '1';
+
+    const clock = document.createElement('div');
+    clock.className = 'polish-clock';
+    const sub = hero.querySelector('.hero-sub');
+    if (sub && sub.parentNode) sub.parentNode.insertBefore(clock, sub.nextSibling);
+    else hero.appendChild(clock);
+
+    const tick = () => {
+      const d = new Date();
+      const h = d.getHours();
+      const greet = h < 5 ? tr('n') : (h < 11 ? tr('m') : (h < 18 ? tr('a') : tr('e')));
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      clock.textContent = tr('now') + ' ' + hh + ':' + mm + ' · ' + greet;
+    };
+    tick();
+    if (!window.__polishClockTimer) window.__polishClockTimer = setInterval(tick, 30000);
+
+    const C = cards();
+    const rows = [
+      ['arcade', '游乐场'], ['tools', '百宝箱'], ['links', '友情链接'],
+    ].filter(([k]) => Array.isArray(C[k]) && C[k].length);
+
+    const bar = document.createElement('div');
+    bar.className = 'polish-chips';
+    rows.forEach(([k, name]) => {
+      const s = document.createElement('span');
+      s.className = 'polish-chip';
+      s.textContent = name + ' ' + C[k].length;
+      bar.appendChild(s);
+    });
+    const total = rows.reduce((n, [k]) => n + C[k].length, 0);
+    if (total) {
+      const s = document.createElement('span');
+      s.className = 'polish-chip';
+      s.textContent = total + ' ' + tr('all');
+      bar.appendChild(s);
+    }
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'polish-dice';
+    btn.textContent = tr('rnd');
+    btn.addEventListener('click', () => {
+      const pool = [];
+      ['arcade', 'tools', 'links'].forEach((k) => {
+        (C[k] || []).forEach((c) => { if (titleOf(c)) pool.push({ section: k, title: titleOf(c) }); });
+      });
+      if (!pool.length) return;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      location.hash = '#' + pick.section;
+      setTimeout(() => {
+        const body = document.querySelector('.slide.active .slide-body');
+        if (!body) return;
+        const hit = Array.from(body.querySelectorAll('.link-card'))
+          .find((el) => el.textContent.indexOf(pick.title) >= 0);
+        if (!hit) return;
+        hit.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        hit.classList.add('polish-hit');
+        setTimeout(() => hit.classList.remove('polish-hit'), 1700);
+      }, 620);
+    });
+    bar.appendChild(btn);
+
+    const anchor = hero.querySelector('.home-stat') || null;
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(bar, anchor);
+    else hero.appendChild(bar);
+  }
+
+  // 关于页版本戳
+  function stamp() {
+    if (document.querySelector('.polish-stamp')) return;
+    const grid = document.querySelector('[data-cards="about"]');
+    if (!grid) return;
+    const host = grid.closest('.slide-body') || grid;
+    const el = document.createElement('div');
+    el.className = 'polish-stamp';
+    el.textContent = '3.3.0 · polish.js · 2026-12-11';
+    host.appendChild(el);
+  }
+
+  function run() { try { paint(); stamp(); } catch (_) {} }
+  run();
+  // 语言切换后 hero 与卡片都会重建，重建后补回
+  try {
+    const mo = new MutationObserver(() => run());
+    const deck = document.getElementById('deck');
+    if (deck) mo.observe(deck, { childList: true, subtree: true });
+  } catch (_) {}
+})();
+
+/* ---------- 全站方向键导航：在卡片之间按几何位置移动焦点 ---------- */
+(function initArrowNav() {
+  const SEL = '.slide.active .link-card, .slide.active .vote-card';
+
+  function list() {
+    return Array.from(document.querySelectorAll(SEL)).filter((el) => el.offsetParent !== null);
+  }
+  function center(el) {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const dir = { ArrowRight: 'r', ArrowLeft: 'l', ArrowDown: 'd', ArrowUp: 'u' }[e.key];
+    if (!dir) return;
+    const cur = document.activeElement;
+    const items = list();
+    if (!cur || items.indexOf(cur) < 0) return;   // 只在已经聚焦卡片时才接管方向键
+    e.preventDefault();
+    const c0 = center(cur);
+    let best = null;
+    let bestScore = Infinity;
+    items.forEach((el) => {
+      if (el === cur) return;
+      const c = center(el);
+      const dx = c.x - c0.x;
+      const dy = c.y - c0.y;
+      let ok = false;
+      if (dir === 'r') ok = dx > 8 && Math.abs(dy) < Math.abs(dx) * 1.8;
+      if (dir === 'l') ok = dx < -8 && Math.abs(dy) < Math.abs(dx) * 1.8;
+      if (dir === 'd') ok = dy > 8;
+      if (dir === 'u') ok = dy < -8;
+      if (!ok) return;
+      const score = Math.abs(dx) + Math.abs(dy) * 1.8;
+      if (score < bestScore) { bestScore = score; best = el; }
+    });
+    if (best) best.focus({ preventScroll: false });
+  }, true);
 })();
 
 /* ---------- 键盘彩蛋 ---------- */
