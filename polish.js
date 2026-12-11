@@ -6,7 +6,8 @@
       重排按序号还原，窗口缩放不会把宝藏排序搅乱
    4) 卡片悬停时四周留出余量，不再被裁掉；没有斜向高光
    5) 展开区沿用 style.css 的整宽胶囊，按真实内容高度伸展
-   6) 卡片齐顶排列，同一行统一补到该行最高卡的高度，横缝竖缝都对得齐（砖块感）
+   6) 卡片自然瀑布排列：卡片保持自身高度，新卡落进当前最矮的列；
+      展开只把本列往下推，不留空洞、也不牵动别的列
    7) 首页：问候时钟、站点统计（带说明文字）、随便逛逛
    8) 全站方向键在卡片间移动焦点；关于页带版本戳
    9) 游乐场 / 百宝箱按宝藏程度重排
@@ -141,6 +142,8 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
 
   function columnize(c) {
     if (!c) return;
+    // 正有卡片展开时不要重排：会把正在看的内容挪走。收起后由 hashchange / resize 兜底
+    if (c.querySelector('.split-card.is-split')) return;
     const oldCols = Array.from(c.children).filter((el) => el.classList.contains('cg-col'));
     const cards = [];
     // 首次出现时发一个递增序号，之后无论重排多少次都按序号还原，
@@ -156,20 +159,36 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
 
     const n = pickCols(cards.length, trackCount(c), c.getBoundingClientRect().width);
     c.style.setProperty('--cg-cols', String(n));
+    c.classList.add('card-cols');
     const cols = [];
     for (let i = 0; i < n; i++) {
       const d = document.createElement('div');
       d.className = 'cg-col';
+      d.style.paddingTop = '0px';
       cols.push(d);
+      c.appendChild(d);
     }
-    cards.forEach((card, i) => cols[i % n].appendChild(card));
     oldCols.forEach((col) => col.remove());
-    // 齐顶排列：所有列从同一条基线开始，卡片像砖块一样码齐
-    cols.forEach((d) => { d.style.paddingTop = '0px'; });
-    cols.forEach((d) => c.appendChild(d));
-    c.classList.add('card-cols');
+
+    // 自然瀑布：先量出每张卡的真实高度（临时都放进第一列，宽度就是列宽），
+    // 再按宝藏顺序把每张卡落进当前最矮的那一列。列内永远没有空洞，
+    // 展开时也只有本列往下长，其余列一动不动。
+    // 隐藏页里量到的高度是 0（偶发宽度未就绪），这时退回轮转分配，可见后会再排一次。
+    cards.forEach((card) => cols[0].appendChild(card));
+    const hs = cards.map((el) => el.getBoundingClientRect().height);
+    const gap = parseFloat(getComputedStyle(c).rowGap || getComputedStyle(c).gap || '16') || 16;
+    if (hs.every((h) => h > 2)) {
+      const acc = cols.map(() => 0);
+      cards.forEach((card, i) => {
+        let best = 0;
+        for (let k = 1; k < n; k++) if (acc[k] < acc[best] - 0.5) best = k;
+        if (card.parentNode !== cols[best]) cols[best].appendChild(card);
+        acc[best] += hs[i] + gap;
+      });
+    } else {
+      cards.forEach((card, i) => cols[i % n].appendChild(card));
+    }
     if (typeof window.__syncSplitHeights === 'function') window.__syncSplitHeights();
-    if (typeof window.__alignBrickRows === 'function') window.__alignBrickRows();
   }
 
   const needsWork = (c) => {
@@ -193,73 +212,20 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
   } catch (_) {}
 
   let timer = null;
+  const reflow = () => containers().forEach(columnize);
   window.addEventListener('resize', () => {
     clearTimeout(timer);
-    timer = setTimeout(() => containers().forEach(columnize), 180);
+    timer = setTimeout(reflow, 180);
   });
-})();
-
-/* ---------- 砖块对齐：同一横排取最高的那张，其余补到同高，横缝也对齐 ---------- */
-(function initBrickRows() {
-  const SEL = '.card-container[data-cards]';
-
-  function align(c, depth) {
-    if (!c) return;
-    const cols = Array.from(c.children).filter((el) => el.classList.contains('cg-col'));
-    if (cols.length < 2) {                       // 单列不存在横向对齐问题
-      Array.from(c.querySelectorAll('.link-card')).forEach((el) => { el.style.minHeight = ''; });
-      return;
-    }
-    // 有卡片正展开时先跳过：此时量到的是展开后的高度，会把整行抬高
-    if (c.querySelector('.split-card.is-split')) return;
-
-    const cards = cols.map((col) => Array.from(col.children));
-    cards.forEach((list) => list.forEach((el) => { el.style.minHeight = ''; }));
-    void c.offsetHeight;                          // 清掉旧值后强制重排，量到的是自然高度
-
-    const rowH = [];
-    // 向上取整：宁可整行高半像素，也不要某张卡比同排高一半像素
-    const hOf = (el) => Math.ceil(el.getBoundingClientRect().height);
-    cards.forEach((list) => list.forEach((el, i) => {
-      const h = hOf(el);
-      if (!rowH[i] || h > rowH[i]) rowH[i] = h;
-    }));
-    const apply = () => cards.forEach((list) => list.forEach((el, i) => {
-      if (rowH[i]) el.style.minHeight = rowH[i] + 'px';
-    }));
-    apply();
-    // 只补一轮：补高后可能重新折行，把那一行抬到真实值即可（多轮会一路往上加）
-    let dirty = false;
-    cards.forEach((list) => list.forEach((el, i) => {
-      const h = hOf(el);
-      if (h > rowH[i]) { rowH[i] = h; dirty = true; }
-    }));
-    if (dirty) apply();
-    // 滚动条、字体回流都可能让某张卡晚一步折行，稍后再校一次（最多两层递归）
-    const d = depth || 0;
-    if (d < 2) setTimeout(() => align(c, d + 1), d ? 320 : 140);
-  }
-
-  function all() {
-    Array.from(document.querySelectorAll(SEL)).forEach(align);
-  }
-
-  window.__alignBrickRows = all;
-  all();
-
-  let t = null;
-  window.addEventListener('resize', () => {
-    clearTimeout(t);
-    t = setTimeout(all, 220);
-  });
-  // 切页后卡片才拿到真实宽度，之前量的高度不算数，这里补一次
+  // 切页后卡片才拿到真实宽度，之前量的高度不算数，这里补一次（瀑布分配要真实高度）
   window.addEventListener('hashchange', () => {
-    setTimeout(all, 90);
-    setTimeout(all, 320);
+    setTimeout(reflow, 90);
+    setTimeout(reflow, 520);
   });
-  // 字体晚加载、语言切换、图片撑开都可能改变高度，兜底再看一眼
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(all, 60));
-  setTimeout(all, 400);
+  // 字体晚加载、语言切换都会改变卡片高度，兜底再排一次
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(reflow, 60));
+  setTimeout(reflow, 420);
+  window.__reflowCards = reflow;
 })();
 
 /* ---------- 卡片伸展：按内容真实高度作动画，撑开多少就动画到多少 ---------- */
@@ -284,10 +250,10 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
       box.style.maxHeight = h + 'px';           // 先钉住当前高度，再收回 0，收起才平滑
       void box.offsetHeight;
       box.style.maxHeight = '0px';
-      // 收起动画走完再重排一次砖块，免得展开时被跳过的那行一直是旧高度
+      // 收起动画走完把高度交还 auto，下次展开/换语言不会残留死高度
       clearTimeout(card.__brickT);
       card.__brickT = setTimeout(() => {
-        if (typeof window.__alignBrickRows === 'function') window.__alignBrickRows();
+        if (!card.classList.contains('is-split')) box.style.maxHeight = '';
       }, 620);
     }
   }
@@ -452,7 +418,7 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
     const host = grid.closest('.slide-body') || grid;
     const el = document.createElement('div');
     el.className = 'polish-stamp';
-    el.textContent = '3.3.2 · polish.js · 2026-12-11';
+    el.textContent = '3.4.0 · polish.js · 2026-12-12';
     host.appendChild(el);
   }
 
