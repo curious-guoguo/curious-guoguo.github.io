@@ -437,7 +437,9 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
 
   function mountDice() {
     const host = document.querySelector('.polish-panel-dice');
-    const d = host && host.querySelector('.polish-dice');
+    // 从桌面缩回窄屏时，按钮已经被挪到 body，host 里找不到它；
+    // 这时要认住已有的 diceBtn，才能把它放回卡里，而不是让卡空着、按钮留在屏外。
+    const d = (host && host.querySelector('.polish-dice')) || diceBtn;
     if (!host || !d) return false;
     diceHost = host;
     diceBtn = d;
