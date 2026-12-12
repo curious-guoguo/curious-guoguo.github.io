@@ -1,14 +1,38 @@
 /* =========================================================
-   extra.js —— 3.5.0 增量层
-   1) 给两个板块各补三张卡（六语文案），只往 SITE_DATA 尾部追加，
-      不动 data.js，回退时删掉 index.html 里这一行即可。
-   2) 数字键 1–8 直接跳到对应板块（1 首页 … 8 隐藏关）。
+   extra.js —— 增量层（3.5.2）
+   1) 往 SITE_DATA 尾部补卡（六语文案），不动 data.js；
+      回退时删掉 index.html 里这一行即可。
+      3.5.0 补过 6 张（2048 / agar.io / CardGames.io / tldraw / iLovePDF / DeepL），
+      这一版再补 8 张：游乐场 3 + 百宝箱 5。
+   2) 把已经打不开的 note.ms 就地换成 cl1p.net：张数与位置都不变。
+   3) 数字键 1–8 直接跳到对应板块；R 键等于点一下「随便逛逛」。
    加载顺序必须在 data.js 之后、app.js 之前。
-   3.5.0 · extra.js · 2026-12-12
+   3.5.2 · extra.js · 2026-12-13
    ========================================================= */
 (function applyExtraCards() {
   var D = window.SITE_DATA;
   if (!D || !D.cards) return;
+
+  // 1) 换掉失效站点：note.ms 在本网络 15 秒超时、DNS 还指到别的段；
+  //    cl1p.net 实测几秒内可开、favicon 也是 200，先顶上同一张卡。
+  var tools = D.cards.tools || [];
+  for (var i = 0; i < tools.length; i++) {
+    if (tools[i] && typeof tools[i].url === 'string' && tools[i].url.indexOf('note.ms') >= 0) {
+      tools[i].title = { zh: 'cl1p', 'zh-TW': 'cl1p', en: 'cl1p', ja: 'cl1p', ko: 'cl1p', fr: 'cl1p' };
+      tools[i].desc = {
+        zh: '在线剪贴板，起个短链名就能在设备之间贴文本',
+        'zh-TW': '線上剪貼板，取個短網址名就能在裝置之間貼文字',
+        en: 'An online clipboard: name a short link and paste text between devices',
+        ja: 'オンラインクリップボード。短い名前を付けて端末間でテキストを共有',
+        ko: '온라인 클립보드. 짧은 이름만 정하면 기기 간에 텍스트를 공유',
+        fr: 'Presse-papiers en ligne : nommez un lien court et partagez du texte entre appareils'
+      };
+      tools[i].url = 'https://cl1p.net/';
+      tools[i].icon = 'https://cl1p.net/favicon.ico';
+      tools[i].iconFallback = '📋';
+      break;
+    }
+  }
 
   var ARCADE = [
     { title: '2048',
@@ -34,7 +58,31 @@
               ja: 'ソリティアもトランプも麻雀も。気づけば午後が終わる',
               ko: '솔리테어, 카드게임, 마작까지 한곳에. 하루가 금방 갑니다',
               fr: 'Solitaire, jeux de cartes et mahjong réunis — l’après-midi y passe' },
-      url: 'https://cardgames.io/', icon: 'https://cardgames.io/favicon.ico', iconFallback: '🃏' }
+      url: 'https://cardgames.io/', icon: 'https://cardgames.io/favicon.ico', iconFallback: '🃏' },
+    { title: 'Sudoku.com',
+      desc: { zh: '每天一局数独，四档难度从入门到专家，卡住了还有提示',
+              'zh-TW': '每天一局數獨，四檔難度從入門到專家，卡住了還有提示',
+              en: 'A daily sudoku with four levels from easy to expert, plus hints when you stall',
+              ja: '毎日遊べる数独。入門から上級まで4段階、詰まったらヒントも',
+              ko: '매일 즐기는 스도쿠. 입문부터 전문가까지 4단계, 막히면 힌트도',
+              fr: 'Un sudoku quotidien, quatre niveaux du facile à l’expert, avec des indices' },
+      url: 'https://sudoku.com/', icon: 'https://sudoku.com/favicon.ico', iconFallback: '🧩' },
+    { title: 'Human Benchmark',
+      desc: { zh: '反应速度、记忆广度、打字速度，几组小测试看看自己的数值',
+              'zh-TW': '反應速度、記憶廣度、打字速度，幾組小測試看看自己的數值',
+              en: 'Reaction time, memory span, typing speed — a few quick tests to see your numbers',
+              ja: '反応速度、記憶力、タイピング速度。短いテストで自分の数値を見る',
+              ko: '반응 속도, 기억력, 타자 속도. 짧은 테스트로 내 수치 확인',
+              fr: 'Temps de réaction, mémoire, frappe : quelques tests pour connaître vos chiffres' },
+      url: 'https://humanbenchmark.com/', icon: 'https://humanbenchmark.com/favicon.ico', iconFallback: '🧠' },
+    { title: 'FreeRice',
+      desc: { zh: '答对一题就捐出一点大米，背单词的同时顺手做点好事',
+              'zh-TW': '答對一題就捐出一點大米，背單詞的同時順手做點好事',
+              en: 'Every right answer turns into rice for someone — learn words and do a little good',
+              ja: '正解するたびにお米の寄付に。単語を覚えながら少しだけいいことを',
+              ko: '정답 하나가 쌀 기부로. 단어 외우며 작은 선행도',
+              fr: 'Chaque bonne réponse se transforme en riz offert : révisez et faites un peu de bien' },
+      url: 'https://www.freerice.com/', icon: 'https://www.freerice.com/favicon.ico', iconFallback: '🌾' }
   ];
 
   var TOOLS = [
@@ -61,7 +109,47 @@
               ja: '長い文も人が書いたように訳せる。五つの言語に対応',
               ko: '긴 문장도 사람이 쓴 것처럼 번역. 다섯 개 언어 지원',
               fr: 'Même les longues phrases sonnent humaines, en cinq langues' },
-      url: 'https://www.deepl.com/translator', icon: 'https://www.deepl.com/favicon.ico', iconFallback: '🌐' }
+      url: 'https://www.deepl.com/translator', icon: 'https://www.deepl.com/favicon.ico', iconFallback: '🌐' },
+    { title: 'RegEx101',
+      desc: { zh: '正则一边写一边高亮匹配，右边逐段解释每个符号在做什么',
+              'zh-TW': '正則一邊寫一邊高亮匹配，右邊逐段解釋每個符號在做什麼',
+              en: 'Regex with live match highlighting and a step-by-step explanation of every token',
+              ja: '正規表現を書くとその場でハイライト。右側で各記号の意味も解説',
+              ko: '정규식을 쓰면 바로 매칭 하이라이트, 오른쪽에 각 기호 설명까지',
+              fr: 'Une regex avec surlignage en direct et l’explication de chaque jeton' },
+      url: 'https://regex101.com/', icon: 'https://regex101.com/favicon.ico', iconFallback: '🧪' },
+    { title: 'Can I use',
+      desc: { zh: '查一个新特性能不能用，各浏览器从哪个版本开始支持一目了然',
+              'zh-TW': '查一個新特性能不能用，各瀏覽器從哪個版本開始支援一目了然',
+              en: 'Check whether a web feature is safe to use, browser by browser, version by version',
+              ja: 'その機能が使えるか、ブラウザごとの対応バージョンを一目で確認',
+              ko: '이 기능을 써도 되는지, 브라우저별 지원 버전을 한눈에',
+              fr: 'Vérifiez si une fonctionnalité web passe, navigateur par navigateur' },
+      url: 'https://caniuse.com/', icon: 'https://caniuse.com/favicon.ico', iconFallback: '🧭' },
+    { title: 'Speedtest',
+      desc: { zh: '测一下网速，下行、上行、延迟一次跑完，卡顿时先来一发',
+              'zh-TW': '測一下網速，下行、上行、延遲一次跑完，卡頓時先來一發',
+              en: 'Check your connection — download, upload and ping in one run, the first stop when things lag',
+              ja: '回線速度を一発測定。下り・上り・ping が一度に出る、重いときの最初の一歩',
+              ko: '인터넷 속도 측정. 다운로드·업로드·핑을 한 번에, 느려질 때 먼저 확인',
+              fr: 'Mesurez votre connexion : débit descendant, montant et ping en un seul test' },
+      url: 'https://www.speedtest.net/', icon: 'https://www.speedtest.net/favicon.ico', iconFallback: '⚡' },
+    { title: 'Windy',
+      desc: { zh: '风、雨、云、浪叠在一张地图上，出门前看一眼比预报直观',
+              'zh-TW': '風、雨、雲、浪疊在一張地圖上，出門前看一眼比預報直觀',
+              en: 'Wind, rain, clouds and waves layered on one map — clearer than a forecast before heading out',
+              ja: '風・雨・雲・波を一枚の地図に。出かける前に予報より直感的',
+              ko: '바람·비·구름·파도를 한 장의 지도에. 나가기 전 예보보다 직관적',
+              fr: 'Vent, pluie, nuages et vagues sur une seule carte, plus clair qu’un bulletin' },
+      url: 'https://www.windy.com/', icon: 'https://www.windy.com/favicon.ico', iconFallback: '🌬️' },
+    { title: 'Earth',
+      desc: { zh: '全球风场可视化，拖动地球看气流怎么绕，转两圈能看半天',
+              'zh-TW': '全球風場視覺化，拖動地球看氣流怎麼繞，轉兩圈能看半天',
+              en: 'A global wind map you can spin — watch how the air currents wrap around the planet',
+              ja: '地球の風を可視化。ドラッグして大気の流れを眺める',
+              ko: '지구 바람 지도. 돌려 보며 대기의 흐름을 구경',
+              fr: 'La carte mondiale des vents, à faire tourner pour voir circuler l’air' },
+      url: 'https://earth.nullschool.net/', icon: 'https://earth.nullschool.net/favicon.ico', iconFallback: '🌍' }
   ];
 
   // 追加到板块末尾，原有顺序一张不动
@@ -69,16 +157,24 @@
   if (D.cards.tools) D.cards.tools = D.cards.tools.concat(TOOLS);
 })();
 
-/* ---------- 数字键 1–8 跳到对应板块 ---------- */
+/* ---------- 数字键 1–8 跳到对应板块；R = 随便逛逛 ---------- */
 (function initNumberKeys() {
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-    var k = e.key;
-    if (k.length !== 1 || k < '1' || k > '8') return;
     var t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-    // 搜索面板开着时，数字是输入用的
+    // 搜索面板开着时，按键是输入用的
     if (document.querySelector('.polish-search.on')) return;
+
+    var k = e.key;
+    if (k === 'r' || k === 'R') {
+      var dice = document.querySelector('.polish-dice');
+      if (!dice) return;
+      e.preventDefault();
+      dice.click();
+      return;
+    }
+    if (k.length !== 1 || k < '1' || k > '8') return;
     var a = document.querySelector('#sidebar a[data-slide="' + (Number(k) - 1) + '"]');
     if (!a) return;
     e.preventDefault();
