@@ -118,12 +118,12 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
 
 (function initSiteSearch() {
   const T = {
-    zh:      { ph: '搜索站里的站点…', none: '没找到，换个词试试', tip: '↑ ↓ 选 · Enter 打开 · Esc 关', label: '搜索', recent: '最近打开' },
-    'zh-TW': { ph: '搜尋站裡的站點…', none: '沒找到，換個詞試試', tip: '↑ ↓ 選 · Enter 打開 · Esc 關', label: '搜尋', recent: '最近打開' },
-    en:      { ph: 'Search the sites…', none: 'Nothing here. Try another word.', tip: '↑ ↓ pick · Enter open · Esc close', label: 'Search', recent: 'Recent' },
-    ja:      { ph: 'サイトを検索…', none: '見つかりません。別の言葉で', tip: '↑ ↓ 選択 · Enter 開く · Esc 閉じる', label: '検索', recent: '最近' },
-    ko:      { ph: '사이트 검색…', none: '찾지 못했어요. 다른 단어로', tip: '↑ ↓ 선택 · Enter 열기 · Esc 닫기', label: '검색', recent: '최근' },
-    fr:      { ph: 'Chercher un site…', none: 'Rien trouvé. Essayez un autre mot.', tip: '↑ ↓ choisir · Enter ouvrir · Esc fermer', label: 'Rechercher', recent: 'Récent' },
+    zh:      { ph: '搜索站里的站点…', none: '没找到，换个词试试', tip: '{n} 个结果 · ↑ ↓ 选 · Enter 打开 · Esc 关', label: '搜索', recent: '最近打开' },
+    'zh-TW': { ph: '搜尋站裡的站點…', none: '沒找到，換個詞試試', tip: '{n} 個結果 · ↑ ↓ 選 · Enter 打開 · Esc 關', label: '搜尋', recent: '最近打開' },
+    en:      { ph: 'Search the sites…', none: 'Nothing here. Try another word.', tip: '{n} results · ↑ ↓ pick · Enter open · Esc close', label: 'Search', recent: 'Recent' },
+    ja:      { ph: 'サイトを検索…', none: '見つかりません。別の言葉で', tip: '{n} 件 · ↑ ↓ 選択 · Enter 開く · Esc 閉じる', label: '検索', recent: '最近' },
+    ko:      { ph: '사이트 검색…', none: '찾지 못했어요. 다른 단어로', tip: '{n}개 결과 · ↑ ↓ 선택 · Enter 열기 · Esc 닫기', label: '검색', recent: '최근' },
+    fr:      { ph: 'Chercher un site…', none: 'Rien trouvé. Essayez un autre mot.', tip: '{n} résultats · ↑ ↓ choisir · Enter ouvrir · Esc fermer', label: 'Rechercher', recent: 'Récent' },
   };
   const SECTIONS = ['arcade', 'tools', 'links'];
   const FALLBACK = { arcade: '游乐场', tools: '百宝箱', links: '友情链接' };
@@ -136,6 +136,7 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
     } catch (_) { return 'zh'; }
   };
   const tr = (k) => (T[lang()] || T.zh)[k];
+  const tipText = (n) => tr('tip').replace('{n}', String(n));
   const sectionName = (k) => {
     try { const s = t('nav_' + k); if (s && s !== 'nav_' + k) return s; } catch (_) {}
     return FALLBACK[k] || k;
@@ -286,6 +287,7 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
     }
     items = items.slice(0, MAX);
     cursor = 0;
+    refs.tip.textContent = tipText(items.length);
     refs.list.innerHTML = '';
     if (!items.length) {
       const empty = document.createElement('div');
@@ -344,7 +346,7 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
   function open() {
     if (!refs) buildOverlay();
     refs.input.placeholder = tr('ph');
-    refs.tip.textContent = tr('tip');
+    refs.tip.textContent = tipText(0);
     refs.input.value = '';
     render('');
     refs.wrap.classList.add('on');
