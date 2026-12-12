@@ -1,14 +1,14 @@
 /* =========================================================
-   extra-357.js —— 3.5.7 增量层
+   extra-357.js —— 3.5.7 增量层 + 3.5.8 版本戳
    1) 补 13 个站点（游乐场 6 + 百宝箱 7，六语文案齐），
       不动 data.js / extra.js / extra-355.js / extra-356.js；
       回退时删掉 index.html 里这一行即可。
-   2) 写入 3.5.7 的全局版本号，交给 extra-355.js 的版本戳同步读取。
+   2) 写入当前补丁版本 3.5.8 的全局版本号，交给 extra-355.js 的版本戳同步读取。
    加载顺序：data.js → extra.js → extra-355.js → extra-356.js → 本文件 → core.js → app.js。
-   3.5.7 · extra-357.js · 2026-12-13
+   3.5.8 · extra-357.js · 2026-12-13
    ========================================================= */
 
-window.__SITE_VERSION = '3.5.7';
+window.__SITE_VERSION = '3.5.8';
 window.__SITE_VERSION_DATE = '2026-12-13';
 
 (function applyExtra357Cards() {
@@ -32,7 +32,7 @@ window.__SITE_VERSION_DATE = '2026-12-13';
         'zh-TW': '數字版猜詞，每天一道算式，猜錯會告訴你哪些格子對、哪些位置不對',
         en: 'Wordle for equations: one daily sum, with green and yellow clues for digits and operators',
         ja: '数字版Wordle。毎日ひとつの式を当て、桁と記号の位置をヒントに絞る',
-        ko: '숫자版 워들. 매일 하나의 수식을 맞히고, 숫자와 연산자 위치 힌트를 받는 게임',
+        ko: '숫자판 워들. 매일 하나의 수식을 맞히고 숫자와 연산자 위치 힌트를 받는 게임',
         fr: 'Le Wordle des équations : une opération par jour, avec indices verts et jaunes sur chiffres et signes'
       },
       url: 'https://nerdlegame.com/', icon: 'https://nerdlegame.com/favicon.png?002', iconFallback: '🔢' },
@@ -69,7 +69,7 @@ window.__SITE_VERSION_DATE = '2026-12-13';
     { title: 'CrazyGames',
       desc: {
         zh: '浏览器游戏大合集，按类型和人数筛一筛，午休或课间随手开一局',
-        'zh-TW': '瀏覽器遊戲大合集，按類型和人數篩一篩，午休或課間隨手開一局',
+        'zh-TW': '瀏覽器遊戲大合集，按類型和人数篩一篩，午休或課間隨手開一局',
         en: 'A big browser-game library with filters for genre and player count — one quick round anytime',
         ja: 'ブラウザゲームの大型ライブラリ。ジャンルや人数で絞って、休み時間に一局',
         ko: '브라우저 게임 대형 라이브러리. 장르와 인원으로 골라 짬날 때 한 판',
@@ -102,7 +102,7 @@ window.__SITE_VERSION_DATE = '2026-12-13';
     { title: 'Lorem Ipsum',
       desc: {
         zh: '排版用的占位文字，段落、字数、是否以句子开头都能选，预览版式很方便',
-        'zh-TW': '排版用的占位文字，段落、字數、是否以句子開頭都能選，預覽版式很方便',
+        'zh-TW': '排版用的佔位文字，段落、字數、是否以句子開頭都能選，預覽版式很方便',
         en: 'Placeholder text for layouts, with controls for paragraphs, length and sentence starts',
         ja: 'レイアウト用のダミーテキスト。段落数、文字数、文の始まり方を選べる',
         ko: '레이아웃용 자리표시자 텍스트. 문단, 길이, 문장 시작 여부를 선택',
