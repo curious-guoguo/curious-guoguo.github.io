@@ -1,5 +1,5 @@
 /* =========================================================
-   search.js —— 增强层二：站内搜索 + 卡片图标兜底（3.5.0 修叠图标）
+   search.js —— 增强层二：站内搜索 + 卡片图标兜底（3.5.1 搜索入口与设置同款胶囊）
    Ctrl / ⌘ + K、/ 或点齿轮旁的「搜索」胶囊打开（手机上在「站内收藏」卡右端）；
    输入后列出匹配的站点，回车或点一下跳过去并让那张卡闪一下。
    空搜索时先把最近打开的几个排在前面。
@@ -21,10 +21,31 @@
 .ps-open:hover{color:#fff;background:rgba(130,175,255,.4);border-color:rgba(185,212,255,.7);}
 .ps-open:active{background:rgba(150,190,255,.5);}
 .ps-open:focus-visible{outline:2px solid rgba(150,180,255,.7);outline-offset:2px;}
-.ps-open.ps-fixed{position:fixed;z-index:60;margin:0;left:0;top:0;height:40px;gap:7px;
-  padding:0 15px 0 12px;font-size:.8rem;border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.12);}
-.ps-open.ps-fixed:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.5);}
-html[data-theme="light"] .ps-open.ps-fixed{box-shadow:0 8px 22px rgba(60,100,180,.16);}
+/* 贴在齿轮旁时完全照设置胶囊的配方：同底色、同描边、同模糊、同投影、同圆角 */
+.ps-open.ps-fixed{position:fixed;z-index:60;margin:0;left:0;top:0;height:50px;min-width:96px;
+  gap:8px;padding:0 16px;font-size:.8rem;letter-spacing:.06em;border-radius:23px;
+  color:#fff;background:rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border-color:rgba(255,255,255,.15);
+  box-shadow:0 10px 30px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35);}
+.ps-open.ps-fixed:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);}
+
+/* 「随便逛逛」也挪到这条顶栏：和齿轮、搜索同一颗胶囊 */
+body .polish-dice.ps-top{position:fixed;z-index:60;margin:0;display:inline-flex;align-items:center;justify-content:center;
+  height:50px;min-width:118px;padding:0 18px;border-radius:23px;
+  border:1px solid rgba(255,255,255,.15);border-bottom:1px solid rgba(255,255,255,.15);
+  background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:.8rem;font-weight:600;letter-spacing:.06em;
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:0 10px 30px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35);}
+body .polish-dice.ps-top:hover{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);transform:none;}
+body .polish-dice.ps-top:active{transform:scale(.97);}
+body .polish-dice.ps-top:focus-visible{outline-offset:3px;border-radius:23px;}
+html[data-theme="light"] body .polish-dice.ps-top{background:rgba(255,255,255,.58);border-color:rgba(255,255,255,.85);color:#1e3a6a;
+  -webkit-backdrop-filter:blur(28px) saturate(200%);backdrop-filter:blur(28px) saturate(200%);
+  box-shadow:0 20px 60px rgba(80,110,180,.14),0 4px 16px rgba(80,110,180,.06),
+    inset 0 1px 0 #fff,inset 0 -1px 0 rgba(180,200,240,.22);}
+html[data-theme="light"] body .polish-dice.ps-top:hover{background:rgba(255,255,255,.74);color:#16223a;}
+.polish-panel-dice.ps-host-hidden{display:none;}
 
 /* 搜索面板：和两张小卡同一套液态玻璃，只压一层暗底把页面退后 */
 .polish-search{position:fixed;inset:0;z-index:9999;display:none;
@@ -59,7 +80,11 @@ html[data-theme="light"] .ps-open.ps-fixed{box-shadow:0 8px 22px rgba(60,100,180
 html[data-theme="light"] .ps-open{color:#1a3a6a;background:rgba(90,140,220,.16);
   border-color:rgba(60,110,180,.35);}
 html[data-theme="light"] .ps-open:hover{color:#0d1a2c;background:rgba(90,140,220,.28);border-color:rgba(60,110,180,.55);}
-html[data-theme="light"] .ps-open.ps-fixed{background:rgba(255,255,255,.86);border-color:rgba(60,110,180,.28);}
+html[data-theme="light"] .ps-open.ps-fixed{background:rgba(255,255,255,.58);border-color:rgba(255,255,255,.85);
+  color:#1e3a6a;-webkit-backdrop-filter:blur(28px) saturate(200%);backdrop-filter:blur(28px) saturate(200%);
+  box-shadow:0 20px 60px rgba(80,110,180,.14),0 4px 16px rgba(80,110,180,.06),
+    inset 0 1px 0 #fff,inset 0 -1px 0 rgba(180,200,240,.22);}
+html[data-theme="light"] .ps-open.ps-fixed:hover{background:rgba(255,255,255,.74);border-color:#fff;}
 html[data-theme="light"] .polish-search{background:rgba(232,238,248,.6);}
 html[data-theme="light"] .ps-box{background:rgba(255,255,255,.97);
   border-color:rgba(255,255,255,.9);
@@ -83,6 +108,7 @@ html[data-theme="light"] .ps-tip{color:rgba(50,70,105,.4);border-top-color:rgba(
 @media (max-width:720px){
   .ps-open{width:26px;padding:0;justify-content:center;}
   .ps-open-t{display:none;}
+  .ps-open.ps-fixed{min-width:0;width:42px;height:42px;padding:0;justify-content:center;border-radius:21px;}
 }
 /* 面板打开时把后面的页面冻住，滚轮不会带着背景跑 */
 html.ps-lock,html.ps-lock body{overflow:hidden;}`;
@@ -390,6 +416,41 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
     return true;
   }
 
+  // 「随便逛逛」：桌面跟着顶栏排到搜索右边，窄屏放回它自己的小卡
+  let diceBtn = null;
+  let diceHost = null;
+
+  function mountDice() {
+    const host = document.querySelector('.polish-panel-dice');
+    const d = host && host.querySelector('.polish-dice');
+    if (!host || !d) return false;
+    diceHost = host;
+    diceBtn = d;
+    return true;
+  }
+
+  function placeDiceTop() {
+    if (!mountDice() || !btnEl) return false;
+    if (diceBtn.parentNode !== document.body) document.body.appendChild(diceBtn);
+    diceBtn.classList.add('ps-top');
+    diceHost.classList.add('ps-host-hidden');
+    const r = btnEl.getBoundingClientRect();
+    if (!r.width) return false;
+    diceBtn.style.left = Math.round(r.right + 10) + 'px';
+    diceBtn.style.top = Math.round(r.top) + 'px';
+    return true;
+  }
+
+  function placeDiceInCard() {
+    if (!mountDice()) return false;
+    if (diceBtn.parentNode !== diceHost) diceHost.insertBefore(diceBtn, diceHost.firstChild);
+    diceBtn.classList.remove('ps-top');
+    diceBtn.style.left = '';
+    diceBtn.style.top = '';
+    if (diceHost) diceHost.classList.remove('ps-host-hidden');
+    return true;
+  }
+
   function sync() {
     if (!btnEl) createButton();
     const wide = window.matchMedia('(min-width: 769px)').matches;
@@ -401,6 +462,16 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
     btnEl.style.display = show ? '' : 'none';
     if (show) btnEl.removeAttribute('aria-hidden');
     else btnEl.setAttribute('aria-hidden', 'true');
+
+    // 随便逛逛：桌面只在首页的顶栏出现，窄屏跟着小卡走
+    const diceTop = wide && show && placeDiceTop();
+    if (!diceTop) placeDiceInCard();
+    if (diceBtn) {
+      const diceShow = wide ? show : true;
+      diceBtn.style.display = diceShow ? '' : 'none';
+      if (diceShow) diceBtn.removeAttribute('aria-hidden');
+      else diceBtn.setAttribute('aria-hidden', 'true');
+    }
     return ok;
   }
 
@@ -408,7 +479,7 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
   let tries = 0;
   const timer = setInterval(() => {
     tries += 1;
-    if (sync() || tries > 40) clearInterval(timer);
+    if ((sync() && diceBtn) || tries > 40) clearInterval(timer);
   }, 150);
 
   // 字体、图片就位后高度可能变一次，收尾再对一遍，避免首屏偏上
