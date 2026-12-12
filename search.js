@@ -1,5 +1,5 @@
 /* =========================================================
-   search.js —— 增强层二：站内搜索 + 卡片图标兜底
+   search.js —— 增强层二：站内搜索 + 卡片图标兜底（3.5.0 修叠图标）
    Ctrl / ⌘ + K、/ 或点齿轮旁的「搜索」胶囊打开（手机上在「站内收藏」卡右端）；
    输入后列出匹配的站点，回车或点一下跳过去并让那张卡闪一下。
    空搜索时先把最近打开的几个排在前面。
@@ -411,6 +411,9 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
     if (sync() || tries > 40) clearInterval(timer);
   }, 150);
 
+  // 字体、图片就位后高度可能变一次，收尾再对一遍，避免首屏偏上
+  window.addEventListener('load', () => sync());
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => sync()).catch(() => {});
   window.addEventListener('resize', () => {
     clearTimeout(syncTimer);
     syncTimer = setTimeout(sync, 120);
@@ -459,6 +462,9 @@ html[data-theme="light"] .card-fb{color:hsl(var(--fb-h,215) 46% 26%);
     // 否则图片被摘走时 nextElementSibling 为 null 会抛错
     setTimeout(() => {
       if (!img.isConnected || img.naturalWidth > 0 || !img.parentNode) return;
+      // 卡片自带 emoji 兜底时交给它，别叠成两个图标
+      const sib = img.nextElementSibling;
+      if (sib && sib.classList && sib.classList.contains('card-fallback')) return;
       const tile = document.createElement('span');
       tile.className = 'card-fb';
       tile.setAttribute('aria-hidden', 'true');
