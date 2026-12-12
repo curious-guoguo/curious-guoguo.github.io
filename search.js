@@ -1,7 +1,8 @@
 /* =========================================================
-   search.js —— 站内搜索（纯增强层，不改动 app.js / polish.js）
-   Ctrl / ⌘ + K 或点「站内收藏」卡里的放大镜打开；
+   search.js —— 增强层二：站内搜索 + 卡片图标兜底
+   Ctrl / ⌘ + K、/ 或点「站内收藏」卡里的「搜索」胶囊打开；
    输入后列出匹配的站点，回车或点一下跳过去并让那张卡闪一下。
+   顺带兜一层：卡片 favicon 抓不到时换成域名首字母色块。
    ========================================================= */
 
 (function injectSearchStyle() {
@@ -9,12 +10,15 @@
   const st = document.createElement('style');
   st.id = 'searchStyle';
   st.textContent = `
-/* 「站内收藏」卡右端的放大镜：和卡里其它文字同一套色，不抢眼 */
-.ps-open{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
-  margin-left:2px;padding:0;border:0;border-radius:7px;background:none;cursor:pointer;
-  color:rgba(206,222,255,.5);transition:color .2s ease,background .2s ease;}
-.ps-open svg{width:15px;height:15px;}
-.ps-open:hover{color:#fff;background:rgba(255,255,255,.1);}
+/* 「站内收藏」卡右端的搜索入口：做成有边框的小胶囊，一眼看出是可点的按钮 */
+.ps-open{display:inline-flex;align-items:center;gap:6px;height:27px;
+  margin-left:2px;padding:0 11px 0 9px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(150,190,255,.45);background:rgba(110,155,255,.24);
+  color:#eaf2ff;font:inherit;font-size:.75rem;font-weight:600;letter-spacing:.04em;
+  transition:color .2s ease,background .2s ease,border-color .2s ease;}
+.ps-open svg{width:15px;height:15px;flex:0 0 auto;}
+.ps-open:hover{color:#fff;background:rgba(130,175,255,.4);border-color:rgba(185,212,255,.7);}
+.ps-open:active{background:rgba(150,190,255,.5);}
 .ps-open:focus-visible{outline:2px solid rgba(150,180,255,.7);outline-offset:2px;}
 
 /* 搜索面板：和两张小卡同一套液态玻璃，只压一层暗底把页面退后 */
@@ -39,14 +43,16 @@
   cursor:pointer;}
 .ps-item .ps-title{flex:1 1 auto;font-size:.9rem;color:rgba(226,238,255,.9);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ps-hl{color:#fff;font-weight:650;background:none;}
 .ps-item .ps-sec{flex:0 0 auto;font-size:.72rem;color:rgba(200,218,255,.38);letter-spacing:.03em;}
 .ps-item.on{background:rgba(255,255,255,.08);}
 .ps-item.on .ps-sec{color:rgba(200,218,255,.6);}
 .ps-none{padding:1rem .7rem;font-size:.86rem;color:rgba(200,218,255,.45);}
 .ps-tip{padding:.5rem 1rem .7rem;font-size:.72rem;color:rgba(200,218,255,.34);
   border-top:1px solid rgba(255,255,255,.06);}
-html[data-theme="light"] .ps-open{color:rgba(46,64,96,.55);}
-html[data-theme="light"] .ps-open:hover{color:#0d1a2c;background:rgba(20,40,70,.08);}
+html[data-theme="light"] .ps-open{color:#1a3a6a;background:rgba(90,140,220,.16);
+  border-color:rgba(60,110,180,.35);}
+html[data-theme="light"] .ps-open:hover{color:#0d1a2c;background:rgba(90,140,220,.28);border-color:rgba(60,110,180,.55);}
 html[data-theme="light"] .polish-search{background:rgba(232,238,248,.6);}
 html[data-theme="light"] .ps-box{background:rgba(255,255,255,.97);
   border-color:rgba(255,255,255,.9);
@@ -56,6 +62,7 @@ html[data-theme="light"] .ps-input{color:#16223a;}
 html[data-theme="light"] .ps-input::placeholder{color:rgba(50,70,105,.4);}
 html[data-theme="light"] .ps-kbd{color:rgba(50,70,105,.45);border-color:rgba(40,70,110,.16);}
 html[data-theme="light"] .ps-item .ps-title{color:#1b2b47;}
+html[data-theme="light"] .ps-hl{color:#123;}
 html[data-theme="light"] .ps-item .ps-sec{color:rgba(50,70,105,.45);}
 html[data-theme="light"] .ps-item.on{background:rgba(40,80,140,.08);}
 html[data-theme="light"] .ps-none{color:rgba(50,70,105,.5);}
@@ -63,7 +70,14 @@ html[data-theme="light"] .ps-tip{color:rgba(50,70,105,.4);border-top-color:rgba(
 @media (max-width:560px){
   .polish-search{padding-top:9vh;}
   .ps-item .ps-sec{display:none;}
-}`;
+}
+/* 窄屏把文字收起来，只留图标（边框还在，仍然看得出是按钮） */
+@media (max-width:720px){
+  .ps-open{width:26px;padding:0;justify-content:center;}
+  .ps-open-t{display:none;}
+}
+/* 面板打开时把后面的页面冻住，滚轮不会带着背景跑 */
+html.ps-lock,html.ps-lock body{overflow:hidden;}`;
   document.head.appendChild(st);
 })();
 
@@ -156,6 +170,21 @@ html[data-theme="light"] .ps-tip{color:rgba(50,70,105,.4);border-top-color:rgba(
     refs = { wrap, input, list, tip };
   }
 
+  // 命中字母加粗提亮，扫一眼就知道为什么列出来
+  function paint(el, text, key) {
+    el.textContent = '';
+    if (!key) { el.textContent = text; return; }
+    const low = text.toLowerCase();
+    const at = low.indexOf(key);
+    if (at < 0) { el.textContent = text; return; }
+    el.appendChild(document.createTextNode(text.slice(0, at)));
+    const m = document.createElement('span');
+    m.className = 'ps-hl';
+    m.textContent = text.slice(at, at + key.length);
+    el.appendChild(m);
+    el.appendChild(document.createTextNode(text.slice(at + key.length)));
+  }
+
   function render(q) {
     const all = pool();
     const key = (q || '').trim().toLowerCase();
@@ -187,12 +216,17 @@ html[data-theme="light"] .ps-tip{color:rgba(50,70,105,.4);border-top-color:rgba(
       row.setAttribute('role', 'option');
       const name = document.createElement('span');
       name.className = 'ps-title';
-      name.textContent = it.title;
+      paint(name, it.title, key);
       const sec = document.createElement('span');
       sec.className = 'ps-sec';
       sec.textContent = sectionName(it.section);
       row.appendChild(name);
       row.appendChild(sec);
+      // 鼠标划过也跟着走，和键盘上下选同一套高亮
+      row.addEventListener('mouseenter', () => {
+        cursor = i;
+        Array.from(refs.list.children).forEach((el, k) => el.classList.toggle('on', k === i));
+      });
       refs.list.appendChild(row);
     });
   }
@@ -228,6 +262,7 @@ html[data-theme="light"] .ps-tip{color:rgba(50,70,105,.4);border-top-color:rgba(
     refs.input.value = '';
     render('');
     refs.wrap.classList.add('on');
+    document.documentElement.classList.add('ps-lock');
     setTimeout(() => refs.input.focus({ preventScroll: true }), 30);
   }
 
@@ -235,6 +270,7 @@ html[data-theme="light"] .ps-tip{color:rgba(50,70,105,.4);border-top-color:rgba(
     if (!refs) return;
     refs.wrap.classList.remove('on');
     refs.input.blur();
+    document.documentElement.classList.remove('ps-lock');
   }
 
   // 快捷键：Ctrl / ⌘ + K 开关
@@ -248,7 +284,17 @@ html[data-theme="light"] .ps-tip{color:rgba(50,70,105,.4);border-top-color:rgba(
     if (e.key === 'Escape' && refs && refs.wrap.classList.contains('on')) close();
   }, true);
 
-  // 入口：塞进「站内收藏」卡右端的一个放大镜，不新增卡片、不动三卡间距
+  // 单个 / 也能开搜索（在输入框里打字时不抢）
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const el = e.target;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+    if (refs && refs.wrap.classList.contains('on')) return;
+    e.preventDefault();
+    open();
+  }, true);
+
+  // 入口：塞进「站内收藏」卡右端的一个胶囊按钮，不新增卡片、不动三卡间距
   function mountButton() {
     const stats = document.querySelector('.polish-panel-stats');
     if (!stats || stats.querySelector('.ps-open')) return !!stats;
@@ -258,7 +304,9 @@ html[data-theme="light"] .ps-tip{color:rgba(50,70,105,.4);border-top-color:rgba(
     btn.setAttribute('aria-label', tr('label') + ' (Ctrl+K)');
     btn.title = tr('label') + ' · Ctrl / ⌘ + K';
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
-      'stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>';
+      'stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>' +
+      '<span class="ps-open-t"></span>';
+    btn.querySelector('.ps-open-t').textContent = tr('label');
     btn.addEventListener('click', open);
     stats.appendChild(btn);
     return true;
@@ -271,13 +319,56 @@ html[data-theme="light"] .ps-tip{color:rgba(50,70,105,.4);border-top-color:rgba(
     if (mountButton() || tries > 40) clearInterval(timer);
   }, 150);
 
-  // 换语言后放大镜的 aria 文案跟着换
+  // 换语言后按钮文案跟着换
   document.addEventListener('click', (e) => {
     const b = (e.target && e.target.closest) ? e.target.closest('button[data-lang]') : null;
     if (!b) return;
     setTimeout(() => {
       const btn = document.querySelector('.ps-open');
-      if (btn) btn.setAttribute('aria-label', tr('label') + ' (Ctrl+K)');
+      if (!btn) return;
+      btn.setAttribute('aria-label', tr('label') + ' (Ctrl+K)');
+      btn.title = tr('label') + ' · Ctrl / ⌘ + K';
+      const t = btn.querySelector('.ps-open-t');
+      if (t) t.textContent = tr('label');
     }, 120);
+  }, true);
+})();
+
+/* ---------- 卡片图标兜底：favicon 抓不到时用域名首字母色块顶上 ---------- */
+(function initCardIconFallback() {
+  if (document.getElementById('cardFbStyle')) return;
+  const st = document.createElement('style');
+  st.id = 'cardFbStyle';
+  st.textContent = `
+.card-fb{display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;
+  width:20px;height:20px;border-radius:6px;font-size:11px;font-weight:700;line-height:1;
+  letter-spacing:0;color:#fff;background:hsl(var(--fb-h,215) 44% 46%);}
+html[data-theme="light"] .card-fb{color:hsl(var(--fb-h,215) 46% 26%);
+  background:hsl(var(--fb-h,215) 58% 88%);}`;
+  document.head.appendChild(st);
+
+  const hueOf = (s) => {
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+    return h;
+  };
+
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (!img || img.tagName !== 'IMG' || !img.classList.contains('card-favicon')) return;
+    let host = '';
+    try { host = new URL(img.currentSrc || img.src).hostname.replace(/^www\./, ''); } catch (_) {}
+    const ch = (host.match(/[a-z0-9]/i) || ['·'])[0].toUpperCase();
+    // 让 app.js 自己的 onerror 先把兜底图标显示出来，我们再接手替换，
+    // 否则图片被摘走时 nextElementSibling 为 null 会抛错
+    setTimeout(() => {
+      if (!img.isConnected || img.naturalWidth > 0 || !img.parentNode) return;
+      const tile = document.createElement('span');
+      tile.className = 'card-fb';
+      tile.setAttribute('aria-hidden', 'true');
+      tile.style.setProperty('--fb-h', String(hueOf(host)));
+      tile.textContent = ch;
+      img.parentNode.replaceChild(tile, img);
+    }, 0);
   }, true);
 })();
