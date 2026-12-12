@@ -59,6 +59,15 @@ html[data-theme="light"] body .polish-dice.ps-top:hover{background:rgba(255,255,
   box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.28);}
 .ps-row{display:flex;align-items:center;gap:10px;padding:.85rem 1rem;
   border-bottom:1px solid rgba(255,255,255,.08);}
+.ps-filters{display:flex;align-items:center;gap:6px;padding:.5rem 1rem .55rem;
+  overflow-x:auto;border-bottom:1px solid rgba(255,255,255,.06);scrollbar-width:none;}
+.ps-filters::-webkit-scrollbar{display:none;}
+.ps-filter{appearance:none;flex:0 0 auto;padding:2px 9px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.12);background:transparent;
+  color:rgba(200,218,255,.55);font:inherit;font-size:.72rem;letter-spacing:.02em;white-space:nowrap;}
+.ps-filter:hover{color:rgba(235,245,255,.9);border-color:rgba(255,255,255,.24);}
+.ps-filter.on{color:#fff;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);}
+.ps-filter:focus-visible{outline:2px solid rgba(150,180,255,.7);outline-offset:1px;}
 .ps-ico{width:17px;height:17px;flex:0 0 auto;color:rgba(200,218,255,.45);}
 .ps-input{flex:1 1 auto;min-width:0;border:0;background:none;outline:none;
   font:inherit;font-size:.95rem;color:#e6efff;letter-spacing:.01em;}
@@ -91,6 +100,10 @@ html[data-theme="light"] .ps-box{background:rgba(255,255,255,.97);
   border-color:rgba(255,255,255,.9);
   box-shadow:0 26px 70px rgba(60,90,140,.22), inset 0 1px 0 rgba(255,255,255,1);}
 html[data-theme="light"] .ps-row{border-bottom-color:rgba(40,70,110,.1);}
+html[data-theme="light"] .ps-filters{border-bottom-color:rgba(40,70,110,.08);}
+html[data-theme="light"] .ps-filter{color:rgba(50,70,105,.58);border-color:rgba(40,70,110,.14);}
+html[data-theme="light"] .ps-filter:hover{color:#16223a;border-color:rgba(40,70,110,.28);}
+html[data-theme="light"] .ps-filter.on{color:#16223a;background:rgba(40,80,140,.08);border-color:rgba(40,70,110,.2);}
 html[data-theme="light"] .ps-input{color:#16223a;}
 html[data-theme="light"] .ps-input::placeholder{color:rgba(50,70,105,.4);}
 html[data-theme="light"] .ps-kbd{color:rgba(50,70,105,.45);border-color:rgba(40,70,110,.16);}
@@ -118,12 +131,12 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
 
 (function initSiteSearch() {
   const T = {
-    zh:      { ph: '搜索站里的站点…', none: '没找到，换个词试试', tip: '{n} 个结果 · ↑ ↓ 选 · Enter 打开 · Esc 关', label: '搜索', recent: '最近打开' },
-    'zh-TW': { ph: '搜尋站裡的站點…', none: '沒找到，換個詞試試', tip: '{n} 個結果 · ↑ ↓ 選 · Enter 打開 · Esc 關', label: '搜尋', recent: '最近打開' },
-    en:      { ph: 'Search the sites…', none: 'Nothing here. Try another word.', tip: '{n} results · ↑ ↓ pick · Enter open · Esc close', label: 'Search', recent: 'Recent' },
-    ja:      { ph: 'サイトを検索…', none: '見つかりません。別の言葉で', tip: '{n} 件 · ↑ ↓ 選択 · Enter 開く · Esc 閉じる', label: '検索', recent: '最近' },
-    ko:      { ph: '사이트 검색…', none: '찾지 못했어요. 다른 단어로', tip: '{n}개 결과 · ↑ ↓ 선택 · Enter 열기 · Esc 닫기', label: '검색', recent: '최근' },
-    fr:      { ph: 'Chercher un site…', none: 'Rien trouvé. Essayez un autre mot.', tip: '{n} résultats · ↑ ↓ choisir · Enter ouvrir · Esc fermer', label: 'Rechercher', recent: 'Récent' },
+    zh:      { ph: '搜索站里的站点…', none: '没找到，换个词试试', tip: '{n} 个结果 · ↑ ↓ 选 · Enter 打开 · Esc 关', label: '搜索', recent: '最近打开', all: '全部' },
+    'zh-TW': { ph: '搜尋站裡的站點…', none: '沒找到，換個詞試試', tip: '{n} 個結果 · ↑ ↓ 選 · Enter 打開 · Esc 關', label: '搜尋', recent: '最近打開', all: '全部' },
+    en:      { ph: 'Search the sites…', none: 'Nothing here. Try another word.', tip: '{n} results · ↑ ↓ pick · Enter open · Esc close', label: 'Search', recent: 'Recent', all: 'All' },
+    ja:      { ph: 'サイトを検索…', none: '見つかりません。別の言葉で', tip: '{n} 件 · ↑ ↓ 選択 · Enter 開く · Esc 閉じる', label: '検索', recent: '最近', all: 'すべて' },
+    ko:      { ph: '사이트 검색…', none: '찾지 못했어요. 다른 단어로', tip: '{n}개 결과 · ↑ ↓ 선택 · Enter 열기 · Esc 닫기', label: '검색', recent: '최근', all: '전체' },
+    fr:      { ph: 'Chercher un site…', none: 'Rien trouvé. Essayez un autre mot.', tip: '{n} résultats · ↑ ↓ choisir · Enter ouvrir · Esc fermer', label: 'Rechercher', recent: 'Récent', all: 'Tout' },
   };
   const SECTIONS = ['arcade', 'tools', 'links'];
   const FALLBACK = { arcade: '游乐场', tools: '百宝箱', links: '友情链接' };
@@ -189,6 +202,7 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
   let refs = null;
   let items = [];
   let cursor = 0;
+  let filter = 'all';
 
   function buildOverlay() {
     const wrap = document.createElement('div');
@@ -203,6 +217,7 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
           '<input class="ps-input" type="text" autocomplete="off" spellcheck="false" />' +
           '<span class="ps-kbd">esc</span>' +
         '</div>' +
+        '<div class="ps-filters" role="group"></div>' +
         '<div class="ps-list" role="listbox"></div>' +
         '<div class="ps-tip"></div>' +
       '</div>';
@@ -211,6 +226,21 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
     const input = wrap.querySelector('.ps-input');
     const list = wrap.querySelector('.ps-list');
     const tip = wrap.querySelector('.ps-tip');
+    const filters = wrap.querySelector('.ps-filters');
+
+    ['all'].concat(SECTIONS).forEach((key) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ps-filter';
+      b.dataset.sec = key;
+      b.addEventListener('click', () => {
+        filter = key;
+        syncFilters();
+        render(input.value);
+        input.focus({ preventScroll: true });
+      });
+      filters.appendChild(b);
+    });
 
     input.addEventListener('input', () => render(input.value));
     input.addEventListener('keydown', (e) => {
@@ -227,7 +257,19 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
       if (items[i]) openItem(items[i]);
     });
 
-    refs = { wrap, input, list, tip };
+    refs = { wrap, input, list, tip, filters };
+    syncFilters();
+  }
+
+  function syncFilters() {
+    if (!refs || !refs.filters) return;
+    Array.from(refs.filters.children).forEach((b) => {
+      const key = b.dataset.sec;
+      b.textContent = key === 'all' ? tr('all') : sectionName(key);
+      const on = filter === key;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
   }
 
   // 命中字母加粗提亮，扫一眼就知道为什么列出来
@@ -246,7 +288,7 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
   }
 
   function render(q) {
-    const all = pool();
+    const all = pool().filter((it) => filter === 'all' || it.section === filter);
     const key = (q || '').trim().toLowerCase();
     if (key) {
       items = all.filter((it) => it.title.toLowerCase().indexOf(key) >= 0 ||
@@ -345,7 +387,9 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
 
   function open() {
     if (!refs) buildOverlay();
+    filter = 'all';
     refs.input.placeholder = tr('ph');
+    syncFilters();
     refs.tip.textContent = tipText(0);
     refs.input.value = '';
     render('');
