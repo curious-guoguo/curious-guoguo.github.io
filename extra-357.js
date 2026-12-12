@@ -69,7 +69,7 @@ window.__SITE_VERSION_DATE = '2026-12-13';
     { title: 'CrazyGames',
       desc: {
         zh: '浏览器游戏大合集，按类型和人数筛一筛，午休或课间随手开一局',
-        'zh-TW': '瀏覽器遊戲大合集，按類型和人数篩一篩，午休或課間隨手開一局',
+        'zh-TW': '瀏覽器遊戲大合集，按類型和人數篩一篩，午休或課間隨手開一局',
         en: 'A big browser-game library with filters for genre and player count — one quick round anytime',
         ja: 'ブラウザゲームの大型ライブラリ。ジャンルや人数で絞って、休み時間に一局',
         ko: '브라우저 게임 대형 라이브러리. 장르와 인원으로 골라 짬날 때 한 판',
@@ -102,7 +102,7 @@ window.__SITE_VERSION_DATE = '2026-12-13';
     { title: 'Lorem Ipsum',
       desc: {
         zh: '排版用的占位文字，段落、字数、是否以句子开头都能选，预览版式很方便',
-        'zh-TW': '排版用的佔位文字，段落、字數、是否以句子開頭都能選，預覽版式很方便',
+        'zh-TW': '排版用的占位文字，段落、字數、是否以句子開頭都能選，預覽版式很方便',
         en: 'Placeholder text for layouts, with controls for paragraphs, length and sentence starts',
         ja: 'レイアウト用のダミーテキスト。段落数、文字数、文の始まり方を選べる',
         ko: '레이아웃용 자리표시자 텍스트. 문단, 길이, 문장 시작 여부를 선택',
