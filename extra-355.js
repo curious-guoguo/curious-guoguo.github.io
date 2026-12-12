@@ -240,7 +240,7 @@
   function syncStamp() {
     var el = document.querySelector('.polish-stamp');
     if (!el) return;
-    var txt = '3.5.5 · polish.js · 2026-12-13';
+    var txt = (window.__SITE_VERSION || '3.5.5') + ' · polish.js · ' + (window.__SITE_VERSION_DATE || '2026-12-13');
     if (el.textContent !== txt) el.textContent = txt;
   }
 
