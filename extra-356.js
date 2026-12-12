@@ -4,10 +4,13 @@
       不动 data.js / extra.js / extra-355.js；回退时删掉 index.html 里这一行即可。
    2) C：复制当前页面的完整链接（含 hash），不改地址栏，复制完 toast 提示。
    3) 窄屏搜索入口恢复「图标 + 文字」的可见胶囊，不再只剩一个放大镜。
-   4) 把版本戳同步到 3.5.6（extra-355.js 的原生同步仍会先写 3.5.5，本文件后写覆盖）。
+   4) 写入 3.5.6 的全局版本号，交给 extra-355.js 的版本戳同步读取。
    加载顺序：data.js → extra.js → extra-355.js → 本文件 → core.js → app.js。
    3.5.6 · extra-356.js · 2026-12-13
    ========================================================= */
+
+window.__SITE_VERSION = '3.5.6';
+window.__SITE_VERSION_DATE = '2026-12-13';
 
 (function applyExtra356Cards() {
   var D = window.SITE_DATA;
@@ -276,20 +279,13 @@
     decorateHelp();
   }
 
-  function syncStamp() {
-    var el = document.querySelector('.polish-stamp');
-    var txt = '3.5.6 · polish.js · 2026-12-13';
-    if (el && el.textContent !== txt) el.textContent = txt;
-  }
-
   function start() {
     watchHelp();
-    syncStamp();
     try {
-      new MutationObserver(function () { watchHelp(); syncStamp(); }).observe(document.body, { childList: true, subtree: true });
+      new MutationObserver(watchHelp).observe(document.body, { childList: true, subtree: true });
     } catch (_) {}
-    setTimeout(function () { watchHelp(); syncStamp(); }, 700);
-    setTimeout(function () { watchHelp(); syncStamp(); }, 2200);
+    setTimeout(watchHelp, 700);
+    setTimeout(watchHelp, 2200);
   }
 
   if (document.readyState === 'loading') {
