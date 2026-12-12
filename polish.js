@@ -58,7 +58,7 @@ html[data-theme="light"] .slide-title{color:#16223a;}
 .visit{margin-top:1.15rem;}
 
 /* 两张小卡各占一行，沿用下面致谢卡那套液态玻璃 */
-.polish-panels{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;margin-top:.7rem;}
+.polish-panels{display:flex;flex-direction:column;align-items:flex-start;gap:1rem;margin-top:.7rem;}
 .polish-panel{display:inline-flex;flex-wrap:wrap;align-items:center;gap:14px;
   padding:.62rem 1.05rem;border-radius:20px;
   background:rgba(255,255,255,.08);
@@ -69,6 +69,11 @@ html[data-theme="light"] .slide-title{color:#16223a;}
 .polish-chips-label{font-size:.76rem;letter-spacing:.05em;color:rgba(206,222,255,.5);}
 .polish-chip{font-size:.8rem;letter-spacing:.01em;color:rgba(226,238,255,.88);}
 .polish-chip-sum{color:#cddcff;padding-left:14px;border-left:1px solid rgba(255,255,255,.2);}
+
+/* 整张卡可点：光标与悬停跟着一起变，别让人以为只有小字能点 */
+.polish-panel-dice{cursor:pointer;}
+.polish-panel-dice:hover{border-color:rgba(255,255,255,.3);}
+.polish-panel-dice:active{border-color:rgba(255,255,255,.45);}
 
 /* 按钮自身不再带玻璃，玻璃只留在卡这一层；做成和致谢卡里链接一样的虚线下划线 */
 .polish-dice{cursor:pointer;font:inherit;font-size:.82rem;letter-spacing:.02em;
@@ -87,7 +92,11 @@ html[data-theme="light"] .slide-title{color:#16223a;}
   100%{transform:rotate(0) scale(1);}
 }
 .polish-hint{font-size:.74rem;color:rgba(200,218,255,.42);}
-.home-stat{margin-top:1.4rem;}
+
+/* 三张卡（收藏 / 逛逛 / 致谢）的间距统一 16px：上面 .polish-panels 内部 gap 出 16px，
+   下面这张卡的 8px 由 .hero 自己的 gap 给出，所以这里只补剩下的 8px */
+.home-stat{margin-top:.5rem;}
+
 @media (max-width:720px){
   .polish-hint{display:none;}
   .polish-panel{padding:.55rem .9rem;gap:11px;}
@@ -102,6 +111,8 @@ html[data-theme="light"] .polish-chip{color:#26354e;}
 html[data-theme="light"] .polish-chip-sum{color:#1b2b47;border-left-color:rgba(70,100,150,.22);}
 html[data-theme="light"] .polish-dice{color:#2f6fc4;border-bottom-color:rgba(60,110,190,.4);}
 html[data-theme="light"] .polish-dice:hover{color:#0d1a2c;border-bottom-color:rgba(20,50,90,.6);}
+html[data-theme="light"] .polish-panel-dice:hover{border-color:rgba(255,255,255,1);}
+html[data-theme="light"] .polish-panel-dice:active{border-color:rgba(120,150,200,.35);}
 html[data-theme="light"] .polish-hint{color:rgba(46,64,96,.42);}
 
 /* 被“随便逛逛”点中的卡片闪一下 */
@@ -435,6 +446,14 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
     const tip = document.createElement('span');
     tip.className = 'polish-hint';
     dice.appendChild(tip);
+
+    // 整张卡都是热区：卡里就这行字，点到小字以外的空白也该跳
+    // （点按钮本身时不再转发，否则一次点击会跳两下）
+    dice.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.polish-dice')) return;
+      btn.focus({ preventScroll: true });
+      btn.click();
+    });
 
     const anchor = hero.querySelector('.home-stat');
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(bar, anchor);
