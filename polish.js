@@ -50,21 +50,27 @@
 
 html[data-theme="light"] .slide-title{color:#16223a;}
 
-/* 首页：问候时钟 / 统计徽章 / 随便逛逛 */
-.polish-clock{margin-top:.85rem;font-size:.9rem;letter-spacing:.02em;color:rgba(220,233,255,.62);}
-.polish-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:1.05rem;}
-.polish-chips-label{font-size:.76rem;letter-spacing:.05em;color:rgba(206,222,255,.52);margin-right:1px;}
+/* 首页：问候时钟 / 统计徽章 / 随便逛逛
+   纵向节奏分三组：副标题+时钟贴身 → 访问量单独一行 → chips 贴住访问量 → 致谢卡留白 */
+.polish-clock{margin-top:.25rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:.45em;
+  font-size:.9rem;letter-spacing:.02em;color:rgba(220,233,255,.62);}
+.polish-clock .pc-dot{opacity:.45;margin:0 -.16em;}
+.visit{margin-top:1.15rem;}
+.polish-chips{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:.6rem;}
+.polish-chips-label{font-size:.76rem;letter-spacing:.05em;color:rgba(206,222,255,.52);}
 .polish-chip{font-size:.78rem;padding:4px 11px;border-radius:999px;
   border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);
   color:rgba(226,238,255,.84);}
 .polish-chip-sum{color:#e9f0ff;border-color:rgba(150,180,255,.3);background:rgba(126,158,255,.1);}
 .polish-dice{cursor:pointer;font:inherit;font-size:.78rem;padding:5px 13px;border-radius:999px;
-  margin-left:2px;
+  margin-left:4px;
   border:1px solid rgba(140,170,255,.45);background:rgba(120,150,255,.16);color:#e6efff;
   transition:background .2s ease,border-color .2s ease,transform .2s ease;}
 .polish-dice:hover{background:rgba(140,170,255,.28);border-color:rgba(170,195,255,.6);}
 .polish-dice:active{transform:scale(.97);}
 .polish-hint{font-size:.74rem;color:rgba(200,218,255,.4);}
+.home-stat{margin-top:1.4rem;}
+@media (max-width:720px){.polish-hint{display:none;}}
 html[data-theme="light"] .polish-clock{color:rgba(40,58,88,.6);}
 html[data-theme="light"] .polish-chips-label{color:rgba(46,64,96,.55);}
 html[data-theme="light"] .polish-chip{border-color:rgba(90,120,170,.22);background:rgba(255,255,255,.7);color:#2b3b57;}
@@ -330,6 +336,10 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
     ko:      { m: '좋은 아침', a: '좋은 오후', e: '좋은 저녁', n: '늦은 밤', now: '지금', label: '모음', sum: '합계', all: '사이트', rnd: '랜덤', hint: '누르면 한 장으로' },
     fr:      { m: 'Bonjour', a: 'Bon après-midi', e: 'Bonsoir', n: 'Il est tard', now: 'Il est', label: 'Collection', sum: 'Total', all: 'sites', rnd: 'Au hasard', hint: 'saute à une carte au hasard' },
   };
+  // 访问量那句的中段：data.js 的原文是直译（「…個の ID から、合計」/「ID uniques et」），这里换成更顺口的口语
+  const VISIT_MID = { ja: '人が訪れて、通算', fr: 'visiteurs uniques,' };
+  const KEYS = ['arcade', 'tools', 'links'];
+  const FALLBACK = { arcade: '游乐场', tools: '百宝箱', links: '友情链接' };
   const lang = () => {
     try {
       const l = (typeof currentLang === 'string') ? currentLang : 'zh';
@@ -337,93 +347,121 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
     } catch (_) { return 'zh'; }
   };
   const tr = (k) => (TABLE[lang()] || TABLE.zh)[k];
+  // 合集名直接用侧栏那套 i18n，换语言后和导航文字保持一致，不再硬编码中文
+  const nameOf = (k) => {
+    try { const s = t('nav_' + k); if (s && s !== 'nav_' + k) return s; } catch (_) {}
+    return FALLBACK[k];
+  };
   const cards = () => {
     try { return (typeof SITE_DATA !== 'undefined' && SITE_DATA.cards) ? SITE_DATA.cards : {}; }
     catch (_) { return {}; }
   };
   const titleOf = (c) => (typeof c.title === 'string' ? c.title : (c.title && (c.title[lang()] || c.title.zh)) || '');
 
-  function paint() {
-    const hero = document.querySelector('.hero-body .hero');
-    if (!hero || hero.dataset.polished === '1') return;
-    hero.dataset.polished = '1';
+  let refs = null;
+  let busy = false;                 // 自己在写文本时，别让 MutationObserver 再触发一轮（否则会自激死循环）
+  const setText = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };
 
+  function build() {
+    const hero = document.querySelector('.hero-body .hero');
+    if (!hero || refs) return;
+
+    // 时钟拆成四段靠 flex 间距，别往字符串里塞空格（中/日文下那两个全角感很强的空格最显散）
     const clock = document.createElement('div');
     clock.className = 'polish-clock';
+    clock.innerHTML = '<span class="pc-now"></span><span class="pc-time"></span>' +
+      '<span class="pc-dot" aria-hidden="true">·</span><span class="pc-greet"></span>';
     const sub = hero.querySelector('.hero-sub');
     if (sub && sub.parentNode) sub.parentNode.insertBefore(clock, sub.nextSibling);
     else hero.appendChild(clock);
-
-    const tick = () => {
-      const d = new Date();
-      const h = d.getHours();
-      const greet = h < 5 ? tr('n') : (h < 11 ? tr('m') : (h < 18 ? tr('a') : tr('e')));
-      const hh = String(d.getHours()).padStart(2, '0');
-      const mm = String(d.getMinutes()).padStart(2, '0');
-      clock.textContent = tr('now') + ' ' + hh + ':' + mm + ' · ' + greet;
-    };
-    tick();
-    if (!window.__polishClockTimer) window.__polishClockTimer = setInterval(tick, 30000);
-
-    const C = cards();
-    const rows = [
-      ['arcade', '游乐场'], ['tools', '百宝箱'], ['links', '友情链接'],
-    ].filter(([k]) => Array.isArray(C[k]) && C[k].length);
 
     const bar = document.createElement('div');
     bar.className = 'polish-chips';
     // 先说这一排是什么，再列数字，最后给按钮一句说明，避免一串数字被人看不懂
     const lab = document.createElement('span');
     lab.className = 'polish-chips-label';
-    lab.textContent = tr('label');
     bar.appendChild(lab);
-    rows.forEach(([k, name]) => {
+    const chip = {};
+    KEYS.forEach((k) => {
       const s = document.createElement('span');
       s.className = 'polish-chip';
-      s.textContent = name + ' ' + C[k].length;
       bar.appendChild(s);
+      chip[k] = s;
     });
-    const total = rows.reduce((n, [k]) => n + C[k].length, 0);
-    if (total) {
-      const s = document.createElement('span');
-      s.className = 'polish-chip polish-chip-sum';
-      s.textContent = tr('sum') + ' ' + total + ' ' + tr('all');
-      bar.appendChild(s);
-    }
-
+    const sum = document.createElement('span');
+    sum.className = 'polish-chip polish-chip-sum';
+    bar.appendChild(sum);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'polish-dice';
-    btn.textContent = '🎲 ' + tr('rnd');
-    btn.title = tr('hint');
-    btn.addEventListener('click', () => {
-      const pool = [];
-      ['arcade', 'tools', 'links'].forEach((k) => {
-        (C[k] || []).forEach((c) => { if (titleOf(c)) pool.push({ section: k, title: titleOf(c) }); });
-      });
-      if (!pool.length) return;
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-      location.hash = '#' + pick.section;
-      setTimeout(() => {
-        const body = document.querySelector('.slide.active .slide-body');
-        if (!body) return;
-        const hit = Array.from(body.querySelectorAll('.link-card'))
-          .find((el) => el.textContent.indexOf(pick.title) >= 0);
-        if (!hit) return;
-        hit.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        hit.classList.add('polish-hit');
-        setTimeout(() => hit.classList.remove('polish-hit'), 1700);
-      }, 620);
-    });
+    btn.addEventListener('click', roll);
     bar.appendChild(btn);
     const tip = document.createElement('span');
     tip.className = 'polish-hint';
-    tip.textContent = tr('hint');
     bar.appendChild(tip);
 
-    const anchor = hero.querySelector('.home-stat') || null;
+    const anchor = hero.querySelector('.home-stat');
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(bar, anchor);
     else hero.appendChild(bar);
+
+    refs = { hero: hero, clock: clock, lab: lab, chip: chip, sum: sum, btn: btn, tip: tip };
+  }
+
+  function roll() {
+    const C = cards();
+    const pool = [];
+    KEYS.forEach((k) => {
+      (C[k] || []).forEach((c) => { if (titleOf(c)) pool.push({ section: k, title: titleOf(c) }); });
+    });
+    if (!pool.length) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    location.hash = '#' + pick.section;
+    setTimeout(() => {
+      const body = document.querySelector('.slide.active .slide-body');
+      if (!body) return;
+      const hit = Array.from(body.querySelectorAll('.link-card'))
+        .find((el) => el.textContent.indexOf(pick.title) >= 0);
+      if (!hit) return;
+      hit.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      hit.classList.add('polish-hit');
+      setTimeout(() => hit.classList.remove('polish-hit'), 1700);
+    }, 620);
+  }
+
+  function tick() {
+    if (!refs) return;
+    const d = new Date();
+    const h = d.getHours();
+    const greet = h < 5 ? tr('n') : (h < 11 ? tr('m') : (h < 18 ? tr('a') : tr('e')));
+    refs.clock.querySelector('.pc-now').textContent = tr('now');
+    refs.clock.querySelector('.pc-time').textContent =
+      String(h).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    refs.clock.querySelector('.pc-greet').textContent = greet;
+  }
+
+  // 每次语言变化只换文字，容器不动，避免重复插入
+  function refresh() {
+    if (!refs) return;
+    const C = cards();
+    setText(refs.lab, tr('label'));
+    let total = 0;
+    KEYS.forEach((k) => {
+      const n = Array.isArray(C[k]) ? C[k].length : 0;
+      const el = refs.chip[k];
+      total += n;
+      el.hidden = !n;
+      setText(el, n ? nameOf(k) + ' ' + n : '');
+    });
+    refs.sum.hidden = !total;
+    if (total) setText(refs.sum, tr('sum') + ' ' + total + ' ' + tr('all'));
+    setText(refs.btn, '🎲 ' + tr('rnd'));
+    refs.btn.title = tr('hint');
+    setText(refs.tip, tr('hint'));
+    tick();
+    // 访问量那句的中段：data-i18n 会先把它刷回原文，这里按语言再覆写一次
+    const mid = document.querySelector('.visit [data-i18n="home_visit_2"]');
+    const fix = VISIT_MID[lang()];
+    if (mid && fix) setText(mid, fix);
   }
 
   // 关于页版本戳
@@ -434,18 +472,29 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
     const host = grid.closest('.slide-body') || grid;
     const el = document.createElement('div');
     el.className = 'polish-stamp';
-    el.textContent = '3.4.1 · polish.js · 2026-12-12';
+    el.textContent = '3.4.2 · polish.js · 2026-12-12';
     host.appendChild(el);
   }
 
-  function run() { try { paint(); stamp(); } catch (_) {} }
+  function run() {
+    if (busy) return;
+    busy = true;
+    try { build(); refresh(); stamp(); } catch (_) {}
+    // MutationObserver 的回调是微任务，会在这一轮之后触发；放到下一个宏任务再解锁
+    setTimeout(() => { busy = false; }, 0);
+  }
   run();
-  // 语言切换后 hero 与卡片都会重建，重建后补回
+  if (!window.__polishClockTimer) window.__polishClockTimer = setInterval(tick, 30000);
+  // 语言切换后卡片会整块重建，靠 observer 补刷新；点语言按钮再兜一次，确保文案已经落定
   try {
     const mo = new MutationObserver(() => run());
     const deck = document.getElementById('deck');
     if (deck) mo.observe(deck, { childList: true, subtree: true });
   } catch (_) {}
+  document.addEventListener('click', (e) => {
+    const b = (e.target && e.target.closest) ? e.target.closest('button[data-lang]') : null;
+    if (b) setTimeout(run, 80);
+  }, true);
 })();
 
 /* ---------- 全站方向键导航：在卡片之间按几何位置移动焦点 ---------- */
