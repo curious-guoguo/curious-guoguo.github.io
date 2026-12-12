@@ -1,6 +1,6 @@
 /* =========================================================
    search.js —— 增强层二：站内搜索 + 卡片图标兜底
-   Ctrl / ⌘ + K、/ 或点「站内收藏」卡里的「搜索」胶囊打开；
+   Ctrl / ⌘ + K、/ 或点齿轮旁的「搜索」胶囊打开（手机上在「站内收藏」卡右端）；
    输入后列出匹配的站点，回车或点一下跳过去并让那张卡闪一下。
    空搜索时先把最近打开的几个排在前面。
    顺带兜一层：卡片 favicon 抓不到时换成域名首字母色块。
@@ -11,7 +11,7 @@
   const st = document.createElement('style');
   st.id = 'searchStyle';
   st.textContent = `
-/* 「站内收藏」卡右端的搜索入口：做成有边框的小胶囊，一眼看出是可点的按钮 */
+/* 搜索入口：默认是卡内小胶囊，挪到齿轮旁边时换成更高的胶囊 */
 .ps-open{display:inline-flex;align-items:center;gap:6px;height:27px;
   margin-left:2px;padding:0 11px 0 9px;border-radius:999px;cursor:pointer;
   border:1px solid rgba(150,190,255,.45);background:rgba(110,155,255,.24);
@@ -21,6 +21,10 @@
 .ps-open:hover{color:#fff;background:rgba(130,175,255,.4);border-color:rgba(185,212,255,.7);}
 .ps-open:active{background:rgba(150,190,255,.5);}
 .ps-open:focus-visible{outline:2px solid rgba(150,180,255,.7);outline-offset:2px;}
+.ps-open.ps-fixed{position:fixed;z-index:60;margin:0;left:0;top:0;height:40px;gap:7px;
+  padding:0 15px 0 12px;font-size:.8rem;border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.12);}
+.ps-open.ps-fixed:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.5);}
+html[data-theme="light"] .ps-open.ps-fixed{box-shadow:0 8px 22px rgba(60,100,180,.16);}
 
 /* 搜索面板：和两张小卡同一套液态玻璃，只压一层暗底把页面退后 */
 .polish-search{position:fixed;inset:0;z-index:9999;display:none;
@@ -55,6 +59,7 @@
 html[data-theme="light"] .ps-open{color:#1a3a6a;background:rgba(90,140,220,.16);
   border-color:rgba(60,110,180,.35);}
 html[data-theme="light"] .ps-open:hover{color:#0d1a2c;background:rgba(90,140,220,.28);border-color:rgba(60,110,180,.55);}
+html[data-theme="light"] .ps-open.ps-fixed{background:rgba(255,255,255,.86);border-color:rgba(60,110,180,.28);}
 html[data-theme="light"] .polish-search{background:rgba(232,238,248,.6);}
 html[data-theme="light"] .ps-box{background:rgba(255,255,255,.97);
   border-color:rgba(255,255,255,.9);
@@ -334,43 +339,94 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
     open();
   }, true);
 
-  // 入口：塞进「站内收藏」卡右端的一个胶囊按钮，不新增卡片、不动三卡间距
-  function mountButton() {
-    const stats = document.querySelector('.polish-panel-stats');
-    if (!stats || stats.querySelector('.ps-open')) return !!stats;
+  // 入口：桌面贴在设置齿轮右边，手机仍放在「站内收藏」卡里；两边都只在首页出现
+  let btnEl = null;
+  let syncTimer = null;
+
+  function paintBtn() {
+    if (!btnEl) return;
+    btnEl.setAttribute('aria-label', tr('label') + ' (Ctrl+K)');
+    btnEl.title = tr('label') + ' · Ctrl / ⌘ + K';
+    const t = btnEl.querySelector('.ps-open-t');
+    if (t) t.textContent = tr('label');
+  }
+
+  function createButton() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'ps-open';
-    btn.setAttribute('aria-label', tr('label') + ' (Ctrl+K)');
-    btn.title = tr('label') + ' · Ctrl / ⌘ + K';
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
       'stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>' +
       '<span class="ps-open-t"></span>';
-    btn.querySelector('.ps-open-t').textContent = tr('label');
     btn.addEventListener('click', open);
-    stats.appendChild(btn);
+    btnEl = btn;
+    paintBtn();
+    return btn;
+  }
+
+  // 桌面：按齿轮的位置算坐标，跟着齿轮走，不写死像素
+  function placeFixed() {
+    const menu = document.getElementById('settingsMenu');
+    const icon = menu && menu.querySelector('.settings-icon');
+    if (!menu || !icon) return false;
+    if (btnEl.parentNode !== document.body) document.body.appendChild(btnEl);
+    btnEl.classList.add('ps-fixed');
+    const r = menu.getBoundingClientRect();
+    const ir = icon.getBoundingClientRect();
+    if (!r.width || !ir.height) return false;
+    btnEl.style.left = Math.round(r.right + 10) + 'px';
+    btnEl.style.top = Math.round(ir.top + ir.height / 2 - btnEl.offsetHeight / 2) + 'px';
     return true;
   }
 
-  // polish.js 是在自己那轮才把卡片插进来的，这里等它出现（最多等 6 秒）
+  // 窄屏：设置齿轮藏起来了，就退回「站内收藏」卡右端
+  function placeInCard() {
+    const stats = document.querySelector('.polish-panel-stats');
+    if (!stats) return false;
+    if (btnEl.parentNode !== stats) stats.appendChild(btnEl);
+    btnEl.classList.remove('ps-fixed');
+    btnEl.style.left = '';
+    btnEl.style.top = '';
+    return true;
+  }
+
+  function sync() {
+    if (!btnEl) createButton();
+    const wide = window.matchMedia('(min-width: 769px)').matches;
+    let ok = wide ? placeFixed() : placeInCard();
+    if (!ok) ok = wide ? placeInCard() : placeFixed();
+    const menu = document.getElementById('settingsMenu');
+    const home = wide ? !!(menu && menu.classList.contains('show')) : true;
+    const show = ok && home;
+    btnEl.style.display = show ? '' : 'none';
+    if (show) btnEl.removeAttribute('aria-hidden');
+    else btnEl.setAttribute('aria-hidden', 'true');
+    return ok;
+  }
+
+  // polish.js 是在自己那轮才把卡片插进来的，先等它（最多 6 秒）
   let tries = 0;
   const timer = setInterval(() => {
     tries += 1;
-    if (mountButton() || tries > 40) clearInterval(timer);
+    if (sync() || tries > 40) clearInterval(timer);
   }, 150);
 
-  // 换语言后按钮文案跟着换
+  window.addEventListener('resize', () => {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(sync, 120);
+  });
+  window.addEventListener('hashchange', () => sync());
+  // 设置面板只在首页显形，它的类名一变就跟着同步显隐
+  try {
+    const menu = document.getElementById('settingsMenu');
+    if (menu) new MutationObserver(() => sync()).observe(menu, { attributes: true, attributeFilter: ['class'] });
+  } catch (_) {}
+
+  // 换语言后按钮文案跟着换，位置也重算（齿轮宽度会变）
   document.addEventListener('click', (e) => {
     const b = (e.target && e.target.closest) ? e.target.closest('button[data-lang]') : null;
     if (!b) return;
-    setTimeout(() => {
-      const btn = document.querySelector('.ps-open');
-      if (!btn) return;
-      btn.setAttribute('aria-label', tr('label') + ' (Ctrl+K)');
-      btn.title = tr('label') + ' · Ctrl / ⌘ + K';
-      const t = btn.querySelector('.ps-open-t');
-      if (t) t.textContent = tr('label');
-    }, 120);
+    setTimeout(() => { paintBtn(); sync(); }, 140);
   }, true);
 })();
 
