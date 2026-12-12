@@ -2,6 +2,7 @@
    search.js —— 增强层二：站内搜索 + 卡片图标兜底
    Ctrl / ⌘ + K、/ 或点「站内收藏」卡里的「搜索」胶囊打开；
    输入后列出匹配的站点，回车或点一下跳过去并让那张卡闪一下。
+   空搜索时先把最近打开的几个排在前面。
    顺带兜一层：卡片 favicon 抓不到时换成域名首字母色块。
    ========================================================= */
 
@@ -45,6 +46,7 @@
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .ps-hl{color:#fff;font-weight:650;background:none;}
 .ps-item .ps-sec{flex:0 0 auto;font-size:.72rem;color:rgba(200,218,255,.38);letter-spacing:.03em;}
+.ps-item .ps-sec.is-recent{color:rgba(158,200,255,.8);}
 .ps-item.on{background:rgba(255,255,255,.08);}
 .ps-item.on .ps-sec{color:rgba(200,218,255,.6);}
 .ps-none{padding:1rem .7rem;font-size:.86rem;color:rgba(200,218,255,.45);}
@@ -64,6 +66,7 @@ html[data-theme="light"] .ps-kbd{color:rgba(50,70,105,.45);border-color:rgba(40,
 html[data-theme="light"] .ps-item .ps-title{color:#1b2b47;}
 html[data-theme="light"] .ps-hl{color:#123;}
 html[data-theme="light"] .ps-item .ps-sec{color:rgba(50,70,105,.45);}
+html[data-theme="light"] .ps-item .ps-sec.is-recent{color:rgba(40,100,190,.8);}
 html[data-theme="light"] .ps-item.on{background:rgba(40,80,140,.08);}
 html[data-theme="light"] .ps-none{color:rgba(50,70,105,.5);}
 html[data-theme="light"] .ps-tip{color:rgba(50,70,105,.4);border-top-color:rgba(40,70,110,.08);}
@@ -83,12 +86,12 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
 
 (function initSiteSearch() {
   const T = {
-    zh:      { ph: '搜索站里的站点…', none: '没找到，换个词试试', tip: '↑ ↓ 选 · Enter 打开 · Esc 关', label: '搜索' },
-    'zh-TW': { ph: '搜尋站裡的站點…', none: '沒找到，換個詞試試', tip: '↑ ↓ 選 · Enter 打開 · Esc 關', label: '搜尋' },
-    en:      { ph: 'Search the sites…', none: 'Nothing here. Try another word.', tip: '↑ ↓ pick · Enter open · Esc close', label: 'Search' },
-    ja:      { ph: 'サイトを検索…', none: '見つかりません。別の言葉で', tip: '↑ ↓ 選択 · Enter 開く · Esc 閉じる', label: '検索' },
-    ko:      { ph: '사이트 검색…', none: '찾지 못했어요. 다른 단어로', tip: '↑ ↓ 선택 · Enter 열기 · Esc 닫기', label: '검색' },
-    fr:      { ph: 'Chercher un site…', none: 'Rien trouvé. Essayez un autre mot.', tip: '↑ ↓ choisir · Enter ouvrir · Esc fermer', label: 'Rechercher' },
+    zh:      { ph: '搜索站里的站点…', none: '没找到，换个词试试', tip: '↑ ↓ 选 · Enter 打开 · Esc 关', label: '搜索', recent: '最近打开' },
+    'zh-TW': { ph: '搜尋站裡的站點…', none: '沒找到，換個詞試試', tip: '↑ ↓ 選 · Enter 打開 · Esc 關', label: '搜尋', recent: '最近打開' },
+    en:      { ph: 'Search the sites…', none: 'Nothing here. Try another word.', tip: '↑ ↓ pick · Enter open · Esc close', label: 'Search', recent: 'Recent' },
+    ja:      { ph: 'サイトを検索…', none: '見つかりません。別の言葉で', tip: '↑ ↓ 選択 · Enter 開く · Esc 閉じる', label: '検索', recent: '最近' },
+    ko:      { ph: '사이트 검색…', none: '찾지 못했어요. 다른 단어로', tip: '↑ ↓ 선택 · Enter 열기 · Esc 닫기', label: '검색', recent: '최근' },
+    fr:      { ph: 'Chercher un site…', none: 'Rien trouvé. Essayez un autre mot.', tip: '↑ ↓ choisir · Enter ouvrir · Esc fermer', label: 'Rechercher', recent: 'Récent' },
   };
   const SECTIONS = ['arcade', 'tools', 'links'];
   const FALLBACK = { arcade: '游乐场', tools: '百宝箱', links: '友情链接' };
@@ -111,6 +114,24 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
     return '';
   };
 
+  // 最近打开：只记 URL 与分区，标题每次按当前语言现取
+  const RECENT_KEY = 'site_recent';
+  const RECENT_MAX = 5;
+  function readRecent() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      return Array.isArray(raw) ? raw.filter((x) => x && (x.u || x.t)) : [];
+    } catch (_) { return []; }
+  }
+  function markRecent(it) {
+    try {
+      if (!it) return;
+      const key = it.url || it.title;
+      const list = readRecent().filter((x) => (x.u || x.t) !== key);
+      list.unshift({ u: it.url || '', t: it.title, s: it.section });
+      localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX)));
+    } catch (_) {}
+  }
   // 全部站点摊平成一维，带上所属合集
   function pool() {
     const out = [];
@@ -188,9 +209,27 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
   function render(q) {
     const all = pool();
     const key = (q || '').trim().toLowerCase();
-    items = key
-      ? all.filter((it) => it.title.toLowerCase().indexOf(key) >= 0 || it.url.toLowerCase().indexOf(key) >= 0)
-      : all.slice(0, MAX);
+    if (key) {
+      items = all.filter((it) => it.title.toLowerCase().indexOf(key) >= 0 || it.url.toLowerCase().indexOf(key) >= 0);
+    } else {
+      // 空搜索先给最近打开，再用其余站点补满，不额外加分组的视觉噪音
+      const byUrl = new Map(all.map((x) => [x.url, x]));
+      const seen = new Set();
+      items = [];
+      readRecent().forEach((r) => {
+        const hit = byUrl.get(r.u) || all.find((x) => x.title === r.t);
+        if (hit && !seen.has(hit.url)) {
+          seen.add(hit.url);
+          items.push({ section: hit.section, title: hit.title, url: hit.url, recent: true });
+        }
+      });
+      all.forEach((x) => {
+        if (items.length >= MAX || seen.has(x.url)) return;
+        seen.add(x.url);
+        items.push(x);
+      });
+      items = items.slice(0, MAX);
+    }
     // 前缀命中的排前面，这样打两个字母就能命中想找的那个
     if (key) {
       items.sort((a, b) => {
@@ -218,8 +257,8 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
       name.className = 'ps-title';
       paint(name, it.title, key);
       const sec = document.createElement('span');
-      sec.className = 'ps-sec';
-      sec.textContent = sectionName(it.section);
+      sec.className = 'ps-sec' + (it.recent ? ' is-recent' : '');
+      sec.textContent = it.recent ? tr('recent') : sectionName(it.section);
       row.appendChild(name);
       row.appendChild(sec);
       // 鼠标划过也跟着走，和键盘上下选同一套高亮
@@ -240,6 +279,7 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
   }
 
   function openItem(it) {
+    markRecent(it);
     close();
     const target = '#' + it.section;
     if (location.hash !== target) location.hash = target;
