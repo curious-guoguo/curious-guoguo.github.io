@@ -1,7 +1,8 @@
 /* =========================================================
    search.js —— 增强层二：站内搜索 + 卡片图标兜底（3.5.1 搜索入口与设置同款胶囊）
    Ctrl / ⌘ + K、/ 或点齿轮旁的「搜索」胶囊打开（手机上在「站内收藏」卡右端）；
-   输入后列出匹配的站点，回车或点一下跳过去并让那张卡闪一下。
+   输入后列出匹配的站点（标题、网址和当前语言的说明文字都参与），
+   回车或点一下跳过去并让那张卡闪一下。
    空搜索时先把最近打开的几个排在前面。
    顺带兜一层：卡片 favicon 抓不到时换成域名首字母色块。
    ========================================================= */
@@ -144,6 +145,12 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
     if (c.title) return c.title[lang()] || c.title.zh || '';
     return '';
   };
+  // 说明文字也跟着当前语言走，搜索时能按中文 / 英文描述找站点
+  const descOf = (c) => {
+    if (!c || !c.desc) return '';
+    if (typeof c.desc === 'string') return c.desc;
+    return c.desc[lang()] || c.desc.zh || c.desc.en || '';
+  };
 
   // 最近打开：只记 URL 与分区，标题每次按当前语言现取
   const RECENT_KEY = 'site_recent';
@@ -172,7 +179,7 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
       (cards[k] || []).forEach((c) => {
         const title = titleOf(c);
         if (!title) return;
-        out.push({ section: k, title, url: c.url || '' });
+        out.push({ section: k, title, url: c.url || '', desc: descOf(c) });
       });
     });
     return out;
@@ -241,7 +248,9 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
     const all = pool();
     const key = (q || '').trim().toLowerCase();
     if (key) {
-      items = all.filter((it) => it.title.toLowerCase().indexOf(key) >= 0 || it.url.toLowerCase().indexOf(key) >= 0);
+      items = all.filter((it) => it.title.toLowerCase().indexOf(key) >= 0 ||
+        it.url.toLowerCase().indexOf(key) >= 0 ||
+        it.desc.toLowerCase().indexOf(key) >= 0);
     } else {
       // 空搜索先给最近打开，再用其余站点补满，不额外加分组的视觉噪音
       const byUrl = new Map(all.map((x) => [x.url, x]));
@@ -261,12 +270,18 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
       });
       items = items.slice(0, MAX);
     }
-    // 前缀命中的排前面，这样打两个字母就能命中想找的那个
+    // 标题命中优先于说明文字命中；前缀再优先，短标题靠前
     if (key) {
+      const score = (it) => {
+        const title = it.title.toLowerCase();
+        if (title === key) return 0;
+        if (title.indexOf(key) === 0) return 1;
+        if (title.indexOf(key) >= 0) return 2;
+        if (it.url.toLowerCase().indexOf(key) >= 0) return 3;
+        return 4;
+      };
       items.sort((a, b) => {
-        const A = a.title.toLowerCase().indexOf(key) === 0 ? 0 : 1;
-        const B = b.title.toLowerCase().indexOf(key) === 0 ? 0 : 1;
-        return A - B || a.title.length - b.title.length;
+        return score(a) - score(b) || a.title.length - b.title.length;
       });
     }
     items = items.slice(0, MAX);
