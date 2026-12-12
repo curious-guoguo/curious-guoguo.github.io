@@ -69,7 +69,8 @@ html[data-theme="light"] .slide-title{color:#16223a;}
 .polish-chips-label{font-size:.76rem;letter-spacing:.05em;color:rgba(206,222,255,.5);}
 .polish-chip{font-size:.8rem;letter-spacing:.01em;color:rgba(226,238,255,.88);}
 .polish-chip-sum{color:#cddcff;padding-left:14px;border-left:1px solid rgba(255,255,255,.2);}
-/* 按钮自身不再带玻璃，玻璃只留在卡这一层 */
+
+/* 按钮自身不再带玻璃，玻璃只留在卡这一层；做成和致谢卡里链接一样的虚线下划线 */
 .polish-dice{cursor:pointer;font:inherit;font-size:.82rem;letter-spacing:.02em;
   padding:0 0 1px;border:0;background:none;color:#a8c8ff;
   border-bottom:1px dashed rgba(156,196,255,.45);
@@ -77,6 +78,14 @@ html[data-theme="light"] .slide-title{color:#16223a;}
 .polish-dice:hover{color:#fff;border-bottom-color:rgba(255,255,255,.65);transform:translateY(-1px);}
 .polish-dice:active{transform:scale(.97);}
 .polish-dice:focus-visible{outline:2px solid rgba(150,180,255,.7);outline-offset:4px;border-radius:6px;}
+/* 点下去先抖一下再跳转（跳转有 620ms 延时，动画来得及走完） */
+.polish-dice.is-rolling{animation:polishDiceRoll .52s cubic-bezier(.16,1,.3,1);}
+@keyframes polishDiceRoll{
+  0%{transform:rotate(0) scale(1);}
+  28%{transform:rotate(-13deg) scale(1.07);}
+  58%{transform:rotate(9deg) scale(1.03);}
+  100%{transform:rotate(0) scale(1);}
+}
 .polish-hint{font-size:.74rem;color:rgba(200,218,255,.42);}
 .home-stat{margin-top:1.4rem;}
 @media (max-width:720px){
@@ -385,7 +394,7 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
 
     // 时钟拆成四段靠 flex 间距，别往字符串里塞空格（中/日文下那两个全角感很强的空格最显散）
     const clock = document.createElement('div');
-    clock.className = 'polish-clock';
+    clock.className = 'polish-clock rise';   // rise：交给 app.js 的弹簧入场，和 hero 其它块同一条时间线
     clock.innerHTML = '<span class="pc-now"></span><span class="pc-time"></span>' +
       '<span class="pc-dot" aria-hidden="true">·</span><span class="pc-greet"></span>';
     const sub = hero.querySelector('.hero-sub');
@@ -393,7 +402,7 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
     else hero.appendChild(clock);
 
     const bar = document.createElement('div');
-    bar.className = 'polish-panels';
+    bar.className = 'polish-panels rise';
 
     // 卡片一：站内收藏（标签 + 三个合集的数量 + 合计）
     const stats = document.createElement('div');
@@ -432,9 +441,20 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
     else hero.appendChild(bar);
 
     refs = { hero: hero, clock: clock, lab: lab, chip: chip, sum: sum, btn: btn, tip: tip };
+
+    // 首次插进来时补一次入场：app.js 的 playSprings 在 polish 之前就跑完了，
+    // 不补这一下，这两块会是硬蹦出来的（其它 hero 块都有弹簧）
+    try {
+      if (typeof playSprings === 'function' && typeof idx === 'number' && idx === 0) playSprings(0);
+    } catch (_) {}
   }
 
   function roll() {
+    // 骰子先抖一下，再跳转（跳转有 620ms 延时，动画来得及走完）
+    if (refs && refs.btn) {
+      refs.btn.classList.add('is-rolling');
+      setTimeout(() => { if (refs && refs.btn) refs.btn.classList.remove('is-rolling'); }, 520);
+    }
     const C = cards();
     const pool = [];
     KEYS.forEach((k) => {
