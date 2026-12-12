@@ -94,7 +94,7 @@
         ko: 'Netflix 속도 테스트. 열면 다운로드 속도가 큰 숫자 하나로 바로',
         fr: 'Le test de débit Netflix : un seul grand chiffre en téléchargement, sans détour'
       },
-      url: 'https://fast.com/', icon: 'https://fast.com/favicon.ico', iconFallback: '🚀' },
+      url: 'https://fast.com/', icon: 'https://fast.com/assets/favicons/favicon-96x96.png', iconFallback: '🚀' },
     { title: 'Mermaid Live',
       desc: {
         zh: '用几行文字写流程图、时序图，右边实时出图，能导出 SVG / PNG',
