@@ -8,7 +8,7 @@
    5) 展开区沿用 style.css 的整宽胶囊，按真实内容高度伸展
    6) 卡片自然瀑布排列：卡片保持自身高度，新卡落进当前最矮的列；
       展开只把本列往下推，不留空洞、也不牵动别的列
-   7) 首页：问候时钟、站内收藏卡、随便逛逛卡
+   7) 首页：问候时钟、站内收藏卡、随便逛逛卡（两张卡都用液态玻璃，各占一行）
    8) 全站方向键在卡片间移动焦点；关于页带版本戳
    9) 游乐场 / 百宝箱按宝藏程度重排，副标题用 data-long.js 的两行版
    10) 顶部阅读进度条 + 键盘彩蛋
@@ -57,35 +57,42 @@ html[data-theme="light"] .slide-title{color:#16223a;}
 .polish-clock .pc-dot{opacity:.45;margin:0 -.16em;}
 .visit{margin-top:1.15rem;}
 
-/* 两张并排的小卡：一张放收藏数量，一张放「随便逛逛」 */
-.polish-panels{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin-top:.6rem;}
-.polish-panel{display:flex;flex-wrap:wrap;align-items:center;gap:14px;
-  padding:8px 14px;border-radius:16px;
-  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.13);
-  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
-  box-shadow:0 10px 26px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.22);}
+/* 两张小卡各占一行，沿用下面致谢卡那套液态玻璃 */
+.polish-panels{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;margin-top:.7rem;}
+.polish-panel{display:inline-flex;flex-wrap:wrap;align-items:center;gap:14px;
+  padding:.62rem 1.05rem;border-radius:20px;
+  background:rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 14px 40px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.35);}
 /* 卡内的数字不再各自套一圈边框，卡本身就是那一层壳 */
 .polish-chips-label{font-size:.76rem;letter-spacing:.05em;color:rgba(206,222,255,.5);}
 .polish-chip{font-size:.8rem;letter-spacing:.01em;color:rgba(226,238,255,.88);}
-.polish-chip-sum{color:#cddcff;padding-left:14px;border-left:1px solid rgba(255,255,255,.16);}
-.polish-dice{cursor:pointer;font:inherit;font-size:.78rem;padding:5px 13px;border-radius:999px;
-  border:1px solid rgba(140,170,255,.45);background:rgba(120,150,255,.16);color:#e6efff;
-  transition:background .2s ease,border-color .2s ease,transform .2s ease;}
-.polish-dice:hover{background:rgba(140,170,255,.28);border-color:rgba(170,195,255,.6);}
+.polish-chip-sum{color:#cddcff;padding-left:14px;border-left:1px solid rgba(255,255,255,.2);}
+/* 按钮自身不再带玻璃，玻璃只留在卡这一层 */
+.polish-dice{cursor:pointer;font:inherit;font-size:.82rem;letter-spacing:.02em;
+  padding:0 0 1px;border:0;background:none;color:#a8c8ff;
+  border-bottom:1px dashed rgba(156,196,255,.45);
+  transition:color .2s ease,border-color .2s ease,transform .2s ease;}
+.polish-dice:hover{color:#fff;border-bottom-color:rgba(255,255,255,.65);transform:translateY(-1px);}
 .polish-dice:active{transform:scale(.97);}
+.polish-dice:focus-visible{outline:2px solid rgba(150,180,255,.7);outline-offset:4px;border-radius:6px;}
 .polish-hint{font-size:.74rem;color:rgba(200,218,255,.42);}
 .home-stat{margin-top:1.4rem;}
 @media (max-width:720px){
   .polish-hint{display:none;}
-  .polish-panel{padding:7px 12px;gap:11px;}
+  .polish-panel{padding:.55rem .9rem;gap:11px;}
 }
 html[data-theme="light"] .polish-clock{color:rgba(40,58,88,.6);}
-html[data-theme="light"] .polish-panel{background:rgba(255,255,255,.66);border-color:rgba(90,120,170,.2);
-  box-shadow:0 8px 22px rgba(40,70,120,.1), inset 0 1px 0 rgba(255,255,255,.9);}
+html[data-theme="light"] .polish-panel{background:rgba(255,255,255,.58);
+  -webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);
+  border-color:rgba(255,255,255,.85);
+  box-shadow:0 18px 46px rgba(80,110,180,.14), inset 0 1px 0 rgba(255,255,255,1);}
 html[data-theme="light"] .polish-chips-label{color:rgba(46,64,96,.55);}
 html[data-theme="light"] .polish-chip{color:#26354e;}
 html[data-theme="light"] .polish-chip-sum{color:#1b2b47;border-left-color:rgba(70,100,150,.22);}
-html[data-theme="light"] .polish-dice{border-color:rgba(90,130,210,.45);background:rgba(90,130,210,.12);color:#1b2b47;}
+html[data-theme="light"] .polish-dice{color:#2f6fc4;border-bottom-color:rgba(60,110,190,.4);}
+html[data-theme="light"] .polish-dice:hover{color:#0d1a2c;border-bottom-color:rgba(20,50,90,.6);}
 html[data-theme="light"] .polish-hint{color:rgba(46,64,96,.42);}
 
 /* 被“随便逛逛”点中的卡片闪一下 */
@@ -492,7 +499,7 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
     const host = grid.closest('.slide-body') || grid;
     const el = document.createElement('div');
     el.className = 'polish-stamp';
-    el.textContent = '3.4.3 · polish.js · 2026-12-12';
+    el.textContent = '3.4.4 · polish.js · 2026-12-12';
     host.appendChild(el);
   }
 
