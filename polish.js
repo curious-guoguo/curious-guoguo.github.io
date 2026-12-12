@@ -124,7 +124,14 @@ html[data-theme="light"] .polish-hint{color:rgba(46,64,96,.42);}
 
 /* 关于页的版本戳 */
 .polish-stamp{margin-top:1.4rem;font-size:.74rem;letter-spacing:.03em;color:rgba(210,225,255,.4);}
-html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
+html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}
+
+/* 系统开了“减少动态效果”就别抖、别闪：装饰性动效一律关掉，只留文字变化 */
+@media (prefers-reduced-motion: reduce){
+  .polish-dice.is-rolling{animation:none;}
+  .polish-hit{animation:none;}
+  .polish-dice,.polish-panel-dice,.ps-open{transition:none;}
+}`;
   document.head.appendChild(st);
 })();
 
@@ -509,6 +516,9 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
   function refresh() {
     if (!refs) return;
     const C = cards();
+    // <html lang> 跟着一起走：读屏和字体回退都看这个，切到日文还挂着 zh-CN 会很别扭
+    const LANG_TAG = { zh: 'zh-CN', 'zh-TW': 'zh-TW', en: 'en', ja: 'ja', ko: 'ko', fr: 'fr' };
+    try { document.documentElement.lang = LANG_TAG[lang()] || 'zh-CN'; } catch (_) {}
     setText(refs.lab, tr('label'));
     let total = 0;
     KEYS.forEach((k) => {
@@ -538,7 +548,7 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
     const host = grid.closest('.slide-body') || grid;
     const el = document.createElement('div');
     el.className = 'polish-stamp';
-    el.textContent = '3.4.4 · polish.js · 2026-12-12';
+    el.textContent = '3.4.5 · polish.js · 2026-12-12';
     host.appendChild(el);
   }
 
@@ -662,4 +672,28 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
       fire('word');
     }
   });
+})();
+
+/* ---------- 卡片里的站点图标：懒加载 + 异步解码 ---------- */
+(function initLazyFavicons() {
+  function pass() {
+    document.querySelectorAll('.card-container img').forEach((img) => {
+      if (img.dataset.lazySet) return;
+      img.dataset.lazySet = '1';
+      if (!img.hasAttribute('loading')) img.loading = 'lazy';
+      if (!img.hasAttribute('decoding')) img.decoding = 'async';
+    });
+  }
+  pass();
+  // 换语言会把卡片整块重建，观察器加 120ms 去抖，避免一次重建触发几十轮
+  let t = null;
+  try {
+    const mo = new MutationObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(pass, 120);
+    });
+    document.querySelectorAll('.card-container[data-cards]').forEach((c) => {
+      mo.observe(c, { childList: true, subtree: true });
+    });
+  } catch (_) {}
 })();
