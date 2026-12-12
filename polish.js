@@ -548,7 +548,7 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}
     const host = grid.closest('.slide-body') || grid;
     const el = document.createElement('div');
     el.className = 'polish-stamp';
-    el.textContent = '3.4.5 · polish.js · 2026-12-12';
+    el.textContent = '3.5.10 · polish.js · 2026-12-13';
     host.appendChild(el);
   }
 
