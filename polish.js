@@ -10,7 +10,7 @@
       展开只把本列往下推，不留空洞、也不牵动别的列
    7) 首页：问候时钟、站点统计（带说明文字）、随便逛逛
    8) 全站方向键在卡片间移动焦点；关于页带版本戳
-   9) 游乐场 / 百宝箱按宝藏程度重排
+   9) 游乐场 / 百宝箱按宝藏程度重排，副标题用 data-long.js 的两行版
    10) 顶部阅读进度条 + 键盘彩蛋
    ========================================================= */
 
@@ -31,9 +31,9 @@
   /* 预留滚动条槽位：内容一变高就出现滚动条，卡片宽度会跳一格、文字跟着重排 */
   scrollbar-gutter:stable;}
 
-/* 列式排布：列内纵向流，展开只影响本列 */
-.card-container.card-cols{display:flex!important;align-items:flex-start;gap:1rem;}
-.card-cols > .cg-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:1rem;}
+/* 列式排布：列内纵向流，展开只影响本列；副标题变两行后 1rem 显得挤，改 1.125rem */
+.card-container.card-cols{display:flex!important;align-items:flex-start;gap:1.125rem;}
+.card-cols > .cg-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:1.125rem;}
 
 /* 展开动效：按真实内容高度伸展（不再被 300px 上限截断） */
 .card-cols .split-items{transition:max-height .5s cubic-bezier(.16,1,.3,1), opacity .26s ease,
@@ -83,6 +83,22 @@ html[data-theme="light"] .polish-hint{color:rgba(46,64,96,.42);}
 .polish-stamp{margin-top:1.4rem;font-size:.74rem;letter-spacing:.03em;color:rgba(210,225,255,.4);}
 html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
   document.head.appendChild(st);
+})();
+
+/* ---------- 引入「两行版」副标题：解析阶段同步插入，先于首屏绘制，不会先闪一句短文案 ---------- */
+(function loadLongDesc() {
+  const src = 'data-long.js';
+  try {
+    if (document.readyState === 'loading') {
+      document.write('<script src="' + src + '"><\/script>');
+      return;
+    }
+  } catch (_) {}
+  // 页面已经解析完（比如被异步引入）时退回动态插入，加载完成后再重渲染一次
+  const s = document.createElement('script');
+  s.src = src;
+  s.onload = () => { try { if (typeof window.renderCards === 'function') window.renderCards(); } catch (_) {} };
+  document.head.appendChild(s);
 })();
 
 /* ---------- 按宝藏程度重排（只改内存里的顺序，data.js 不动） ---------- */
@@ -418,7 +434,7 @@ html[data-theme="light"] .polish-stamp{color:rgba(50,70,105,.45);}`;
     const host = grid.closest('.slide-body') || grid;
     const el = document.createElement('div');
     el.className = 'polish-stamp';
-    el.textContent = '3.4.0 · polish.js · 2026-12-12';
+    el.textContent = '3.4.1 · polish.js · 2026-12-12';
     host.appendChild(el);
   }
 
