@@ -68,6 +68,7 @@ html[data-theme="light"] body .polish-dice.ps-top:hover{background:rgba(255,255,
 .ps-filter:hover{color:rgba(235,245,255,.9);border-color:rgba(255,255,255,.24);}
 .ps-filter.on{color:#fff;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);}
 .ps-filter:focus-visible{outline:2px solid rgba(150,180,255,.7);outline-offset:1px;}
+.ps-filter .ps-count{font-size:.66rem;opacity:.55;font-variant-numeric:tabular-nums;}
 .ps-ico{width:17px;height:17px;flex:0 0 auto;color:rgba(200,218,255,.45);}
 .ps-input{flex:1 1 auto;min-width:0;border:0;background:none;outline:none;
   font:inherit;font-size:.95rem;color:#e6efff;letter-spacing:.01em;}
@@ -104,6 +105,7 @@ html[data-theme="light"] .ps-filters{border-bottom-color:rgba(40,70,110,.08);}
 html[data-theme="light"] .ps-filter{color:rgba(50,70,105,.58);border-color:rgba(40,70,110,.14);}
 html[data-theme="light"] .ps-filter:hover{color:#16223a;border-color:rgba(40,70,110,.28);}
 html[data-theme="light"] .ps-filter.on{color:#16223a;background:rgba(40,80,140,.08);border-color:rgba(40,70,110,.2);}
+html[data-theme="light"] .ps-filter .ps-count{opacity:.48;}
 html[data-theme="light"] .ps-input{color:#16223a;}
 html[data-theme="light"] .ps-input::placeholder{color:rgba(50,70,105,.4);}
 html[data-theme="light"] .ps-kbd{color:rgba(50,70,105,.45);border-color:rgba(40,70,110,.16);}
@@ -116,6 +118,7 @@ html[data-theme="light"] .ps-none{color:rgba(50,70,105,.5);}
 html[data-theme="light"] .ps-tip{color:rgba(50,70,105,.4);border-top-color:rgba(40,70,110,.08);}
 @media (max-width:560px){
   .polish-search{padding-top:9vh;}
+  .ps-filter{padding-left:6px;padding-right:6px;}
   .ps-item .ps-sec{display:none;}
 }
 /* 窄屏把文字收起来，只留图标（边框还在，仍然看得出是按钮） */
@@ -131,12 +134,12 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
 
 (function initSiteSearch() {
   const T = {
-    zh:      { ph: '搜索站里的站点…', none: '没找到，换个词试试', tip: '{n} 个结果 · ↑ ↓ 选 · Enter 打开 · Esc 关', label: '搜索', recent: '最近打开', all: '全部' },
-    'zh-TW': { ph: '搜尋站裡的站點…', none: '沒找到，換個詞試試', tip: '{n} 個結果 · ↑ ↓ 選 · Enter 打開 · Esc 關', label: '搜尋', recent: '最近打開', all: '全部' },
-    en:      { ph: 'Search the sites…', none: 'Nothing here. Try another word.', tip: '{n} results · ↑ ↓ pick · Enter open · Esc close', label: 'Search', recent: 'Recent', all: 'All' },
-    ja:      { ph: 'サイトを検索…', none: '見つかりません。別の言葉で', tip: '{n} 件 · ↑ ↓ 選択 · Enter 開く · Esc 閉じる', label: '検索', recent: '最近', all: 'すべて' },
-    ko:      { ph: '사이트 검색…', none: '찾지 못했어요. 다른 단어로', tip: '{n}개 결과 · ↑ ↓ 선택 · Enter 열기 · Esc 닫기', label: '검색', recent: '최근', all: '전체' },
-    fr:      { ph: 'Chercher un site…', none: 'Rien trouvé. Essayez un autre mot.', tip: '{n} résultats · ↑ ↓ choisir · Enter ouvrir · Esc fermer', label: 'Rechercher', recent: 'Récent', all: 'Tout' },
+    zh:      { ph: '搜索站里的站点…', none: '没找到，换个词试试', tip: '{n} 个结果 · ↑ ↓ 选 · Enter 打开 · Esc 关', shown: '显示前 {m} 个', label: '搜索', recent: '最近打开', all: '全部' },
+    'zh-TW': { ph: '搜尋站裡的站點…', none: '沒找到，換個詞試試', tip: '{n} 個結果 · ↑ ↓ 選 · Enter 打開 · Esc 關', shown: '顯示前 {m} 個', label: '搜尋', recent: '最近打開', all: '全部' },
+    en:      { ph: 'Search the sites…', none: 'Nothing here. Try another word.', tip: '{n} results · ↑ ↓ pick · Enter open · Esc close', shown: 'showing {m}', label: 'Search', recent: 'Recent', all: 'All' },
+    ja:      { ph: 'サイトを検索…', none: '見つかりません。別の言葉で', tip: '{n} 件 · ↑ ↓ 選択 · Enter 開く · Esc 閉じる', shown: '先頭{m}件を表示', label: '検索', recent: '最近', all: 'すべて' },
+    ko:      { ph: '사이트 검색…', none: '찾지 못했어요. 다른 단어로', tip: '{n}개 결과 · ↑ ↓ 선택 · Enter 열기 · Esc 닫기', shown: '상위 {m}개 표시', label: '검색', recent: '최근', all: '전체' },
+    fr:      { ph: 'Chercher un site…', none: 'Rien trouvé. Essayez un autre mot.', tip: '{n} résultats · ↑ ↓ choisir · Enter ouvrir · Esc fermer', shown: '{m} premiers affichés', label: 'Rechercher', recent: 'Récent', all: 'Tout' },
   };
   const SECTIONS = ['arcade', 'tools', 'links'];
   const FALLBACK = { arcade: '游乐场', tools: '百宝箱', links: '友情链接' };
@@ -263,9 +266,20 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
 
   function syncFilters() {
     if (!refs || !refs.filters) return;
+    const counts = { all: 0 };
+    SECTIONS.forEach((k) => { counts[k] = 0; });
+    pool().forEach((it) => {
+      counts.all += 1;
+      if (counts[it.section] !== undefined) counts[it.section] += 1;
+    });
     Array.from(refs.filters.children).forEach((b) => {
       const key = b.dataset.sec;
-      b.textContent = key === 'all' ? tr('all') : sectionName(key);
+      b.textContent = '';
+      b.appendChild(document.createTextNode((key === 'all' ? tr('all') : sectionName(key)) + ' '));
+      const c = document.createElement('span');
+      c.className = 'ps-count';
+      c.textContent = String(counts[key] || 0);
+      b.appendChild(c);
       const on = filter === key;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', String(on));
@@ -290,10 +304,12 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
   function render(q) {
     const all = pool().filter((it) => filter === 'all' || it.section === filter);
     const key = (q || '').trim().toLowerCase();
+    let total = 0;
     if (key) {
       items = all.filter((it) => it.title.toLowerCase().indexOf(key) >= 0 ||
         it.url.toLowerCase().indexOf(key) >= 0 ||
         it.desc.toLowerCase().indexOf(key) >= 0);
+      total = items.length;
     } else {
       // 空搜索先给最近打开，再用其余站点补满，不额外加分组的视觉噪音
       const byUrl = new Map(all.map((x) => [x.url, x]));
@@ -311,6 +327,7 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
         seen.add(x.url);
         items.push(x);
       });
+      total = Math.min(items.length, MAX);
       items = items.slice(0, MAX);
     }
     // 标题命中优先于说明文字命中；前缀再优先，短标题靠前
@@ -329,7 +346,8 @@ html.ps-lock,html.ps-lock body{overflow:hidden;}`;
     }
     items = items.slice(0, MAX);
     cursor = 0;
-    refs.tip.textContent = tipText(items.length);
+    const more = total > items.length ? ' · ' + tr('shown').replace('{m}', String(items.length)) : '';
+    refs.tip.textContent = tipText(total) + more;
     refs.list.innerHTML = '';
     if (!items.length) {
       const empty = document.createElement('div');
