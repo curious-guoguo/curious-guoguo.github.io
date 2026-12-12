@@ -88,7 +88,7 @@ window.__SITE_VERSION_DATE = '2026-12-13';
         ko: 'JSON을 붙여 넣으면 검사. 빠진 쉼표나 남는 괄호를 줄 단위로 알려 줌',
         fr: 'Collez du JSON pour le valider : virgule manquante ou parenthèse en trop, la ligne est indiquée'
       },
-      url: 'https://jsonlint.com/', icon: 'https://jsonlint.com/apple-touch-icon.png', iconFallback: '🧹' },
+      url: 'https://jsonlint.com/', icon: 'https://jsonlint.com/images/favicon-32x32.png', iconFallback: '🧹' },
     { title: 'CSVJSON',
       desc: {
         zh: 'CSV 和 JSON 互转，表头、分隔符、缩进都能调，整理数据时省一道手工',
@@ -148,7 +148,7 @@ window.__SITE_VERSION_DATE = '2026-12-13';
         ko: '계정 없이 큰 파일 전송. 짧은 링크와 비밀번호를 공유하고 만료되면 사라짐',
         fr: 'Envoyez de gros fichiers sans compte : un lien court et un mot de passe, puis expiration'
       },
-      url: 'https://wormhole.app/', icon: 'https://wormhole.app/favicon.ico', iconFallback: '📦' }
+      url: 'https://wormhole.app/', icon: 'https://wormhole.app/favicon-32x32.png', iconFallback: '📦' }
   ];
 
   if (D.cards.arcade) D.cards.arcade = D.cards.arcade.concat(ARCADE);
