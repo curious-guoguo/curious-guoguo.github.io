@@ -1,12 +1,12 @@
 /* =========================================================
-   extra-3514.js —— 3.5.14 增量层
+   extra-3514.js —— 3.5.14 / 3.5.20 增量层
    1) 补 1 个站点（游乐场：Flight Simulator 2，六语文案齐），
       不动 data.js / extra.js / extra-355.js / extra-356.js /
       extra-357.js / extra-358.js / extra-3510.js / extra-3511.js /
       extra-3512.js / extra-3513.js；
-   2) 写入 3.5.14 的全局版本号，交给 extra-355.js 的版本戳同步读取。
-   加载顺序：… → extra-3513.js → 本文件 → core.js → app.js。
-   3.5.14 · extra-3514.js · 2026-12-13
+   2) 3.5.20 起按顺序加载卡片副标题层 extra-3517.js 与分类层 extra-3520.js；
+   3) 写入 3.5.14 的全局版本号，最终由后置增量层覆盖为最新版本。
+   3.5.20 · extra-3514.js · 2026-12-13
    ========================================================= */
 
 window.__SITE_VERSION = '3.5.14';
@@ -34,17 +34,28 @@ window.__SITE_VERSION_DATE = '2026-12-13';
   if (D.cards.arcade) D.cards.arcade = D.cards.arcade.concat(ARCADE);
 })();
 
-/* 3.5.17：等首屏脚本都就位后，再加载卡片副标题层，避免遮住首屏渲染 */
-(function loadShortCardDesc() {
-  function load() {
-    if (document.querySelector('script[src="extra-3517.js"]')) return;
+/* 3.5.17 / 3.5.20：等首屏脚本都就位后，再按顺序加载卡片副标题层与分类层 */
+(function loadCardLayers() {
+  function loadCategories() {
+    if (document.querySelector('script[src="extra-3520.js"]')) return;
+    var cat = document.createElement('script');
+    cat.src = 'extra-3520.js';
+    document.body.appendChild(cat);
+  }
+  function loadShort() {
+    if (document.querySelector('script[src="extra-3517.js"]')) {
+      loadCategories();
+      return;
+    }
     var script = document.createElement('script');
     script.src = 'extra-3517.js';
+    script.onload = loadCategories;
     document.body.appendChild(script);
   }
   if (document.readyState === 'loading') {
     document.write('<script src="extra-3517.js" defer><\/script>');
+    document.write('<script src="extra-3520.js" defer><\/script>');
   } else {
-    load();
+    loadShort();
   }
 })();
