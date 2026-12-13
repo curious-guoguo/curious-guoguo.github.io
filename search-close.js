@@ -1,12 +1,13 @@
 /* =========================================================
-   search-close.js —— 搜索面板的可见关闭按钮、焦点回位与可访问性（3.5.15）
+   search-close.js —— 搜索面板的可见关闭按钮、焦点回位与可访问性（3.5.16）
    search.js 保留原有的打开、筛选、回车跳转与高亮逻辑；
    这一层补「×」、关闭后焦点回到打开处、搜索框 / 面板的六语名称，
    把空搜索的提示从「8 条建议」改成当前板块的真实站点总数，
-   并在游乐场 / 百宝箱 / 友情链接页打开搜索时预选当前板块。
+   在游乐场 / 百宝箱 / 友情链接页打开搜索时预选当前板块，
+   并让筛选胶囊在输入关键词时显示各板块的真实命中数。
    ========================================================= */
 
-window.__SITE_VERSION = '3.5.15';
+window.__SITE_VERSION = '3.5.16';
 window.__SITE_VERSION_DATE = '2026-12-13';
 
 (function initSearchClose() {
@@ -61,8 +62,8 @@ window.__SITE_VERSION_DATE = '2026-12-13';
 .ps-close svg{width:16px;height:16px;}
 .ps-close:hover{color:#fff;background:rgba(255,255,255,.1);}
 .ps-close:focus-visible{outline:2px solid rgba(150,180,255,.7);outline-offset:2px;}
-html[data-theme="light"] .ps-close{color:rgba(50,70,105,.45);}
-html[data-theme="light"] .ps-close:hover{color:#16223a;background:rgba(40,80,140,.08);}
+html[data-theme='light'] .ps-close{color:rgba(50,70,105,.45);}
+html[data-theme='light'] .ps-close:hover{color:#16223a;background:rgba(40,80,140,.08);}
 @media (max-width:560px){
   .ps-kbd{display:none;}
 }`;
@@ -155,6 +156,61 @@ html[data-theme="light"] .ps-close:hover{color:#16223a;background:rgba(40,80,140
     return keys.reduce((n, key) => n + ((cards[key] || []).length), 0);
   }
 
+  function titleOf(card) {
+    if (typeof card.title === 'string') return card.title;
+    if (card.title) return card.title[langKey()] || card.title.zh || '';
+    return '';
+  }
+
+  function descOf(card) {
+    if (!card.desc) return '';
+    if (typeof card.desc === 'string') return card.desc;
+    return card.desc[langKey()] || card.desc.zh || card.desc.en || '';
+  }
+
+  // 和 search.js 使用同一套匹配字段：标题、URL、当前语言的说明文字。
+  // 输入关键词后，筛选胶囊显示该板块的命中数；清空后恢复板块总数。
+  function countMatches(sec, query) {
+    if (!query) return countFor(sec);
+    const cards = (window.SITE_DATA && window.SITE_DATA.cards) || {};
+    const keys = sec === 'all' ? ['arcade', 'tools', 'links'] : [sec];
+    return keys.reduce((n, key) => n + (cards[key] || []).filter((card) => {
+      const title = titleOf(card).toLowerCase();
+      const url = String(card.url || '').toLowerCase();
+      const desc = descOf(card).toLowerCase();
+      return title.indexOf(query) >= 0 || url.indexOf(query) >= 0 || desc.indexOf(query) >= 0;
+    }).length, 0);
+  }
+
+  function syncFilterCounts(p) {
+    if (!p) return;
+    const input = p.querySelector('.ps-input');
+    if (!input) return;
+    const query = input.value.trim().toLowerCase();
+    p.querySelectorAll('.ps-filter').forEach((btn) => {
+      const count = btn.querySelector('.ps-count');
+      if (!count) return;
+      const next = String(countMatches(btn.dataset.sec || 'all', query));
+      if (count.textContent !== next) count.textContent = next;
+    });
+  }
+
+  // search.js 的结果提示使用固定的复数模板；英文 / 法文命中 1 条时顺手改成单数。
+  function fixResultTip(p) {
+    if (!p) return;
+    const tip = p.querySelector('.ps-tip');
+    if (!tip) return;
+    const lang = langKey();
+    if (lang !== 'en' && lang !== 'fr') return;
+    const text = tip.textContent || '';
+    const plural = lang === 'en' ? 'results' : 'résultats';
+    const prefix = '1 ' + plural;
+    if (text.indexOf(prefix) !== 0) return;
+    const single = lang === 'en' ? 'result' : 'résultat';
+    const next = '1 ' + single + text.slice(prefix.length);
+    if (next !== text) tip.textContent = next;
+  }
+
   // 空搜索时 search.js 只列最多 8 个建议，原提示会说「8 个结果」；
   // 这里改成当前筛选板块的真实站点总数，避免看起来像全站只有 8 个站。
   function fixEmptyTip(p) {
@@ -173,17 +229,31 @@ html[data-theme="light"] .ps-close:hover{color:#16223a;background:rgba(40,80,140
     p.dataset.psTipBound = '1';
     const input = p.querySelector('.ps-input');
     if (input) {
-      input.addEventListener('input', () => fixEmptyTip(p));
+      input.addEventListener('input', () => {
+        syncFilterCounts(p);
+        fixEmptyTip(p);
+        fixResultTip(p);
+      });
     }
+    // search.js 点筛选时会重绘胶囊（数字回到板块总数），这里在它之后补一次命中数。
+    p.addEventListener('click', (e) => {
+      if (!e.target.closest || !e.target.closest('.ps-filter')) return;
+      setTimeout(() => {
+        syncFilterCounts(p);
+        fixEmptyTip(p);
+        fixResultTip(p);
+      }, 0);
+    });
   }
 
   // 在板块页打开搜索时，先把筛选落到当前板块；想搜全站再点「全部」。
   function syncScope(p) {
     const key = scopeKey();
     if (!key) return;
-    const btn = p.querySelector('.ps-filter[data-sec="' + key + '"]');
+    const btn = p.querySelector('.ps-filter[data-sec=' + JSON.stringify(key) + ']');
     if (btn && !btn.classList.contains('on')) {
       btn.click();
+      syncFilterCounts(p);
       fixEmptyTip(p);
     }
   }
@@ -204,7 +274,9 @@ html[data-theme="light"] .ps-close:hover{color:#16223a;background:rgba(40,80,140
     addClose(row);
     bindTip(p);
     updatePanel(p);
+    syncFilterCounts(p);
     fixEmptyTip(p);
+    fixResultTip(p);
     const on = p.classList.contains('on');
     if (on && !wasOpen) {
       if (!opener || !opener.isConnected) remember();
