@@ -1,9 +1,9 @@
 /* =========================================================
-   extra-3517.js —— 3.5.19 卡片副标题 + 悬停长说明
+   extra-3517.js —— 3.5.19 卡片副标题 + 悬停展开
    1) 卡片默认只显示完整说明的第一个短句，最多一行；
    2) 游乐场 / 百宝箱的卡片，鼠标悬停或键盘聚焦时
-      在卡片旁浮出完整说明，移开即收起；
-   3) 用自定义浮层代替浏览器原生 title，避免两套提示同时出现。
+      卡片自身向下长高，显示完整说明；移开或失焦后收回；
+   3) 不再使用浮层，也不再保留原生 title，避免两套提示同时出现。
    不改 data.js / data-long.js / app.js / style.css。
    加载顺序：… → search-close.js → 本文件。
    3.5.19 · extra-3517.js · 2026-12-13
@@ -12,27 +12,19 @@
 window.__SITE_VERSION = '3.5.19';
 window.__SITE_VERSION_DATE = '2026-12-13';
 
-(function initShortCardDesc() {
+(function initCardDescExpand() {
   var CSS = [
-    '.link-card .desc{display:-webkit-box;-webkit-box-orient:vertical;',
-    '-webkit-line-clamp:1;overflow:hidden;max-height:1.55em;}',
-    '.card-hover-tip{position:fixed;z-index:9000;box-sizing:border-box;',
-    'max-width:340px;min-width:210px;padding:11px 13px;border-radius:12px;',
-    'border:1px solid rgba(255,255,255,.14);background:rgba(12,17,29,.96);',
-    'color:#dfe7f5;font-size:13px;line-height:1.65;letter-spacing:.01em;',
-    'text-align:left;white-space:normal;overflow-wrap:anywhere;',
-    'box-shadow:0 10px 28px rgba(0,0,0,.28);opacity:0;visibility:hidden;',
-    'transform:translateY(4px);transition:opacity .14s ease,transform .14s ease,visibility .14s;',
-    'pointer-events:none;}',
-    '.card-hover-tip.on{opacity:1;visibility:visible;transform:translateY(0);}',
-    'html[data-theme="light"] .card-hover-tip{background:rgba(255,255,255,.98);',
-    'color:#1d2a40;border-color:rgba(30,60,100,.16);',
-    'box-shadow:0 10px 28px rgba(40,60,90,.16);}',
-    '@media (hover:none),(pointer:coarse){.card-hover-tip{display:none!important;}}',
+    '.link-card .desc,.link-card .split-sub{display:-webkit-box;',
+    '-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;',
+    'max-height:1.55em;transition:max-height .2s ease;}',
+    '.link-card.is-desc-open .desc,.link-card.is-desc-open .split-sub{',
+    'display:block;-webkit-line-clamp:unset;overflow:visible;max-height:30em;}',
+    '@media (prefers-reduced-motion:reduce){',
+    '.link-card .desc,.link-card .split-sub{transition:none;}}',
   ].join('');
 
   var style = document.createElement('style');
-  style.id = 'shortCardDescStyle';
+  style.id = 'cardDescExpandStyle';
   style.textContent = CSS;
   document.head.appendChild(style);
 
@@ -78,103 +70,93 @@ window.__SITE_VERSION_DATE = '2026-12-13';
         if (el.hasAttribute('title')) el.removeAttribute('title');
       });
       if (card.hasAttribute('title')) card.removeAttribute('title');
+      card.classList.remove('is-desc-open');
     });
     if (changed && typeof window.__reflowCards === 'function') {
       window.__reflowCards();
     }
   }
 
-  var tip = document.createElement('div');
-  tip.className = 'card-hover-tip';
-  tip.id = 'cardHoverTip';
-  tip.setAttribute('role', 'tooltip');
-  document.body.appendChild(tip);
-
   var activeCard = null;
+  var closeTimer = null;
 
   function canHover() {
-    return !window.matchMedia || window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+    if (!window.matchMedia) return true;
+    return !window.matchMedia('(hover:none) and (pointer:coarse)').matches;
   }
 
-  function hide() {
-    if (activeCard && activeCard.getAttribute('aria-describedby') === 'cardHoverTip') {
-      activeCard.removeAttribute('aria-describedby');
-    }
+  function closeCard() {
+    if (!activeCard) return;
+    var card = activeCard;
     activeCard = null;
-    tip.classList.remove('on');
+    card.classList.remove('is-desc-open');
+    var source = sourceOf(card);
+    if (!source) return;
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(function () {
+      if (!card.classList.contains('is-desc-open') && source.el) {
+        source.el.textContent = shortText(source.full);
+      }
+    }, 220);
   }
 
-  function show(card) {
-    if (!card || !canHover()) return;
+  function openCard(card) {
+    if (!card || card === activeCard) return;
     var section = sectionOf(card);
     if (section !== 'arcade' && section !== 'tools') return;
     var source = sourceOf(card);
     if (!source || !source.full) return;
-    var visible = source.el.textContent.trim();
-    if (source.full === visible && source.full.length < 24) return;
-
+    closeCard();
+    clearTimeout(closeTimer);
+    source.el.textContent = source.full;
+    card.classList.add('is-desc-open');
     activeCard = card;
-    tip.textContent = source.full;
-    tip.classList.add('on');
-
-    var rect = card.getBoundingClientRect();
-    var margin = 12;
-    var gap = 10;
-    var width = tip.offsetWidth;
-    var height = tip.offsetHeight;
-    var left = Math.min(Math.max(margin, rect.left), window.innerWidth - width - margin);
-    var top = rect.top - height - gap;
-    if (top < margin) top = rect.bottom + gap;
-    if (top + height > window.innerHeight - margin) {
-      top = Math.max(margin, rect.top - height - gap);
-    }
-    tip.style.left = Math.round(left) + 'px';
-    tip.style.top = Math.round(top) + 'px';
-    card.setAttribute('aria-describedby', 'cardHoverTip');
   }
 
   document.addEventListener('mouseover', function (event) {
     var card = event.target && event.target.closest ? event.target.closest('.link-card') : null;
     if (!card) {
-      if (!event.target || !event.target.closest || !event.target.closest('.card-hover-tip')) hide();
+      closeCard();
       return;
     }
-    if (card !== activeCard) show(card);
+    if (card !== activeCard && canHover()) openCard(card);
   });
 
   document.addEventListener('mouseout', function (event) {
     var card = event.target && event.target.closest ? event.target.closest('.link-card') : null;
     if (!card || card !== activeCard) return;
     if (event.relatedTarget && card.contains(event.relatedTarget)) return;
-    hide();
+    closeCard();
   });
 
   document.addEventListener('focusin', function (event) {
     var card = event.target && event.target.closest ? event.target.closest('.link-card') : null;
-    if (card) show(card);
+    if (card) openCard(card);
   });
 
   document.addEventListener('focusout', function (event) {
     var card = event.target && event.target.closest ? event.target.closest('.link-card') : null;
-    if (card && card === activeCard) hide();
+    if (card && card === activeCard) {
+      if (event.relatedTarget && card.contains(event.relatedTarget)) return;
+      closeCard();
+    }
   });
 
-  document.addEventListener('click', hide, true);
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') hide();
+  document.addEventListener('click', function () {
+    closeCard();
   }, true);
-  window.addEventListener('scroll', hide, true);
-  window.addEventListener('resize', hide);
-  window.addEventListener('hashchange', hide);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closeCard();
+  }, true);
+  window.addEventListener('resize', closeCard);
+  window.addEventListener('hashchange', closeCard);
 
   var originalRender = window.renderCards;
   if (typeof originalRender === 'function') {
     window.renderCards = function () {
+      closeCard();
       var result = originalRender.apply(this, arguments);
-      setTimeout(function () {
-        decorate();
-        hide();
-      }, 0);
+      setTimeout(decorate, 0);
       return result;
     };
   }
