@@ -36,8 +36,17 @@ window.__SITE_VERSION_DATE = '2026-12-13';
 
 /* 3.5.17 / 3.5.20：等首屏脚本都就位后，再按顺序加载卡片副标题层与分类层 */
 (function loadCardLayers() {
+  function ensureCategoryStyle() {
+    if (document.getElementById('cardCategoriesStyle')) return;
+    var link = document.createElement('link');
+    link.id = 'cardCategoriesStyle';
+    link.rel = 'stylesheet';
+    link.href = 'extra-3520.css';
+    document.head.appendChild(link);
+  }
   function loadCategories() {
     if (document.querySelector('script[src="extra-3520.js"]')) return;
+    ensureCategoryStyle();
     var cat = document.createElement('script');
     cat.src = 'extra-3520.js';
     document.body.appendChild(cat);
@@ -53,6 +62,7 @@ window.__SITE_VERSION_DATE = '2026-12-13';
     document.body.appendChild(script);
   }
   if (document.readyState === 'loading') {
+    document.write('<link rel="stylesheet" href="extra-3520.css" id="cardCategoriesStyle">');
     document.write('<script src="extra-3517.js" defer><\/script>');
     document.write('<script src="extra-3520.js" defer><\/script>');
   } else {
