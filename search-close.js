@@ -1,9 +1,13 @@
 /* =========================================================
-   search-close.js —— 搜索面板的可见关闭按钮、焦点回位与可访问性（3.5.13）
+   search-close.js —— 搜索面板的可见关闭按钮、焦点回位与可访问性（3.5.15）
    search.js 保留原有的打开、筛选、回车跳转与高亮逻辑；
    这一层补「×」、关闭后焦点回到打开处、搜索框 / 面板的六语名称，
-   并把空搜索的提示从「8 条建议」改成当前板块的真实站点总数。
+   把空搜索的提示从「8 条建议」改成当前板块的真实站点总数，
+   并在游乐场 / 百宝箱 / 友情链接页打开搜索时预选当前板块。
    ========================================================= */
+
+window.__SITE_VERSION = '3.5.15';
+window.__SITE_VERSION_DATE = '2026-12-13';
 
 (function initSearchClose() {
   const LABELS = {
@@ -69,6 +73,11 @@ html[data-theme="light"] .ps-close:hover{color:#16223a;background:rgba(40,80,140
 
   let opener = null;
   let wasOpen = false;
+
+  const scopeKey = () => {
+    const h = (location.hash || '').replace(/^#/, '');
+    return (h === 'arcade' || h === 'tools' || h === 'links') ? h : '';
+  };
 
   const insideSearch = (el) => !!(el && el.closest && el.closest('.polish-search'));
   const panel = () => document.querySelector('.polish-search');
@@ -168,6 +177,17 @@ html[data-theme="light"] .ps-close:hover{color:#16223a;background:rgba(40,80,140
     }
   }
 
+  // 在板块页打开搜索时，先把筛选落到当前板块；想搜全站再点「全部」。
+  function syncScope(p) {
+    const key = scopeKey();
+    if (!key) return;
+    const btn = p.querySelector('.ps-filter[data-sec="' + key + '"]');
+    if (btn && !btn.classList.contains('on')) {
+      btn.click();
+      fixEmptyTip(p);
+    }
+  }
+
   function restore() {
     const target = opener;
     opener = null;
@@ -189,6 +209,7 @@ html[data-theme="light"] .ps-close:hover{color:#16223a;background:rgba(40,80,140
     if (on && !wasOpen) {
       if (!opener || !opener.isConnected) remember();
       updatePanel(p);
+      syncScope(p);
     }
     if (!on && wasOpen) restore();
     wasOpen = on;
