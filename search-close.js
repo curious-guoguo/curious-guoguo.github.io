@@ -1,17 +1,54 @@
 /* =========================================================
-   search-close.js —— 搜索面板的可见关闭按钮与焦点回位（3.5.12）
+   search-close.js —— 搜索面板的可见关闭按钮、焦点回位与可访问性（3.5.13）
    search.js 保留原有的打开、筛选、回车跳转与高亮逻辑；
-   这一层只在面板打开后补一个「×」，并在关闭时把焦点还给打开它的按钮。
+   这一层补「×」、关闭后焦点回到打开处、搜索框 / 面板的六语名称，
+   并把空搜索的提示从「8 条建议」改成当前板块的真实站点总数。
    ========================================================= */
 
 (function initSearchClose() {
   const LABELS = {
-    'zh-CN': '关闭搜索',
-    'zh-TW': '關閉搜尋',
-    en: 'Close search',
-    ja: '検索を閉じる',
-    ko: '검색 닫기',
-    fr: 'Fermer la recherche',
+    zh: {
+      close: '关闭搜索',
+      dialog: '站内搜索',
+      input: '搜索站点',
+      home: '首页',
+      emptyTip: '{n} 个站点 · 输入关键词查找 · Esc 关',
+    },
+    'zh-TW': {
+      close: '關閉搜尋',
+      dialog: '站內搜尋',
+      input: '搜尋站點',
+      home: '首頁',
+      emptyTip: '{n} 個站點 · 輸入關鍵詞搜尋 · Esc 關',
+    },
+    en: {
+      close: 'Close search',
+      dialog: 'Site search',
+      input: 'Search sites',
+      home: 'Home',
+      emptyTip: '{n} sites · type to search · Esc close',
+    },
+    ja: {
+      close: '検索を閉じる',
+      dialog: 'サイト内検索',
+      input: 'サイトを検索',
+      home: 'ホーム',
+      emptyTip: '{n} サイト · キーワードを入力 · Esc 閉じる',
+    },
+    ko: {
+      close: '검색 닫기',
+      dialog: '사이트 검색',
+      input: '사이트 검색',
+      home: '홈',
+      emptyTip: '{n}개 사이트 · 검색어를 입력하세요 · Esc 닫기',
+    },
+    fr: {
+      close: 'Fermer la recherche',
+      dialog: 'Recherche dans le site',
+      input: 'Rechercher un site',
+      home: 'Accueil',
+      emptyTip: '{n} sites · tapez pour chercher · Esc fermer',
+    },
   };
   const CSS = `
 .ps-close{flex:0 0 auto;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;
@@ -39,14 +76,27 @@ html[data-theme="light"] .ps-close:hover{color:#16223a;background:rgba(40,80,140
     const p = panel();
     return !!(p && p.classList.contains('on'));
   };
-  const label = () => {
+  const langKey = () => {
     const lang = document.documentElement.lang || 'zh-CN';
-    return LABELS[lang] || LABELS[lang.split('-')[0]] || LABELS['zh-CN'];
+    if (LABELS[lang]) return lang;
+    if (lang === 'zh-CN' || lang === 'zh') return 'zh';
+    return 'zh';
+  };
+  const tr = (key) => {
+    const dict = LABELS[langKey()] || LABELS.zh;
+    return dict[key] || LABELS.zh[key] || key;
   };
 
   function remember() {
     const active = document.activeElement;
-    if (active && active !== document.body && !insideSearch(active)) opener = active;
+    if (active && active !== document.body && !insideSearch(active)) {
+      opener = active;
+      return;
+    }
+    // 从页面空白处用 Ctrl / ⌘ + K 或 / 打开时，关闭后回到能看到的主入口
+    if (!opener || !opener.isConnected) {
+      opener = document.querySelector('.ps-open') || null;
+    }
   }
 
   function addClose(row) {
@@ -65,12 +115,57 @@ html[data-theme="light"] .ps-close:hover{color:#16223a;background:rgba(40,80,140
     row.appendChild(btn);
   }
 
-  function updateLabel(root) {
-    const btn = root && root.querySelector('.ps-close');
-    if (!btn) return;
-    const text = label();
-    btn.setAttribute('aria-label', text);
-    btn.title = text;
+  function updatePanel(p) {
+    if (!p) return;
+    if (!p.id) p.id = 'polishSearchDialog';
+    p.setAttribute('aria-label', tr('dialog'));
+
+    const input = p.querySelector('.ps-input');
+    if (input) input.setAttribute('aria-label', tr('input'));
+
+    const close = p.querySelector('.ps-close');
+    if (close) {
+      close.setAttribute('aria-label', tr('close'));
+      close.title = tr('close');
+    }
+
+    const openBtn = document.querySelector('.ps-open');
+    if (openBtn) {
+      openBtn.setAttribute('aria-haspopup', 'dialog');
+      openBtn.setAttribute('aria-controls', p.id);
+      openBtn.setAttribute('aria-expanded', p.classList.contains('on') ? 'true' : 'false');
+    }
+
+    const logo = document.getElementById('siteLogo');
+    if (logo) logo.setAttribute('aria-label', tr('home'));
+  }
+
+  function countFor(sec) {
+    const cards = (window.SITE_DATA && window.SITE_DATA.cards) || {};
+    const keys = sec === 'all' ? ['arcade', 'tools', 'links'] : [sec];
+    return keys.reduce((n, key) => n + ((cards[key] || []).length), 0);
+  }
+
+  // 空搜索时 search.js 只列最多 8 个建议，原提示会说「8 个结果」；
+  // 这里改成当前筛选板块的真实站点总数，避免看起来像全站只有 8 个站。
+  function fixEmptyTip(p) {
+    if (!p || !p.classList.contains('on')) return;
+    const input = p.querySelector('.ps-input');
+    const tip = p.querySelector('.ps-tip');
+    if (!input || !tip || input.value.trim()) return;
+    const active = p.querySelector('.ps-filter.on');
+    const sec = (active && active.dataset.sec) || 'all';
+    const text = tr('emptyTip').replace('{n}', String(countFor(sec)));
+    if (tip.textContent !== text) tip.textContent = text;
+  }
+
+  function bindTip(p) {
+    if (!p || p.dataset.psTipBound) return;
+    p.dataset.psTipBound = '1';
+    const input = p.querySelector('.ps-input');
+    if (input) {
+      input.addEventListener('input', () => fixEmptyTip(p));
+    }
   }
 
   function restore() {
@@ -87,11 +182,13 @@ html[data-theme="light"] .ps-close:hover{color:#16223a;background:rgba(40,80,140
     if (!p) return;
     const row = p.querySelector('.ps-row');
     addClose(row);
-    updateLabel(p);
+    bindTip(p);
+    updatePanel(p);
+    fixEmptyTip(p);
     const on = p.classList.contains('on');
     if (on && !wasOpen) {
       if (!opener || !opener.isConnected) remember();
-      updateLabel(p);
+      updatePanel(p);
     }
     if (!on && wasOpen) restore();
     wasOpen = on;
