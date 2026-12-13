@@ -33,3 +33,18 @@ window.__SITE_VERSION_DATE = '2026-12-13';
 
   if (D.cards.arcade) D.cards.arcade = D.cards.arcade.concat(ARCADE);
 })();
+
+/* 3.5.17：等首屏脚本都就位后，再加载卡片副标题层，避免遮住首屏渲染 */
+(function loadShortCardDesc() {
+  function load() {
+    if (document.querySelector('script[src="extra-3517.js"]')) return;
+    var script = document.createElement('script');
+    script.src = 'extra-3517.js';
+    document.body.appendChild(script);
+  }
+  if (document.readyState === 'loading') {
+    document.write('<script src="extra-3517.js" defer><\/script>');
+  } else {
+    load();
+  }
+})();
