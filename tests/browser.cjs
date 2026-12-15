@@ -27,10 +27,20 @@ async function run(browser) {
     return [arcade.length + tools.length + links.length, arcade.length, tools.length, links.length];
   });
   assert.equal(await count('.slide'), 8);
+  assert.equal(await count('[data-cards] .link-card, .vote-card, .giscus script'), 0);
+  assert.equal(await text('.grad'), 'guoguo');
+  assert.equal(await text('#journalTitle span'), '神秘文章');
+  await key('2');
+  assert.equal(await count('.giscus script'), 1);
+  await key('3');
   assert.equal(await count('.vote-card'), 3);
+  await key('2');
+  assert.equal(await count('.giscus script'), 1);
+  await key('1');
+  assert.equal(await count('[data-cards] .link-card'), 0);
   const versionStamp = await page.evaluate(() => SITE_DATA.version + ' · ' + SITE_DATA.updated);
   assert.equal(await text('.version-stamp'), versionStamp);
-  for (const [width, height] of [[1920, 1080], [2560, 1080], [2560, 1440], [1440, 900]]) {
+  for (const [width, height] of [[1280, 720], [1920, 1080], [2560, 1080], [2560, 1440], [1440, 900]]) {
     await page.setViewportSize({ width, height });
     const layout = await page.evaluate(() => {
       const rect = selector => document.querySelector(selector).getBoundingClientRect();
@@ -48,8 +58,6 @@ async function run(browser) {
     assert.ok(Math.abs(layout.gutter - layout.left) < 1 && Math.abs(layout.left - layout.right) < 1);
     assert.ok(layout.gap > 0 && layout.overflow <= 1 && layout.bottom <= height + 1, '首页布局 ' + width);
   }
-  const email = page.locator('[data-cards="about"] a[href^="mailto:"]');
-  assert.equal(await email.locator('.desc').textContent(), (await email.getAttribute('href')).slice(7));
   assert.match(await text('.collection-total'), new RegExp(totals[0]));
   assert.ok(await page.locator('.illustration img').evaluate(img => img.naturalWidth > 0));
   const counts = await page.locator('.destination .quantity').allTextContents();
@@ -62,16 +70,23 @@ async function run(browser) {
   await click('.note-link:first-child');
   assert.equal(await count('.reader[open]'), 1);
   assert.equal(await text('#noteIndex'), '1 / 3');
-  await click('#nextNote');
+  await key('ArrowLeft');
+  assert.equal(await text('#noteIndex'), '3 / 3');
+  await key('ArrowRight');
+  await key('ArrowRight');
+  assert.equal(await text('#noteIndex'), '2 / 3');
   await page.focus('#orbitAngle');
   await key('ArrowRight');
   assert.equal(await text('.angle-control output'), '-25°');
+  assert.equal(await text('#noteIndex'), '2 / 3');
   assert.equal(await homeOrbit(), initialOrbit);
   await click('#nextNote');
   await click('.note-action[data-note="search"]');
   assert.equal(await count('.reader[open]'), 0);
   assert.equal(await page.inputValue('.ps-input'), 'PSD');
   assert.match(await text('.ps-list'), /Photopea/);
+  assert.match(await text('.ps-item:first-child .ps-snippet .ps-hl'), /PSD/i);
+  assert.equal(await count('[data-cards] .link-card'), 0);
   await key('Escape');
   await click('.note-link:first-child');
   await click('#previousNote');
@@ -79,7 +94,9 @@ async function run(browser) {
   await key('Escape');
   await page.waitForSelector('.note-link:first-child:focus');
   await click('#siteNav [href="#about"]');
-  assert.equal(await count('.timeline li'), 5);
+  const email = page.locator('[data-cards="about"] a[href^="mailto:"]');
+  assert.equal(await email.locator('.desc').textContent(), (await email.getAttribute('href')).slice(7));
+  assert.equal(await text('.timeline li:last-child strong'), versionStamp.split('.').slice(0, 2).join('.'));
   assert.equal(await text('#projectName'), 'Flight Simulator 2');
   await click('#readFlight');
   assert.equal(await text('#noteIndex'), '1 / 3');
@@ -112,6 +129,33 @@ async function run(browser) {
   assert.equal(await count('.ps-input:focus'), 1);
   assert.deepEqual((await page.locator('.ps-count').allTextContents()).map(Number), totals);
   assert.equal(await count('.ps-item'), 8);
+  const totalPages = Math.ceil(totals[0] / 8);
+  assert.equal(await text('.ps-page'), '1 / ' + totalPages);
+  await key('ArrowUp');
+  assert.equal(await text('.ps-page'), totalPages + ' / ' + totalPages);
+  assert.equal(await page.locator('.ps-item.on').getAttribute('aria-posinset'), String(totals[0]));
+  await key('ArrowDown');
+  assert.equal(await text('.ps-page'), '1 / ' + totalPages);
+  await key('PageDown');
+  assert.equal(await page.locator('.ps-input').getAttribute('aria-activedescendant'), 'searchResult-8');
+  await key('PageUp');
+  await page.fill('.ps-input', '游戏');
+  const gameCount = Number(await text('.ps-filter[data-sec="all"] .ps-count'));
+  assert.ok(gameCount > 8);
+  await click('.ps-next');
+  assert.equal(await text('.ps-page'), '2 / ' + Math.ceil(gameCount / 8));
+  assert.equal(await count('.ps-item'), Math.min(gameCount - 8, 8));
+  await click('.ps-prev');
+  await key('ArrowUp');
+  assert.equal(await page.locator('.ps-item.on').getAttribute('aria-posinset'), String(gameCount));
+  await click('.ps-filter[data-sec="tools"]');
+  await click('.ps-clear');
+  assert.equal(await page.inputValue('.ps-input'), '');
+  assert.equal(await count('.ps-filter.on[data-sec="tools"]'), 1);
+  assert.equal(await count('.ps-input:focus'), 1);
+  await page.fill('.ps-input', 'ＰＳＤ');
+  assert.match(await text('.ps-item:first-child'), /Photopea/);
+  assert.equal(await count('.ps-pages[hidden]'), 1);
   await click('.ps-close');
   assert.equal(await count('.ps-open:focus'), 1);
   // 两个没有主 URL 的合集也应能独立进入最近记录。
@@ -218,6 +262,8 @@ async function run(browser) {
     await key('Enter');
     await current('arcade');
     assert.match(await text('.card-highlight .link-title'), /Flight Simulator 2/);
+    assert.equal(await page.locator('.card-highlight .desc').getAttribute('data-full'),
+      await page.evaluate(() => tx(SITE_DATA.cards.arcade.find(card => card.url?.endsWith('/flightsim2/')).desc)));
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -248,12 +294,52 @@ async function run(browser) {
   await current('tools');
   await page.reload();
   await current('tools');
+  assert.equal(await count('[data-cards="tools"] .link-card'), totals[2]);
+  assert.equal(await count('[data-cards="arcade"] .link-card, .vote-card, .giscus script'), 0);
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
   assert.deepEqual(errors, []);
   console.log('浏览器检查通过，站点总数', totals[0]);
 }
 
+async function touchReader(browser) {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce'
+  });
+  await page.route(/^https?:/, route => route.abort());
+  await page.goto(url + '#home');
+  await page.locator('.note-link').first().tap();
+  const session = await page.context().newCDPSession(page);
+  async function drag(selector, dx, dy) {
+    const box = await page.locator(selector).boundingBox();
+    const x = box.x + (box.width - dx) / 2;
+    const y = box.y + (box.height - dy) / 2;
+    for (let i = 0; i <= 5; i++) {
+      await session.send('Input.dispatchTouchEvent', {
+        type: i ? 'touchMove' : 'touchStart',
+        touchPoints: [{ x: x + dx * i / 5, y: y + dy * i / 5 }]
+      });
+    }
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  const index = () => page.locator('#noteIndex').textContent();
+  await drag('.flight-scene', 0, -80);
+  assert.equal(await index(), '1 / 3');
+  await drag('.flight-scene', -135, 8);
+  assert.equal(await index(), '2 / 3');
+  const angle = await page.inputValue('#orbitAngle');
+  await drag('#orbitAngle', 90, 0);
+  assert.notEqual(await page.inputValue('#orbitAngle'), angle);
+  assert.equal(await index(), '2 / 3');
+  await drag('.orbit-scene', 128, 0);
+  assert.equal(await index(), '1 / 3');
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
-  try { await run(browser); } finally { await browser.close(); }
+  try {
+    await run(browser);
+    await touchReader(browser);
+    console.log('手机触控检查通过');
+  } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

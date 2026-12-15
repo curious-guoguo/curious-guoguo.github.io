@@ -117,6 +117,13 @@ function updateReadingBar() {
   readingBar.style.opacity = progress > 0.004 ? '1' : '0';
 }
 
+function prepareSection() {
+  const section = SLIDE_KEYS[idx];
+  if (section === 'guestbook') mountGiscus();
+  else if (section === 'vote') Votes.render();
+  else Cards.prepare(section);
+}
+
 function activateSlide(target) {
   idx = target;
   safeSet('site_slide', String(idx));
@@ -135,7 +142,7 @@ function activateSlide(target) {
   closePopovers();
   updateDocumentTitle();
   Festivals.syncVisibility();
-  Cards.syncWidth(SLIDE_KEYS[idx]);
+  prepareSection();
   const body = slides[idx].querySelector('.slide-body');
   body.scrollTop = SLIDE_KEYS[idx] === 'guestbook' ? body.scrollHeight : 0;
   updateReadingBar();
@@ -155,8 +162,7 @@ function applyLanguage(lang) {
   cancelSprings();
   applyLanguageText(lang);
   updateDocumentTitle();
-  Cards.render();
-  Votes.render();
+  prepareSection();
   Home.refresh();
   Journal.refresh();
   Search.refresh();
@@ -336,7 +342,8 @@ function init() {
   applyLanguage(currentLang);
   activateSlide(start);
   syncHash(false);
-  mountGiscus();
+  // 登录回调可能只带查询参数，此时也要让留言板处理授权结果。
+  if (new URLSearchParams(location.search).has('giscus')) mountGiscus();
   document.fonts.ready.then(updateReadingBar);
 }
 

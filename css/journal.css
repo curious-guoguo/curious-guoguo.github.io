@@ -52,6 +52,7 @@ footer.reader-bar { border-top: 1px solid var(--line); color: var(--ink-3); font
 .reader-bar button:hover { color: var(--ink); background: var(--surface-hover); }
 .reader .reader-close { width: 36px; height: 36px; justify-content: center; padding: 0; }
 .reader-body { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; user-select: text; }
+.note-art, .note-text { touch-action: pan-y pinch-zoom; }
 .note-text { padding: 22px clamp(18px, 4vw, 32px) 28px; }
 .note-text h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); line-height: 1.4; letter-spacing: -.02em; }
 .note-text p { margin-top: 14px; color: var(--ink-2); font-size: .96rem; line-height: 1.85; }
@@ -112,7 +113,7 @@ footer.reader-bar { border-top: 1px solid var(--line); color: var(--ink-3); font
 .profile-subhead { font-size: 1.14rem; margin: clamp(24px, 3.2vh, 40px) 0 15px; font-weight: 650; }
 .history-header { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 .history-header .version-stamp { margin: 0; }
-.timeline { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); }
+.timeline { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); }
 .timeline li { position: relative; padding: 19px 14px 4px 0; margin-top: 4px; border-top: 1px solid var(--line); }
 .timeline li::before {
   content: ""; position: absolute; left: 0; top: -4px; width: 7px; height: 7px;
@@ -122,6 +123,7 @@ footer.reader-bar { border-top: 1px solid var(--line); color: var(--ink-3); font
 .timeline strong { color: var(--accent); font-size: 1rem; }
 .timeline span { display: block; margin-top: 5px; line-height: 1.6; font-size: .87rem; color: var(--ink-2); }
 @media (max-width: 1080px) {
+  .timeline { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 18px; }
   .journal { gap: 1em; }
   .journal h2 { font-size: 1em; }
   .note-link { gap: .55em; padding: .4em .65em; }
@@ -145,6 +147,8 @@ footer.reader-bar { border-top: 1px solid var(--line); color: var(--ink-3); font
   .reader[open] { padding-left: 10px; padding-right: 10px; }
   .reader-page { max-height: 92dvh; border-radius: 18px; }
   .reader-bar { padding: 6px 8px; font-size: .83rem; }
+  .reader-bar button { min-height: 44px; }
+  .reader .reader-close { width: 44px; }
   header.reader-bar { padding-left: 18px; }
   .project { background: url("../assets/flight.svg") center top / 100% auto no-repeat, #222c59; }
   .project::before { display: none; }

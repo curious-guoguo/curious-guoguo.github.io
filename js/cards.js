@@ -178,6 +178,7 @@ const Cards = (() => {
     }
 
     render() {
+      this.lang = currentLang;
       this.nodes.clear();
       this.cards.forEach((card, i) => {
         const node = createCard(card);
@@ -255,7 +256,7 @@ const Cards = (() => {
   const observer = new ResizeObserver(entries => {
     for (const { target } of entries) {
       const grid = grids.get(target.dataset.cards);
-      if (grid.width !== target.clientWidth && target.closest('.active')) grid.layout();
+      if (grid.lang === currentLang && grid.width !== target.clientWidth && target.closest('.active')) grid.layout();
     }
   });
   for (const container of document.querySelectorAll('.card-container[data-cards]')) {
@@ -264,22 +265,24 @@ const Cards = (() => {
     if (grid.bar) observer.observe(container);
   }
 
-  function render() {
-    preview.close();
-    for (const grid of grids.values()) grid.render();
-  }
-
-  function syncWidth(section) {
+  // 搜索与随机跳转直接使用数据。只为当前板块创建卡片，已访问的板块复用现有节点。
+  function prepare(section) {
     const grid = grids.get(section);
-    if (grid?.bar && grid.width !== grid.container.clientWidth) grid.layout();
+    if (!grid) return;
+    if (grid.lang !== currentLang) {
+      preview.close();
+      grid.render();
+    } else if (grid.bar && grid.width !== grid.container.clientWidth) {
+      grid.layout();
+    }
   }
 
   let highlighted;
   let timer;
   function reveal({ section, card }) {
     const grid = grids.get(section);
-    if (grid.filter !== 'all' && grid.filter !== card.category) grid.select('all');
     go(SLIDE_KEYS.indexOf(section));
+    if (grid.filter !== 'all' && grid.filter !== card.category) grid.select('all');
     const node = grid.nodes.get(card);
     // 弹窗关闭后把焦点交给命中卡片，连续按快捷键时不会再落到隐藏的输入框。
     node.focus({ preventScroll: true });
@@ -296,12 +299,13 @@ const Cards = (() => {
     if (pool.length) reveal(pool[Math.floor(Math.random() * pool.length)]);
   }
 
-  return { render, syncWidth, reveal, random, closePreview: preview.close };
+  return { prepare, reveal, random, closePreview: preview.close };
 })();
 
 // 三张投票图共享最宽图片的比例，图片加载失败时也不会阻塞其它卡片。
 const Votes = (() => {
   const grid = document.querySelector('.vote-grid');
+  let renderedLang;
   function updateRatio() {
     const ratios = [...grid.querySelectorAll('img')]
       .filter(img => img.naturalHeight)
@@ -310,6 +314,8 @@ const Votes = (() => {
   }
 
   function render() {
+    if (renderedLang === currentLang) return;
+    renderedLang = currentLang;
     grid.replaceChildren(...SITE_DATA.cards.vote.map(v => {
       const card = element('a', 'vote-card');
       card.href = v.url;

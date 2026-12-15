@@ -23,7 +23,7 @@ const Home = (() => {
   function refresh() {
     const words = t('home');
     document.querySelector('[data-collection-label]').textContent = words.label;
-    for (const link of document.querySelectorAll('[data-count]')) {
+    for (const link of document.querySelectorAll('.destination[data-count]')) {
       const number = SITES[link.dataset.count].length;
       link.querySelector('.quantity').textContent = number + ' ' + words.all;
     }

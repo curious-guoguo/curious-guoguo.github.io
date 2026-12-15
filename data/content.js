@@ -9,7 +9,7 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '4.1.0',
+  version: '4.2.0',
   updated: '2026-12-16',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
@@ -34,6 +34,7 @@ window.SITE_DATA = {
       history_three: "代码拆成模块，游乐场和百宝箱陆续上线。",
       history_four: "太空猫住进了首页，宽屏上也有了更大的画面。",
       history_notes: "开始写小记，记录游戏和网页背后的细节。",
+      history_search: "搜索结果可以翻页，也能看见匹配到的那句话。",
       home: {
         m: "早上好",
         a: "下午好",
@@ -64,17 +65,20 @@ window.SITE_DATA = {
         utility: "效率工具"
       },
       search: {
-        ph: "搜索站里的站点…",
+        ph: "搜索名称、网址或说明…",
         none: "没找到，换个词试试",
-        tip: "{n} 个结果 · ↑ ↓ 选 · Enter 打开 · Esc 关",
-        shown: "显示前 {m} 个",
+        tip: "{n} 个结果",
+        keys: "↑ ↓ 选择 · Enter 定位",
+        prev: "上一页",
+        next: "下一页",
+        clear: "清空",
         label: "搜索",
         recent: "最近打开",
         all: "全部",
         close: "关闭搜索",
         dialog: "站内搜索",
         input: "搜索站点",
-        emptyTip: "{n} 个站点 · 输入关键词查找 · Esc 关"
+        emptyTip: "{n} 个站点"
       },
       shortcuts: {
         title: "键盘快捷键",
@@ -138,6 +142,7 @@ window.SITE_DATA = {
       history_three: "將程式拆成模組，遊樂場和百寶箱陸續上線。",
       history_four: "太空貓住進了首頁，寬螢幕上也有了更大的畫面。",
       history_notes: "開始寫小記，記錄遊戲與網頁背後的細節。",
+      history_search: "搜尋結果可以翻頁，也能看到符合關鍵字的句子。",
       home: {
         m: "早安",
         a: "午安",
@@ -168,17 +173,20 @@ window.SITE_DATA = {
         utility: "效率工具"
       },
       search: {
-        ph: "搜尋站裡的站點…",
+        ph: "搜尋名稱、網址或說明…",
         none: "沒找到，換個詞試試",
-        tip: "{n} 個結果 · ↑ ↓ 選 · Enter 打開 · Esc 關",
-        shown: "顯示前 {m} 個",
+        tip: "{n} 個結果",
+        keys: "↑ ↓ 選取 · Enter 定位",
+        prev: "上一頁",
+        next: "下一頁",
+        clear: "清除",
         label: "搜尋",
         recent: "最近打開",
         all: "全部",
         close: "關閉搜尋",
         dialog: "站內搜尋",
         input: "搜尋站點",
-        emptyTip: "{n} 個站點 · 輸入關鍵詞搜尋 · Esc 關"
+        emptyTip: "{n} 個站點"
       },
       shortcuts: {
         title: "鍵盤快捷鍵",
@@ -242,6 +250,7 @@ window.SITE_DATA = {
       history_three: "I split the code into modules and added the Arcade and Toolbox.",
       history_four: "A space cat moved in and the homepage grew to fit wide screens.",
       history_notes: "I started writing notes on the games and pages I build.",
+      history_search: "Search gets pages and highlights the words that matched.",
       home: {
         m: "Good morning",
         a: "Good afternoon",
@@ -272,18 +281,21 @@ window.SITE_DATA = {
         utility: "Utilities"
       },
       search: {
-        ph: "Search the sites…",
+        ph: "Search names, URLs or descriptions…",
         none: "Nothing here. Try another word.",
-        tip: "{n} results · ↑ ↓ pick · Enter open · Esc close",
-        shown: "showing {m}",
+        tip: "{n} results",
+        keys: "↑ ↓ Select · Enter to locate",
+        prev: "Previous page",
+        next: "Next page",
+        clear: "Clear",
         label: "Search",
         recent: "Recent",
         all: "All",
         close: "Close search",
         dialog: "Site search",
         input: "Search sites",
-        emptyTip: "{n} sites · type to search · Esc close",
-        single: "{n} result · ↑ ↓ pick · Enter open · Esc close"
+        emptyTip: "{n} sites",
+        single: "{n} result"
       },
       shortcuts: {
         title: "Keyboard shortcuts",
@@ -347,6 +359,7 @@ window.SITE_DATA = {
       history_three: "コードをモジュール化し、ゲームとツールのコーナーを追加。",
       history_four: "トップページに宇宙ネコが登場。ワイド画面にも対応。",
       history_notes: "ゲームやページの裏側をノートに書き始めました。",
+      history_search: "検索結果をページごとに表示し、一致した文字を強調しました。",
       home: {
         m: "おはよう",
         a: "こんにちは",
@@ -379,15 +392,18 @@ window.SITE_DATA = {
       search: {
         ph: "サイトを検索…",
         none: "見つかりません。別の言葉で",
-        tip: "{n} 件 · ↑ ↓ 選択 · Enter 開く · Esc 閉じる",
-        shown: "先頭{m}件を表示",
+        tip: "{n} 件",
+        keys: "↑ ↓ 選択 · Enter で移動",
+        prev: "前のページ",
+        next: "次のページ",
+        clear: "クリア",
         label: "検索",
         recent: "最近",
         all: "すべて",
         close: "検索を閉じる",
         dialog: "サイト内検索",
         input: "サイトを検索",
-        emptyTip: "{n} サイト · キーワードを入力 · Esc 閉じる"
+        emptyTip: "{n} サイト"
       },
       shortcuts: {
         title: "キーボードショートカット",
@@ -451,6 +467,7 @@ window.SITE_DATA = {
       history_three: "코드를 모듈로 나누고 게임과 도구 모음을 추가했어요.",
       history_four: "우주 고양이가 등장하고 넓은 화면에도 맞도록 바꿨어요.",
       history_notes: "게임과 웹페이지 뒷이야기를 노트에 쓰기 시작했어요.",
+      history_search: "검색 결과를 페이지로 나누고 일치하는 글자를 강조했어요.",
       home: {
         m: "좋은 아침",
         a: "좋은 오후",
@@ -483,15 +500,18 @@ window.SITE_DATA = {
       search: {
         ph: "사이트 검색…",
         none: "찾지 못했어요. 다른 단어로",
-        tip: "{n}개 결과 · ↑ ↓ 선택 · Enter 열기 · Esc 닫기",
-        shown: "상위 {m}개 표시",
+        tip: "{n}개 결과",
+        keys: "↑ ↓ 선택 · Enter 이동",
+        prev: "이전 페이지",
+        next: "다음 페이지",
+        clear: "지우기",
         label: "검색",
         recent: "최근",
         all: "전체",
         close: "검색 닫기",
         dialog: "사이트 검색",
         input: "사이트 검색",
-        emptyTip: "{n}개 사이트 · 검색어를 입력하세요 · Esc 닫기"
+        emptyTip: "{n}개 사이트"
       },
       shortcuts: {
         title: "키보드 단축키",
@@ -555,6 +575,7 @@ window.SITE_DATA = {
       history_three: "Le code devient modulaire. Les jeux et les outils font leur entrée.",
       history_four: "Le chat astronaute arrive sur un accueil adapté aux grands écrans.",
       history_notes: "Je commence à écrire sur les coulisses des jeux et des pages.",
+      history_search: "La recherche affiche les résultats par page et surligne les mots trouvés.",
       home: {
         m: "Bonjour",
         a: "Bon après-midi",
@@ -587,16 +608,19 @@ window.SITE_DATA = {
       search: {
         ph: "Chercher un site…",
         none: "Rien trouvé. Essayez un autre mot.",
-        tip: "{n} résultats · ↑ ↓ choisir · Enter ouvrir · Esc fermer",
-        shown: "{m} premiers affichés",
+        tip: "{n} résultats",
+        keys: "↑ ↓ Choisir · Entrée pour localiser",
+        prev: "Page précédente",
+        next: "Page suivante",
+        clear: "Effacer",
         label: "Rechercher",
         recent: "Récent",
         all: "Tout",
         close: "Fermer la recherche",
         dialog: "Recherche dans le site",
         input: "Rechercher un site",
-        emptyTip: "{n} sites · tapez pour chercher · Esc fermer",
-        single: "{n} résultat · ↑ ↓ choisir · Enter ouvrir · Esc fermer"
+        emptyTip: "{n} sites",
+        single: "{n} résultat"
       },
       shortcuts: {
         title: "Raccourcis clavier",

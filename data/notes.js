@@ -127,7 +127,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "手里有个 PSD 文件，却忘了能打开它的工具叫什么？直接搜「PSD」就能找到 Photopea，即使卡片上只写着「网页版 PS」。",
           "我给搜索排了个顺序。名字完全相同的排第一，接着看名字的开头、名字的其他部分、网址，最后才查完整说明。卡片省略掉的字，搜索框也能看到。",
-          "搜索框先统计所有命中，再显示前 8 条。结果太多时，点一下「百宝箱」缩小范围。在电脑上按 ↑ ↓ 选择，回车就能跳到卡片。"
+          "想试试翻页？切到「全部」，搜「游戏」。每页最多 8 条结果，匹配的字会亮起来。按 ↓ 选到第 8 条，再按一次就翻页，回车就能跳到卡片。"
         ]
       },
       "zh-TW": {
@@ -136,7 +136,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "手邊有個 PSD 檔案，卻忘了能開啟它的工具叫什麼？直接搜尋「PSD」就能找到 Photopea，即使卡片只寫著「網頁版 PS」。",
           "我替搜尋排了順序。先看完整名稱，再看開頭、名稱的其他部分、網址，最後查完整說明。卡片省略掉的字，搜尋框也能看到。",
-          "先統計所有符合項目，再顯示前 8 筆。結果太多時，點「百寶箱」縮小範圍。用 ↑ ↓ 選取，按 Enter 跳到卡片。"
+          "每頁顯示 8 筆結果，符合的字會標示出來。點「百寶箱」縮小範圍，用 ↑ ↓ 選取或跨頁，按 Enter 就能跳到卡片。"
         ]
       },
       "en": {
@@ -145,7 +145,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "You have a PSD file but can’t remember which tool opens it. Type “PSD” and Photopea shows up, even though its short caption leaves that detail out.",
           "I put exact names first, followed by names starting with the query, other name matches, URLs and finally full descriptions. Search can see the words that don’t fit on a card.",
-          "The counts include every match. The list shows the first eight. Narrow the results to the toolbox, then use ↑ and ↓ to choose and Enter to jump to the card."
+          "You get eight results per page, with matches highlighted. Narrow the list to the toolbox, use ↑ and ↓ to move between results and pages, then press Enter to jump to the card."
         ]
       },
       "ja": {
@@ -154,7 +154,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "PSD ファイルを開くツールの名前を忘れたら「PSD」と入力してみてください。短い説明では省略された情報からも Photopea が見つかります。",
           "検索は名前の完全一致、前方一致、部分一致、URL、説明全文の順です。カードに表示しきれない文も検索できます。",
-          "件数は該当するすべての項目、一覧は先頭の8件です。ツールに絞り込み、↑ ↓ で選んで Enter を押すとカードに移動します。"
+          "一致した文字が強調され、結果は1ページに8件ずつ表示されます。ツールに絞り込み、↑ ↓ でページをまたいで選び、Enter でカードに移動できます。"
         ]
       },
       "ko": {
@@ -163,7 +163,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "PSD 파일을 여는 도구의 이름을 잊었다면 ‘PSD’를 검색해 보세요. 카드의 짧은 설명에서 생략한 단어로도 Photopea를 찾을 수 있어요.",
           "이름 전체가 일치하는 항목부터 시작해 이름 앞부분, 나머지 부분, URL, 전체 설명 순으로 찾아요. 카드에 다 보이지 않는 설명도 검색할 수 있어요.",
-          "전체 검색 결과 수를 세고 첫 8개만 보여 줘요. 도구로 범위를 좁히고 ↑ ↓ 로 선택한 뒤 Enter를 누르면 해당 카드로 이동해요."
+          "검색 결과를 한 페이지에 8개씩 보여 주고 일치하는 글자를 강조해요. 도구로 범위를 좁히고 ↑ ↓ 로 페이지를 넘겨 선택한 뒤 Enter를 누르면 카드로 이동해요."
         ]
       },
       "fr": {
@@ -172,7 +172,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "Tu as un fichier PSD mais tu as oublié quel outil peut l’ouvrir. Tape « PSD » pour retrouver Photopea, même si le résumé de la fiche ne le précise pas.",
           "Je donne la priorité au nom exact, puis au début du nom, au reste du nom, à l’adresse et enfin à la description complète. Les mots absents du résumé sont aussi pris en compte.",
-          "Le compteur inclut tous les résultats. La liste montre les huit premiers. Filtre par outils, choisis avec ↑ et ↓ et appuie sur Entrée pour rejoindre la fiche."
+          "Les mots trouvés sont surlignés et les résultats s’affichent par pages de huit. Filtre par outils, utilise ↑ et ↓ pour passer d’une page à l’autre et appuie sur Entrée pour rejoindre la fiche."
         ]
       }
     }

@@ -27,6 +27,7 @@ const Journal = (() => {
     document.getElementById('noteParagraphs').replaceChildren(...paragraphs.map(p => element('p', '', p)));
     document.getElementById('noteIndex').textContent = (current + 1) + ' / ' + notes.length;
     if (!reader.open) reader.showModal();
+    else if (document.activeElement.closest('[hidden]')) close.focus({ preventScroll: true });
     body.scrollTop = 0;
   }
 
@@ -63,6 +64,31 @@ const Journal = (() => {
   updateAngle();
   close.addEventListener('click', () => reader.close());
   reader.addEventListener('click', event => { if (event.target === reader) reader.close(); });
+  reader.addEventListener('keydown', event => {
+    if (event.target === angle || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    if (!event.repeat) show(current + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
+
+  // 只响应正文和插画上的单指横划，纵向阅读、选字与轨道滑块使用原生手势。
+  let swipe = null;
+  body.addEventListener('pointerdown', event => {
+    swipe = null;
+    if (!event.isPrimary || event.pointerType !== 'touch' || event.target.closest('button, .angle-control')) return;
+    if (!window.getSelection()?.isCollapsed) return;
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
+  });
+  body.addEventListener('pointercancel', () => { swipe = null; });
+  body.addEventListener('pointerup', event => {
+    const start = swipe;
+    swipe = null;
+    if (!start || event.pointerId !== start.id || event.timeStamp - start.time > 650) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) < Math.max(50, 1.8 * Math.abs(dy)) || !window.getSelection()?.isCollapsed) return;
+    show(current + (dx < 0 ? 1 : -1));
+  });
   document.getElementById('previousNote').addEventListener('click', () => show(current - 1));
   document.getElementById('nextNote').addEventListener('click', () => show(current + 1));
   document.getElementById('readFlight').addEventListener('click', () => show(notes.findIndex(n => n.id === 'flight')));

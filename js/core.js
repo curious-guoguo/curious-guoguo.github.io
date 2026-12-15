@@ -184,7 +184,7 @@ window.addEventListener('message', (e) => {
 
 function mountGiscus() {
   const mount = document.querySelector('.giscus');
-  if (!mount || mount.querySelector('script')) return;
+  if (!mount || mount.querySelector('script, iframe.giscus-frame')) return;
   const lang = LANG_META[currentLang] ? LANG_META[currentLang].giscus : 'zh-CN';
   const script = document.createElement('script');
   script.src = 'https://giscus.app/client.js';

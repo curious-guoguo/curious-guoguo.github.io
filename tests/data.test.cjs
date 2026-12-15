@@ -31,14 +31,16 @@ function checkText(text, field) {
 }
 
 test('脚本顺序、静态文件和语法', () => {
-  const scripts = [...html.matchAll(/<script defer src="(.+?)"/g)].map(match => match[1]);
+  const localPath = url => url.split('?')[0];
+  const scripts = [...html.matchAll(/<script defer src="(.+?)"/g)].map(match => localPath(match[1]));
   assert.deepEqual(scripts.slice(0, 2), ['data/sites.js', 'data/content.js']);
   assert.equal(scripts.at(-1), 'js/app.js');
   assert.equal(scripts.length, new Set(scripts).size);
   new vm.Script(scripts.map(read).join('\n'), { filename: 'index.html' });
   const exists = file => assert.ok(fs.statSync(path.join(__dirname, '..', file)).size > 0, file);
   for (const [, file] of html.matchAll(/<img [^>]*src="(?!https?:)([^"]+)"/g)) exists(file);
-  for (const [, file] of html.matchAll(/<link rel="(?:stylesheet|icon)" href="(.+?)"/g)) {
+  for (const [, href] of html.matchAll(/<link rel="(?:stylesheet|icon)" href="(.+?)"/g)) {
+    const file = localPath(href);
     exists(file);
     if (!file.endsWith('.css')) continue;
     for (const [, asset] of read(file).matchAll(/url\(["']?([.][.][^"')]+)["']?\)/g)) {
