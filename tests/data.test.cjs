@@ -1,0 +1,118 @@
+// node --test tests/data.test.cjs，无需安装依赖。
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+const html = read('index.html');
+const context = { window: {} };
+vm.runInNewContext(['data/sites.js', 'data/content.js', 'data/notes.js'].map(read).join('\n'), context);
+const { cards, categories, i18n, festivals, notes } = context.window.SITE_DATA;
+const langs = ['zh', 'zh-TW', 'en', 'ja', 'ko', 'fr'];
+
+test('版本目录、说明和站点地图与关于页数据一致', () => {
+  const { version, updated } = context.window.SITE_DATA;
+  const directory = path.basename(path.resolve(__dirname, '..'));
+  const semver = /^\d+\.\d+\.\d+$/;
+  assert.match(version, semver);
+  // _stage 和站点根目录可以使用非版本号名称。
+  if (semver.test(directory)) assert.equal(directory, version);
+  const readme = read('README.md');
+  assert.equal(readme.match(/\*\*(\d+\.\d+\.\d+)\*\*/)?.[1], version);
+  assert.ok(readme.includes('| ' + version + ' |'), '缺少本版更新日志');
+  assert.match(updated, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(read('sitemap.xml').match(/<lastmod>([^<]+)<\/lastmod>/)?.[1], updated);
+});
+
+function checkText(text, field) {
+  if (typeof text === 'string') return assert.ok(text.trim(), field);
+  for (const lang of langs) assert.ok(text?.[lang]?.trim(), field + ' / ' + lang);
+}
+
+test('脚本顺序、静态文件和语法', () => {
+  const scripts = [...html.matchAll(/<script defer src="(.+?)"/g)].map(match => match[1]);
+  assert.deepEqual(scripts.slice(0, 2), ['data/sites.js', 'data/content.js']);
+  assert.equal(scripts.at(-1), 'js/app.js');
+  assert.equal(scripts.length, new Set(scripts).size);
+  new vm.Script(scripts.map(read).join('\n'), { filename: 'index.html' });
+  const exists = file => assert.ok(fs.statSync(path.join(__dirname, '..', file)).size > 0, file);
+  for (const [, file] of html.matchAll(/<img [^>]*src="(?!https?:)([^"]+)"/g)) exists(file);
+  for (const [, file] of html.matchAll(/<link rel="(?:stylesheet|icon)" href="(.+?)"/g)) {
+    exists(file);
+    if (!file.endsWith('.css')) continue;
+    for (const [, asset] of read(file).matchAll(/url\(["']?([.][.][^"')]+)["']?\)/g)) {
+      exists(path.join(path.dirname(file), asset));
+    }
+  }
+});
+
+test('六语文案、分类名和快捷键齐全', () => {
+  assert.deepEqual(Object.keys(i18n).sort(), [...langs].sort());
+  const keys = [...html.matchAll(/data-i18n(?:-html|-alt)?="(.+?)"/g)].map(m => m[1]);
+  for (const lang of langs) {
+    const dict = i18n[lang];
+    for (const key of keys) assert.ok(dict[key], lang + ' / ' + key);
+    for (const key of [...categories.arcade, ...categories.tools]) assert.ok(dict.category[key], key);
+    for (const key of Object.keys(i18n.zh.search)) assert.ok(dict.search[key], key);
+    for (const key of Object.keys(i18n.zh.home)) assert.ok(dict.home[key], key);
+    assert.deepEqual(dict.shortcuts.rows.map(row => row[0]), i18n.zh.shortcuts.rows.map(row => row[0]));
+  }
+});
+
+test('小记语言完整，作品和搜索示例均对应原有卡片', () => {
+  const ids = new Set(notes.map(note => note.id));
+  assert.equal(ids.size, notes.length);
+  for (const [, id] of html.matchAll(/data-note="([^"]+)"/g)) assert.ok(ids.has(id), id);
+  for (const note of notes) {
+    for (const lang of langs) {
+      const text = note.text[lang];
+      assert.ok(text.title.trim() && text.caption.trim(), note.id + ' / ' + lang);
+      assert.ok(text.paragraphs.length && text.paragraphs.every(p => p.trim()));
+    }
+  }
+  assert.ok(cards.arcade.some(c => c.url?.endsWith('/flightsim2/')));
+  const photopea = cards.tools.find(c => c.title === 'Photopea');
+  for (const lang of langs) assert.match(photopea.desc[lang], /PSD/i);
+});
+
+test('每张卡有唯一的标题、有效的入口和对应板块的分类', () => {
+  for (const section of ['arcade', 'tools', 'links']) {
+    const seen = new Set();
+    for (const card of cards[section]) {
+      const title = card.title.zh || card.title;
+      assert.ok(!seen.has(title), '重复卡片 ' + title);
+      seen.add(title);
+      checkText(card.title, title);
+      checkText(card.desc, title);
+      if (categories[section]) assert.ok(categories[section].includes(card.category), title);
+      if (card.type === 'split') {
+        assert.ok(card.items.length, title);
+        for (const item of card.items) {
+          checkText(item.label, title);
+          assert.ok(item.url || ['bloxd', 'poki'].includes(item.action), title);
+        }
+      } else {
+        assert.ok(card.url || card.copy || card.action === 'boardgames', title);
+      }
+    }
+  }
+});
+
+test('分享摘要的数字与实际站点数一致', () => {
+  const counts = [cards.arcade.length, cards.tools.length, cards.links.length];
+  const total = counts.reduce((sum, n) => sum + n);
+  for (const [, name, text] of html.matchAll(/<meta (?:name|property)="((?:og:|twitter:)?description)" content="([^"]+)"/g)) {
+    const expected = name === 'twitter:description' ? counts.slice(0, 2) : counts;
+    assert.deepEqual(text.match(/\d+/g).map(Number), [...expected, total], name);
+  }
+});
+
+test('节日日期函数可正常运行', () => {
+  const ids = new Set();
+  for (const festival of festivals) {
+    assert.ok(!ids.has(festival.id));
+    ids.add(festival.id);
+    assert.equal(typeof festival.check(new Date(2026, 0, 1)), 'boolean');
+  }
+});

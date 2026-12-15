@@ -1,0 +1,259 @@
+// 可选的离线浏览器回归测试。使用 Playwright 和本机 Chrome，不访问外部服务。
+const assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const url = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
+
+async function run(browser) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const errors = [];
+  page.setDefaultTimeout(4000);
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route(/^https?:/, route => route.abort());
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async text => { window.lastCopy = text; } }
+    });
+  });
+  const count = selector => page.locator(selector).count();
+  const text = selector => page.locator(selector).textContent();
+  const key = value => page.keyboard.press(value);
+  const current = section => page.waitForURL(url + '#' + section);
+  const click = selector => page.locator(selector).click();
+  await page.goto(url + '#home');
+  const totals = await page.evaluate(() => {
+    const { arcade, tools, links } = SITE_DATA.cards;
+    return [arcade.length + tools.length + links.length, arcade.length, tools.length, links.length];
+  });
+  assert.equal(await count('.slide'), 8);
+  assert.equal(await count('.vote-card'), 3);
+  const versionStamp = await page.evaluate(() => SITE_DATA.version + ' · ' + SITE_DATA.updated);
+  assert.equal(await text('.version-stamp'), versionStamp);
+  for (const [width, height] of [[1920, 1080], [2560, 1080], [2560, 1440], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    const layout = await page.evaluate(() => {
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      const body = document.querySelector('.hero-body');
+      return {
+        gutter: rect('.topbar').left,
+        left: rect('.destinations').left,
+        right: innerWidth - rect('.home-footer').right,
+        gap: rect('.illustration img').left - rect('.grad').right,
+        overflow: body.scrollWidth - body.clientWidth,
+        bottom: rect('.home-footer').bottom
+      };
+    });
+    assert.ok(layout.gutter > 0 && layout.gutter < width * .06, '宽屏留白 ' + width);
+    assert.ok(Math.abs(layout.gutter - layout.left) < 1 && Math.abs(layout.left - layout.right) < 1);
+    assert.ok(layout.gap > 0 && layout.overflow <= 1 && layout.bottom <= height + 1, '首页布局 ' + width);
+  }
+  const email = page.locator('[data-cards="about"] a[href^="mailto:"]');
+  assert.equal(await email.locator('.desc').textContent(), (await email.getAttribute('href')).slice(7));
+  assert.match(await text('.collection-total'), new RegExp(totals[0]));
+  assert.ok(await page.locator('.illustration img').evaluate(img => img.naturalWidth > 0));
+  const counts = await page.locator('.destination .quantity').allTextContents();
+  assert.deepEqual(counts.map(x => parseInt(x, 10)), totals.slice(1));
+  // 小记在当前页面阅读。轨道滑块只控制示意图，不能挪动首页的插画。
+  assert.equal(await count('.note-link'), 3);
+  assert.equal(await count('.journal a, .reader a, .project a'), 0);
+  const homeOrbit = () => page.locator('.illustration .orbit').evaluate(el => getComputedStyle(el).transform);
+  const initialOrbit = await homeOrbit();
+  await click('.note-link:first-child');
+  assert.equal(await count('.reader[open]'), 1);
+  assert.equal(await text('#noteIndex'), '1 / 3');
+  await click('#nextNote');
+  await page.focus('#orbitAngle');
+  await key('ArrowRight');
+  assert.equal(await text('.angle-control output'), '-25°');
+  assert.equal(await homeOrbit(), initialOrbit);
+  await click('#nextNote');
+  await click('.note-action[data-note="search"]');
+  assert.equal(await count('.reader[open]'), 0);
+  assert.equal(await page.inputValue('.ps-input'), 'PSD');
+  assert.match(await text('.ps-list'), /Photopea/);
+  await key('Escape');
+  await click('.note-link:first-child');
+  await click('#previousNote');
+  assert.equal(await text('#noteIndex'), '3 / 3');
+  await key('Escape');
+  await page.waitForSelector('.note-link:first-child:focus');
+  await click('#siteNav [href="#about"]');
+  assert.equal(await count('.timeline li'), 5);
+  assert.equal(await text('#projectName'), 'Flight Simulator 2');
+  await click('#readFlight');
+  assert.equal(await text('#noteIndex'), '1 / 3');
+  await click('.note-action[data-note="flight"]');
+  await current('arcade');
+  assert.match(await text('.card-highlight .link-title'), /Flight Simulator 2/);
+  await click('#siteLogo');
+  await click('#themeSwitch');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+  await click('#themeSwitch');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), null);
+  await click('.credits summary');
+  assert.equal(await count('.credits[open] .credit-notes a'), 3);
+  await key('Escape');
+  assert.equal(await count('.popover[open]'), 0);
+  await click('#showKeys');
+  assert.equal(await count('.xk-help[open]'), 1);
+  await click('.xk-close');
+  assert.equal(await count('.xk-help[open]'), 0);
+  for (const section of ['arcade', 'tools', 'links']) {
+    await click(`.destination[href="#${section}"]`);
+    await current(section);
+    await click('.section-search');
+    assert.equal(await page.locator('.ps-filter.on').getAttribute('data-sec'), section);
+    await click('.ps-close');
+    await click('#siteLogo');
+    await current('home');
+  }
+  await click('.ps-open');
+  assert.equal(await count('.ps-input:focus'), 1);
+  assert.deepEqual((await page.locator('.ps-count').allTextContents()).map(Number), totals);
+  assert.equal(await count('.ps-item'), 8);
+  await click('.ps-close');
+  assert.equal(await count('.ps-open:focus'), 1);
+  // 两个没有主 URL 的合集也应能独立进入最近记录。
+  for (const name of ['bloxd.io', 'poki']) {
+    await key('Control+k');
+    await page.fill('.ps-input', name);
+    await key('Enter');
+    await current('arcade');
+    assert.equal(await text('.card-highlight .split-title'), name);
+    assert.equal(await count('.card-highlight:focus'), 1);
+  }
+  await key('/');
+  assert.deepEqual((await page.locator('.ps-title').allTextContents()).slice(0, 2), ['poki', 'bloxd.io']);
+  await key('Escape');
+
+  for (const [i, section] of ['arcade', 'tools'].entries()) {
+    await key(String(5 + i));
+    await current(section);
+    const bar = `[data-cat-bar="${section}"]`;
+    const grid = `[data-cards="${section}"]`;
+    const chips = page.locator(bar + ' .cat-chip');
+    assert.equal(await count(grid + ' .link-card'), totals[1 + i]);
+    let sum = 0;
+    for (const chip of (await chips.all()).slice(1)) {
+      await chip.click();
+      const category = await chip.getAttribute('data-cat');
+      const expected = Number(await chip.locator('.cat-count').textContent());
+      assert.equal(await count(grid + ' .link-card'), expected);
+      assert.equal(await count(grid + ' [data-cat="' + category + '"]'), expected);
+      assert.equal(await chip.getAttribute('aria-pressed'), 'true');
+      sum += expected;
+    }
+    assert.equal(sum, totals[1 + i]);
+    await chips.first().click();
+    assert.equal(await count(grid + ' .link-card'), sum);
+  }
+  await click('[data-cat-bar="tools"] [data-cat="net"]');
+  await page.evaluate(() => applyLanguage('en'));
+  assert.equal(await count('[data-cards="tools"] .link-card:not([data-cat="net"])'), 0);
+  await page.evaluate(() => applyLanguage('zh'));
+  await key('/');
+  assert.equal(await page.locator('.ps-filter.on').getAttribute('data-sec'), 'tools');
+  await page.fill('.ps-input', 'no-match-000');
+  await key('Enter');
+  assert.equal(await count('.ps-none'), 1);
+  assert.equal(await count('[data-cat-bar="tools"] [data-cat="net"].on'), 1);
+  const full = await page.evaluate(() => SITE_DATA.cards.tools[0].desc.zh);
+  await page.fill('.ps-input', full.slice(-7));
+  assert.match(await text('.ps-item:first-child'), /Photopea/);
+  await page.fill('.ps-input', 'Photopea');
+  await key('Enter');
+  assert.equal(await count('[data-cards="tools"] .card-highlight'), 1);
+  assert.match(await text('.card-highlight .link-title'), /Photopea/);
+  await key('Control+k');
+  assert.match(await text('.ps-item:first-child .ps-sec'), /最近/);
+  await key('ArrowDown');
+  assert.equal(await count('.ps-item:nth-child(2)[aria-selected="true"]'), 1);
+  await key('Escape');
+
+  await key('5');
+  const arcade = '.slide.active .card-container';
+  const first = page.locator(arcade + ' .split-card').first();
+  await first.focus();
+  assert.equal(await first.getAttribute('aria-expanded'), 'true');
+  const description = first.locator('.split-sub');
+  assert.equal(await description.textContent(), await description.getAttribute('data-full'));
+  await key('Escape');
+  assert.equal(await first.getAttribute('aria-expanded'), 'false');
+  await key('Enter');
+  await first.locator('[data-action="bloxd"]').click();
+  assert.equal(await count('.boardgames-overlay[open] .poki-game'), 6);
+  await key('Escape');
+  await page.waitForSelector('.boardgames-overlay[open]', { state: 'detached' });
+  await page.waitForSelector('[data-action="bloxd"]:focus');
+  await click('#boardGamesCard');
+  assert.ok(await count('.boardgames-item') > 20);
+  await click('.boardgames-close');
+  await click('[data-copy]');
+  assert.equal(await page.evaluate(() => window.lastCopy), 'chrome://dino/');
+  await key('c');
+  assert.equal(await page.evaluate(() => window.lastCopy), page.url());
+  await key('t');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+
+  for (const lang of ['en', 'fr', 'ja', 'ko', 'zh-TW', 'zh']) {
+    await key('1');
+    await click('#settingsMenu summary');
+    await click(`#settingsMenu [data-lang="${lang}"]`);
+    assert.equal(await count('#settingsMenu[open]'), 0);
+    assert.equal(await page.locator('html').getAttribute('lang'), lang === 'zh' ? 'zh-CN' : lang);
+    await click('.note-link:nth-child(2)');
+    assert.equal(await text('#noteTitle'), await text('.note-link:nth-child(2) .note-long'));
+    assert.equal(await count('#noteParagraphs p'), 3);
+    await click('.reader-close');
+    assert.equal(await count('[data-cards="arcade"] .link-card'), totals[1]);
+    await key('?');
+    assert.equal(await count('.xk-help[open] .xk-k'), 12);
+    await key('Escape');
+    await key('Control+k');
+    await page.fill('.ps-input', 'Flight Simulator 2');
+    assert.equal(await count('.ps-item'), 1);
+    if (lang === 'en') assert.match(await text('.ps-tip'), /^1 result /);
+    if (lang === 'fr') assert.match(await text('.ps-tip'), /^1 résultat /);
+    await key('Enter');
+    await current('arcade');
+    assert.match(await text('.card-highlight .link-title'), /Flight Simulator 2/);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await key('1');
+  await page.waitForSelector('.hero-actions .random-button');
+  assert.equal(await count('.hero-actions .ps-open'), 1);
+  const footer = await page.locator('.home-footer').boundingBox();
+  const nav = await page.locator('#mobileBottomNav').boundingBox();
+  assert.ok(footer.y + footer.height <= nav.y, '手机页脚需完整显示在底栏上方');
+  await click('.note-link:first-child');
+  await click('#nextNote');
+  assert.ok(await page.locator('#orbitAngle').isVisible());
+  await click('.reader-close');
+  await click('#mobileMoreBtn');
+  await click('#mobileGridMenu [href="#tools"]');
+  await current('tools');
+  assert.equal(await page.locator('#mobileMoreBtn').getAttribute('aria-expanded'), 'false');
+  assert.equal(await count('[data-cards="tools"] > .cg-col'), 1);
+  await key('g');
+  await current('arcade');
+  assert.equal(await count('[data-cards="arcade"] .card-highlight'), 1);
+  await key('b');
+  await current('tools');
+  assert.equal(await count('[data-cards="tools"] .card-highlight'), 1);
+  await page.goBack();
+  await current('arcade');
+  await page.goForward();
+  await current('tools');
+  await page.reload();
+  await current('tools');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+  assert.deepEqual(errors, []);
+  console.log('浏览器检查通过，站点总数', totals[0]);
+}
+
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  try { await run(browser); } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

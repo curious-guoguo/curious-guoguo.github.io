@@ -1,0 +1,158 @@
+/* 首页小记 */
+.journal, .journal h2, .note-link, .reader-bar, .reader-close, .angle-control, .project-actions,
+.project-actions button, .note-action { display: flex; align-items: center; }
+.journal { gap: 2em; margin-bottom: clamp(16px, 2.6vh, 2em); }
+.journal h2 { gap: 10px; flex: none; font-size: 1.12em; font-weight: 650; }
+.journal h2 .icon { color: var(--accent); }
+#noteList { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.note-link, .reader button {
+  color: inherit; border: 0; background: transparent; cursor: pointer; font: inherit;
+}
+.note-link {
+  position: relative; padding: .45em 1.1em; text-align: left;
+  gap: .8em; border-radius: .85em; transition: background .2s;
+}
+.note-link::before {
+  content: ""; position: absolute; left: 0; height: 65%; width: 1px; background: var(--line);
+}
+.thumb {
+  flex: none; display: block; width: 3.75em; height: 2.8em; border-radius: .66em;
+  box-shadow: inset 0 0 0 1px #fff2; background-position: center; background-size: cover;
+}
+.thumb-flight { background-image: url("../assets/flight.svg"); background-position: 90% 50%; }
+.thumb-orbit { background: url("../assets/space-cat.webp") center 33% / 95% auto no-repeat, linear-gradient(135deg,#484494,#222553); }
+.thumb-search { background: linear-gradient(140deg, #358898, #27476f); display: grid; place-items: center; }
+.thumb-search::before, .thumb-search::after { content: ""; grid-area: 1 / 1; }
+.thumb-search::before { width: .88em; height: .88em; border: 2px solid #e6ffff; border-radius: 50%; transform: translate(-.15em, -.15em); }
+.thumb-search::after { width: .62em; height: 2px; border-radius: 2px; background: #e6ffff; transform: translate(.48em,.48em) rotate(45deg); }
+.note-short { display: none; }
+.note-label { color: var(--ink-2); font-size: .93em; font-weight: 600; line-height: 1.4; }
+.note-chevron { margin-left: auto; font: 400 1.5em/1 Arial, sans-serif; color: var(--ink-3); }
+.note-link:hover, .note-link:focus-visible { background: var(--surface); }
+.note-link:hover .note-label, .note-link:focus-visible .note-label { color: var(--ink); }
+
+/* 站内阅读器 */
+.reader[open] {
+  display: grid; place-items: center; position: fixed; inset: 0;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: #05092399; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.reader [hidden] { display: none; }
+.reader-page {
+  display: flex; flex-direction: column; width: min(620px, 100%); max-height: min(88dvh, 860px);
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 24px;
+  box-shadow: 0 24px 100px #04072250; overflow: hidden;
+}
+.reader-bar { flex: none; justify-content: space-between; gap: 8px; padding: 10px 18px; font-size: .9rem; }
+header.reader-bar { padding-left: 26px; border-bottom: 1px solid var(--line); font-weight: 600; }
+footer.reader-bar { border-top: 1px solid var(--line); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.reader-bar button {
+  color: var(--ink-2); padding: 10px 12px; border-radius: 12px; font-weight: 600;
+}
+.reader-bar button:hover { color: var(--ink); background: var(--surface-hover); }
+.reader .reader-close { width: 36px; height: 36px; justify-content: center; padding: 0; }
+.reader-body { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; user-select: text; }
+.note-text { padding: 22px clamp(18px, 4vw, 32px) 28px; }
+.note-text h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); line-height: 1.4; letter-spacing: -.02em; }
+.note-text p { margin-top: 14px; color: var(--ink-2); font-size: .96rem; line-height: 1.85; }
+.reader .note-action {
+  margin-top: 20px; padding: 10px 16px; font-weight: 600; font-size: .94rem;
+  border: 1px solid var(--line); background: var(--surface); color: var(--accent); border-radius: 12px;
+}
+.reader .note-action:hover { border-color: var(--accent); }
+.note-art {
+  height: clamp(140px, 23vh, 216px); display: flex; justify-content: center; align-items: center;
+  position: relative; overflow: hidden; isolation: isolate;
+}
+.flight-scene { background: #333778 url("../assets/flight.svg") center 56% / cover; }
+.orbit-scene { background: url("../assets/stars.svg"), radial-gradient(ellipse at center, #514e97, #121739); }
+.orbit-scene .orbit { width: min(64%, 330px); aspect-ratio: 2.9; border-color: #ced6ff80; }
+.orbit-scene img { width: auto; height: 93%; }
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-scene img { animation: drift 7s ease-in-out infinite; }
+}
+.angle-control { padding: 14px 6%; gap: 14px; font-size: .86rem; color: var(--ink-2); border-bottom: 1px solid var(--line); }
+.angle-control input { flex: 1; min-width: 60px; accent-color: var(--accent); cursor: pointer; }
+.angle-control output { min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
+.search-scene {
+  gap: 1em; background: url("../assets/stars.svg"), linear-gradient(125deg,#173464,#326f86);
+  color: white; font-size: clamp(.9rem, 2vw, 1.15rem);
+}
+.search-scene span:first-child {
+  display: inline-flex; gap: .6em; align-items: center; padding: .7em 1.2em; border-radius: 1em;
+  background: #10234e66; border: 1px solid #d9edff77;
+}
+.search-scene strong { color: #a6ffe9; font-weight: 700; }
+
+/* 关于页的作品和版本历程 */
+.profile-bio { color: var(--ink-2); line-height: 1.8; margin: 0 0 1.3rem; }
+.project {
+  position: relative; overflow: hidden; color: #fff; border-radius: 24px;
+  border: 1px solid var(--line); background: #20285a;
+}
+.project::before {
+  content: ""; position: absolute; inset: 0 0 0 35%; pointer-events: none;
+  background: linear-gradient(90deg, #20285a 0%, #20285ad9 19%, transparent 60%),
+    url("../assets/flight.svg") 66% 45% / cover;
+}
+.project-copy {
+  position: relative; display: flex; flex-direction: column; justify-content: center;
+  width: 54%; min-height: clamp(250px, 20vw, 580px); padding: clamp(22px, 2.4vw, 42px);
+}
+.project-label { color: #c5c8ff; font-size: .87rem; font-weight: 650; letter-spacing: .07em; }
+.project-copy h3 { margin: 9px 0 14px; font-size: clamp(1.7rem, 2.65vw, 3.2rem); line-height: 1.06; letter-spacing: -.035em; }
+.project-copy p { color: #e0e4ff; font-size: 1rem; line-height: 1.7; max-width: 40em; }
+.project-actions { gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+.project-actions button {
+  gap: 8px; padding: 11px 16px; font-size: .9rem; font-weight: 600; border-radius: 12px;
+  cursor: pointer; border: 1px solid #ffffff45; background: #ffffff0b; color: white;
+}
+.project-actions button:hover { border-color: white; }
+.project-actions #openFlight { background: #d5deff; color: #20295a; }
+.profile-subhead { font-size: 1.14rem; margin: clamp(24px, 3.2vh, 40px) 0 15px; font-weight: 650; }
+.history-header { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.history-header .version-stamp { margin: 0; }
+.timeline { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); }
+.timeline li { position: relative; padding: 19px 14px 4px 0; margin-top: 4px; border-top: 1px solid var(--line); }
+.timeline li::before {
+  content: ""; position: absolute; left: 0; top: -4px; width: 7px; height: 7px;
+  border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px #9795fa20;
+}
+.timeline li:last-child::before { background: #50c6ad; }
+.timeline strong { color: var(--accent); font-size: 1rem; }
+.timeline span { display: block; margin-top: 5px; line-height: 1.6; font-size: .87rem; color: var(--ink-2); }
+@media (max-width: 1080px) {
+  .journal { gap: 1em; }
+  .journal h2 { font-size: 1em; }
+  .note-link { gap: .55em; padding: .4em .65em; }
+  .note-label { font-size: .85rem; }
+  .note-chevron { display: none; }
+  .thumb { width: 2.8rem; height: 2.4rem; }
+}
+@media (max-width: 768px) {
+  .journal { display: block; margin-bottom: 11px; }
+  .journal h2 { margin-bottom: 9px; }
+  .journal h2 .icon { width: 17px; height: 17px; }
+  #noteList { gap: 10px; }
+  .note-link { gap: .4em; flex-direction: column; padding: 0; text-align: center; }
+  .note-link::before { display: none; }
+  .thumb { width: 100%; height: 44px; border-radius: 10px; }
+  .thumb-orbit { background-size: 58px auto, cover; }
+  .thumb-flight { background-position: 90% 38%; }
+  .note-label { font-size: .78rem; overflow-wrap: anywhere; }
+  .note-label .note-long { display: none; }
+  .note-short { display: inline; }
+  .reader[open] { padding-left: 10px; padding-right: 10px; }
+  .reader-page { max-height: 92dvh; border-radius: 18px; }
+  .reader-bar { padding: 6px 8px; font-size: .83rem; }
+  header.reader-bar { padding-left: 18px; }
+  .project { background: url("../assets/flight.svg") center top / 100% auto no-repeat, #222c59; }
+  .project::before { display: none; }
+  .project-copy { width: 100%; min-height: auto; padding: 46% 18px 20px; }
+  .project-copy h3 { margin: 8px 0 12px; }
+  .project-actions button { padding: 11px 12px; }
+  .timeline { display: block; margin-left: 6px; }
+  .timeline li { border-top: 0; border-left: 1px solid var(--line); padding: 0 0 18px 18px; margin: 0; }
+  .timeline li::before { top: 7px; left: -4px; }
+  .timeline li:last-child { padding-bottom: 0; }
+}

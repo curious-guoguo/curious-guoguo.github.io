@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 360" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#35377e"/><stop offset=".38" stop-color="#8575cd"/>
+      <stop offset=".65" stop-color="#f0a5af"/><stop offset=".85" stop-color="#ffd8aa"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ffcc99" stop-opacity=".9"/><stop offset="1" stop-color="#ffbd94" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hull" x2="0" y2="1">
+      <stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#bacaff"/>
+    </linearGradient>
+    <linearGradient id="wing" x2=".3" y2="1">
+      <stop stop-color="#f7f8ff"/><stop offset="1" stop-color="#7486db"/>
+    </linearGradient>
+    <linearGradient id="trail">
+      <stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/>
+    </linearGradient>
+    <path id="spark" d="M0-6Q.8-.6 5 0 .8.6 0 6-.8.6-5 0-.8-.6 0-6Z" fill="white"/>
+    <path id="cloud" d="M0 10h130q-14-10-35-8-19-22-43-5-18-7-28 7Q9 4 0 10Z" fill="#ffe6e4"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H820V360H0z"/>
+  <circle cx="607" cy="232" r="233" fill="url(#light)"/>
+  <circle cx="607" cy="232" r="66" fill="#fff0c2"/>
+  <circle cx="607" cy="232" r="75" stroke="#fff0c2" stroke-opacity=".35"/>
+  <g opacity=".7">
+    <use href="#spark" x="309" y="54"/><use href="#spark" x="658" y="59"/>
+    <use href="#spark" x="739" y="99"/><use href="#spark" x="410" y="133"/>
+    <use href="#spark" transform="translate(531 41) scale(.58)"/>
+    <use href="#spark" transform="translate(255 150) scale(.58)"/>
+    <use href="#spark" transform="translate(790 35) scale(.58)"/>
+    <path d="M180 44h1m70 42h1m34 17h1m66-21h1m56-49h1m39 66h1m245-68h1m55 11h1m-39 78h1m-329 7h1m204-71h1m214 49h1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g opacity=".44">
+    <use href="#cloud" x="249" y="157"/><use href="#cloud" transform="translate(707 155) scale(.77)"/>
+    <use href="#cloud" transform="translate(465 209) scale(1.1)"/>
+    <use href="#cloud" transform="translate(667 198) scale(.55)"/>
+  </g>
+  <!-- 两条尾迹在远山上方汇入机尾 -->
+  <g stroke="url(#trail)" stroke-linecap="round">
+    <path d="M83 225Q300 216 489 145" stroke-width="3"/>
+    <path d="M62 240Q309 222 493 151" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(558 120) rotate(-19)">
+    <path d="M-11-5-42-55h17L27-7" fill="#a9befc"/>
+    <path d="M-68-1-84-35h13L-37-5" fill="#92b2ff"/>
+    <path d="M-80-6Q-27-11 42-10q20 0 27 9C91 8 56 13 44 13H-8Q-69 10-80-6" fill="url(#hull)"/>
+    <path d="m47-6 12 1 6 5H50z" fill="#394579"/>
+    <path d="M-42-1H38" stroke="#536493" stroke-width="3.5" stroke-linecap="round" stroke-dasharray=".1 7"/>
+    <path d="m-1 4-57 47h20L31 5" fill="url(#wing)"/>
+    <path d="m-50 44-8 7h20l10-7" fill="#9baffd"/>
+    <path d="m-63-2-26 11h14l32-11" fill="#eff4ff"/>
+    <path d="M-9 17h17v11H-9a5.5 5.5 0 1 1 0-11Z" fill="#bac9f6"/>
+    <ellipse cx="8" cy="22.5" rx="3" ry="5.5" fill="#5060ae"/>
+  </g>
+  <path d="M0 291 65 270 146 253 241 298 307 269 374 213 414 232 441 228 520 268 547 258 597 273 702 226 738 234 805 202 820 199V360H0Z" fill="#8772aa"/>
+  <path d="M0 234 114 202 207 239 260 221 407 285 445 276 536 310 688 260 737 268 820 228V360H0Z" fill="#50588e"/>
+  <path d="M0 251 77 289 185 235 269 272 338 261 483 334 531 324 583 319 673 303 753 269 820 276V360H0Z" fill="#353f79"/>
+  <path d="M0 242Q144 322 238 292L367 341 486 360H0Zm541 118 126-30 65-27 88-6v63Z" fill="#222c59"/>
+</svg>

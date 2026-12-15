@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#05070d">
-<meta name="description" content="curious-guoguo 的个人主页：游乐场收 81 个在线小游戏，百宝箱收 80 个在线工具，友情链接 3 位朋友，一共 164 个站点——单页、六语、可换主题的导航站。">
-<meta name="author" content="curious-guoguo">
-<title>curious-guoguo | 首页</title>
+<meta name="description" content="guoguo 的个人主页：游乐场收 81 个在线小游戏，百宝箱收 80 个在线工具，友情链接 3 位朋友，一共 164 个站点——单页、六语、可换主题的导航站。">
+<meta name="author" content="guoguo">
+<title>guoguo | 首页</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="canonical" href="https://curious-guoguo.github.io/">
 <meta name="color-scheme" content="dark light">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="curious-guoguo">
-<meta property="og:title" content="curious-guoguo | 游乐场 · 百宝箱 · 友情链接">
+<meta property="og:site_name" content="guoguo">
+<meta property="og:title" content="guoguo | 游乐场 · 百宝箱 · 友情链接">
 <meta property="og:description" content="游乐场收 81 个在线小游戏，百宝箱收 80 个在线工具，友情链接 3 位朋友，一共 164 个站点。单页、六语、可换主题。">
 <meta property="og:url" content="https://curious-guoguo.github.io/">
 <meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="curious-guoguo">
+<meta name="twitter:title" content="guoguo">
 <meta name="twitter:description" content="游乐场收 81 个在线小游戏，百宝箱收 80 个在线工具，一共 164 个站点。单页、六语、可换主题。">
 <script>
   try {
@@ -34,7 +34,23 @@
     if (tcMeta) tcMeta.setAttribute('content', isDark ? '#05070d' : '#e9edf5');
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/journal.css">
+<link rel="stylesheet" href="css/panels.css">
+<script defer src="data/sites.js"></script>
+<script defer src="data/content.js"></script>
+<script defer src="data/notes.js"></script>
+<script defer src="js/core.js"></script>
+<script defer src="js/background.js"></script>
+<script defer src="js/cards.js"></script>
+<script defer src="js/collections.js"></script>
+<script defer src="js/home.js"></script>
+<script defer src="js/search.js"></script>
+<script defer src="js/journal.js"></script>
+<script defer src="js/shortcuts.js"></script>
+<script defer src="js/festivals.js"></script>
+<script defer src="js/app.js"></script>
 </head>
 <body>
 <noscript>
@@ -46,38 +62,40 @@
 <div class="bg-base" aria-hidden="true"></div>
 <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
-<a href="#home" class="site-logo" id="siteLogo" aria-label="Home">
-  <img src="logo.svg" alt="" draggable="false">
-</a>
-
-<aside class="sidebar" id="sidebar">
-  <ul class="sidebar-menu">
-    <li><a href="#home" data-slide="0" class="active">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-      <span class="label" data-i18n="nav_home">首页</span></a></li>
-    <li><a href="#guestbook" data-slide="1">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-      <span class="label" data-i18n="nav_guestbook">留言板</span></a></li>
-    <li><a href="#vote" data-slide="2">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6"></path><path d="M12 9v6"></path><circle cx="12" cy="12" r="10"></circle></svg>
-      <span class="label" data-i18n="nav_vote">打榜</span></a></li>
-    <li><a href="#about" data-slide="3">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-      <span class="label" data-i18n="nav_about">关于我</span></a></li>
-    <li><a href="#arcade" data-slide="4">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
-      <span class="label" data-i18n="nav_arcade">游乐场</span></a></li>
-    <li><a href="#tools" data-slide="5">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-      <span class="label" data-i18n="nav_tools">百宝箱</span></a></li>
-    <li><a href="#links" data-slide="6">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-      <span class="label" data-i18n="nav_links">友情链接</span></a></li>
-    <li><a href="#secret" data-slide="7">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"></circle><path d="M21 2l-9.6 9.6"></path><path d="M15.5 7.5l3 3L22 7l-3-3"></path></svg>
-      <span class="label" data-i18n="nav_secret">隐藏关</span></a></li>
-  </ul>
-</aside>
+<div class="starfield" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="#home" class="site-logo" id="siteLogo" aria-label="首页">
+    <img src="logo.svg" alt="" draggable="false" width="38" height="38">
+    <span>guoguo<span class="brand-dot">.</span></span>
+  </a>
+  <nav id="siteNav" class="main-nav">
+    <a href="#home" data-slide="0" data-i18n="nav_home">首页</a>
+    <a href="#guestbook" data-slide="1" data-i18n="nav_guestbook">留言板</a>
+    <a href="#vote" data-slide="2" data-i18n="nav_vote">打榜</a>
+    <a href="#about" data-slide="3" data-i18n="nav_about">关于我</a>
+    <a href="#arcade" data-slide="4" data-i18n="nav_arcade">游乐场</a>
+    <a href="#tools" data-slide="5" data-i18n="nav_tools">百宝箱</a>
+    <a href="#links" data-slide="6" data-i18n="nav_links">友情链接</a>
+    <a href="#secret" data-slide="7" data-i18n="nav_secret">隐藏关</a>
+  </nav>
+  <div class="top-actions">
+    <button type="button" class="icon-button section-search" aria-haspopup="dialog" aria-controls="polishSearchDialog" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.4"/><path d="m16 16 5 5"/></svg></button>
+    <button type="button" id="themeSwitch" class="icon-button" aria-label="外观"><svg class="icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 13.3A8.9 8.9 0 0 1 10.7 3 9 9 0 1 0 20.7 13.3Z"/><path d="M17 3v4m-2-2h4"/></svg></button>
+    <details id="settingsMenu" class="popover">
+      <summary class="icon-button" aria-label="设置"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.1" ry="9.3"/><path d="M3 12h18"/></svg></summary>
+      <div class="settings-options surface">
+        <div class="settings-group" data-group="lang">
+          <h3 data-i18n="settings_lang">语言</h3>
+          <div class="settings-sub"></div>
+        </div>
+        <div class="settings-group" data-group="theme">
+          <h3 data-i18n="settings_theme">外观</h3>
+          <div class="settings-sub"></div>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
 
 <div class="mobile-drawer-overlay" id="mobileDrawerOverlay"></div>
 
@@ -173,25 +191,83 @@
 
 <main class="deck" id="deck">
 
-  <section class="slide active">
+  <section class="slide active home">
     <div class="slide-body hero-body">
-      <div class="hero">
-        <div class="hero-greet rise">Hi</div>
-        <h1 class="hero-title rise">I'm <span class="grad">curious-guoguo</span></h1>
-        <p class="hero-sub rise" data-i18n="hero_sub">写代码 · 打游戏 · 折腾各种东西</p>
-        <div class="visit rise">
-          <span data-i18n="home_visit_1">这里一共有</span>
-          <img src="https://w.saobby.com/w/50x439dc" alt="访问ID数" data-i18n-alt="alt_visit_id">
-          <span data-i18n="home_visit_2">个 ID 访问，总共</span>
-          <img src="https://w.saobby.com/w/x6o8wm41" alt="访问次数" data-i18n-alt="alt_visit_count">
-          <span data-i18n="home_visit_3">次</span>
+      <div class="home-content">
+        <div class="hero">
+          <div class="intro">
+            <div class="greeting rise">
+              <span class="status-light"></span><span class="pc-greet"></span>
+              <span class="clock-dot" aria-hidden="true">·</span><time class="pc-time"></time>
+            </div>
+            <h1 class="hero-title rise" lang="en">Hi, I'm <span class="wave" aria-hidden="true">👋</span><br>
+              <span class="grad">guoguo</span>
+            </h1>
+            <p class="hero-sub rise" data-i18n="hero_sub">写代码 · 打游戏 · 折腾各种东西</p>
+            <div class="hero-actions rise">
+              <button type="button" class="ps-open" aria-haspopup="dialog" aria-controls="polishSearchDialog" aria-expanded="false">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.4"/><path d="m16 16 5 5"/></svg><span class="ps-open-t">搜索站点</span><kbd>Ctrl K</kbd>
+              </button>
+              <button type="button" class="random-button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h2c5.5 0 8.5 12 14 12h2m-3-3 3 3-3 3M3 18h2c1.8 0 3.5-1.4 5-3.1M14 9.1C15.6 7.3 17 6 19 6h2m-3-3 3 3-3 3"/></svg><span>随便逛逛</span></button>
+            </div>
+          </div>
+          <div class="illustration" aria-hidden="true">
+            <div class="orbit"></div>
+            <img src="assets/space-cat.webp" width="1254" height="1254" fetchpriority="high" alt="" draggable="false">
+          </div>
         </div>
-        <div class="home-stat rise">
-          <div class="thanks" data-i18n-html="home_thanks">感谢 <a href="https://www.saobby.com/" target="_blank" rel="noopener">saobby</a> 提供访问统计与投票服务</div>
-          <div class="thanks" data-i18n-html="home_gh_note">感谢 <a href="https://github.com" target="_blank" rel="noopener">GitHub</a> 提供托管服务</div>
-          <div class="thanks" data-i18n-html="home_giscus_note">感谢 <a href="https://giscus.app" target="_blank" rel="noopener">giscus</a> 提供评论服务</div>
-          <div class="thanks" data-i18n="home_ai_note">部分内容由 AI 生成</div>
+        <div class="collection rise">
+          <div class="collection-heading">
+            <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span data-collection-label>站内收藏</span></h2>
+            <span class="collection-total"></span>
+          </div>
+          <div class="destinations">
+            <a class="destination" data-count="arcade" data-slide="4" href="#arcade">
+              <span class="destination-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.8h8a5 5 0 0 1 4.8 4l1.1 5.7c.6 4-2.8 5.3-5.1 2.6l-1.4-1.9H8.6l-1.4 1.9c-2.3 2.7-5.7 1.4-5.1-2.6l1.1-5.7a5 5 0 0 1 4.8-4Z"/><path d="M6 11h4M8 9v4"/><circle cx="15" cy="12" r=".58" fill="currentColor"/><circle cx="17.7" cy="9.5" r=".58" fill="currentColor"/></svg></span>
+              <span class="destination-text"><strong data-i18n="nav_arcade"></strong><span class="quantity"></span></span>
+              <svg class="icon corner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 18.5 18 6M7 6h11v11"/></svg>
+            </a>
+            <a class="destination" data-count="tools" data-slide="5" href="#tools">
+              <span class="destination-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="7.2" width="19.6" height="12.9" rx="2.8"/><path d="M8.2 7V5.3a2 2 0 0 1 2-2h3.6a2 2 0 0 1 2 2V7M2 12.7h20M7 11.5V14m10-2.5V14"/></svg></span>
+              <span class="destination-text"><strong data-i18n="nav_tools"></strong><span class="quantity"></span></span>
+              <svg class="icon corner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 18.5 18 6M7 6h11v11"/></svg>
+            </a>
+            <a class="destination" data-count="links" data-slide="6" href="#links">
+              <span class="destination-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.2 14.8 5.6-5.6m-5.3-.6 3.1-3.1a4.6 4.6 0 0 1 6.5 6.5L16 15.1M8 8.9 4.9 12a4.6 4.6 0 0 0 6.5 6.5l3.1-3.1"/></svg></span>
+              <span class="destination-text"><strong data-i18n="nav_links"></strong><span class="quantity"></span></span>
+              <svg class="icon corner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 18.5 18 6M7 6h11v11"/></svg>
+            </a>
+          </div>
         </div>
+        <section class="journal rise" aria-labelledby="journalTitle">
+          <h2 id="journalTitle">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg>
+            <span data-i18n="journal_title">神秘文章</span>
+          </h2>
+          <div id="noteList"></div>
+        </section>
+        <footer class="home-footer">
+          <span class="copyright">© 2026 guoguo</span>
+          <div class="visit"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12S5 5 12 5s10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span data-i18n="home_visit_1">这里一共有</span>
+            <img src="https://w.saobby.com/w/50x439dc" alt="访问ID数" data-i18n-alt="alt_visit_id">
+            <span data-i18n="home_visit_2">个 ID 访问，总共</span>
+            <img src="https://w.saobby.com/w/x6o8wm41" alt="访问次数" data-i18n-alt="alt_visit_count">
+            <span data-i18n="home_visit_3">次</span>
+          </div>
+          <div class="footer-links">
+            <details class="credits popover">
+              <summary><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.6 3.5 12C-1 6.7 6.3 0 12 6.3 17.7 0 25 6.7 20.5 12Z"/></svg><span data-i18n="credits_label">致谢</span></summary>
+              <div class="credit-notes">
+                <div class="thanks" data-i18n-html="home_thanks">感谢 <a href="https://www.saobby.com/" target="_blank" rel="noopener">saobby</a> 提供访问统计与投票服务</div>
+                <div class="thanks" data-i18n-html="home_gh_note">感谢 <a href="https://github.com" target="_blank" rel="noopener">GitHub</a> 提供托管服务</div>
+                <div class="thanks" data-i18n-html="home_giscus_note">感谢 <a href="https://giscus.app" target="_blank" rel="noopener">giscus</a> 提供评论服务</div>
+                <div class="thanks" data-i18n="home_ai_note">部分内容由 AI 生成</div>
+              </div>
+            </details>
+            <button type="button" id="showKeys"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15.2h8"/></svg><span data-i18n="shortcuts_label">快捷键</span><kbd>?</kbd></button>
+          </div>
+        </footer>
       </div>
     </div>
   </section>
@@ -199,7 +275,7 @@
   <section class="slide">
     <h2 class="slide-title" data-i18n="nav_guestbook">留言板</h2>
     <div class="slide-body">
-      <div class="giscus" style="margin-top: 1rem;">
+      <div class="giscus">
         <noscript>留言板需要 JavaScript 支持。</noscript>
       </div>
     </div>
@@ -212,16 +288,44 @@
     </div>
   </section>
 
-  <section class="slide">
+  <section class="slide profile">
     <h2 class="slide-title" data-i18n="nav_about">关于我</h2>
     <div class="slide-body">
+      <p class="profile-bio" data-i18n="about_bio"></p>
+      <article class="project" aria-labelledby="projectName">
+        <div class="project-copy">
+          <span class="project-label" data-i18n="about_project">我的作品</span>
+          <h3 id="projectName"></h3>
+          <p id="projectSummary"></p>
+          <div class="project-actions">
+            <button type="button" id="openFlight">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg>
+              <span data-i18n="project_locate">在游乐场查看</span>
+            </button>
+            <button type="button" id="readFlight" data-i18n="project_read" aria-haspopup="dialog">读飞行小记</button>
+          </div>
+        </div>
+      </article>
+      <h3 class="profile-subhead" data-i18n="about_contact">在这里找到我</h3>
       <div class="card-container" data-cards="about"></div>
+      <div class="history-header">
+        <h3 class="profile-subhead" data-i18n="about_history">小站历程</h3>
+        <span class="version-stamp"></span>
+      </div>
+      <ol class="timeline">
+        <li><strong>1.0</strong><span data-i18n="history_one"></span></li>
+        <li><strong>2.0</strong><span data-i18n="history_two"></span></li>
+        <li><strong>3.0</strong><span data-i18n="history_three"></span></li>
+        <li><strong>4.0</strong><span data-i18n="history_four"></span></li>
+        <li><strong>4.1</strong><span data-i18n="history_notes"></span></li>
+      </ol>
     </div>
   </section>
 
   <section class="slide">
     <h2 class="slide-title" data-i18n="nav_arcade">游乐场</h2>
     <div class="slide-body">
+      <div class="cat-bar" data-cat-bar="arcade" role="group"></div>
       <div class="card-container" data-cards="arcade"></div>
     </div>
   </section>
@@ -229,6 +333,7 @@
   <section class="slide">
     <h2 class="slide-title" data-i18n="nav_tools">百宝箱</h2>
     <div class="slide-body">
+      <div class="cat-bar" data-cat-bar="tools" role="group"></div>
       <div class="card-container" data-cards="tools"></div>
     </div>
   </section>
@@ -243,34 +348,99 @@
   <section class="slide" id="other-slide">
     <h2 class="slide-title" data-i18n="nav_secret">隐藏关</h2>
     <div class="slide-body" id="otherSlideBody">
-      <div class="card-container" id="otherContainer" style="position: relative;">
+      <div class="card-container" id="otherContainer">
         <div class="link-card" id="trapCard" role="button" tabindex="0"
-             aria-label="长按 3 秒解锁隐藏彩蛋"
-             style="position: relative; overflow: hidden;">
-          <div class="link-title" style="color: #ff7b7b;" data-i18n="card_trap">千万别点</div>
-          <div id="trapProgress" style="position: absolute; bottom: 0; left: 0; height: 4px; width: 0%; background: #ff4d4d; transition: width 0.05s linear;"></div>
+             aria-label="长按 3 秒解锁隐藏彩蛋">
+          <div class="link-title" data-i18n="card_trap">千万别点</div>
+          <div id="trapProgress"></div>
         </div>
-        <div id="festival-cards-holder" style="display: contents;"></div>
+        <div id="festival-cards-holder"></div>
       </div>
     </div>
   </section>
 </main>
 
-<script src="data.js"></script>
-<script src="extra.js"></script>
-<script src="extra-355.js"></script>
-<script src="extra-356.js"></script>
-<script src="extra-357.js"></script>
-<script src="extra-358.js"></script>
-<script src="extra-3510.js"></script>
-<script src="extra-3511.js"></script>
-<script src="extra-3512.js"></script>
-<script src="extra-3513.js"></script>
-<script src="extra-3514.js"></script>
-<script src="core.js"></script>
-<script src="app.js"></script>
-<script src="polish.js"></script>
-<script src="search.js"></script>
-<script src="search-close.js"></script>
+<div id="readingBar" aria-hidden="true"></div>
+
+<template id="emailIcon">
+  <svg class="card-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+    <polyline points="22,6 12,13 2,6"></polyline>
+  </svg>
+</template>
+
+<dialog class="reader" aria-labelledby="noteTitle">
+  <article class="reader-page">
+    <header class="reader-bar">
+      <span data-i18n="journal_title">神秘文章</span>
+      <button type="button" class="reader-close" autofocus><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </header>
+    <div class="reader-body">
+      <div class="note-art flight-scene" data-note="flight" aria-hidden="true"></div>
+      <div data-note="orbit">
+        <div class="note-art orbit-scene" aria-hidden="true">
+          <div class="orbit"></div>
+          <img src="assets/space-cat.webp" alt="" draggable="false">
+        </div>
+        <label class="angle-control">
+          <span id="angleLabel" data-i18n="orbit_angle">轨道倾角</span>
+          <input type="range" id="orbitAngle" min="-45" max="45" value="-26" aria-labelledby="angleLabel">
+          <output for="orbitAngle">−26°</output>
+        </label>
+      </div>
+      <div class="note-art search-scene" data-note="search" aria-hidden="true">
+        <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>PSD</span>
+        <span>→</span><strong>Photopea</strong>
+      </div>
+      <div class="note-text">
+        <h2 id="noteTitle" aria-live="polite"></h2>
+        <div id="noteParagraphs"></div>
+        <button type="button" class="note-action" data-note="flight" data-i18n="project_locate">在游乐场查看</button>
+        <button type="button" class="note-action" data-note="search" data-i18n="note_search">试着搜「PSD」</button>
+      </div>
+    </div>
+    <footer class="reader-bar">
+      <button type="button" id="previousNote">← <span data-i18n="journal_prev">上一篇</span></button>
+      <span id="noteIndex"></span>
+      <button type="button" id="nextNote"><span data-i18n="journal_next">下一篇</span> →</button>
+    </footer>
+  </article>
+</dialog>
+
+<dialog class="search-dialog" id="polishSearchDialog">
+  <div class="ps-box">
+    <div class="ps-row">
+      <svg class="ps-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      <input class="ps-input" type="text" autocomplete="off" spellcheck="false" autofocus
+             role="combobox" aria-autocomplete="list" aria-controls="searchResults" aria-expanded="true">
+      <kbd class="ps-kbd">Esc</kbd>
+      <button class="ps-close" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+    </div>
+    <div class="ps-filters" role="group"></div>
+    <div class="ps-list" id="searchResults" role="listbox"></div>
+    <div class="ps-tip" role="status"></div>
+  </div>
+</dialog>
+
+<dialog class="xk-help" aria-labelledby="shortcutTitle">
+  <div class="xk-panel" tabindex="-1" autofocus>
+    <div class="xk-heading">
+      <h2 class="xk-title" id="shortcutTitle"></h2>
+      <button type="button" class="xk-close"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+    </div>
+    <div class="xk-rows"></div>
+    <div class="xk-foot"></div>
+  </div>
+</dialog>
+
+<dialog class="boardgames-overlay" aria-labelledby="collectionTitle">
+  <div class="boardgames-panel">
+    <div class="boardgames-head">
+      <h3 id="collectionTitle"></h3>
+      <button type="button" class="boardgames-close" autofocus><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+    </div>
+    <div class="boardgames-grid"></div>
+  </div>
+</dialog>
 </body>
 </html>

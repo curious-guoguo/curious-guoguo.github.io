@@ -1,0 +1,92 @@
+/* 阅读进度、定位反馈 */
+#readingBar {
+  position: fixed; inset: 0 0 auto; height: 3px; z-index: 9998; pointer-events: none;
+  transform: scaleX(0); transform-origin: 0 50%; opacity: 0;
+  background: linear-gradient(90deg, #7aa2ff, #c9a2ff 55%, #ff9ad5);
+  box-shadow: 0 0 14px rgba(150,150,255,.55);
+  transition: opacity .35s, transform .12s linear;
+}
+.card-highlight { animation: cardHit 1.6s ease; }
+@keyframes cardHit {
+  18%, 62% { box-shadow: 0 0 0 3px var(--accent), 0 14px 34px #13184230; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-highlight { animation: none; outline: 2px solid var(--accent); }
+}
+.version-stamp { margin-top: 1.4rem; font-size: .78rem; letter-spacing: .03em; color: var(--ink-3); }
+
+/* 搜索和快捷键共用的遮罩、面板与关闭按钮 */
+.search-dialog[open], .xk-help[open] {
+  position: fixed; inset: 0;
+  display: flex; justify-content: center; align-items: center;
+  padding: 20px; background: #06092180;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.ps-box, .xk-panel {
+  border-radius: 22px; background: var(--panel); color: var(--ink);
+  border: 1px solid var(--line); box-shadow: 0 22px 70px #04072238;
+}
+.ps-close, .xk-close {
+  width: 34px; height: 34px; flex: none; display: grid; place-items: center;
+  border: none; border-radius: 10px; cursor: pointer;
+  background: transparent; color: var(--ink-2); transition: color .2s, background .2s;
+}
+.ps-close:hover, .xk-close:hover { color: var(--ink); background: var(--surface-hover); }
+.ps-close svg, .xk-close svg { width: 18px; height: 18px; }
+
+/* 站点搜索 */
+.search-dialog[open] { align-items: flex-start; padding-top: 12dvh; }
+.ps-box {
+  width: min(600px, 100%); max-height: min(76dvh, 700px);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.ps-row, .ps-filters { display: flex; align-items: center; flex: none; border-bottom: 1px solid var(--line); }
+.ps-row { gap: 12px; padding: 14px 12px 14px 20px; }
+.ps-ico { width: 20px; height: 20px; flex: none; color: var(--accent); }
+.ps-input {
+  flex: 1; min-width: 0; outline: none; border: none; background: none;
+  color: var(--ink); font-size: 1rem; font-family: inherit;
+}
+.ps-input::placeholder, .ps-kbd { color: var(--ink-3); }
+.ps-filters { gap: 7px; padding: 10px 14px; flex-wrap: wrap; }
+.ps-filter {
+  padding: 6px 12px; border-radius: 99px; cursor: pointer;
+  color: var(--ink-2); background: var(--surface); border: 1px solid var(--line);
+  font-size: .8rem; white-space: nowrap;
+}
+.ps-filter:hover { border-color: var(--accent); }
+.ps-filter.on { color: var(--panel); background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.ps-count { font-size: .72rem; font-variant-numeric: tabular-nums; }
+.ps-filter:focus-visible { outline-offset: 2px; }
+.ps-list { overflow-y: auto; overscroll-behavior: contain; padding: 7px; }
+.ps-item { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 12px; cursor: pointer; }
+.ps-item.on { background: var(--surface-hover); }
+.ps-title { flex: 1; font-size: .94rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-hl { color: var(--accent); font-weight: 700; }
+.ps-sec, .ps-tip { color: var(--ink-3); font-size: .78rem; }
+.ps-sec.is-recent { color: var(--accent); }
+.ps-none { padding: 18px 12px; font-size: .9rem; color: var(--ink-2); }
+.ps-tip { padding: 12px 20px; border-top: 1px solid var(--line); }
+
+/* 快捷键 */
+.xk-panel { max-height: 100%; overflow: auto; width: min(480px,100%); padding: 18px 22px 22px; outline: none; }
+.xk-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.xk-title { font-size: 1.1rem; font-weight: 650; }
+.xk-rows { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; align-items: center; }
+.xk-k {
+  justify-self: start; font-size: .8rem; padding: 4px 8px; border-radius: 7px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); white-space: nowrap;
+}
+.xk-d { font-size: .88rem; color: var(--ink-2); }
+.xk-foot { margin-top: 16px; font-size: .8rem; color: var(--ink-3); }
+
+@media (max-width: 560px), (max-height: 600px) {
+  .search-dialog[open] { padding: max(12px, env(safe-area-inset-top)) 12px 12px; }
+  .ps-box { max-height: 100%; }
+  .ps-row { padding: 10px 10px 10px 15px; }
+  .ps-filters { gap: 5px; padding: 8px 10px; }
+  .ps-filter { padding: 6px 8px; font-size: .75rem; }
+  .ps-kbd { display: none; }
+  .ps-tip { padding: 10px 15px; }
+  .xk-panel { padding: 14px 16px; }
+}

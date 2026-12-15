@@ -1,0 +1,105 @@
+// 全站快捷键统一在这里分发，输入法、可编辑区和模态框优先处理按键。
+(() => {
+  const help = document.querySelector('.xk-help');
+  const search = document.getElementById('polishSearchDialog');
+  const closeHelp = help.querySelector('.xk-close');
+  closeHelp.addEventListener('click', () => help.close());
+  help.addEventListener('click', event => { if (event.target === help) help.close(); });
+
+  document.getElementById('showKeys').addEventListener('click', showHelp);
+  function showHelp() {
+    const words = t('shortcuts');
+    closeHelp.setAttribute('aria-label', t('modal_close'));
+    help.querySelector('.xk-title').textContent = words.title;
+    help.querySelector('.xk-foot').textContent = words.foot;
+    help.querySelector('.xk-rows').replaceChildren(...words.rows.flatMap(([key, label]) => [
+      element('span', 'xk-k', key), element('span', 'xk-d', label)
+    ]));
+    help.showModal();
+  }
+
+  function moveFocus(event) {
+    const current = event.target.closest('.link-card, .vote-card');
+    if (!current || current !== document.activeElement || !current.closest('.slide.active')) return;
+    event.preventDefault();
+    const center = el => {
+      const rect = el.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    };
+    const origin = center(current);
+    let best = null;
+    let bestScore = Infinity;
+    for (const el of slides[idx].querySelectorAll('.link-card, .vote-card')) {
+      if (el === current || el.tabIndex < 0 || !el.offsetParent) continue;
+      const point = center(el);
+      const dx = point.x - origin.x;
+      const dy = point.y - origin.y;
+      const eligible = {
+        ArrowRight: dx > 8 && Math.abs(dy) < dx * 1.8,
+        ArrowLeft: dx < -8 && Math.abs(dy) < -dx * 1.8,
+        ArrowDown: dy > 8,
+        ArrowUp: dy < -8
+      };
+      const score = Math.abs(dx) + Math.abs(dy) * 1.8;
+      if (eligible[event.key] && score < bestScore) {
+        bestScore = score;
+        best = el;
+      }
+    }
+    best?.focus();
+  }
+
+  const sequence = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+  const keys = [];
+  function checkEgg(key) {
+    keys.push(key);
+    if (keys.length > sequence.length) keys.shift();
+    const konami = keys.join('|') === sequence.join('|');
+    if (!konami && !keys.join('').endsWith('guoguo')) return;
+    keys.length = 0;
+    Festivals.unlock();
+    Festivals.play(konami
+      ? { id: 'egg_konami', emojis: ['🎉', '✨', '🎊'], effect: 'firework', brightness: 1.5 }
+      : { id: 'egg_word', emojis: ['🍀', '✨', '💫'], effect: 'happy', brightness: 1.3 });
+    toast(konami ? '↑↑↓↓←→←→BA 彩蛋已触发' : '口令正确，隐藏彩蛋已解锁');
+  }
+
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.isComposing || event.altKey) return;
+    const key = event.key.toLowerCase();
+    const modal = document.querySelector('dialog[open], .fatal-error-overlay');
+    if (event.ctrlKey || event.metaKey) {
+      if (key === 'k' && (!modal || modal === search)) {
+        event.preventDefault();
+        if (!event.repeat) Search.toggle();
+      }
+      return;
+    }
+    if (modal) {
+      if (modal === help && key === '?' && !event.repeat) help.close();
+      return;
+    }
+    const target = event.target;
+    if (target.matches?.('input, textarea, select') || target.isContentEditable) return;
+    if (!event.repeat) checkEgg(key);
+    if (key.startsWith('arrow')) return moveFocus(event);
+    if ((key === 'enter' || key === ' ') && target.matches?.('.link-card[role="button"]:not(#trapCard)')) {
+      event.preventDefault();
+      target.click();
+      return;
+    }
+    if (event.repeat) return;
+    if (key === '?') showHelp();
+    else if (key === '/') Search.toggle();
+    else if (event.shiftKey) return;
+    else if (/^[1-8]$/.test(key)) go(Number(key) - 1);
+    else if (key === 'r') Cards.random();
+    else if (key === 'g') Cards.random('arcade');
+    else if (key === 'b') Cards.random('tools');
+    else if (key === 'c') copyLink(location.href);
+    else if (key === 't') toggleTheme();
+    else if (key === 'escape') closeMobileDrawer();
+    else return;
+    event.preventDefault();
+  });
+})();
