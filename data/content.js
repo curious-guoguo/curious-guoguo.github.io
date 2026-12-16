@@ -9,8 +9,8 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '4.2.1',
-  updated: '2026-12-16',
+  version: '4.3.0',
+  updated: '2026-12-17',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
     tools: ["image","text","dev","file","net","utility"]
@@ -19,6 +19,10 @@ window.SITE_DATA = {
   i18n: {
     zh: {
       journal_title: "神秘文章",
+      journal_all: "全部 {n} 篇",
+      journal_index: "目录",
+      journal_series: "月背邮局",
+      journal_notes: "创作手记",
       journal_prev: "上一篇",
       journal_next: "下一篇",
       orbit_angle: "轨道倾角",
@@ -35,6 +39,7 @@ window.SITE_DATA = {
       history_four: "太空猫住进了首页，宽屏上也有了更大的画面。",
       history_notes: "开始写小记，记录游戏和网页背后的细节。",
       history_search: "搜索结果可以翻页，也能看见匹配到的那句话。",
+      history_stories: "太空猫在「月背邮局」寄出了第一张明信片。",
       home: {
         m: "早上好",
         a: "下午好",
@@ -127,6 +132,10 @@ window.SITE_DATA = {
     },
     'zh-TW': {
       journal_title: "神秘文章",
+      journal_all: "全部 {n} 篇",
+      journal_index: "目錄",
+      journal_series: "月背郵局",
+      journal_notes: "創作手記",
       journal_prev: "上一篇",
       journal_next: "下一篇",
       orbit_angle: "軌道傾角",
@@ -143,6 +152,7 @@ window.SITE_DATA = {
       history_four: "太空貓住進了首頁，寬螢幕上也有了更大的畫面。",
       history_notes: "開始寫小記，記錄遊戲與網頁背後的細節。",
       history_search: "搜尋結果可以翻頁，也能看到符合關鍵字的句子。",
+      history_stories: "太空貓在「月背郵局」寄出了第一張明信片。",
       home: {
         m: "早安",
         a: "午安",
@@ -235,6 +245,10 @@ window.SITE_DATA = {
     },
     en: {
       journal_title: "Mystery Articles",
+      journal_all: "All {n} articles",
+      journal_index: "Contents",
+      journal_series: "Far Side Post Office",
+      journal_notes: "Behind the scenes",
       journal_prev: "Previous",
       journal_next: "Next",
       orbit_angle: "Orbit tilt",
@@ -251,6 +265,7 @@ window.SITE_DATA = {
       history_four: "A space cat moved in and the homepage grew to fit wide screens.",
       history_notes: "I started writing notes on the games and pages I build.",
       history_search: "Search gets pages and highlights the words that matched.",
+      history_stories: "Space Cat sends a first postcard from the Far Side Post Office.",
       home: {
         m: "Good morning",
         a: "Good afternoon",
@@ -344,6 +359,10 @@ window.SITE_DATA = {
     },
     ja: {
       journal_title: "謎の記事",
+      journal_all: "全{n}編を見る",
+      journal_index: "目次",
+      journal_series: "月の裏郵便局",
+      journal_notes: "制作ノート",
       journal_prev: "前の記事",
       journal_next: "次の記事",
       orbit_angle: "軌道の傾き",
@@ -360,6 +379,7 @@ window.SITE_DATA = {
       history_four: "トップページに宇宙ネコが登場。ワイド画面にも対応。",
       history_notes: "ゲームやページの裏側をノートに書き始めました。",
       history_search: "検索結果をページごとに表示し、一致した文字を強調しました。",
+      history_stories: "宇宙猫が月の裏郵便局から初めてのはがきを送りました。",
       home: {
         m: "おはよう",
         a: "こんにちは",
@@ -452,6 +472,10 @@ window.SITE_DATA = {
     },
     ko: {
       journal_title: "신비한 글",
+      journal_all: "전체 {n}편",
+      journal_index: "목차",
+      journal_series: "달 뒷면 우체국",
+      journal_notes: "제작 노트",
       journal_prev: "이전 글",
       journal_next: "다음 글",
       orbit_angle: "궤도 기울기",
@@ -468,6 +492,7 @@ window.SITE_DATA = {
       history_four: "우주 고양이가 등장하고 넓은 화면에도 맞도록 바꿨어요.",
       history_notes: "게임과 웹페이지 뒷이야기를 노트에 쓰기 시작했어요.",
       history_search: "검색 결과를 페이지로 나누고 일치하는 글자를 강조했어요.",
+      history_stories: "우주 고양이가 달 뒷면 우체국에서 첫 엽서를 보냈어요.",
       home: {
         m: "좋은 아침",
         a: "좋은 오후",
@@ -560,6 +585,10 @@ window.SITE_DATA = {
     },
     fr: {
       journal_title: "Articles mystérieux",
+      journal_all: "Les {n} articles",
+      journal_index: "Sommaire",
+      journal_series: "Poste de la face cachée",
+      journal_notes: "En coulisses",
       journal_prev: "Précédente",
       journal_next: "Suivante",
       orbit_angle: "Inclinaison de l’orbite",
@@ -576,6 +605,7 @@ window.SITE_DATA = {
       history_four: "Le chat astronaute arrive sur un accueil adapté aux grands écrans.",
       history_notes: "Je commence à écrire sur les coulisses des jeux et des pages.",
       history_search: "La recherche affiche les résultats par page et surligne les mots trouvés.",
+      history_stories: "Le chat envoie sa première carte de la Poste de la face cachée.",
       home: {
         m: "Bonjour",
         a: "Bon après-midi",

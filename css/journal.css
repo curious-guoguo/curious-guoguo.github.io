@@ -1,7 +1,16 @@
-/* 首页小记 */
-.journal, .journal h2, .note-link, .reader-bar, .reader-close, .angle-control, .project-actions,
+/* 首页只列出最新三篇，完整目录放在阅读器里。 */
+.journal h2, .note-link, .reader-bar, .reader-close, .angle-control, .project-actions,
 .project-actions button, .note-action { display: flex; align-items: center; }
-.journal { gap: 2em; margin-bottom: clamp(16px, 2.6vh, 2em); }
+.journal {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.25em; align-items: center;
+  margin-bottom: clamp(16px, 2.6vh, 2em);
+}
+.all-notes {
+  display: inline-flex; align-items: center; gap: .25em; color: var(--accent);
+  font-size: .84em; font-weight: 600; background: transparent; border: none; cursor: pointer;
+  min-height: 40px; padding: 0 .2em 0 .55em; white-space: nowrap; border-radius: 10px;
+}
+.all-notes:hover { background: var(--surface-hover); }
 .journal h2 { gap: 10px; flex: none; font-size: 1.12em; font-weight: 650; }
 .journal h2 .icon { color: var(--accent); }
 #noteList { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -20,6 +29,9 @@
   box-shadow: inset 0 0 0 1px #fff2; background-position: center; background-size: cover;
 }
 .thumb-flight { background-image: url("../assets/flight.svg"); background-position: 90% 50%; }
+.thumb-postcard, .postcard-scene::before { background-image: url("../assets/postcard.svg"); }
+.thumb-radio, .radio-scene { background-image: url("../assets/radio.svg"); }
+.thumb-platform, .platform-scene { background-image: url("../assets/platform.svg"); }
 .thumb-orbit { background: url("../assets/space-cat.webp") center 33% / 95% auto no-repeat, linear-gradient(135deg,#484494,#222553); }
 .thumb-search { background: linear-gradient(140deg, #358898, #27476f); display: grid; place-items: center; }
 .thumb-search::before, .thumb-search::after { content: ""; grid-area: 1 / 1; }
@@ -45,6 +57,21 @@
 }
 .reader-bar { flex: none; justify-content: space-between; gap: 8px; padding: 10px 18px; font-size: .9rem; }
 header.reader-bar { padding-left: 26px; border-bottom: 1px solid var(--line); font-weight: 600; }
+#readerHeading { margin-right: auto; }
+#readerIndex:not([hidden]) { display: flex; align-items: center; gap: 6px; color: var(--accent); }
+#noteDirectory { padding: 6px 18px 20px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+#noteDirectory h3, #storyLabel {
+  color: var(--accent); font-size: .8rem; font-weight: 650; letter-spacing: .06em;
+}
+#noteDirectory h3 { padding: 15px 12px 7px; }
+#noteDirectory h3:not(:first-child) { border-top: 1px solid var(--line); margin-top: 12px; }
+.reader .directory-entry {
+  display: flex; width: 100%; align-items: center; gap: 16px; padding: 9px 12px;
+  border-radius: 12px; text-align: left; font-size: .97rem; line-height: 1.4; font-weight: 600;
+}
+.directory-entry:hover, .directory-entry:focus-visible { background: var(--surface-hover); }
+.directory-arrow { margin-left: auto; font: 400 1.5rem/1 Arial, sans-serif; color: var(--ink-3); }
+#storyLabel { margin-bottom: 6px; }
 footer.reader-bar { border-top: 1px solid var(--line); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .reader-bar button {
   color: var(--ink-2); padding: 10px 12px; border-radius: 12px; font-weight: 600;
@@ -64,6 +91,48 @@ footer.reader-bar { border-top: 1px solid var(--line); color: var(--ink-3); font
 .note-art {
   height: clamp(140px, 23vh, 216px); display: flex; justify-content: center; align-items: center;
   position: relative; overflow: hidden; isolation: isolate;
+}
+/* 月背邮局 */
+.postcard-scene::before, .radio-scene, .platform-scene { background-size: cover; background-position: center; }
+.postcard-scene { background: #18204c; }
+.postcard-scene::before {
+  content: ""; position: absolute; inset: 0; transition: filter .55s, opacity .55s;
+}
+.postcard-scene::after {
+  content: ""; position: absolute; inset: 0; background: url("../assets/stars.svg") center / 70%;
+  opacity: 0; transition: opacity .55s;
+}
+.is-revealed .postcard-scene::before { filter: grayscale(1); opacity: .72; mix-blend-mode: luminosity; }
+.is-revealed .postcard-scene::after { opacity: .9; }
+.postmark {
+  position: absolute; right: 6%; top: 8%; height: 46%; color: #fff2c2;
+  opacity: 0; transform: rotate(-15deg) scale(1.4); filter: drop-shadow(0 2px 5px #1c193f66);
+}
+.is-revealed .postmark { transform: rotate(-15deg); opacity: 1; transition: transform .2s ease-out, opacity .2s; }
+.story-panel { position: relative; }
+.story-panel .postmark { display: none; }
+@media (max-width: 768px), (max-height: 850px) {
+  .platform-scene .postmark { display: none; }
+  .story-panel .postmark:not([hidden]) {
+    display: block; top: -11px; right: 5%; height: 64px; pointer-events: none;
+    color: var(--accent); filter: none; z-index: 1;
+  }
+}
+.tuner {
+  display: flex; align-items: center; gap: 14px; padding: 7px 14px; margin-top: 18px;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink-2); font-size: .88rem;
+}
+.tuner input { flex: 1; min-width: 0; height: 36px; cursor: pointer; accent-color: var(--accent); }
+.tuner output { color: var(--accent); font-weight: 650; font-variant-numeric: tabular-nums; }
+.tuner input:focus-visible { outline-offset: 0; border-radius: 6px; }
+#storyMessage:not(:empty) {
+  margin-top: 14px; padding: 13px 16px; border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0;
+  color: var(--ink); font-size: .96rem; line-height: 1.75; background: #8d95ff18;
+  scroll-margin-bottom: 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .postcard-scene::before, .postcard-scene::after, .is-revealed .postmark { transition: none; }
 }
 .flight-scene { background: #333778 url("../assets/flight.svg") center 56% / cover; }
 .orbit-scene { background: url("../assets/stars.svg"), radial-gradient(ellipse at center, #514e97, #121739); }
@@ -122,8 +191,14 @@ footer.reader-bar { border-top: 1px solid var(--line); color: var(--ink-3); font
 .timeline li:last-child::before { background: #50c6ad; }
 .timeline strong { color: var(--accent); font-size: 1rem; }
 .timeline span { display: block; margin-top: 5px; line-height: 1.6; font-size: .87rem; color: var(--ink-2); }
+@media (min-width: 769px) and (max-width: 1250px) {
+  .timeline { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 18px; }
+}
+@media (max-width: 1250px) {
+  .note-label .note-long { display: none; }
+  .note-short { display: inline; }
+}
 @media (max-width: 1080px) {
-  .timeline { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 18px; }
   .journal { gap: 1em; }
   .journal h2 { font-size: 1em; }
   .note-link { gap: .55em; padding: .4em .65em; }
@@ -132,18 +207,20 @@ footer.reader-bar { border-top: 1px solid var(--line); color: var(--ink-3); font
   .thumb { width: 2.8rem; height: 2.4rem; }
 }
 @media (max-width: 768px) {
-  .journal { display: block; margin-bottom: 11px; }
-  .journal h2 { margin-bottom: 9px; }
+  .journal { grid-template-columns: 1fr auto; gap: 9px; margin-bottom: 11px; }
+  .all-notes { grid-area: 1 / 2; margin: -9px 0; font-size: .8rem; }
   .journal h2 .icon { width: 17px; height: 17px; }
-  #noteList { gap: 10px; }
+  #noteList { grid-column: 1 / -1; gap: 10px; }
   .note-link { gap: .4em; flex-direction: column; padding: 0; text-align: center; }
   .note-link::before { display: none; }
-  .thumb { width: 100%; height: 44px; border-radius: 10px; }
+  .note-link .thumb { width: 100%; height: 44px; border-radius: 10px; }
+  #noteDirectory { padding: 4px 10px 16px; }
+  .reader .directory-entry { font-size: .91rem; padding: 10px; gap: 12px; }
+  .directory-entry .thumb { width: 56px; height: 42px; }
+  .tuner { font-size: .8rem; gap: 9px; padding-inline: 10px; }
   .thumb-orbit { background-size: 58px auto, cover; }
   .thumb-flight { background-position: 90% 38%; }
   .note-label { font-size: .78rem; overflow-wrap: anywhere; }
-  .note-label .note-long { display: none; }
-  .note-short { display: inline; }
   .reader[open] { padding-left: 10px; padding-right: 10px; }
   .reader-page { max-height: 92dvh; border-radius: 18px; }
   .reader-bar { padding: 6px 8px; font-size: .83rem; }
