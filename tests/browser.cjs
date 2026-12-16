@@ -28,7 +28,11 @@ async function run(browser) {
   });
   assert.equal(await count('.slide'), 8);
   assert.equal(await count('[data-cards] .link-card, .vote-card, .giscus script'), 0);
-  assert.equal(await text('.grad'), 'guoguo');
+  const name = 'curious-guoguo';
+  assert.equal(await text('.grad'), name);
+  assert.equal(await text('#siteLogo > span'), name);
+  assert.equal(await page.title(), name + ' | 首页');
+  assert.ok((await text('.copyright')).endsWith(name));
   assert.equal(await text('#journalTitle span'), '神秘文章');
   await key('2');
   assert.equal(await count('.giscus script'), 1);
@@ -246,6 +250,8 @@ async function run(browser) {
     await click(`#settingsMenu [data-lang="${lang}"]`);
     assert.equal(await count('#settingsMenu[open]'), 0);
     assert.equal(await page.locator('html').getAttribute('lang'), lang === 'zh' ? 'zh-CN' : lang);
+    assert.ok((await text('.profile-bio')).includes(name));
+    assert.ok((await page.title()).startsWith(name + ' | '));
     await click('.note-link:nth-child(2)');
     assert.equal(await text('#noteTitle'), await text('.note-link:nth-child(2) .note-long'));
     assert.equal(await count('#noteParagraphs p'), 3);

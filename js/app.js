@@ -24,7 +24,7 @@ function slideFromHash(hash) {
 
 function updateDocumentTitle() {
   const key = SLIDE_KEYS[idx];
-  document.title = 'guoguo | ' + t(key === 'vote' ? 'title_vote' : 'nav_' + key);
+  document.title = 'curious-guoguo | ' + t(key === 'vote' ? 'title_vote' : 'nav_' + key);
 }
 
 function syncHash(push) {
