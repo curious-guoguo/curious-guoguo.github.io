@@ -1,4 +1,4 @@
-// 首页、目录和翻篇共用同一份文章数据。故事的互动只在本页生效。
+// 首页、目录和翻篇共用同一份文章数据。互动示例复用卡片、时钟和主题设置。
 const Journal = (() => {
   const notes = SITE_DATA.notes;
   const reader = document.querySelector('.reader');
@@ -12,48 +12,54 @@ const Journal = (() => {
   const angle = document.getElementById('orbitAngle');
   const flight = SITE_ENTRIES.find(item => item.card.url?.endsWith('/flightsim2/'));
   const flightButton = reader.querySelector('button[data-note="flight"]');
-  const storyPanel = reader.querySelector('.story-panel');
-  const storyLabel = document.getElementById('storyLabel');
-  const action = document.getElementById('storyAction');
-  const message = document.getElementById('storyMessage');
-  const tuner = reader.querySelector('.tuner');
-  const frequency = document.getElementById('frequency');
-  const revealed = new Set();
+  const scope = document.getElementById('pickScope');
+  const time = document.getElementById('guideTime');
+  const sky = reader.querySelector('.greeting-scene');
+  const themes = document.getElementById('noteThemes');
   let current = 0;
+  let picked;
 
-  function updateStory() {
-    const note = notes[current];
-    const text = tx(note.text);
-    const radio = note.id === 'radio';
-    const ready = radio ? frequency.valueAsNumber === 973 : revealed.has(note.id);
-    storyLabel.textContent = t('journal_series') + '  ·  ' + String(current + 1).padStart(2, '0');
-    action.hidden = radio;
-    tuner.hidden = !radio;
-    if (radio) {
-      const value = (frequency.valueAsNumber / 10).toLocaleString(document.documentElement.lang, { minimumFractionDigits: 1 }) + ' MHz';
-      document.getElementById('tunerLabel').textContent = text.action;
-      tuner.querySelector('output').value = value;
-      frequency.setAttribute('aria-valuetext', value);
-    } else {
-      action.textContent = ready ? text.undo : text.action;
-      action.setAttribute('aria-expanded', String(ready));
-    }
-    reader.classList.toggle('is-revealed', ready);
-    message.textContent = ready ? text.reveal : '';
+  // 先在文章里看卡片内容，只有明确选择定位时才离开阅读器。
+  function updatePick() {
+    const { section, card } = picked;
+    const tag = card.category ? ' · ' + t('category')[card.category] : '';
+    document.getElementById('pickSection').textContent = t('nav_' + section) + tag;
+    document.getElementById('pickTitle').textContent = tx(card.title);
+    document.getElementById('pickDescription').textContent = tx(card.desc);
   }
 
-  function toggleStory() {
-    const id = notes[current].id;
-    if (id === 'platform' && revealed.has(id)) {
-      revealed.clear();
-      frequency.value = frequency.defaultValue;
-      show(0);
-      return;
-    }
-    if (revealed.has(id)) revealed.delete(id);
-    else revealed.add(id);
-    updateStory();
-    if (message.textContent) message.scrollIntoView({ block: 'nearest' });
+  function drawCard() {
+    picked = Cards.pick(scope.value, picked);
+    updatePick();
+  }
+
+  function refreshScope() {
+    const saved = scope.value;
+    scope.setAttribute('aria-label', t('journal_scope'));
+    scope.replaceChildren(...['', ...SITE_SECTIONS].map(section => {
+      const label = section ? t('nav_' + section) : t('category').all;
+      const count = section ? SITES[section].length : SITE_ENTRIES.length;
+      return new Option(label + ' · ' + count, section, false, section === saved);
+    }));
+  }
+
+  function previewTime() {
+    const minutes = time.valueAsNumber;
+    const hour = Math.floor(minutes / 60);
+    const period = Home.periodAt(hour);
+    const greeting = t('home')[period];
+    const clock = Home.formatTime(hour, minutes % 60);
+    sky.dataset.period = period;
+    sky.style.setProperty('--travel', (minutes / 1439 * 100) + '%');
+    document.getElementById('demoGreeting').textContent = greeting;
+    document.getElementById('demoTime').textContent = clock;
+    time.setAttribute('aria-valuetext', clock + ' · ' + greeting);
+  }
+
+  function previewNow() {
+    const now = new Date();
+    time.value = now.getHours() * 60 + now.getMinutes();
+    previewTime();
   }
 
   function setDirectory(open) {
@@ -81,9 +87,11 @@ const Journal = (() => {
     const note = notes[current];
     const { title, paragraphs } = tx(note.text);
     setDirectory(false);
-    storyLabel.hidden = storyPanel.hidden = !note.series;
-    if (note.series) updateStory();
-    else reader.classList.remove('is-revealed');
+    if (note.id === 'draw') {
+      if (!picked) drawCard();
+      else updatePick();
+    }
+    if (note.id === 'greeting') previewNow();
     for (const part of reader.querySelectorAll('[data-note]')) {
       part.toggleAttribute('hidden', part.dataset.note !== note.id || (part === flightButton && !flight));
     }
@@ -100,6 +108,7 @@ const Journal = (() => {
   function refresh() {
     close.setAttribute('aria-label', t('modal_close'));
     allNotes.querySelector('span').textContent = t('journal_all').replace('{n}', notes.length);
+    refreshScope();
     list.replaceChildren(...notes.slice(0, 3).map((note, index) => {
       const button = element('button', 'note-link');
       button.type = 'button';
@@ -117,8 +126,8 @@ const Journal = (() => {
     }));
     const entries = [];
     notes.forEach((note, index) => {
-      if (index === 0 || note.series !== notes[index - 1].series) {
-        entries.push(element('h3', '', t(note.series ? 'journal_series' : 'journal_notes')));
+      if (index === 0 || note.group !== notes[index - 1].group) {
+        entries.push(element('h3', '', t(note.group || 'journal_notes')));
       }
       const button = element('button', 'directory-entry');
       button.type = 'button';
@@ -144,28 +153,36 @@ const Journal = (() => {
   }
 
   angle.addEventListener('input', updateAngle);
-  frequency.addEventListener('input', updateStory);
-  frequency.addEventListener('change', () => {
-    if (message.textContent) message.scrollIntoView({ block: 'nearest' });
+  scope.addEventListener('change', drawCard);
+  document.getElementById('drawAgain').addEventListener('click', drawCard);
+  document.getElementById('findPick').addEventListener('click', () => {
+    reader.close();
+    Cards.reveal(picked);
   });
-  action.addEventListener('click', toggleStory);
+  time.addEventListener('input', previewTime);
+  document.getElementById('timeNow').addEventListener('click', previewNow);
+  themes.innerHTML = buildThemeButtonsHTML();
+  themes.addEventListener('click', event => {
+    const button = event.target.closest('button[data-theme]');
+    if (button) applyTheme(button.dataset.theme);
+  });
   allNotes.addEventListener('click', openDirectory);
   indexButton.addEventListener('click', openDirectory);
   updateAngle();
   close.addEventListener('click', () => reader.close());
   reader.addEventListener('click', event => { if (event.target === reader) reader.close(); });
   reader.addEventListener('keydown', event => {
-    if (!directory.hidden || event.target.matches('input') || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!directory.hidden || event.target.matches('input, select') || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
     if (!event.repeat) show(current + (event.key === 'ArrowLeft' ? -1 : 1));
   });
 
-  // 只响应正文和插画上的单指横划，纵向阅读、选字与轨道滑块使用原生手势。
+  // 只响应正文和插画上的单指横划。选字、选择器和滑块使用原生手势。
   let swipe = null;
   body.addEventListener('pointerdown', event => {
     swipe = null;
-    if (!event.isPrimary || event.pointerType !== 'touch' || event.target.closest('button, label')) return;
+    if (!event.isPrimary || event.pointerType !== 'touch' || event.target.closest('button, label, input, select')) return;
     if (!window.getSelection()?.isCollapsed) return;
     swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
   });

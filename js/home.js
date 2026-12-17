@@ -10,14 +10,22 @@ const Home = (() => {
     else image.addEventListener('error', unavailable, { once: true });
   }
 
+  // 首页和文章里的时间预览共用这四个时段与 24 小时制。
+  function periodAt(hour) {
+    return hour < 5 ? 'n' : hour < 11 ? 'm' : hour < 18 ? 'a' : 'e';
+  }
+
+  function formatTime(hour, minute) {
+    return [hour, minute].map(n => String(n).padStart(2, '0')).join(':');
+  }
+
   function tick() {
     const now = new Date();
     const hour = now.getHours();
     const words = t('home');
-    const greeting = hour < 5 ? words.n : hour < 11 ? words.m : hour < 18 ? words.a : words.e;
-    clock.textContent = [hour, now.getMinutes()].map(n => String(n).padStart(2, '0')).join(':');
+    clock.textContent = formatTime(hour, now.getMinutes());
     clock.setAttribute('aria-label', words.now + ' ' + clock.textContent);
-    document.querySelector('.pc-greet').textContent = greeting;
+    document.querySelector('.pc-greet').textContent = words[periodAt(hour)];
   }
 
   function refresh() {
@@ -37,5 +45,5 @@ const Home = (() => {
   setInterval(tick, 30000);
   document.querySelector('.version-stamp').textContent = SITE_DATA.version + ' · ' + SITE_DATA.updated;
 
-  return { refresh };
+  return { refresh, periodAt, formatTime };
 })();

@@ -294,12 +294,18 @@ const Cards = (() => {
     timer = setTimeout(() => node.classList.remove('card-highlight'), 1700);
   }
 
-  function random(section) {
+  function pick(section, previous) {
     const pool = section ? SITE_ENTRIES.filter(it => it.section === section) : SITE_ENTRIES;
-    if (pool.length) reveal(pool[Math.floor(Math.random() * pool.length)]);
+    const choices = previous && pool.length > 1 ? pool.filter(it => it !== previous) : pool;
+    return choices[Math.floor(Math.random() * choices.length)];
   }
 
-  return { prepare, reveal, random, closePreview: preview.close };
+  function random(section) {
+    const entry = pick(section);
+    if (entry) reveal(entry);
+  }
+
+  return { prepare, reveal, random, pick, closePreview: preview.close };
 })();
 
 // 三张投票图共享最宽图片的比例，图片加载失败时也不会阻塞其它卡片。

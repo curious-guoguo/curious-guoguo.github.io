@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 124">
+  <defs>
+    <linearGradient id="sea" x2="1" y2="1"><stop stop-color="#19355a"/><stop offset=".65" stop-color="#147b89"/><stop offset="1" stop-color="#4bb2b0"/></linearGradient>
+    <linearGradient id="aqua" x2=".3" y2="1"><stop stop-color="#b8fff1"/><stop offset="1" stop-color="#51ddc5"/></linearGradient>
+    <path id="spark" d="M0-11Q1-1 10 0 1 1 0 11-1 1-10 0-1-1 0-11"/>
+  </defs>
+  <path fill="url(#sea)" d="M0 0h240v124H0z"/>
+  <path fill="none" stroke="#91f8f0" stroke-width="2" stroke-dasharray="5 6" d="M-9 94Q21 62 77 76T196 56Q225 39 249 46" opacity=".65"/>
+  <circle cx="118" cy="60" r="85" fill="#8efbe7" opacity=".11"/>
+  <ellipse cx="120" cy="111" rx="60" ry="6" fill="#112c57" opacity=".34"/>
+  <g stroke="#15315a" stroke-width="4">
+    <rect width="60" height="79" x="65" y="27" rx="10" transform="rotate(-19 95 67)" fill="#9daaff"/>
+    <rect width="60" height="79" x="115" y="27" rx="10" transform="rotate(19 145 67)" fill="#ffb592"/>
+    <rect width="65" height="86" x="87.5" y="16" rx="10" fill="url(#aqua)"/>
+  </g>
+  <rect width="52" height="72" x="94" y="23" rx="6" fill="none" stroke="#13747d" stroke-width="2"/>
+  <path fill="#163659" d="m120 36 6 17L142 59l-16 6-6 17-6-17-16-6 16-6Z"/>
+  <circle cx="120" cy="59" r="5" fill="#f8ffbf"/>
+  <g fill="#ffffda"><use href="#spark" x="47" y="24"/><use href="#spark" x="190" y="88"/><circle cx="55" cy="35" r="2.6"/><circle cx="181" cy="16" r="3"/></g>
+</svg>

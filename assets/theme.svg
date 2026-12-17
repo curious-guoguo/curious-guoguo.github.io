@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 124">
+  <defs>
+    <linearGradient id="night" x2=".5" y2="1"><stop stop-color="#19164f"/><stop offset="1" stop-color="#6d50bb"/></linearGradient>
+    <linearGradient id="day" x2=".5" y2="1"><stop stop-color="#7ea3ff"/><stop offset="1" stop-color="#bfe6ff"/></linearGradient>
+    <path id="star" d="M0-9Q1-1 8 0 1 1 0 9-1 1-8 0-1-1 0-9"/>
+  </defs>
+  <path fill="url(#night)" d="M0 0h240v124H0z"/>
+  <path fill="url(#day)" d="M0 0h136l-32 124H0z"/>
+  <path stroke="#ebeaff" stroke-width="3" d="m136 0-32 124"/>
+  <circle cx="83" cy="57" r="24" fill="#ffdd76" stroke="#fff4cd" stroke-width="4"/>
+  <path stroke="#fff4cd" stroke-width="5" stroke-linecap="round" d="M83 22v-6M83 92v6M48 57h-6M118 57h-6M58 32l-4-4M58 82l-4 4M108 32l4-4M108 82l4 4"/>
+  <path fill="#fff8d3" d="M168 29a32 32 0 1 0 21 47 30 30 0 0 1-21-47Z"/>
+  <g fill="#fff5cf"><use href="#star" x="181" y="48"/><use href="#star" x="140" y="100"/><circle cx="150" cy="17" r="2"/><circle cx="191" cy="27" r="3"/><circle cx="182" cy="98" r="3"/><circle cx="208" cy="74" r="2"/></g>
+  <path fill="#edf7ff" opacity=".9" d="M0 86q18-12 32 3 23-1 25 17 23-1 29 18H0z"/>
+</svg>

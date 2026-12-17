@@ -66,7 +66,7 @@ async function run(browser) {
   assert.ok(await page.locator('.illustration img').evaluate(img => img.naturalWidth > 0));
   const counts = await page.locator('.destination .quantity').allTextContents();
   assert.deepEqual(counts.map(x => parseInt(x, 10)), totals.slice(1));
-  // 首页只展示新故事。目录、互动和原有三篇文章均留在页内。
+  // 首页展示站内指南。抽卡不提前创建站点卡片或打开外部链接。
   assert.equal(await count('.note-link'), 3);
   assert.equal(await text('#allNotes span'), '全部 6 篇');
   assert.equal(await count('.journal a, .reader a, .project a'), 0);
@@ -78,25 +78,50 @@ async function run(browser) {
   await key('ArrowLeft');
   assert.equal(await text('#noteIndex'), '6 / 6');
   await key('ArrowRight');
-  await click('#storyAction');
-  assert.match(await text('#storyMessage'), /97\.3/);
+  assert.equal(await count('#pickScope option'), totals.length);
+  await page.selectOption('#pickScope', 'links');
+  const firstPick = await text('#pickTitle');
+  await click('#drawAgain');
+  assert.notEqual(await text('#pickTitle'), firstPick);
+  assert.equal(await text('#pickSection'), '友情链接');
+  assert.ok(await page.evaluate(() => SITES.links.some(card =>
+    tx(card.title) === document.getElementById('pickTitle').textContent &&
+    tx(card.desc) === document.getElementById('pickDescription').textContent)));
   await key('ArrowRight');
   assert.equal(await text('#noteIndex'), '2 / 6');
-  assert.equal(await text('#storyMessage'), '');
-  await page.focus('#frequency');
-  for (let i = 0; i < 3; i++) await key('ArrowRight');
-  assert.equal(await page.inputValue('#frequency'), '973');
-  assert.match(await text('#storyMessage'), /七号站台/);
+  const homeGreeting = await text('.pc-greet');
+  await page.focus('#guideTime');
+  await key('Home');
+  assert.equal(await text('#demoGreeting'), '夜深了');
+  for (const [minute, greeting] of [[300, '早上好'], [660, '下午好'], [1080, '晚上好']]) {
+    await page.locator('#guideTime').evaluate((el, m) => { el.value = m - 1; }, minute);
+    await key('ArrowRight');
+    assert.equal(await text('#demoGreeting'), greeting);
+    assert.equal(await text('#demoTime'), String(minute / 60).padStart(2, '0') + ':00');
+    assert.equal(await text('#noteIndex'), '2 / 6');
+  }
+  assert.equal(await text('.pc-greet'), homeGreeting);
+  await click('#timeNow');
+  assert.ok(await page.evaluate(() => {
+    const now = new Date();
+    return Math.abs(Number(document.getElementById('guideTime').value) - now.getHours() * 60 - now.getMinutes()) <= 1;
+  }));
   await click('#nextNote');
-  await click('#storyAction');
-  assert.match(await text('#storyMessage'), /昨天/);
-  await click('#storyAction');
-  assert.equal(await text('#noteIndex'), '1 / 6');
-  assert.equal(await text('#storyMessage'), '');
-  assert.equal(await page.inputValue('#frequency'), '970');
+  assert.equal(await text('#noteIndex'), '3 / 6');
+  await click('#noteThemes [data-theme="light"]');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+  assert.equal(await page.evaluate(() => localStorage.getItem('site_theme')), 'light');
+  await click('#noteThemes [data-theme="auto"]');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.waitForSelector('html:not([data-theme])');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.waitForSelector('html[data-theme="light"]');
+  await click('#noteThemes [data-theme="dark"]');
+  assert.equal(await count('#settingsMenu [data-theme="dark"][aria-pressed="true"]'), 1);
+  assert.equal(await page.locator('html').getAttribute('data-theme'), null);
   await click('#readerIndex');
   assert.equal(await count('.directory-entry'), 6);
-  await page.waitForSelector('.directory-entry[data-id="postcard"]:focus');
+  await page.waitForSelector('.directory-entry[data-id="theme"]:focus');
   await click('.directory-entry[data-id="orbit"]');
   assert.equal(await text('#noteIndex'), '5 / 6');
   await page.focus('#orbitAngle');
@@ -117,6 +142,13 @@ async function run(browser) {
   assert.equal(await text('#noteIndex'), '6 / 6');
   await key('Escape');
   await page.waitForSelector('.note-link:first-child:focus');
+  await click('.note-link:first-child');
+  const selected = await text('#pickTitle');
+  await click('#findPick');
+  await current('links');
+  assert.equal(await count('.reader[open]'), 0);
+  assert.equal(await text('.card-highlight:focus :is(.link-title > span:last-child, .split-title)'), selected);
+  assert.equal(page.context().pages().length, 1);
   await click('#siteNav [href="#about"]');
   const email = page.locator('[data-cards="about"] a[href^="mailto:"]');
   assert.equal(await email.locator('.desc').textContent(), (await email.getAttribute('href')).slice(7));
@@ -349,22 +381,16 @@ async function touchReader(browser) {
     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   }
   const index = () => page.locator('#noteIndex').textContent();
-  const stamp = page.locator('.story-panel .postmark');
-  await page.locator('#storyAction').tap();
-  assert.ok(await stamp.isHidden());
-  await page.locator('.reader-body').evaluate(el => { el.scrollTop = 0; });
-  await drag('.postcard-scene', -135, 8);
+  await page.locator('#drawAgain').tap();
+  await drag('.draw-scene', -135, 8);
   assert.equal(await index(), '2 / 6');
-  assert.ok(await stamp.isHidden());
-  const frequency = await page.inputValue('#frequency');
-  await drag('#frequency', 80, 0);
-  assert.notEqual(await page.inputValue('#frequency'), frequency);
+  const time = await page.inputValue('#guideTime');
+  await drag('#guideTime', Number(time) > 720 ? -80 : 80, 0);
+  assert.notEqual(await page.inputValue('#guideTime'), time);
   assert.equal(await index(), '2 / 6');
   await page.locator('#nextNote').tap();
-  await page.locator('#storyAction').tap();
-  assert.ok(await stamp.isVisible());
-  const seal = await stamp.boundingBox();
-  assert.ok(seal.y > 0 && seal.y + seal.height < (await page.locator('footer.reader-bar').boundingBox()).y);
+  await page.locator('#noteThemes [data-theme="light"]').tap();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
   await page.locator('#readerIndex').tap();
   await page.locator('.directory-entry[data-id="flight"]').tap();
   await drag('.flight-scene', 0, -80);

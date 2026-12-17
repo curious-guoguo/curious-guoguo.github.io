@@ -1,191 +1,179 @@
 // 首页展示前三篇，目录和阅读器按数组顺序列出所有文章。
 window.SITE_DATA.notes = [
   {
-    id: 'postcard', series: 'moon',
+    id: 'draw', group: 'journal_guides',
     text: {
       zh: {
-        title: '月背寄来的空白明信片', caption: '月背来信',
+        title: "「随便逛逛」会去哪？",
+        caption: "抽张卡片",
         paragraphs: [
-          '凌晨两点，太空猫摘下头盔，抖出一张明信片。邮戳印着「月背邮局」，日期是明天。',
-          '收件人那一栏画着一只猫，左耳缺了个小角。太空猫把耳朵贴上去，分毫不差。翻到背面，整张纸白得晃眼，只有右下角洇着一小块水渍。',
-          '我把台灯拉近，想看清纸上的压痕。太空猫叹了口气，一爪按住开关。'
-        ],
-        action: '关掉台灯', undo: '打开台灯',
-        reveal: '黑暗里，纸上浮出两行蓝字。「调到 97.3 MHz。去接它时，记得带条干毛巾。」'
+          "点一下首页的「随便逛逛」，可能会落在一款双人游戏上，也可能停在一个修图工具前。运气好的话，还能遇见一位朋友的主页。",
+          "每张卡片被抽到的机会都一样。那为什么很少抽到友情链接？展开上面的列表，比较一下三个栏目的卡片数量。",
+          "选一个栏目，点「换一张」。看到感兴趣的名字，点「定位卡片」就能在站内找到它。要不要打开那个网站，由你决定。"
+        ]
       },
       'zh-TW': {
-        title: '從月球背面寄來的空白明信片', caption: '月背來信',
+        title: "「隨便逛逛」會去哪裡？",
+        caption: "抽張卡片",
         paragraphs: [
-          '凌晨兩點，太空貓摘下頭盔，抖出一張明信片。郵戳印著「月背郵局」，日期是明天。',
-          '收件人那一欄畫著一隻貓，左耳缺了個小角。太空貓把耳朵貼上去，分毫不差。翻到背面，整張紙白得刺眼，只有右下角暈開了一小塊水漬。',
-          '我把檯燈拉近，想看清紙上的壓痕。太空貓嘆了口氣，一爪按住開關。'
-        ],
-        action: '關掉檯燈', undo: '打開檯燈',
-        reveal: '黑暗中，紙上浮出兩行藍字。「調到 97.3 MHz。去接牠時，記得帶條乾毛巾。」'
+          "按下首頁的「隨便逛逛」，有時會遇到一款雙人遊戲，有時會停在修圖工具前。運氣好的話，還能逛到朋友的首頁。",
+          "每張卡片被抽到的機會都一樣。為什麼很少抽到友情連結？展開上面的選單，看看每個專區各有幾張卡片。",
+          "選個專區，按「換一張」。看到喜歡的名字，按「找到卡片」就能在站內找到它。要不要開啟那個網站，由你決定。"
+        ]
       },
       en: {
-        title: 'A blank postcard from the Moon', caption: 'Moon mail',
+        title: "Where does “Surprise me” lead?",
+        caption: "Draw a card",
         paragraphs: [
-          'At two in the morning, Space Cat shook a postcard out of a helmet. The postmark read “Far Side Post Office.” The date was tomorrow.',
-          'In place of an address someone had drawn a cat with a nick in its left ear. Space Cat held the card up to that very ear. A perfect match. The back was a dazzling white, save for a water stain in the lower right corner.',
-          'I pulled the desk lamp closer to make out the faint grooves in the paper. Space Cat sighed and rested a paw on the switch.'
-        ],
-        action: 'Turn off the lamp', undo: 'Turn on the lamp',
-        reveal: 'Two lines glowed blue in the dark. “Tune to 97.3 MHz. When you go to pick up the little one, take a dry towel.”'
+          "Try “Surprise me” on the homepage. You might land on a game for two, a photo editor or even a friend’s homepage.",
+          "Each card has the same chance of coming up. Why do you so rarely land on Links? Open the menu above and compare the card counts.",
+          "Choose a section and tap “Draw again”. Like the result? “Find card” highlights it here on the site. You decide whether to open the link."
+        ]
       },
       ja: {
-        title: '月の裏から届いた白紙のはがき', caption: '月からの便り',
+        title: "「ランダム」でどこに行く？",
+        caption: "カードを引く",
         paragraphs: [
-          '午前二時。宇宙猫がヘルメットを脱いで振ると、はがきが一枚落ちた。消印は「月の裏郵便局」。日付は明日だ。',
-          '宛名の代わりに、左耳の先が少し欠けた猫が描いてある。宇宙猫が自分の耳を重ねてみると、ぴったりだった。裏はまぶしいほど真っ白で、右下に小さな水の染みがあるだけ。',
-          '紙に残った筆跡を読もうと、私は机のライトを引き寄せた。宇宙猫はため息をついて、スイッチに前足を置いた。'
-        ],
-        action: 'ライトを消す', undo: 'ライトをつける',
-        reveal: '暗闇に青い文字が二行浮かんだ。「97.3 MHz に合わせて。あの子を迎えに行くときは、乾いたタオルを忘れずに。」'
+          "トップページの「ランダム」を押すと、二人で遊べるゲームや画像編集ツール、ときには友だちのホームページが出てきます。",
+          "どのカードも出る確率は同じです。それなのに「リンク」が出にくいのはなぜでしょう。上のメニューで各コーナーの枚数を比べてみてください。",
+          "コーナーを選び、「もう一枚」を押します。気になったら「カードへ」で、そのカードが光ります。リンクを開くかどうかは自分で決められます。"
+        ]
       },
       ko: {
-        title: '달 뒷면에서 온 빈 엽서', caption: '달에서 온 편지',
+        title: "‘랜덤’을 누르면 어디로 갈까?",
+        caption: "카드 뽑기",
         paragraphs: [
-          '새벽 두 시, 우주 고양이가 헬멧을 벗어 털자 엽서 한 장이 떨어졌다. 소인에는 ‘달 뒷면 우체국’이라고 찍혀 있었다. 날짜는 내일이었다.',
-          '받는 사람 칸에는 왼쪽 귀 끝이 살짝 패인 고양이가 그려져 있었다. 우주 고양이가 제 귀를 대 보았다. 딱 맞았다. 뒷면은 눈부시게 하얬고 오른쪽 아래에 작은 물자국만 남아 있었다.',
-          '종이에 눌린 글씨를 읽으려고 스탠드를 가까이 당겼다. 우주 고양이가 한숨을 쉬며 스위치에 앞발을 얹었다.'
-        ],
-        action: '스탠드 끄기', undo: '스탠드 켜기',
-        reveal: '어둠 속에서 파란 글씨 두 줄이 떠올랐다. “97.3 MHz에 맞춰. 그 애를 데리러 갈 땐 마른 수건을 꼭 챙겨.”'
+          "홈에서 ‘랜덤’ 버튼를 누르면 둘이 즐기는 게임이 나올 수도, 사진 편집 도구가 나올 수도 있어요. 가끔은 친구의 홈페이지도 만나요.",
+          "카드마다 뽑힐 확률은 똑같아요. 그런데 왜 ‘링크’는 잘 안 나올까요? 위의 메뉴에서 각 코너에 카드가 몇 장씩 있는지 비교해 보세요.",
+          "코너를 고르고 ‘다시 뽑기’를 눌러 보세요. 마음에 드는 카드가 나오면 ‘카드 찾기’로 원래 위치를 확인할 수 있어요. 링크를 열지는 직접 정하면 돼요."
+        ]
       },
       fr: {
-        title: 'Une carte vierge venue de la Lune', caption: 'Courrier lunaire',
+        title: "Où mène « Au hasard » ?",
+        caption: "Tirer une carte",
         paragraphs: [
-          'À deux heures du matin, le chat de l’espace a secoué son casque. Une carte postale en est tombée. Le cachet de la Poste de la face cachée portait la date de demain.',
-          'À la place de l’adresse, un dessin de chat avec une petite entaille à l’oreille gauche. Le chat y a superposé la sienne. Exactement la même. Au dos, un blanc éblouissant et une minuscule tache d’eau en bas à droite.',
-          'J’ai rapproché la lampe pour déchiffrer les marques en creux. Le chat a soupiré et posé une patte sur l’interrupteur.'
-        ],
-        action: 'Éteindre la lampe', undo: 'Allumer la lampe',
-        reveal: 'Deux lignes bleues ont brillé dans le noir. « Règle la radio sur 97,3 MHz. Pour aller chercher le petit, prends une serviette sèche. »'
+          "Un clic sur « Au hasard » à l’accueil peut vous mener à un jeu en duo, à un outil de retouche ou même au site d’un ami.",
+          "Chaque carte a la même chance de sortir. Pourquoi tombe-t-on si rarement sur « Liens » ? Ouvrez le menu pour comparer le nombre de cartes par rubrique.",
+          "Choisissez une rubrique et appuyez sur « Autre carte ». Si le résultat vous plaît, « Repérer » met la carte en évidence dans sa rubrique. À vous d’ouvrir le lien si vous le souhaitez."
+        ]
       }
     }
   },
   {
-    id: 'radio', series: 'moon',
+    id: 'greeting', group: 'journal_guides',
     text: {
       zh: {
-        title: '收音机里下起了雨', caption: '雨声电台',
+        title: "首页几点说早上好？",
+        caption: "首页问候",
         paragraphs: [
-          '阁楼里有台旧收音机，电池早就拆了。太空猫刚碰到旋钮，喇叭里就下起了雨。',
-          '一滴水沿着刻度盘滑下来。我伸手去拿毛巾，太空猫赶紧把它藏到身后，递给我一只茶杯。等水接到半杯，雨声里多了一阵车轮碾过铁轨的咔哒声。',
-          '我照着明信片上的数字调到 97.3 MHz。每响一声，屏幕上就多一个字。'
-        ],
-        action: '调频', reveal: '「失物招领。七号站台有一只淋湿的小猫，左耳缺了个角。它说，它在等长大后的自己。」'
+          "凌晨 4 点 59 分，名字上方还是一句「夜深了」。再过一分钟，首页就开始说「早上好」了。",
+          "首页每隔 30 秒读一次你设备上的时钟。我把一天分成了四段，另外两句问候是「下午好」和「晚上好」。",
+          "把上面的滑块从 10 点慢慢拖到中午，猜猜「下午好」会提前多久出现。点「回到现在」就能对照此刻的问候。"
+        ]
       },
       'zh-TW': {
-        title: '收音機裡下起了雨', caption: '雨聲電台',
+        title: "首頁幾點說早安？",
+        caption: "首頁問候",
         paragraphs: [
-          '閣樓裡有台舊收音機，電池早就拆了。太空貓剛碰到旋鈕，喇叭裡就下起了雨。',
-          '一滴水順著刻度盤滑下來。我伸手去拿毛巾，太空貓趕緊把它藏到身後，遞給我一只茶杯。等水接到半杯，雨聲裡多了一陣車輪輾過鐵軌的喀噠聲。',
-          '我照著明信片上的數字調到 97.3 MHz。每響一聲，螢幕上就多一個字。'
-        ],
-        action: '調整頻率', reveal: '「失物招領。七號月台有一隻淋濕的小貓，左耳缺了個角。牠說，牠在等長大後的自己。」'
+          "凌晨 4 點 59 分，名字上方還是一句「夜深了」。再過一分鐘，首頁就會說「早安」。",
+          "首頁每隔 30 秒讀取一次裝置上的時間。我把一天分成四段，另外兩句問候是「午安」和「晚安」。",
+          "把上方的滑桿從 10 點慢慢拖到中午，猜猜「午安」會提早多久出現。按下「回到現在」就能對照此刻的問候。"
+        ]
       },
       en: {
-        title: 'Rain inside the radio', caption: 'Rain radio',
+        title: "When does morning start?",
+        caption: "Greetings",
         paragraphs: [
-          'The old radio in the attic hadn’t had batteries in years. The moment Space Cat touched the dial, rain began to fall inside the speaker.',
-          'A drop slid down the glass. I reached for the towel. Space Cat hid it behind a furry back and handed me a teacup instead. By the time the cup was half full, I could hear the clack of train wheels through the rain.',
-          'I tuned to 97.3 MHz, the number on the postcard. With each clack, another word appeared on the display.'
-        ],
-        action: 'Tune', reveal: '“Lost and found. A soaking wet kitten is on Platform Seven. Left ear nicked. Says they’re waiting for their grown-up self.”'
+          "At 04:59 the line above my name still reads “Late night”. A minute later, it’s “Good morning”.",
+          "The homepage checks your device’s clock every 30 seconds. I split the day into four parts. The other two greetings are “Good afternoon” and “Good evening”.",
+          "Slide from 10:00 towards noon. How early does “Good afternoon” appear? Tap “Now” to compare it with the greeting for your local time."
+        ]
       },
       ja: {
-        title: 'ラジオの中で雨が降る', caption: '雨のラジオ',
+        title: "何時から「おはよう」？",
+        caption: "時間と挨拶",
         paragraphs: [
-          '屋根裏の古いラジオは、ずっと前に電池を抜いてある。宇宙猫がつまみに触れたとたん、スピーカーの中で雨が降り出した。',
-          '目盛りをつたって水が一滴。タオルを取ろうとすると、宇宙猫はさっと背中に隠して、代わりにカップをくれた。半分ほど水がたまる頃、雨音にガタンゴトンと列車の音が混じった。',
-          'はがきにあった 97.3 MHz に合わせる。車輪が鳴るたびに、画面に一文字ずつ浮かんだ。'
-        ],
-        action: '周波数', reveal: '「お忘れ物のお知らせです。七番ホームに、左耳の先が欠けたずぶぬれの子猫がいます。大人になった自分を待っているそうです。」'
+          "朝の 4 時 59 分、名前の上にはまだ「深夜」と出ています。1 分経つと「おはよう」に変わります。",
+          "トップページは 30 秒ごとに端末の時計を見ています。1 日を 4 つに分けていて、残りの 2 つは「こんにちは」と「こんばんは」です。",
+          "上のスライダーを 10 時から正午まで動かしてみてください。「こんにちは」は何時からでしょう。「今の時刻」を押すと現在の挨拶に戻ります。"
+        ]
       },
       ko: {
-        title: '라디오 안에 비가 내렸다', caption: '빗소리 라디오',
+        title: "아침 인사는 몇 시부터일까?",
+        caption: "시간별 인사",
         paragraphs: [
-          '다락방의 낡은 라디오는 배터리를 뺀 지 오래였다. 우주 고양이가 다이얼을 건드리자 스피커 안에서 비가 내리기 시작했다.',
-          '눈금판을 타고 물 한 방울이 흘렀다. 내가 수건을 집으려 하자 우주 고양이는 얼른 등 뒤에 감추고 찻잔을 건넸다. 잔에 물이 반쯤 차자 빗소리 사이로 기차 바퀴가 철길을 지나는 소리가 들렸다.',
-          '엽서에 적힌 97.3 MHz에 주파수를 맞췄다. 덜컹거릴 때마다 화면에 글자가 하나씩 나타났다.'
-        ],
-        action: '주파수', reveal: '“분실물 안내입니다. 7번 승강장에 비에 젖은 아기 고양이가 있습니다. 왼쪽 귀 끝이 살짝 패였고, 어른이 된 자신을 기다린다고 합니다.”'
+          "새벽 4시 59분에는 이름 위에 ‘늦은 밤’이라고 적혀 있어요. 1분 뒤면 ‘좋은 아침’으로 바뀌죠.",
+          "홈에서 30초마다 기기의 시계를 확인해요. 하루를 네 구간으로 나눴고, 나머지 두 인사말은 ‘좋은 오후’와 ‘좋은 저녁’이에요.",
+          "위의 슬라이더를 오전 10시부터 정오까지 옮겨 보세요. ‘좋은 오후’가 얼마나 일찍 나올까요? ‘현재 시간’을 누르면 지금의 인사말로 돌아와요."
+        ]
       },
       fr: {
-        title: 'Il pleut dans la radio', caption: 'Radio pluie',
+        title: "À quelle heure dit-on bonjour ?",
+        caption: "Bonjour",
         paragraphs: [
-          'Il y a des années qu’on a retiré les piles de la vieille radio du grenier. À peine le chat a-t-il effleuré le bouton qu’il s’est mis à pleuvoir dans le haut-parleur.',
-          'Une goutte a glissé sur le cadran. J’ai tendu la main vers la serviette. Le chat l’a cachée derrière son dos et m’a passé une tasse. Elle était à moitié pleine quand le bruit des roues d’un train s’est mêlé à la pluie.',
-          'J’ai réglé la radio sur 97,3 MHz, la fréquence de la carte. À chaque claquement, un mot de plus sur l’écran.'
-        ],
-        action: 'Fréquence', reveal: '« Objets trouvés. Un chaton trempé vous attend sur le quai sept. Oreille gauche entaillée. Il dit qu’il attend celui qu’il sera quand il sera grand. »'
+          "À 4 h 59, on lit encore « Il est tard » au-dessus de mon nom. Une minute plus tard, la page vous dit « Bonjour ».",
+          "L’accueil consulte l’horloge de votre appareil toutes les 30 secondes. J’ai divisé la journée en quatre périodes. Les deux autres messages sont « Bon après-midi » et « Bonsoir ».",
+          "Déplacez le curseur de 10 h à midi. À quelle heure passe-t-on à « Bon après-midi » ? Touchez « Maintenant » pour revenir à l’heure locale."
+        ]
       }
     }
   },
   {
-    id: 'platform', series: 'moon',
+    id: 'theme', group: 'journal_guides',
     text: {
       zh: {
-        title: '七号站台的失物', caption: '七号站台',
+        title: "主页怎么换配色？",
+        caption: "切换主题",
         paragraphs: [
-          '七号站台的长椅底下，一只湿透的小猫抱着个比它还大的头盔。看见太空猫，它先摸了摸自己的左耳，才肯爬出来。',
-          '「我们以后，真的能上月球吗？」它问。太空猫没说话，抖了抖靴子。几粒银白色的月尘落在小猫鼻尖上。等末班车开走，它已经裹在干毛巾里睡着了。',
-          '第二天，月背邮局一开门，我们就买了张空白明信片。太空猫在收件人那栏画了只猫，把笔推给我。'
-        ],
-        action: '盖上邮戳', undo: '再读一遍',
-        reveal: '我写下「调到 97.3 MHz。去接它时，记得带条干毛巾。」盖完戳，袖口滴下一滴水，正好落在右下角。我把明信片投进了标着「昨天」的邮筒。'
+          "右上角的小太阳是开灯键。点一下，星空变亮，正文换成深色字，小太阳也变成了月亮。再点月亮就能关灯。",
+          "想让主页跟着手机一起入夜？选「跟随系统」。等设备切换到深色模式，连已经打开的这篇文章也会一起变暗。",
+          "试试上面的三个选项。它们和主页共用一份设置，浏览器会记住你的选择。关掉文章后，按 T 也能切换深浅。"
+        ]
       },
       'zh-TW': {
-        title: '七號月台的失物', caption: '七號月台',
+        title: "首頁怎麼換配色？",
+        caption: "切換主題",
         paragraphs: [
-          '七號月台的長椅底下，一隻濕透的小貓抱著比牠還大的頭盔。看見太空貓，牠先摸了摸自己的左耳，才肯爬出來。',
-          '「我們以後，真的能上月球嗎？」牠問。太空貓沒說話，抖了抖靴子。幾粒銀白色的月塵落在小貓鼻尖上。等末班車開走，牠已經裹在乾毛巾裡睡著了。',
-          '隔天，月背郵局一開門，我們就買了張空白明信片。太空貓在收件人那欄畫了隻貓，把筆推給我。'
-        ],
-        action: '蓋上郵戳', undo: '再讀一次',
-        reveal: '我寫下「調到 97.3 MHz。去接牠時，記得帶條乾毛巾。」蓋完戳，袖口滴下一滴水，正好落在右下角。我把明信片投進了標著「昨天」的郵筒。'
+          "右上角的小太陽是開燈鍵。按一下，星空變亮，內文換成深色字，小太陽也變成了月亮。再按月亮就能關燈。",
+          "想讓首頁跟著手機一起入夜？選「跟隨系統」。等裝置切換成深色模式，連已經開啟的這篇文章也會一起變暗。",
+          "試試上面的三個選項。這裡和首頁共用同一份設定，瀏覽器會記住你的選擇。關閉文章後，按 T 也能切換深淺。"
+        ]
       },
       en: {
-        title: 'Lost and found on Platform Seven', caption: 'Platform 7',
+        title: "How do I change the theme?",
+        caption: "Themes",
         paragraphs: [
-          'Under the bench on Platform Seven, a dripping kitten clung to a helmet bigger than its entire body. At the sight of Space Cat, the kitten felt the nick in its own left ear before crawling out.',
-          '“Do we really get to go to the Moon?” Space Cat tipped a boot upside down. A few grains of silver moon dust landed on the kitten’s nose. By the time the last train left, the little one was fast asleep in the dry towel.',
-          'The next day we bought a blank postcard as soon as the Far Side Post Office opened. Space Cat drew a cat in the address box and slid the pen over to me.'
-        ],
-        action: 'Stamp the postcard', undo: 'Read again',
-        reveal: 'I wrote, “Tune to 97.3 MHz. When you go to pick up the little one, take a dry towel.” As I stamped it, a drop fell from my cuff onto the lower right corner. I slipped the card into the mailbox marked “Yesterday.”'
+          "The sun at the top right works like a light switch. Tap it and the sky brightens, the text turns dark and the sun becomes a moon. Tap the moon to dim the lights.",
+          "Choose “System” to let your phone set the mood. When the device switches to dark mode, even this open article changes with it.",
+          "Try the three buttons above. They change the whole site and your browser remembers your choice. Outside the reader, T also switches between light and dark."
+        ]
       },
       ja: {
-        title: '七番ホームの忘れ物', caption: '七番ホーム',
+        title: "テーマを変えるには？",
+        caption: "テーマ",
         paragraphs: [
-          '七番ホームのベンチの下で、ずぶぬれの子猫が自分より大きなヘルメットを抱いていた。宇宙猫を見ると、自分の左耳にそっと触れてから、ようやくはい出してきた。',
-          '「ぼくたち、本当に月に行けるの？」宇宙猫は黙ってブーツを逆さに振った。銀色の月の砂が何粒か、子猫の鼻先に落ちた。終電が出る頃、子猫は乾いたタオルにくるまって眠っていた。',
-          '翌朝、月の裏郵便局が開くのを待って、白紙のはがきを一枚買った。宇宙猫は宛名の欄に猫を描き、私にペンを渡した。'
-        ],
-        action: '消印を押す', undo: 'もう一度読む',
-        reveal: '「97.3 MHz に合わせて。あの子を迎えに行くときは、乾いたタオルを忘れずに。」そう書いて消印を押すと、袖口から右下の角に水が一滴落ちた。はがきを「昨日」と書かれたポストに入れた。'
+          "右上の太陽は照明のスイッチです。押すと背景が明るくなり、文字が濃い色に変わります。太陽の代わりに現れた月を押せば元に戻ります。",
+          "スマホと同じタイミングで切り替えたいときは「システム」を選びます。端末がダークモードになると、読んでいる記事も暗くなります。",
+          "上の 3 つのボタンはサイト全体の設定です。選択はブラウザーに保存されます。記事を閉じてから T キーを押しても明るさを切り替えられます。"
+        ]
       },
       ko: {
-        title: '7번 승강장의 분실물', caption: '7번 승강장',
+        title: "홈의 색을 바꾸려면?",
+        caption: "테마 바꾸기",
         paragraphs: [
-          '7번 승강장 벤치 아래, 비에 젖은 아기 고양이가 제 몸보다 큰 헬멧을 안고 있었다. 우주 고양이를 보더니 자기 왼쪽 귀를 만져 보고서야 기어 나왔다.',
-          '“우리 나중에 정말 달에 가?” 우주 고양이는 말없이 장화를 뒤집어 털었다. 은빛 달 먼지 몇 알이 아기 고양이의 코끝에 내려앉았다. 막차가 떠날 때쯤 아기 고양이는 마른 수건에 싸여 잠들어 있었다.',
-          '다음 날 달 뒷면 우체국이 문을 열자마자 빈 엽서를 한 장 샀다. 우주 고양이가 받는 사람 칸에 고양이를 그리고 내게 펜을 밀어 주었다.'
-        ],
-        action: '소인 찍기', undo: '다시 읽기',
-        reveal: '“97.3 MHz에 맞춰. 그 애를 데리러 갈 땐 마른 수건을 꼭 챙겨.” 소인을 찍자 소매에서 물 한 방울이 오른쪽 아래에 떨어졌다. 나는 ‘어제’라고 적힌 우체통에 엽서를 넣었다.'
+          "오른쪽 위의 해는 조명 스위치예요. 누르면 밤하늘이 밝아지고 글자가 짙어지면서 해가 달로 바뀌어요. 달을 누르면 다시 어두워져요.",
+          "휴대폰과 함께 바뀌게 하려면 ‘시스템’을 선택하세요. 기기가 다크 모드로 바뀌면 읽고 있는 이 글도 함께 어두워져요.",
+          "위의 세 버튼은 사이트 전체의 테마를 바꿔요. 브라우저가 선택한 테마를 기억해요. 글을 닫은 뒤 T 키로도 라이트와 다크를 전환할 수 있어요."
+        ]
       },
       fr: {
-        title: 'Les objets trouvés du quai sept', caption: 'Quai 7',
+        title: "Comment changer de thème ?",
+        caption: "Thèmes",
         paragraphs: [
-          'Sous le banc du quai sept, un chaton trempé serrait un casque plus grand que lui. En voyant le chat de l’espace, il a tâté le bord de son oreille gauche avant de sortir de sa cachette.',
-          '« Dis, un jour, on ira vraiment sur la Lune ? » Sans un mot, le chat a secoué sa botte. Quelques grains de poussière lunaire ont argenté le bout du nez du chaton. Au départ du dernier train, le petit dormait déjà dans la serviette sèche.',
-          'Le lendemain, dès l’ouverture de la Poste de la face cachée, nous avons acheté une carte vierge. Le chat a dessiné un chat à la place de l’adresse et m’a tendu le stylo.'
-        ],
-        action: 'Oblitérer la carte', undo: 'Relire',
-        reveal: 'J’ai écrit « Règle la radio sur 97,3 MHz. Pour aller chercher le petit, prends une serviette sèche. » Au moment de tamponner la carte, une goutte a coulé de ma manche en bas à droite. J’ai glissé la carte dans la boîte marquée « Hier ».'
+          "Le soleil en haut à droite sert d’interrupteur. Un clic éclaircit le ciel, assombrit le texte et transforme le soleil en lune. Touchez la lune pour éteindre la lumière.",
+          "Choisissez « Système » pour suivre les réglages du téléphone. Quand celui-ci passe en mode sombre, même l’article en cours de lecture s’assombrit.",
+          "Les trois boutons ci-dessus changent le thème de tout le site. Votre navigateur mémorise votre choix. Une fois l’article fermé, la touche T permet aussi d’alterner entre clair et sombre."
+        ]
       }
     }
   },

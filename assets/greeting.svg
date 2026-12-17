@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 124">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#493d9b"/><stop offset=".42" stop-color="#eb8a9d"/><stop offset=".72" stop-color="#ffcb84"/></linearGradient>
+    <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fffde2"/><stop offset="1" stop-color="#ffe37f"/></linearGradient>
+    <path id="peak" d="M0-9Q1-1 8 0 1 1 0 9-1 1-8 0-1-1 0-9"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h240v124H0z"/>
+  <g fill="#fff6bb"><circle cx="120" cy="71" r="54" opacity=".12"/><circle cx="120" cy="71" r="42" opacity=".23"/><circle cx="120" cy="71" r="32" fill="url(#sun)"/></g>
+  <g fill="#ffe4c1"><use href="#peak" x="65" y="30"/><use href="#peak" x="170" y="20"/><circle cx="85" cy="19" r="2.2"/><circle cx="195" cy="31" r="2.6"/></g>
+  <path fill="#ffe7cd" opacity=".63" d="M0 52h48l12 5H0zM154 52h33l14 6h-55zM30 69h57l12 3H23z"/>
+  <path fill="#bb5c88" d="M0 77 33 61 85 85 105 81 147 96 204 61 240 73v51H0z"/>
+  <path fill="#624589" d="m0 67 33 20 26-7 33 20 88-16 19 2 41-20v58H0z"/>
+  <path fill="#2a295d" d="M0 83q70 9 106 27 79-9 134-27v41H0z"/>
+  <path fill="#efc1a2" d="M104 124q0-5 18-8l-16-6 24-4-15 4 22 6-13 8"/>
+</svg>

@@ -62,20 +62,22 @@ test('六语文案、分类名和快捷键齐全', () => {
   }
 });
 
-test('神秘文章的正文、互动和结尾均有六种语言，作品和搜索示例对应原有卡片', () => {
+test('神秘文章的正文与操作都有六种语言，作品和搜索示例对应原有卡片', () => {
   const ids = new Set(notes.map(note => note.id));
   assert.equal(ids.size, notes.length);
-  assert.deepEqual([...ids], ['postcard', 'radio', 'platform', 'flight', 'orbit', 'search']);
+  assert.deepEqual([...ids], ['draw', 'greeting', 'theme', 'flight', 'orbit', 'search']);
+  for (const lang of langs) {
+    for (const key of ['journal_guides', 'journal_notes', 'journal_scope', 'journal_all']) {
+      assert.ok(i18n[lang][key].trim(), lang + ' / ' + key);
+    }
+  }
+  for (const id of ids) assert.ok(html.includes('data-note="' + id + '"'), id);
   for (const [, id] of html.matchAll(/data-note="([^"]+)"/g)) assert.ok(ids.has(id), id);
   for (const note of notes) {
     for (const lang of langs) {
       const text = note.text[lang];
       assert.ok(text.title.trim() && text.caption.trim(), note.id + ' / ' + lang);
       assert.ok(text.paragraphs.length && text.paragraphs.every(p => p.trim()));
-      if (note.series) {
-        assert.ok(text.action.trim() && text.reveal.trim());
-        if (note.id !== 'radio') assert.ok(text.undo.trim());
-      }
     }
   }
   assert.ok(cards.arcade.some(c => c.url?.endsWith('/flightsim2/')));
