@@ -10,7 +10,7 @@
   font-size: .84em; font-weight: 600; background: transparent; border: none; cursor: pointer;
   min-height: 40px; padding: 0 .2em 0 .55em; white-space: nowrap; border-radius: 10px;
 }
-.all-notes:hover { background: var(--surface-hover); }
+:where(html[data-input="mouse"]) .all-notes:hover { background: var(--surface-hover); }
 .journal h2 { gap: 10px; flex: none; font-size: 1.12em; font-weight: 650; }
 .journal h2 .icon { color: var(--accent); }
 #noteList { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -40,8 +40,8 @@
 .note-short { display: none; }
 .note-label { min-width: 0; overflow-wrap: anywhere; color: var(--ink-2); font-size: .93em; font-weight: 600; line-height: 1.4; }
 .note-chevron { margin-left: auto; font: 400 1.5em/1 Arial, sans-serif; color: var(--ink-3); }
-.note-link:hover, .note-link:focus-visible { background: var(--surface); }
-.note-link:hover .note-label, .note-link:focus-visible .note-label { color: var(--ink); }
+:where(html[data-input="mouse"]) .note-link:hover, .note-link:focus-visible { background: var(--surface); }
+:where(html[data-input="mouse"]) .note-link:hover .note-label, .note-link:focus-visible .note-label { color: var(--ink); }
 
 /* 站内阅读器 */
 .reader[open] {
@@ -69,13 +69,13 @@ header.reader-bar { padding-left: 26px; border-bottom: 1px solid var(--line); fo
   display: flex; width: 100%; align-items: center; gap: 16px; padding: 9px 12px;
   border-radius: 12px; text-align: left; font-size: .97rem; line-height: 1.4; font-weight: 600;
 }
-.directory-entry:hover, .directory-entry:focus-visible { background: var(--surface-hover); }
+:where(html[data-input="mouse"]) .directory-entry:hover, .directory-entry:focus-visible { background: var(--surface-hover); }
 .directory-arrow { margin-left: auto; font: 400 1.5rem/1 Arial, sans-serif; color: var(--ink-3); }
 footer.reader-bar { border-top: 1px solid var(--line); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .reader-bar button {
   color: var(--ink-2); padding: 10px 12px; border-radius: 12px; font-weight: 600;
 }
-.reader-bar button:hover { color: var(--ink); background: var(--surface-hover); }
+:where(html[data-input="mouse"]) .reader-bar button:hover { color: var(--ink); background: var(--surface-hover); }
 .reader .reader-close { width: 36px; height: 36px; justify-content: center; padding: 0; }
 .reader-body { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; user-select: text; }
 .note-art, .note-text { touch-action: pan-y pinch-zoom; }
@@ -86,7 +86,7 @@ footer.reader-bar { border-top: 1px solid var(--line); color: var(--ink-3); font
   margin-top: 20px; padding: 10px 16px; font-weight: 600; font-size: .94rem;
   border: 1px solid var(--line); background: var(--surface); color: var(--accent); border-radius: 12px;
 }
-.reader .note-action:hover { border-color: var(--accent); }
+:where(html[data-input="mouse"]) .reader .note-action:hover { border-color: var(--accent); }
 .note-art {
   height: clamp(140px, 23vh, 216px); display: flex; justify-content: center; align-items: center;
   position: relative; overflow: hidden; isolation: isolate;
@@ -102,7 +102,7 @@ footer.reader-bar { border-top: 1px solid var(--line); color: var(--ink-3); font
   color: var(--ink); background: var(--surface); border: 1px solid var(--line);
   cursor: pointer; font-weight: 600;
 }
-.guide-controls button:hover, .guide-controls select:hover { background: var(--surface-hover); }
+:where(html[data-input="mouse"]) .guide-controls button:hover, :where(html[data-input="mouse"]) .guide-controls select:hover { background: var(--surface-hover); }
 .guide-controls button:focus-visible, .guide-controls select:focus-visible,
 .clock-controls input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .guide-controls svg { width: 1.1em; height: 1.1em; }
@@ -133,7 +133,7 @@ footer.reader-bar { border-top: 1px solid var(--line); color: var(--ink-3); font
 .pick-controls select { flex: 1; min-width: 0; font-weight: 500; color: var(--ink-2); padding-left: 10px; }
 .pick-controls option { color: var(--ink); background: var(--panel); }
 .pick-controls #findPick { color: var(--panel); background: var(--accent); }
-.pick-controls #findPick:hover { filter: brightness(1.1); }
+:where(html[data-input="mouse"]) .pick-controls #findPick:hover { filter: brightness(1.1); }
 
 /* 时间预览的四种天空对应首页的四句问候。 */
 .greeting-scene {
@@ -242,7 +242,7 @@ html[data-theme="light"] .theme-scene { background: linear-gradient(135deg,#d4c6
   gap: 8px; padding: 11px 16px; font-size: .9rem; font-weight: 600; border-radius: 12px;
   cursor: pointer; border: 1px solid #ffffff45; background: #ffffff0b; color: white;
 }
-.project-actions button:hover { border-color: white; }
+:where(html[data-input="mouse"]) .project-actions button:hover { border-color: white; }
 .project-actions #openFlight { background: #d5deff; color: #20295a; }
 .profile-subhead { font-size: 1.14rem; margin: clamp(24px, 3.2vh, 40px) 0 15px; font-weight: 650; }
 .history-header { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 12px; }

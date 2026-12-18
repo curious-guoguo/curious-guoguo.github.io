@@ -5,6 +5,34 @@
 function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
+// 触屏设备也可能配有鼠标。只用真实指针事件切换输入方式，忽略轻触合成的鼠标事件。
+const InputMode = (() => {
+  const root = document.documentElement;
+  const hover = matchMedia('(hover: hover) and (pointer: fine)');
+  function select(mode) {
+    if (root.dataset.input !== mode) root.dataset.input = mode;
+  }
+  function pointer(event) {
+    select(event.pointerType === 'mouse' && hover.matches ? 'mouse' : 'touch');
+  }
+  function reset() {
+    select(hover.matches ? 'keyboard' : 'touch');
+  }
+  reset();
+  hover.addEventListener('change', reset);
+  for (const name of ['pointerover', 'pointerdown', 'pointermove']) {
+    window.addEventListener(name, pointer, { capture: true, passive: true });
+  }
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Tab' || event.key.startsWith('Arrow') ||
+        (!event.isComposing && !event.target.matches?.('input, textarea, select'))) select('keyboard');
+  }, true);
+  return {
+    get mouse() { return root.dataset.input === 'mouse'; },
+    get touch() { return root.dataset.input === 'touch'; }
+  };
+})();
+
 function element(tag, className, text) {
   const el = document.createElement(tag);
   if (className) el.className = className;

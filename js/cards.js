@@ -100,7 +100,6 @@ const Cards = (() => {
   // 合集和长说明共用一套展开状态。切换卡片时立即恢复短句，避免延时回调互相取消。
   const preview = (() => {
     let active = null;
-    const canHover = matchMedia('(hover: hover)');
 
     function setOpen(card, open) {
       if (card.classList.contains('split-card')) {
@@ -111,8 +110,9 @@ const Cards = (() => {
       if (card.dataset.cat) {
         const desc = card.querySelector('[data-full]');
         if (!desc) return;
-        desc.textContent = open ? desc.dataset.full : shortDescription(desc.dataset.full);
-        card.classList.toggle('is-desc-open', open);
+        const previewText = open && !InputMode.touch;
+        desc.textContent = previewText ? desc.dataset.full : shortDescription(desc.dataset.full);
+        card.classList.toggle('is-desc-open', previewText);
       }
     }
 
@@ -132,12 +132,25 @@ const Cards = (() => {
       if (active?.contains(event.target) && !active.contains(event.relatedTarget)) show(null);
     }
 
-    document.addEventListener('mouseover', e => { if (canHover.matches) enter(e); });
-    document.addEventListener('mouseout', e => { if (canHover.matches) leave(e); });
-    document.addEventListener('focusin', enter);
-    document.addEventListener('focusout', leave);
+    document.addEventListener('pointerover', e => {
+      if (InputMode.mouse) {
+        enter(e);
+      } else if (active?.classList.contains('is-desc-open')) {
+        // 从鼠标切到触摸时撤掉预览，保留手指下已展开的子菜单。
+        if (active.classList.contains('is-split') && active.contains(e.target)) setOpen(active, true);
+        else show(null);
+      }
+    });
+    document.addEventListener('pointerout', e => {
+      if (!InputMode.touch && e.pointerType === 'mouse') leave(e);
+    });
+    // 轻触和搜索定位也会移动焦点。触屏只在一次完整点击后切换合集。
+    document.addEventListener('focusin', e => { if (!InputMode.touch) enter(e); });
+    document.addEventListener('focusout', e => { if (!InputMode.touch) leave(e); });
     document.addEventListener('click', e => {
-      if (!canHover.matches) show(e.target.closest('.split-card'));
+      if (!InputMode.touch || e.target.closest('.split-item, dialog')) return;
+      const card = e.target.closest('.split-card');
+      show(active === card ? null : card);
     });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && active) {

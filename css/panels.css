@@ -31,7 +31,7 @@
   border: none; border-radius: 10px; cursor: pointer;
   background: transparent; color: var(--ink-2); transition: color .2s, background .2s;
 }
-.ps-close:hover, .xk-close:hover { color: var(--ink); background: var(--surface-hover); }
+:where(html[data-input="mouse"]) .ps-close:hover, :where(html[data-input="mouse"]) .xk-close:hover { color: var(--ink); background: var(--surface-hover); }
 .ps-close svg, .xk-close svg { width: 18px; height: 18px; }
 
 /* 站点搜索 */
@@ -53,14 +53,14 @@
   color: var(--accent); border: 0; background: transparent; font-size: .83rem;
   flex: none; padding: 8px 5px; border-radius: 6px; cursor: pointer;
 }
-.ps-clear:hover { background: var(--surface-hover); }
+:where(html[data-input="mouse"]) .ps-clear:hover { background: var(--surface-hover); }
 .ps-filters { gap: 7px; padding: 10px 14px; flex-wrap: wrap; }
 .ps-filter {
   padding: 6px 12px; border-radius: 99px; cursor: pointer;
   color: var(--ink-2); background: var(--surface); border: 1px solid var(--line);
   font-size: .8rem; white-space: nowrap;
 }
-.ps-filter:hover { border-color: var(--accent); }
+:where(html[data-input="mouse"]) .ps-filter:hover { border-color: var(--accent); }
 .ps-filter.on { color: var(--panel); background: var(--accent); border-color: var(--accent); font-weight: 600; }
 .ps-count { font-size: .72rem; font-variant-numeric: tabular-nums; }
 .ps-filter:focus-visible { outline-offset: 2px; }
@@ -93,7 +93,7 @@
   background: var(--surface); color: var(--ink); border: 1px solid var(--line); cursor: pointer;
 }
 .ps-pages button:disabled { opacity: .35; cursor: default; }
-.ps-pages button:enabled:hover { background: var(--surface-hover); border-color: var(--accent); }
+:where(html[data-input="mouse"]) .ps-pages button:enabled:hover { background: var(--surface-hover); border-color: var(--accent); }
 
 /* 快捷键 */
 .xk-panel { max-height: 100%; overflow: auto; width: min(480px,100%); padding: 18px 22px 22px; outline: none; }

@@ -271,7 +271,7 @@ const Search = (() => {
     }
   });
   list.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
+    if (!InputMode.mouse) return;
     const row = e.target.closest('.ps-item');
     if (row && Number(row.dataset.i) !== cursor) select(Number(row.dataset.i));
   });

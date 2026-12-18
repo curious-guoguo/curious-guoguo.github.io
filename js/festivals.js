@@ -359,13 +359,13 @@ const Festivals = (() => {
     escapeResizeTimer = setTimeout(restartEscapeLoop, 150);
   });
 
-  /* 桌面：鼠标移动追踪；触摸端：只在点击时更新坐标，滑动不追踪 */
+  // 鼠标移动时躲避。触屏只响应完成的点击，手指按下和滚动都不追踪。
   window.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
+    if (!InputMode.mouse) return;
     mouseX = e.clientX; mouseY = e.clientY; startEscapeLoop();
   }, { passive: true });
-  window.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse') return;
+  window.addEventListener('click', (e) => {
+    if (!InputMode.touch || !e.detail || !e.target.closest('.slide.active')) return;
     mouseX = e.clientX; mouseY = e.clientY; startEscapeLoop();
   }, { passive: true });
 
