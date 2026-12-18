@@ -9,7 +9,7 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '4.4.2',
+  version: '4.4.3',
   updated: '2026-12-18',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],

@@ -36,12 +36,12 @@
   } catch (e) {}
 </script>
 <link rel="stylesheet" href="css/site.css?v=4.4.2">
-<link rel="stylesheet" href="css/home.css?v=4.4.2">
+<link rel="stylesheet" href="css/home.css?v=4.4.3">
 <link rel="stylesheet" href="css/journal.css?v=4.4.2">
 <link rel="stylesheet" href="css/panels.css?v=4.4.2">
 <!-- 并行预取，文末按依赖顺序执行。只有下载失败的文件需要重试。 -->
 <link rel="preload" as="script" href="data/sites.js?v=4.4.1" data-site-script>
-<link rel="preload" as="script" href="data/content.js?v=4.4.2" data-site-script>
+<link rel="preload" as="script" href="data/content.js?v=4.4.3" data-site-script>
 <link rel="preload" as="script" href="data/notes.js?v=4.4.1" data-site-script>
 <link rel="preload" as="script" href="js/core.js?v=4.4.2" data-site-script>
 <link rel="preload" as="script" href="js/background.js?v=4.4.1" data-site-script data-optional>
@@ -68,7 +68,7 @@
 <header class="topbar">
   <a href="#home" class="site-logo" id="siteLogo" aria-label="首页">
     <img src="logo.svg" alt="" draggable="false" width="38" height="38">
-    <span>curious-guoguo</span>
+    <span class="wordmark">curious-guoguo</span>
   </a>
   <nav id="siteNav" class="main-nav">
     <a href="#home" data-slide="0" data-i18n="nav_home">首页</a>
@@ -203,7 +203,7 @@
               <span class="clock-dot" aria-hidden="true">·</span><time class="pc-time"></time>
             </div>
             <h1 class="hero-title rise" lang="en">Hi, I'm <span class="wave" aria-hidden="true">👋</span><br>
-              <span class="grad">curious-guoguo</span>
+              <span class="grad wordmark">curious-guoguo</span>
             </h1>
             <p class="hero-sub rise" data-i18n="hero_sub">写代码 · 打游戏 · 折腾各种东西</p>
             <div class="hero-actions rise">

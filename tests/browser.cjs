@@ -29,8 +29,10 @@ async function run(browser) {
   assert.equal(await count('.slide'), 8);
   assert.equal(await count('[data-cards] .link-card, .vote-card, .giscus script'), 0);
   const name = 'curious-guoguo';
-  assert.equal(await text('.grad'), name);
-  assert.equal(await text('#siteLogo > span'), name);
+  for (const selector of ['.grad', '#siteLogo > span']) {
+    assert.equal(await text(selector), name);
+    assert.match(await page.locator(selector).evaluate(el => getComputedStyle(el, '::after').content), /™/);
+  }
   assert.equal(await page.title(), name + ' | 首页');
   assert.ok((await text('.copyright')).endsWith(name));
   assert.equal(await text('#journalTitle span'), '神秘文章');
@@ -340,6 +342,12 @@ async function run(browser) {
   await click('#mobileGridMenu [href="#tools"]');
   await current('tools');
   assert.equal(await page.locator('#mobileMoreBtn').getAttribute('aria-expanded'), 'false');
+  await page.setViewportSize({ width: 320, height: 640 });
+  const logo = await page.locator('#siteLogo').boundingBox();
+  const actions = await page.locator('.top-actions').boundingBox();
+  const bar = await page.locator('.topbar').boundingBox();
+  assert.ok(logo.x + logo.width < actions.x && actions.x + actions.width <= bar.x + bar.width + 1);
+  await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await count('[data-cards="tools"] > .cg-col'), 1);
   await key('g');
   await current('arcade');

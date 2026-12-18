@@ -41,8 +41,17 @@ kbd {
   font-size: 1.28em; letter-spacing: -.045em; font-weight: 750; white-space: nowrap;
 }
 .site-logo img { width: 1.7em; height: 1.7em; transition: transform .4s var(--bounce); }
+/* 只在展示站名时附加标记，复制用户名时保留原文。 */
+.wordmark::after {
+  content: "™\FE0E";
+  content: "™\FE0E" / "";
+  margin-inline-start: .12em;
+  font: 700 .8em/1 Arial, sans-serif;
+  letter-spacing: normal;
+  vertical-align: .18em;
+}
 :where(html[data-input="mouse"]) .site-logo:hover img { transform: rotate(-10deg) scale(1.08); }
-.main-nav { gap: clamp(16px, 2.4vw, 3em); }
+.main-nav { gap: clamp(16px, 2.4vw, 3em); margin-inline: .875em; }
 .main-nav a {
   color: var(--ink-2); font-size: .94em; font-weight: 500; text-decoration: none;
   white-space: nowrap; position: relative; padding: 12px 0; transition: color .2s;
@@ -124,6 +133,7 @@ html[data-theme="light"] .status-light { background: #14a883; }
   background: linear-gradient(104deg, #8bcaff, #b7adff 45%, #daacff 72%, #ffbade);
   background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
+.grad::after { font-size: .44em; vertical-align: .77em; }
 html[data-theme="light"] .grad { background-image: linear-gradient(108deg, #336dc5, #6959c6, #ab4f99); }
 .hero-sub {
   margin-top: clamp(12px, 1.8vh, 1.2em); line-height: 1.65;
