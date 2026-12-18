@@ -1,26 +1,6 @@
-// 路由、导航、设置和页面初始化。经典脚本按 index.html 里的 defer 顺序执行。
-const slides = [...document.querySelectorAll('.slide')];
-const navLinks = [...document.querySelectorAll('a[data-slide]')];
-const SLIDE_KEYS = ['home', 'guestbook', 'vote', 'about', 'arcade', 'tools', 'links', 'secret'];
+// 页面功能就绪后，接管文档中的基础导航。
 const HIDDEN_IDX = SLIDE_KEYS.indexOf('secret');
 let idx = 0;
-const HASH_ALIASES = {
-  home: ['index', 'main', 'start'],
-  guestbook: ['message', 'messages', 'board'],
-  vote: ['voting', 'rank'],
-  about: ['profile', 'me'],
-  arcade: ['game', 'games', 'play'],
-  tools: ['tool', 'toolbox'],
-  links: ['link', 'friend', 'friends'],
-  secret: ['hidden', 'other']
-};
-
-function slideFromHash(hash) {
-  const raw = hash.replace(/^#\/?/, '').trim().toLowerCase();
-  if (!raw) return 0;
-  if (/^\d+$/.test(raw) && Number(raw) < slides.length) return Number(raw);
-  return SLIDE_KEYS.findIndex(key => key === raw || HASH_ALIASES[key]?.includes(raw));
-}
 
 function updateDocumentTitle() {
   const key = SLIDE_KEYS[idx];
@@ -127,16 +107,7 @@ function prepareSection() {
 function activateSlide(target) {
   idx = target;
   safeSet('site_slide', String(idx));
-  slides.forEach((slide, i) => {
-    slide.classList.toggle('active', i === idx);
-    slide.inert = i !== idx;
-  });
-  navLinks.forEach(link => {
-    const active = Number(link.dataset.slide) === idx;
-    link.classList.toggle('active', active);
-    if (active) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  });
+  displaySlide(idx);
   mobileMoreBtn.classList.toggle('active', !mobileNav.querySelector('.nav-shortcuts a.active'));
   document.querySelector('.section-search').hidden = idx === 0;
   closePopovers();
@@ -347,4 +318,3 @@ function init() {
   document.fonts.ready.then(updateReadingBar);
 }
 
-init();

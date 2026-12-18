@@ -45,6 +45,8 @@ const storedLang = safeGet('site_lang');
 let currentLang = Object.hasOwn(LANG_META, storedLang) ? storedLang : 'zh';
 
 const THEME_MEDIA = window.matchMedia('(prefers-color-scheme: dark)');
+// 背景脚本不可用时，节日卡片仍可正常播放其余效果。
+window.setBgBrightness = () => {};
 let systemIsDark = THEME_MEDIA.matches;
 const storedTheme = safeGet('site_theme');
 let themePreference = (storedTheme === 'light' || storedTheme === 'dark' || storedTheme === 'auto')
@@ -182,36 +184,10 @@ window.addEventListener('message', (e) => {
   if (e.origin === 'https://giscus.app' && e.data && e.data.giscus) syncGiscusLang();
 });
 
-function mountGiscus() {
-  const mount = document.querySelector('.giscus');
-  if (!mount || mount.querySelector('script, iframe.giscus-frame')) return;
-  const lang = LANG_META[currentLang] ? LANG_META[currentLang].giscus : 'zh-CN';
-  const script = document.createElement('script');
-  script.src = 'https://giscus.app/client.js';
-  script.async = true;
-  script.crossOrigin = 'anonymous';
-  const attrs = {
-    'data-repo': 'curious-guoguo/curious-guoguo.github.io',
-    'data-repo-id': 'R_kgDOSc14mw',
-    'data-category': 'Announcements',
-    'data-category-id': 'DIC_kwDOSc14m84DKhvT',
-    'data-mapping': 'pathname',
-    'data-strict': '0',
-    'data-reactions-enabled': '1',
-    'data-emit-metadata': '0',
-    'data-input-position': 'bottom',
-    'data-theme': document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
-    'data-lang': lang,
-    'data-loading': 'lazy'
-  };
-  Object.entries(attrs).forEach(([k, v]) => script.setAttribute(k, v));
-
-  // iframe 由第三方脚本插入。在父容器捕获 load 即可同步加载期间变更的偏好。
-  mount.addEventListener('load', event => {
-    if (!event.target.matches('iframe.giscus-frame')) return;
-    lastGiscusLang = null;
-    syncGiscusLang();
-    syncGiscusTheme(resolveTheme(themePreference));
-  }, true);
-  mount.appendChild(script);
-}
+// 留言板可以在主页数据到达前先打开。后续切换外观或语言时同步到同一框架。
+document.querySelector('.giscus').addEventListener('load', event => {
+  if (!event.target.matches('iframe.giscus-frame')) return;
+  lastGiscusLang = null;
+  syncGiscusLang();
+  syncGiscusTheme(resolveTheme(themePreference));
+}, true);

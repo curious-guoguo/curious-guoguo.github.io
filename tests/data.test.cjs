@@ -32,11 +32,13 @@ function checkText(text, field) {
 
 test('脚本顺序、静态文件和语法', () => {
   const localPath = url => url.split('?')[0];
-  const scripts = [...html.matchAll(/<script defer src="(.+?)"/g)].map(match => localPath(match[1]));
+  const scripts = [...html.matchAll(/<link rel="preload" as="script" href="(.+?)" data-site-script/g)]
+    .map(match => localPath(match[1]));
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
   assert.deepEqual(scripts.slice(0, 2), ['data/sites.js', 'data/content.js']);
   assert.equal(scripts.at(-1), 'js/app.js');
   assert.equal(scripts.length, new Set(scripts).size);
-  new vm.Script(scripts.map(read).join('\n'), { filename: 'index.html' });
+  new vm.Script([...inline, ...scripts.map(read)].join('\n'), { filename: 'index.html' });
   const exists = file => assert.ok(fs.statSync(path.join(__dirname, '..', file)).size > 0, file);
   for (const [, file] of html.matchAll(/<img [^>]*src="(?!https?:)([^"]+)"/g)) exists(file);
   for (const [, href] of html.matchAll(/<link rel="(?:stylesheet|icon)" href="(.+?)"/g)) {
@@ -108,9 +110,13 @@ test('每张卡有唯一的标题、有效的入口和对应板块的分类', ()
   }
 });
 
-test('分享摘要的数字与实际站点数一致', () => {
+test('首屏和分享摘要的数字与实际站点数一致', () => {
   const counts = [cards.arcade.length, cards.tools.length, cards.links.length];
   const total = counts.reduce((sum, n) => sum + n);
+  const labels = [...html.matchAll(/<strong data-i18n="(nav_\w+)">([^<]+)<\/strong><span class="quantity">(\d+) /g)];
+  assert.deepEqual(labels.map(m => Number(m[3])), counts);
+  for (const [, key, label] of labels) assert.equal(label, i18n.zh[key]);
+  assert.equal(Number(html.match(/class="collection-total">合计 (\d+)/)[1]), total);
   for (const [, name, text] of html.matchAll(/<meta (?:name|property)="((?:og:|twitter:)?description)" content="([^"]+)"/g)) {
     const expected = name === 'twitter:description' ? counts.slice(0, 2) : counts;
     assert.deepEqual(text.match(/\d+/g).map(Number), [...expected, total], name);

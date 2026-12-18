@@ -45,6 +45,30 @@ body {
 html.lang-pending [data-i18n],
 html.lang-pending [data-i18n-html] { visibility: hidden; }
 
+/* 脚本仍在下载时就显示地址所指的版块，避免先闪过首页。 */
+html.starting .slide { transition: none; }
+html.starting .clock-dot, html.starting #allNotes { visibility: hidden; }
+html.starting .hero-actions button { opacity: .65; pointer-events: none; }
+.pending-notes { grid-column: 1 / -1; color: var(--ink-2); font-size: .9rem; }
+.load-status:not([hidden]) {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 10px; color: var(--ink-2); font-size: .92rem; padding: 14px;
+}
+.load-status button {
+  min-height: 40px; padding: 7px 14px; color: var(--accent); font: inherit; font-weight: 600;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer;
+}
+.load-status button:hover { background: var(--surface-hover); }
+#startupStatus {
+  position: fixed; z-index: 120; left: 50%; bottom: max(24px, env(safe-area-inset-bottom));
+  width: max-content; max-width: calc(100vw - 32px); transform: translateX(-50%);
+  border-radius: 18px; box-shadow: 0 10px 36px #0c184329;
+  background: var(--panel); border: 1px solid var(--line);
+}
+@media (max-width: 768px) {
+  #startupStatus { bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+
 .bg-base {
   position: fixed;
   inset: 0;

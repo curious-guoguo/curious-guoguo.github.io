@@ -21,9 +21,10 @@
 <meta name="twitter:title" content="curious-guoguo">
 <meta name="twitter:description" content="游乐场收 81 个在线小游戏，百宝箱收 80 个在线工具，一共 164 个站点。单页、六语、可换主题。">
 <script>
+  document.documentElement.classList.add('starting');
   try {
     var prefLang = localStorage.getItem('site_lang');
-    if (prefLang && prefLang !== 'zh') {
+    if (['zh-TW', 'en', 'ja', 'ko', 'fr'].includes(prefLang)) {
       document.documentElement.classList.add('lang-pending');
       document.documentElement.lang = prefLang;
     }
@@ -34,23 +35,24 @@
     if (tcMeta) tcMeta.setAttribute('content', isDark ? '#05070d' : '#e9edf5');
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=4.4.1">
 <link rel="stylesheet" href="css/home.css?v=4.2.1">
 <link rel="stylesheet" href="css/journal.css?v=4.4.0">
 <link rel="stylesheet" href="css/panels.css?v=4.2.0">
-<script defer src="data/sites.js"></script>
-<script defer src="data/content.js?v=4.4.0"></script>
-<script defer src="data/notes.js?v=4.4.0"></script>
-<script defer src="js/core.js?v=4.2.0"></script>
-<script defer src="js/background.js"></script>
-<script defer src="js/cards.js?v=4.4.0"></script>
-<script defer src="js/collections.js"></script>
-<script defer src="js/home.js?v=4.4.0"></script>
-<script defer src="js/search.js?v=4.2.0"></script>
-<script defer src="js/journal.js?v=4.4.0"></script>
-<script defer src="js/shortcuts.js"></script>
-<script defer src="js/festivals.js"></script>
-<script defer src="js/app.js?v=4.2.1"></script>
+<!-- 并行预取，文末按依赖顺序执行。只有下载失败的文件需要重试。 -->
+<link rel="preload" as="script" href="data/sites.js?v=4.4.1" data-site-script>
+<link rel="preload" as="script" href="data/content.js?v=4.4.1" data-site-script>
+<link rel="preload" as="script" href="data/notes.js?v=4.4.1" data-site-script>
+<link rel="preload" as="script" href="js/core.js?v=4.4.1" data-site-script>
+<link rel="preload" as="script" href="js/background.js?v=4.4.1" data-site-script data-optional>
+<link rel="preload" as="script" href="js/cards.js?v=4.4.1" data-site-script>
+<link rel="preload" as="script" href="js/collections.js?v=4.4.1" data-site-script>
+<link rel="preload" as="script" href="js/home.js?v=4.4.1" data-site-script>
+<link rel="preload" as="script" href="js/search.js?v=4.4.1" data-site-script>
+<link rel="preload" as="script" href="js/journal.js?v=4.4.1" data-site-script>
+<link rel="preload" as="script" href="js/shortcuts.js?v=4.4.1" data-site-script data-optional>
+<link rel="preload" as="script" href="js/festivals.js?v=4.4.1" data-site-script>
+<link rel="preload" as="script" href="js/app.js?v=4.4.1" data-site-script>
 </head>
 <body>
 <noscript>
@@ -197,7 +199,7 @@
         <div class="hero">
           <div class="intro">
             <div class="greeting rise">
-              <span class="status-light"></span><span class="pc-greet"></span>
+              <span class="status-light"></span><span class="pc-greet">欢迎来访</span>
               <span class="clock-dot" aria-hidden="true">·</span><time class="pc-time"></time>
             </div>
             <h1 class="hero-title rise" lang="en">Hi, I'm <span class="wave" aria-hidden="true">👋</span><br>
@@ -219,22 +221,22 @@
         <div class="collection rise">
           <div class="collection-heading">
             <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span data-collection-label>站内收藏</span></h2>
-            <span class="collection-total"></span>
+            <span class="collection-total">合计 164 个站点</span>
           </div>
           <div class="destinations">
             <a class="destination" data-count="arcade" data-slide="4" href="#arcade">
               <span class="destination-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.8h8a5 5 0 0 1 4.8 4l1.1 5.7c.6 4-2.8 5.3-5.1 2.6l-1.4-1.9H8.6l-1.4 1.9c-2.3 2.7-5.7 1.4-5.1-2.6l1.1-5.7a5 5 0 0 1 4.8-4Z"/><path d="M6 11h4M8 9v4"/><circle cx="15" cy="12" r=".58" fill="currentColor"/><circle cx="17.7" cy="9.5" r=".58" fill="currentColor"/></svg></span>
-              <span class="destination-text"><strong data-i18n="nav_arcade"></strong><span class="quantity"></span></span>
+              <span class="destination-text"><strong data-i18n="nav_arcade">游乐场</strong><span class="quantity">81 个站点</span></span>
               <svg class="icon corner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 18.5 18 6M7 6h11v11"/></svg>
             </a>
             <a class="destination" data-count="tools" data-slide="5" href="#tools">
               <span class="destination-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="7.2" width="19.6" height="12.9" rx="2.8"/><path d="M8.2 7V5.3a2 2 0 0 1 2-2h3.6a2 2 0 0 1 2 2V7M2 12.7h20M7 11.5V14m10-2.5V14"/></svg></span>
-              <span class="destination-text"><strong data-i18n="nav_tools"></strong><span class="quantity"></span></span>
+              <span class="destination-text"><strong data-i18n="nav_tools">百宝箱</strong><span class="quantity">80 个站点</span></span>
               <svg class="icon corner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 18.5 18 6M7 6h11v11"/></svg>
             </a>
             <a class="destination" data-count="links" data-slide="6" href="#links">
               <span class="destination-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.2 14.8 5.6-5.6m-5.3-.6 3.1-3.1a4.6 4.6 0 0 1 6.5 6.5L16 15.1M8 8.9 4.9 12a4.6 4.6 0 0 0 6.5 6.5l3.1-3.1"/></svg></span>
-              <span class="destination-text"><strong data-i18n="nav_links"></strong><span class="quantity"></span></span>
+              <span class="destination-text"><strong data-i18n="nav_links">友情链接</strong><span class="quantity">3 个站点</span></span>
               <svg class="icon corner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 18.5 18 6M7 6h11v11"/></svg>
             </a>
           </div>
@@ -244,7 +246,7 @@
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg>
             <span data-i18n="journal_title">神秘文章</span>
           </h2>
-          <div id="noteList"></div>
+          <div id="noteList"><span class="pending-notes">正在加载文章…</span></div>
           <button type="button" class="all-notes" id="allNotes" aria-haspopup="dialog">
             <span></span>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
@@ -279,6 +281,9 @@
   <section class="slide">
     <h2 class="slide-title" data-i18n="nav_guestbook">留言板</h2>
     <div class="slide-body">
+      <div class="load-status" id="guestbookStatus" role="status" hidden>
+        <span></span><button type="button" hidden></button>
+      </div>
       <div class="giscus">
         <noscript>留言板需要 JavaScript 支持。</noscript>
       </div>
@@ -509,5 +514,174 @@
     <div class="boardgames-grid"></div>
   </div>
 </dialog>
+<div class="load-status" id="startupStatus" role="status" hidden>
+  <span></span><button type="button" hidden></button>
+</div>
+<script>
+// 基础导航和留言板随文档到达，主程序继续使用相同的路由和挂载函数。
+const slides = [...document.querySelectorAll('.slide')];
+const navLinks = [...document.querySelectorAll('a[data-slide]')];
+const SLIDE_KEYS = ['home', 'guestbook', 'vote', 'about', 'arcade', 'tools', 'links', 'secret'];
+const HASH_ALIASES = {
+  home: ['index', 'main', 'start'],
+  guestbook: ['message', 'messages', 'board'],
+  vote: ['voting', 'rank'],
+  about: ['profile', 'me'],
+  arcade: ['game', 'games', 'play'],
+  tools: ['tool', 'toolbox'],
+  links: ['link', 'friend', 'friends'],
+  secret: ['hidden', 'other']
+};
+
+function slideFromHash(hash) {
+  const raw = hash.replace(/^#\/?/, '').trim().toLowerCase();
+  if (!raw) return 0;
+  if (/^\d+$/.test(raw) && Number(raw) < slides.length) return Number(raw);
+  return SLIDE_KEYS.findIndex(key => key === raw || HASH_ALIASES[key]?.includes(raw));
+}
+
+function displaySlide(target) {
+  slides.forEach((slide, i) => {
+    slide.classList.toggle('active', i === target);
+    slide.inert = i !== target;
+  });
+  navLinks.forEach(link => {
+    const active = Number(link.dataset.slide) === target;
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+}
+
+// 状态提示在语言文件出错时也要可用。
+function loadStatus(box, state, retry) {
+  const messages = {
+    'zh-CN': ['重试', '部分功能仍在加载', '部分功能加载失败', '正在加载留言板…', '留言板暂时无法连接'],
+    'zh-TW': ['重試', '部分功能仍在載入', '部分功能載入失敗', '正在載入留言板…', '暫時無法連上留言板'],
+    en: ['Retry', 'Some features are still loading', 'Some features could not load', 'Loading the guestbook…', 'The guestbook is unavailable'],
+    ja: ['再試行', '一部の機能を読み込み中です', '一部の機能を読み込めませんでした', '掲示板を読み込み中…', '掲示板に接続できません'],
+    ko: ['다시 시도', '일부 기능을 불러오는 중이에요', '일부 기능을 불러오지 못했어요', '방명록을 불러오는 중…', '방명록에 연결할 수 없어요'],
+    fr: ['Réessayer', 'Chargement en cours', 'Certaines fonctions sont indisponibles', 'Chargement du livre d’or…', 'Le livre d’or est indisponible']
+  };
+  const text = messages[document.documentElement.lang] || messages['zh-CN'];
+  box.querySelector('span').textContent = text[state];
+  const button = box.querySelector('button');
+  button.textContent = text[0];
+  button.hidden = !retry;
+  button.onclick = retry || null;
+  box.hidden = false;
+}
+
+function mountGiscus() {
+  const mount = document.querySelector('.giscus');
+  if (!mount || mount.querySelector('script, iframe.giscus-frame')) return;
+  const lang = document.documentElement.lang;
+  const script = document.createElement('script');
+  script.src = 'https://giscus.app/client.js';
+  script.async = true;
+  script.crossOrigin = 'anonymous';
+  const attrs = {
+    'data-repo': 'curious-guoguo/curious-guoguo.github.io',
+    'data-repo-id': 'R_kgDOSc14mw',
+    'data-category': 'Announcements',
+    'data-category-id': 'DIC_kwDOSc14m84DKhvT',
+    'data-mapping': 'pathname',
+    'data-strict': '0',
+    'data-reactions-enabled': '1',
+    'data-emit-metadata': '0',
+    'data-input-position': 'bottom',
+    'data-theme': document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
+    'data-lang': lang,
+    'data-loading': 'lazy'
+  };
+  Object.entries(attrs).forEach(([k, v]) => script.setAttribute(k, v));
+
+  const status = document.getElementById('guestbookStatus');
+  loadStatus(status, 3);
+  const timer = setTimeout(unavailable, 12000);
+  function loaded(event) {
+    if (!event.target.matches('iframe.giscus-frame')) return;
+    clearTimeout(timer);
+    status.hidden = true;
+    mount.removeEventListener('load', loaded, true);
+  }
+  function unavailable() {
+    clearTimeout(timer);
+    loadStatus(status, 4, () => {
+      mount.removeEventListener('load', loaded, true);
+      mount.replaceChildren();
+      mountGiscus();
+    });
+  }
+  mount.addEventListener('load', loaded, true);
+  script.onerror = unavailable;
+  mount.appendChild(script);
+}
+
+// 地址栏和留言板不依赖收藏、文章或主程序。启动期间仍响应前进、后退和导航链接。
+function showRequestedSlide() {
+  const target = Math.max(0, slideFromHash(location.hash));
+  displaySlide(target);
+  document.title = 'curious-guoguo | ' + navLinks.find(link => Number(link.dataset.slide) === target).textContent.trim();
+  if (SLIDE_KEYS[target] === 'guestbook') mountGiscus();
+}
+showRequestedSlide();
+window.addEventListener('hashchange', showRequestedSlide);
+
+(async () => {
+  const box = document.getElementById('startupStatus');
+  const reload = () => location.reload();
+  const slow = setTimeout(() => {
+    document.documentElement.classList.remove('lang-pending');
+    loadStatus(box, 1, reload);
+  }, 7000);
+
+  function run(link, retry) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const url = new URL(link.href);
+      if (retry) url.searchParams.set('retry', Date.now());
+      script.src = url.href;
+      // 执行出错时可能已写入全局变量，不能像下载失败那样直接再执行。
+      function failed(event) {
+        if (event.filename === script.src && !link.hasAttribute('data-optional')) {
+          reject(event.error || new Error(event.message));
+        }
+      }
+      window.addEventListener('error', failed);
+      script.onload = script.onerror = event => {
+        window.removeEventListener('error', failed);
+        if (event.type === 'error') script.remove();
+        resolve(event.type === 'load');
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  // 并行下载，前一个脚本执行成功再运行下一个。重试不重跑已经执行的脚本。
+  try {
+    for (const link of document.head.querySelectorAll('link[data-site-script]')) {
+      if (await run(link, false)) continue;
+      while (!await run(link, true)) {
+        if (link.hasAttribute('data-optional')) break;
+        document.documentElement.classList.remove('lang-pending');
+        clearTimeout(slow);
+        await new Promise(resume => loadStatus(box, 2, resume));
+        loadStatus(box, 1, reload);
+      }
+    }
+  } finally {
+    clearTimeout(slow);
+  }
+  init();
+  window.removeEventListener('hashchange', showRequestedSlide);
+  document.documentElement.classList.remove('starting');
+  box.hidden = true;
+})().catch(error => {
+  console.error(error);
+  document.documentElement.classList.remove('lang-pending');
+  loadStatus(document.getElementById('startupStatus'), 2, () => location.reload());
+});
+</script>
 </body>
 </html>
