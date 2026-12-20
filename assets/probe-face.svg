@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="1024" viewBox="0 0 4096 1024">
+  <title>小 G · 微笑、惊讶、晕头、眨眼</title>
+  <defs><filter id="glow" x="-50%" y="-100%" width="200%" height="300%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="12"/></filter></defs>
+  <g transform="translate(473 425) rotate(-6.04) scale(0.833 0.885)">
+    <g id="e0"><path fill="#82f9ff" transform="scale(1 1)" d="M-131 -52h44v11h11v87h-11v11h-44v-11h-11v-87h11z"/><path fill="#82f9ff" transform="scale(-1 1)" d="M-131 -52h44v11h11v87h-11v11h-44v-11h-11v-87h11z"/><path fill="#82f9ff" transform="scale(1 1)" d="M-53 27h18v17h18v10h34V44h18V27h18v22H43v11H26v11h-52V60h-17V49h-10z"/><path fill="#ff87c1" transform="scale(1 1)" d="M-176 49h23v15h-23zM-149 49h13v15h-13z"/><path fill="#ff87c1" transform="scale(-1 1)" d="M-176 49h23v15h-23zM-149 49h13v15h-13z"/></g><use href="#e0" opacity=".63" filter="url(#glow)"/>
+  </g>
+  <g transform="translate(1497 425) rotate(-6.04) scale(0.833 0.885)">
+    <g id="e1"><g transform="translate(-38 0) scale(.82 1)"><path fill="#82f9ff" transform="scale(1 1)" d="M-131 -52h44v11h11v87h-11v11h-44v-11h-11v-87h11z"/><path fill="#82f9ff" transform="scale(-1 1)" d="M-131 -52h44v11h11v87h-11v11h-44v-11h-11v-87h11z"/><path fill="#82f9ff" transform="scale(1 1)" d="M-26 20h52v11h10v33H26v11h-52V64h-10V31h10zm16 18v19h20V38z"/></g><path fill="#fff184" transform="scale(1 1)" d="M131 -76h45v52h-6V6h-7v11h-20V6h-6v-30h-6zM137 34h34v34h-34z"/></g><use href="#e1" opacity=".63" filter="url(#glow)"/>
+  </g>
+  <g transform="translate(2521 425) rotate(-6.04) scale(0.833 0.885)">
+    <g id="e2"><path fill="#82f9ff" transform="scale(1 1)" d="M-151 -41h24v15h15v16h10v-16h16v-15h24v24h-15v15h-15V9h15v15h15v24h-24V33h-16V18h-10v15h-15v15h-24V24h15V9h15V-2h-15v-15h-15z"/><path fill="#82f9ff" transform="scale(-1 1)" d="M-151 -41h24v15h15v16h10v-16h16v-15h24v24h-15v15h-15V9h15v15h15v24h-24V33h-16V18h-10v15h-15v15h-24V24h15V9h15V-2h-15v-15h-15z"/><path fill="#ff87c1" transform="scale(1 1)" d="M-50 42h100v19h-100z"/></g><use href="#e2" opacity=".63" filter="url(#glow)"/>
+  </g>
+  <g transform="translate(3545 425) rotate(-6.04) scale(0.833 0.885)">
+    <g id="e3"><path fill="#82f9ff" transform="scale(1 1)" d="M-131 -52h44v11h11v87h-11v11h-44v-11h-11v-87h11z"/><path fill="#82f9ff" transform="scale(1 1)" d="M70 -6h19v-10h22v-11h23v-11h21v22h-20v11h-21V6h21v10h20v22h-21V27h-23V16H89V6H70z"/><path fill="#82f9ff" transform="scale(1 1)" d="M-53 27h18v17h18v10h34V44h18V27h18v22H43v11H26v11h-52V60h-17V49h-10z"/><path fill="#ff87c1" transform="scale(1 1)" d="M-176 49h23v15h-23zM-149 49h13v15h-13z"/><path fill="#fff184" transform="scale(1 1)" d="M158 43h17V33h13v10h17v15h-17v11h-13V58h-17z"/></g><use href="#e3" opacity=".63" filter="url(#glow)"/>
+  </g>
+</svg>

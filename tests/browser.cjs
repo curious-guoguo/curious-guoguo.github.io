@@ -66,6 +66,16 @@ async function run(browser) {
   }
   assert.match(await text('.collection-total'), new RegExp(totals[0]));
   assert.ok(await page.locator('.illustration img').evaluate(img => img.naturalWidth > 0));
+  const probe = page.locator('#littleG');
+  assert.match(await probe.getAttribute('aria-label'), /小 G/);
+  assert.equal(await probe.evaluate(el => getComputedStyle(el, '::after').animationName), 'none');
+  await probe.focus();
+  await key('Enter');
+  assert.equal(await probe.getAttribute('data-face'), 'surprise');
+  await key('Space');
+  assert.equal(await probe.getAttribute('data-face'), 'dizzy');
+  await click('#littleG');
+  assert.equal(await probe.getAttribute('data-face'), 'wink');
   const counts = await page.locator('.destination .quantity').allTextContents();
   assert.deepEqual(counts.map(x => parseInt(x, 10)), totals.slice(1));
   // 首页展示站内指南。抽卡不提前创建站点卡片或打开外部链接。
@@ -129,6 +139,12 @@ async function run(browser) {
   await page.focus('#orbitAngle');
   await key('ArrowRight');
   assert.equal(await text('.angle-control output'), '-25°');
+  const screen = page.locator('.orbit-scene .probe');
+  for (const [keyName, face] of [['Home', 'dizzy'], ['End', 'surprise']]) {
+    await key(keyName);
+    assert.equal(await screen.getAttribute('data-face'), face);
+  }
+  assert.equal(await probe.getAttribute('data-face'), 'wink');
   assert.equal(await text('#noteIndex'), '5 / 6');
   assert.equal(await homeOrbit(), initialOrbit);
   await click('#nextNote');

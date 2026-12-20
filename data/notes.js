@@ -240,57 +240,57 @@ window.SITE_DATA.notes = [
     id: 'orbit',
     text: {
       "zh": {
-        title: "太空猫是怎么飘起来的？",
-        caption: "太空猫的轨道",
+        title: "怎么逗小 G 换表情？",
+        caption: "小 G 的轨道",
         paragraphs: [
-          "盯着轨道上的光点看一会儿。光点留在原地，猫却慢慢飘了起来。把它们分开画，几行 CSS 就能让静态插画有失重感。",
-          "一趟来回用 7 秒。到一半时，太空猫向上飘了 9 像素，顺时针转了 1.5 度，然后慢慢回到原位。系统开启「减少动态效果」时，猫就停下来。",
-          "轨道是个压扁的圆。拖动上面的滑块，看看它从左下斜到右上时，画面有什么变化。这里只调整示意图，首页会保持原样。"
+          "试试把上面的滑块拉到最左边，再一口气拉到最右边。轨道一歪，小 G 的屏幕上出现了什么？",
+          "我把轨道和探测器分开画了。盯着光点看，小 G 每 7 秒浮动一次，最高时上升 9 像素，转过 1.5 度。打开系统的「减少动态效果」，它就会停下来。",
+          "回到首页，轻点小 G 的脸，它还会换表情。用键盘也能玩，按 Tab 选中它，再按回车或空格。"
         ]
       },
       "zh-TW": {
-        title: "太空貓怎麼飄起來的？",
-        caption: "太空貓的軌道",
+        title: "怎麼讓小 G 換表情？",
+        caption: "小 G 的軌道",
         paragraphs: [
-          "盯著軌道上的光點看一會兒。光點停在原地，貓卻慢慢飄了起來。把它們分開畫，幾行 CSS 就能讓插畫有失重感。",
-          "一趟來回用 7 秒。到一半時，太空貓向上飄了 9 像素，順時針轉了 1.5 度，然後慢慢回到原位。系統開啟「減少動態效果」時，貓就停下來。",
-          "軌道是個壓扁的圓。拖曳上方的滑桿，看看傾斜的角度如何改變構圖。這只會改變示意圖，首頁會保持原樣。"
+          "把上面的滑桿拉到最左邊，再一口氣拉到最右邊。軌道一歪，小 G 的螢幕上出現了什麼？",
+          "我把軌道和探測器分開畫了。看著光點，小 G 每 7 秒浮動一次，最高時上升 9 像素、旋轉 1.5 度。開啟系統的「減少動態效果」，它就會停下來。",
+          "回到首頁輕點小 G 的臉，它還會換表情。也可以按 Tab 選取它，再按 Enter 或空白鍵。"
         ]
       },
       "en": {
-        title: "How the space cat floats",
-        caption: "Space cat",
+        title: "Can you make Little G react?",
+        caption: "Little G’s orbit",
         paragraphs: [
-          "Watch one of the dots on the orbit. It stays still while the cat floats. Drawing them separately lets a few lines of CSS give a still illustration a sense of weightlessness.",
-          "One round trip takes seven seconds. Halfway through, the cat has risen nine pixels and tilted 1.5 degrees clockwise. Then it drifts back. The cat rests when your device requests reduced motion.",
-          "The orbit is a flattened circle. Move the slider above to see how its angle changes the composition. Only this preview changes."
+          "Slide the control above all the way to the left, then all the way to the right. As the orbit tilts, what appears on Little G’s screen?",
+          "I drew the probe and its orbit separately. Watch a dot on the orbit. Every seven seconds Little G rises nine pixels, tilts 1.5 degrees and drifts back. Reduced motion turns off the drift.",
+          "Back on the homepage, tap Little G’s face for more expressions. On a keyboard, use Tab to select the probe, then press Enter or Space."
         ]
       },
       "ja": {
-        title: "宇宙ネコが浮かぶ仕組み",
-        caption: "宇宙ネコ",
+        title: "探査機 G はどんな顔をする？",
+        caption: "探査機 G の軌道",
         paragraphs: [
-          "軌道上の光を見てください。光は動かず、ネコだけが浮かんでいます。別々に描くと、数行の CSS で無重力の感じが出せます。",
-          "1往復は7秒。半分のところで9ピクセル上に移動し、時計回りに1.5度傾いてから元の位置に戻ります。端末で視差効果を減らす設定にすると静止します。",
-          "軌道は平たくした円です。上のスライダーで傾きを変えてみてください。変わるのはこのプレビューだけです。"
+          "上のスライダーを左端まで動かしてから、一気に右端まで動かしてみてください。軌道が傾くと、探査機 G の画面に何が映りますか？",
+          "軌道と探査機は別々に描いています。軌道上の光に注目。G は 7 秒かけて 9 ピクセル浮かび、1.5 度傾いて元に戻ります。端末で動きを減らす設定にすると静止します。",
+          "トップページで G の顔をタップしても表情が変わります。キーボードなら Tab で選んで Enter またはスペースを押してみてください。"
         ]
       },
       "ko": {
-        title: "우주 고양이가 뜨는 원리",
-        caption: "우주 고양이",
+        title: "꼬마 탐사선 G는 어떤 표정을 지을까요?",
+        caption: "탐사선 G의 궤도",
         paragraphs: [
-          "궤도 위의 빛을 보세요. 빛은 멈춰 있는데 고양이만 떠다녀요. 둘을 따로 그리면 CSS 몇 줄로 무중력 느낌을 낼 수 있어요.",
-          "한 번 오가는 데 7초가 걸려요. 중간 지점에서 위로 9픽셀, 시계 방향으로 1.5도 움직인 뒤 다시 돌아와요. 기기에서 동작 줄이기를 켜면 멈춰요.",
-          "궤도는 납작한 원이에요. 위 슬라이더로 기울기를 바꿔 보세요. 여기 있는 미리보기에만 적용돼요."
+          "위의 슬라이더를 맨 왼쪽으로 옮긴 다음 오른쪽 끝까지 밀어 보세요. 궤도가 기울면 탐사선 G의 화면에 무엇이 나타나나요?",
+          "궤도와 탐사선을 따로 그렸어요. 궤도 위의 빛을 보면 G만 움직여요. 7초마다 9픽셀 떠올라 1.5도 기울었다가 제자리로 돌아와요. 기기에서 동작 줄이기를 켜면 멈춰요.",
+          "홈에서 G의 얼굴을 누르면 또 다른 표정을 볼 수 있어요. 키보드에서는 Tab으로 선택한 뒤 Enter나 스페이스바를 눌러 보세요."
         ]
       },
       "fr": {
-        title: "Pourquoi le chat flotte",
-        caption: "Chat spatial",
+        title: "Comment faire réagir Mini G ?",
+        caption: "Orbite de Mini G",
         paragraphs: [
-          "Regarde un point lumineux sur l’orbite. Le point reste immobile, le chat flotte. En les dessinant séparément, quelques lignes de CSS suffisent à créer l’apesanteur.",
-          "Un aller-retour dure sept secondes. À mi-chemin, le chat a grimpé de neuf pixels et pivoté de 1,5 degré vers la droite. Il revient ensuite doucement. Il reste immobile si ton appareil réduit les animations.",
-          "L’orbite est un cercle aplati. Change son inclinaison avec le curseur ci-dessus. Seul cet aperçu est modifié."
+          "Fais glisser le curseur tout à gauche, puis tout à droite. Que vois-tu sur l’écran de Mini G quand son orbite bascule ?",
+          "J’ai dessiné la sonde et son orbite séparément. Observe un point lumineux. En sept secondes, Mini G monte de neuf pixels, pivote de 1,5 degré et revient à sa place. L’option de réduction des animations la stabilise.",
+          "Sur la page d’accueil, touche le visage de Mini G pour découvrir ses autres expressions. Au clavier, sélectionne la sonde avec Tab et appuie sur Entrée ou sur la barre d’espace."
         ]
       }
     }

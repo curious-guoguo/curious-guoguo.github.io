@@ -19,6 +19,14 @@ async function touch(browser) {
     isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 }
   });
   const transform = el => getComputedStyle(el).transform;
+  const probe = page.locator('#littleG');
+  await page.waitForSelector('.note-link');
+  for (const face of ['surprise', 'dizzy', 'wink', 'smile']) {
+    await probe.tap();
+    assert.equal(await probe.getAttribute('data-face'), face);
+    assert.equal(await probe.evaluate(transform), 'none');
+    assert.notEqual(await page.locator('html').getAttribute('data-input'), 'mouse');
+  }
   await page.tap('#siteLogo');
   await page.waitForTimeout(400);
   assert.equal(await page.locator('#siteLogo img').evaluate(transform), 'none');

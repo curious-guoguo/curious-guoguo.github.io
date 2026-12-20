@@ -36,20 +36,20 @@
   } catch (e) {}
 </script>
 <link rel="stylesheet" href="css/site.css?v=4.4.2">
-<link rel="stylesheet" href="css/home.css?v=4.4.3">
-<link rel="stylesheet" href="css/journal.css?v=4.4.2">
+<link rel="stylesheet" href="css/home.css?v=4.5.0">
+<link rel="stylesheet" href="css/journal.css?v=4.5.0">
 <link rel="stylesheet" href="css/panels.css?v=4.4.2">
 <!-- 并行预取，文末按依赖顺序执行。只有下载失败的文件需要重试。 -->
 <link rel="preload" as="script" href="data/sites.js?v=4.4.1" data-site-script>
-<link rel="preload" as="script" href="data/content.js?v=4.4.3" data-site-script>
-<link rel="preload" as="script" href="data/notes.js?v=4.4.1" data-site-script>
+<link rel="preload" as="script" href="data/content.js?v=4.5.0" data-site-script>
+<link rel="preload" as="script" href="data/notes.js?v=4.5.0" data-site-script>
 <link rel="preload" as="script" href="js/core.js?v=4.4.2" data-site-script>
 <link rel="preload" as="script" href="js/background.js?v=4.4.1" data-site-script data-optional>
 <link rel="preload" as="script" href="js/cards.js?v=4.4.2" data-site-script>
 <link rel="preload" as="script" href="js/collections.js?v=4.4.1" data-site-script>
-<link rel="preload" as="script" href="js/home.js?v=4.4.1" data-site-script>
+<link rel="preload" as="script" href="js/home.js?v=4.5.0" data-site-script>
 <link rel="preload" as="script" href="js/search.js?v=4.4.2" data-site-script>
-<link rel="preload" as="script" href="js/journal.js?v=4.4.1" data-site-script>
+<link rel="preload" as="script" href="js/journal.js?v=4.5.0" data-site-script>
 <link rel="preload" as="script" href="js/shortcuts.js?v=4.4.1" data-site-script data-optional>
 <link rel="preload" as="script" href="js/festivals.js?v=4.4.2" data-site-script>
 <link rel="preload" as="script" href="js/app.js?v=4.4.1" data-site-script>
@@ -213,9 +213,11 @@
               <button type="button" class="random-button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h2c5.5 0 8.5 12 14 12h2m-3-3 3 3-3 3M3 18h2c1.8 0 3.5-1.4 5-3.1M14 9.1C15.6 7.3 17 6 19 6h2m-3-3 3 3-3 3"/></svg><span>随便逛逛</span></button>
             </div>
           </div>
-          <div class="illustration" aria-hidden="true">
+          <div class="illustration">
             <div class="orbit"></div>
-            <img src="assets/space-cat.webp" width="1254" height="1254" fetchpriority="high" alt="" draggable="false">
+            <button type="button" class="probe" id="littleG" aria-label="小 G 探测器，点一下换表情">
+              <img src="assets/little-g.webp" width="1024" height="1024" fetchpriority="high" alt="" draggable="false">
+            </button>
           </div>
         </div>
         <div class="collection rise">
@@ -330,6 +332,7 @@
         <li><strong>4.2</strong><span data-i18n="history_search"></span></li>
         <li><strong>4.3</strong><span data-i18n="history_directory"></span></li>
         <li><strong>4.4</strong><span data-i18n="history_guides"></span></li>
+        <li><strong>4.5</strong><span data-i18n="history_probe"></span></li>
       </ol>
     </div>
   </section>
@@ -434,7 +437,7 @@
             <div class="mini-bar"><i></i><i></i><i></i></div>
             <div class="mini-main">
               <div><strong>curious-guoguo</strong><i></i><i></i></div>
-              <img src="assets/space-cat.webp" draggable="false" alt="">
+              <span class="probe"><img src="assets/little-g.webp" alt="" width="1024" height="1024" draggable="false"></span>
             </div>
           </div>
         </div>
@@ -444,7 +447,7 @@
       <div data-note="orbit">
         <div class="note-art orbit-scene" aria-hidden="true">
           <div class="orbit"></div>
-          <img src="assets/space-cat.webp" alt="" draggable="false">
+          <span class="probe"><img src="assets/little-g.webp" alt="" width="1024" height="1024" draggable="false"></span>
         </div>
         <label class="angle-control">
           <span id="angleLabel" data-i18n="orbit_angle">轨道倾角</span>

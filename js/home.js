@@ -3,6 +3,14 @@ const Home = (() => {
   const visit = document.querySelector('.visit');
   const clock = document.querySelector('.pc-time');
 
+  const probe = document.getElementById('littleG');
+  const faces = ['surprise', 'dizzy', 'wink', 'smile'];
+  let step = 0;
+  probe.addEventListener('click', () => {
+    probe.dataset.face = faces[step];
+    step = (step + 1) % faces.length;
+  });
+
   // 统计服务不可用时省略整句，避免破损图标和误导性的零值。
   for (const image of visit.querySelectorAll('img')) {
     const unavailable = () => { visit.hidden = true; };
@@ -38,6 +46,8 @@ const Home = (() => {
     document.querySelector('.collection-total').textContent = [words.sum, SITE_ENTRIES.length, words.all].join(' ');
     dice.querySelector('span').textContent = words.rnd;
     dice.title = words.hint;
+    probe.setAttribute('aria-label', t('probe_label'));
+    probe.title = t('probe_label');
     tick();
   }
 

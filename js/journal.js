@@ -78,6 +78,9 @@ const Journal = (() => {
 
   function updateAngle() {
     reader.querySelector('.orbit').style.transform = 'rotate(' + angle.value + 'deg)';
+    const tilt = Number(angle.value);
+    reader.querySelector('.orbit-scene .probe').dataset.face =
+      tilt < -32 ? 'dizzy' : tilt > 32 ? 'surprise' : Math.abs(tilt) <= 5 ? 'wink' : 'smile';
     angle.nextElementSibling.value = angle.value + '°';
     angle.setAttribute('aria-valuetext', angle.value + '°');
   }
@@ -92,6 +95,7 @@ const Journal = (() => {
       else updatePick();
     }
     if (note.id === 'greeting') previewNow();
+    if (note.id === 'orbit') updateAngle();
     for (const part of reader.querySelectorAll('[data-note]')) {
       part.toggleAttribute('hidden', part.dataset.note !== note.id || (part === flightButton && !flight));
     }
