@@ -6,10 +6,39 @@ const Home = (() => {
   const probe = document.getElementById('littleG');
   const faces = ['surprise', 'dizzy', 'wink', 'smile'];
   let step = 0;
+  let taps = 0;
+  let resetTimer;
+  function resetTaps() {
+    clearTimeout(resetTimer);
+    taps = 0;
+    probe.style.removeProperty('--charge');
+    probe.removeAttribute('data-charging');
+  }
+  // 用原生 click 计数。手指滑动、取消触摸不会计数，也不用补发鼠标事件。
   probe.addEventListener('click', () => {
     probe.dataset.face = faces[step];
     step = (step + 1) % faces.length;
+    clearTimeout(resetTimer);
+    taps++;
+    probe.setAttribute('data-charging', '');
+    probe.style.setProperty('--charge', taps * 20 + '%');
+    if (taps === 5) {
+      taps = 0;
+      resetTimer = setTimeout(resetTaps, 750);
+      Festivals.celebrate(t('probe_reward'));
+    } else {
+      resetTimer = setTimeout(resetTaps, 2000);
+    }
   });
+  probe.addEventListener('keydown', event => {
+    if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+  });
+  document.addEventListener('click', event => {
+    if (!probe.contains(event.target)) resetTaps();
+  }, true);
+  document.addEventListener('visibilitychange', resetTaps);
+  window.addEventListener('popstate', resetTaps);
+  window.addEventListener('hashchange', resetTaps);
 
   // 统计服务不可用时省略整句，避免破损图标和误导性的零值。
   for (const image of visit.querySelectorAll('img')) {

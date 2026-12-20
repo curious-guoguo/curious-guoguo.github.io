@@ -21,13 +21,43 @@ async function touch(browser) {
   const transform = el => getComputedStyle(el).transform;
   const probe = page.locator('#littleG');
   await page.waitForSelector('.note-link');
+  assert.equal(await page.locator('#showKeys').innerText(), '玩法');
+  await page.tap('#showKeys');
+  assert.equal(await page.innerText('#shortcutTitle'), '触屏玩法');
+  assert.match(await page.innerText('.xk-rows'), /连点 5 下/);
+  assert.doesNotMatch(await page.innerText('.xk-help'), /Esc|Ctrl|Enter|Tab/);
+  await page.tap('.xk-close');
+  // 触摸被系统取消、手指划过探测器时，不应点亮光点或切换表情。
+  const session = await page.context().newCDPSession(page);
+  const send = (type, touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const area = await probe.boundingBox();
+  const finger = dy => [{ x: area.x + area.width / 2, y: area.y + area.height / 2 - dy }];
+  await send('touchStart', finger(0));
+  await send('touchCancel', []);
+  await send('touchStart', finger(0));
+  for (const dy of [20, 45, 70]) await send('touchMove', finger(dy));
+  await send('touchEnd', []);
+  assert.equal(await probe.getAttribute('data-charging'), null);
+  assert.equal(await probe.getAttribute('data-face'), null);
   for (const face of ['surprise', 'dizzy', 'wink', 'smile']) {
     await probe.tap();
     assert.equal(await probe.getAttribute('data-face'), face);
     assert.equal(await probe.evaluate(transform), 'none');
     assert.notEqual(await page.locator('html').getAttribute('data-input'), 'mouse');
   }
+  assert.equal(await page.locator('.effect-overlay').count(), 0);
+  assert.equal(await probe.evaluate(el => el.style.getPropertyValue('--charge')), '80%');
+  await probe.tap();
+  assert.equal(await page.locator('.effect-overlay .falling-emoji').count(), 60);
+  assert.equal(await page.locator('#festival-cards-holder .link-card').count(), 10);
+  assert.match(await page.innerText('.toast'), /小 G/);
+  assert.equal(new URL(page.url()).hash, '#home');
+  await page.tap('#mobileMoreBtn');
+  await page.tap('a.grid-item[href="#secret"]');
+  await page.locator('.slide.active #trapCard').waitFor();
+  assert.equal(await page.locator('.slide.active #festival-cards-holder .link-card').count(), 10);
   await page.tap('#siteLogo');
+  assert.equal(await probe.getAttribute('data-charging'), null);
   await page.waitForTimeout(400);
   assert.equal(await page.locator('#siteLogo img').evaluate(transform), 'none');
   await page.tap('#themeSwitch');
@@ -68,10 +98,8 @@ async function touch(browser) {
   assert.equal(await expanded(), 'false');
 
   // 从合集标题开始滑动，确认页面滚动且没有展开卡片。
-  const session = await page.context().newCDPSession(page);
   const rect = await header.boundingBox();
   const point = dy => [{ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 - dy }];
-  const send = (type, touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
   await send('touchStart', point(0));
   assert.equal(await expanded(), 'false');
   for (const dy of [20, 45, 70]) await send('touchMove', point(dy));
@@ -80,6 +108,8 @@ async function touch(browser) {
   assert.equal(await expanded(), 'false');
   await page.tap('#siteLogo');
   await page.tap('.ps-open');
+  assert.equal(await page.locator('.ps-kbd').isVisible(), false);
+  assert.equal(await page.locator('.ps-hint').isVisible(), false);
   await page.fill('.ps-input', 'Photopea');
   await page.tap('.ps-item:first-child');
   await page.locator('.card-highlight').waitFor();
@@ -88,6 +118,20 @@ async function touch(browser) {
 }
 
 async function desktop(browser) {
+  const home = await visit(browser, '#home', { viewport: { width: 1440, height: 900 } });
+  await home.waitForSelector('.note-link');
+  await home.click('#showKeys');
+  assert.match(await home.innerText('.xk-help'), /Ctrl/);
+  await home.keyboard.press('Escape');
+  for (const key of ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a']) {
+    await home.keyboard.press(key);
+  }
+  assert.equal(new URL(home.url()).hash, '#home');
+  assert.equal(await home.locator('.effect-overlay .falling-emoji').count(), 60);
+  assert.equal(await home.locator('#festival-cards-holder .link-card').count(), 10);
+  await home.keyboard.press('b');
+  assert.equal(new URL(home.url()).hash, '#tools');
+  await home.close();
   const page = await visit(browser, '#tools', { viewport: { width: 1440, height: 900 } });
   const link = page.locator('[data-cards=tools] a.link-card').first();
   const preview = () => link.evaluate(el => el.classList.contains('is-desc-open'));

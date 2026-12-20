@@ -1,5 +1,5 @@
 const Festivals = (() => {
-  // 节日卡与隐藏关。键盘和长按共用解锁逻辑。
+  // 节日卡与隐藏关。轻点小 G、键盘口令和长按共用解锁逻辑。
   let isUnlocked = false;
 
   function refresh() {
@@ -14,7 +14,13 @@ const Festivals = (() => {
     isUnlocked = true;
     SITE_DATA.festivals.forEach(renderFestivalCard);
     syncVisibility();
-    playSprings(idx);
+    if (idx === HIDDEN_IDX) playSprings(idx);
+  }
+
+  function celebrate(message) {
+    unlock();
+    play({ id: 'egg_konami', emojis: ['🎉', '✨', '🎊'], effect: 'firework', brightness: 1.5 });
+    toast(message);
   }
 
   /* =========================================================
@@ -369,5 +375,5 @@ const Festivals = (() => {
     mouseX = e.clientX; mouseY = e.clientY; startEscapeLoop();
   }, { passive: true });
 
-  return { refresh, unlock, syncVisibility, play };
+  return { refresh, unlock, syncVisibility, play, celebrate };
 })();

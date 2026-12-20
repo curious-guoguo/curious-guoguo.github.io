@@ -9,7 +9,7 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '4.5.0',
+  version: '4.5.1',
   updated: '2026-12-20',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
@@ -47,7 +47,19 @@ window.SITE_DATA = {
       history_directory: "神秘文章有了目录，可以直接选篇阅读。",
       history_guides: "在文章里抽取站内卡片、预览问候和切换主题。",
       history_probe: "点一下小 G，它会换个表情。",
-      probe_label: "小 G 探测器，点一下换表情",
+      probe_label: "轻点小 G 换表情，连点 5 下触发彩蛋",
+      probe_reward: "小 G 解锁了全部节日卡！",
+      touch_label: "玩法",
+      touch_guide: {
+        title: "触屏玩法",
+        foot: "底部导航里找不到「隐藏关」时，点「更多」。",
+        rows: [
+          ["小 G","轻点换表情，连点 5 下，看看会发生什么。"],
+          ["搜索","点「搜索站点」，再点结果就能找到卡片。"],
+          ["文章","打开「神秘文章」，左右轻扫就能翻篇。"],
+          ["隐藏关","按住「千万别点」3 秒，解锁节日卡。"]
+        ]
+      },
       home: {
         m: "早上好",
         a: "下午好",
@@ -168,7 +180,19 @@ window.SITE_DATA = {
       history_directory: "神秘文章新增目錄，可以直接選篇閱讀。",
       history_guides: "在文章裡抽選站內卡片、預覽問候語和切換主題。",
       history_probe: "點一下小 G，它就會換個表情。",
-      probe_label: "小 G 探測器，點一下換表情",
+      probe_label: "輕點小 G 換表情，連點 5 下觸發彩蛋",
+      probe_reward: "小 G 解鎖了所有節日卡！",
+      touch_label: "玩法",
+      touch_guide: {
+        title: "觸控玩法",
+        foot: "在底部導覽找不到「隱藏關」時，點「更多」。",
+        rows: [
+          ["小 G","輕點換表情，連點 5 下看看會發生什麼。"],
+          ["搜尋","點「搜尋站點」，再點搜尋結果就能找到卡片。"],
+          ["文章","打開「神秘文章」，左右輕掃就能翻篇。"],
+          ["隱藏關","按住「千萬別點」3 秒，解鎖節日卡。"]
+        ]
+      },
       home: {
         m: "早安",
         a: "午安",
@@ -289,7 +313,19 @@ window.SITE_DATA = {
       history_directory: "A new contents page lets you jump straight to any article.",
       history_guides: "Try the card picker, greetings and themes inside the articles.",
       history_probe: "Tap Little G to change its expression.",
-      probe_label: "Little G, the space probe. Change expression",
+      probe_label: "Tap Little G to change expressions. Tap five times for a surprise",
+      probe_reward: "Little G received your signal. Festival cards unlocked!",
+      touch_label: "Tips",
+      touch_guide: {
+        title: "Touch controls",
+        foot: "If Secret is missing from the bottom bar, tap More.",
+        rows: [
+          ["Little G","Tap to change expression. Tap five times in a row for a surprise."],
+          ["Search","Tap Search sites, then a result to find its card."],
+          ["Articles","Open a Mystery Article and swipe left or right to change articles."],
+          ["Secret","Hold the red warning for 3 seconds to unlock the festival cards."]
+        ]
+      },
       home: {
         m: "Good morning",
         a: "Good afternoon",
@@ -411,7 +447,19 @@ window.SITE_DATA = {
       history_directory: "目次から好きな記事を選べるようになりました。",
       history_guides: "記事の中でカードの抽選やあいさつの確認、テーマの変更ができます。",
       history_probe: "小さな探査機 G をタップすると表情が変わります。",
-      probe_label: "小さな探査機 G の表情を変える",
+      probe_label: "探査機 G をタップすると表情が変わります。5 回連続でタップするとおまけがあります",
+      probe_reward: "G が信号を受信！イベントカードを解放しました。",
+      touch_label: "遊び方",
+      touch_guide: {
+        title: "タッチで遊ぶ",
+        foot: "下のメニューに「隠しエリア」がないときは「もっと」をタップ。",
+        rows: [
+          ["探査機 G","タップして表情を変更。5 回続けてタップすると何かが起きます。"],
+          ["検索","「サイトを検索」をタップし、検索結果を選ぶとカードに移動します。"],
+          ["記事","「謎の記事」を開いて左右にスワイプすると記事が切り替わります。"],
+          ["隠しエリア","赤い警告を 3 秒長押しするとイベントカードが現れます。"]
+        ]
+      },
       home: {
         m: "おはよう",
         a: "こんにちは",
@@ -532,7 +580,19 @@ window.SITE_DATA = {
       history_directory: "목차에서 읽고 싶은 글을 바로 고를 수 있어요.",
       history_guides: "글 안에서 카드를 뽑고 시간별 인사말을 확인하거나 테마를 바꿀 수 있어요.",
       history_probe: "꼬마 탐사선 G를 누르면 표정이 바뀌어요.",
-      probe_label: "꼬마 탐사선 G의 표정 바꾸기",
+      probe_label: "꼬마 탐사선 G를 누르면 표정이 바뀌고 연속 5번 누르면 이스터 에그가 나와요",
+      probe_reward: "G가 신호를 받았어요! 기념일 카드가 열렸어요.",
+      touch_label: "도움말",
+      touch_guide: {
+        title: "터치로 즐기기",
+        foot: "하단에 비밀 구역이 보이지 않으면 더보기를 누르세요.",
+        rows: [
+          ["탐사선 G","누르면 표정이 바뀌어요. 연속 5번 눌러 보세요."],
+          ["검색","사이트 검색을 누르고 검색 결과를 선택하면 카드로 이동해요."],
+          ["글","신비한 글을 열고 좌우로 쓸어 넘겨 보세요."],
+          ["비밀 구역","빨간 경고를 3초간 길게 누르면 기념일 카드가 열려요."]
+        ]
+      },
       home: {
         m: "좋은 아침",
         a: "좋은 오후",
@@ -653,7 +713,19 @@ window.SITE_DATA = {
       history_directory: "Le sommaire permet d’aller directement à l’article de son choix.",
       history_guides: "Les articles permettent de tirer une carte, de tester les salutations et de changer de thème.",
       history_probe: "Touche la sonde Mini G pour changer son expression.",
-      probe_label: "Changer l’expression de la sonde Mini G",
+      probe_label: "Touche Mini G pour changer son expression. Cinq fois de suite pour une surprise",
+      probe_reward: "Signal reçu par Mini G ! Les cartes de fête sont débloquées.",
+      touch_label: "Astuces",
+      touch_guide: {
+        title: "Gestes tactiles",
+        foot: "Si « Secret » ne figure pas en bas, touche « Plus ».",
+        rows: [
+          ["Mini G","Touche la sonde pour changer son expression. Essaie cinq fois de suite !"],
+          ["Recherche","Touche « Rechercher un site », puis un résultat pour voir sa fiche."],
+          ["Articles","Ouvre un article et balaie vers la gauche ou la droite pour en changer."],
+          ["Secret","Garde le doigt sur le texte rouge pendant 3 secondes pour débloquer les cartes de fête."]
+        ]
+      },
       home: {
         m: "Bonjour",
         a: "Bon après-midi",

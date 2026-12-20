@@ -28,9 +28,10 @@ const Search = (() => {
     const words = t('search');
     document.querySelector('.ps-open-t').textContent = words.input;
     for (const button of buttons) {
-      button.setAttribute('aria-label', words.input + ' (Ctrl+K)');
+      button.setAttribute('aria-label', words.input);
+      button.setAttribute('aria-keyshortcuts', 'Control+k Meta+k');
       button.setAttribute('aria-expanded', String(dialog.open));
-      button.title = words.input + ' · Ctrl / ⌘ + K';
+      button.title = words.input;
     }
     dialog.setAttribute('aria-label', words.dialog);
     input.placeholder = words.ph;
@@ -42,8 +43,10 @@ const Search = (() => {
     clear.textContent = words.clear;
     prev.setAttribute('aria-label', words.prev);
     next.setAttribute('aria-label', words.next);
-    prev.title = words.prev + ' · Page Up';
-    next.title = words.next + ' · Page Down';
+    prev.title = words.prev;
+    next.title = words.next;
+    prev.setAttribute('aria-keyshortcuts', 'PageUp');
+    next.setAttribute('aria-keyshortcuts', 'PageDown');
     catalog = SITE_ENTRIES.map(({ section, card }) => {
       const title = tx(card.title);
       const url = card.url || '';

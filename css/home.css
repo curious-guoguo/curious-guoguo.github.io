@@ -176,6 +176,17 @@ button.probe {
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 button.probe:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.probe[data-charging]::before {
+  content: ""; position: absolute; pointer-events: none; z-index: 1;
+  left: 50%; bottom: 0; transform: translateX(-50%); width: clamp(58px, 32%, 98px);
+  height: clamp(6px, .68vw, 9px);
+  background: linear-gradient(90deg, #58fff0 var(--charge), #888ec4 var(--charge));
+  -webkit-mask: radial-gradient(circle closest-side, black 88%, transparent) 0 / 20% 100% repeat-x;
+  mask: radial-gradient(circle closest-side, black 88%, transparent) 0 / 20% 100% repeat-x;
+}
+html[data-theme="light"] .probe[data-charging]::before {
+  background: linear-gradient(90deg, #5241d9 var(--charge), #a4aed1 var(--charge));
+}
 .probe img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .probe::after, .thumb-orbit::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -279,6 +290,9 @@ html[data-theme="light"] [data-count="links"] .destination-icon { color: #bd467a
 }
 :where(html[data-input="mouse"]) .footer-links > button:hover, :where(html[data-input="mouse"]) .credits summary:hover { color: var(--ink); }
 .home-footer .icon { width: 1.3em; height: 1.3em; }
+html:not([data-input="touch"]) #showKeys .for-touch,
+html[data-input="touch"] #showKeys :not(.for-touch):is(svg, span, kbd),
+html[data-input="touch"] .ps-open kbd { display: none; }
 .credit-notes {
   top: auto; bottom: calc(100% + 14px);
   width: min(28em, calc(100vw - 48px)); line-height: 1.9;

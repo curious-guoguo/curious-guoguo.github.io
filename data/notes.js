@@ -127,7 +127,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "右上角的小太阳是开灯键。点一下，星空变亮，正文换成深色字，小太阳也变成了月亮。再点月亮就能关灯。",
           "想让主页跟着手机一起入夜？选「跟随系统」。等设备切换到深色模式，连已经打开的这篇文章也会一起变暗。",
-          "试试上面的三个选项。它们和主页共用一份设置，浏览器会记住你的选择。关掉文章后，按 T 也能切换深浅。"
+          "试试上面的三个选项。它们和主页共用一份设置，浏览器会记住你的选择。关掉文章，看看主页的配色是不是也跟着变了。"
         ]
       },
       'zh-TW': {
@@ -136,7 +136,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "右上角的小太陽是開燈鍵。按一下，星空變亮，內文換成深色字，小太陽也變成了月亮。再按月亮就能關燈。",
           "想讓首頁跟著手機一起入夜？選「跟隨系統」。等裝置切換成深色模式，連已經開啟的這篇文章也會一起變暗。",
-          "試試上面的三個選項。這裡和首頁共用同一份設定，瀏覽器會記住你的選擇。關閉文章後，按 T 也能切換深淺。"
+          "試試上面的三個選項。這裡和首頁共用同一份設定，瀏覽器會記住你的選擇。關閉文章，看看首頁的配色是不是也跟著變了。"
         ]
       },
       en: {
@@ -145,7 +145,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "The sun at the top right works like a light switch. Tap it and the sky brightens, the text turns dark and the sun becomes a moon. Tap the moon to dim the lights.",
           "Choose “System” to let your phone set the mood. When the device switches to dark mode, even this open article changes with it.",
-          "Try the three buttons above. They change the whole site and your browser remembers your choice. Outside the reader, T also switches between light and dark."
+          "Try the three buttons above. They change the whole site and your browser remembers your choice. Close the article to see the new colors on the homepage."
         ]
       },
       ja: {
@@ -154,7 +154,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "右上の太陽は照明のスイッチです。押すと背景が明るくなり、文字が濃い色に変わります。太陽の代わりに現れた月を押せば元に戻ります。",
           "スマホと同じタイミングで切り替えたいときは「システム」を選びます。端末がダークモードになると、読んでいる記事も暗くなります。",
-          "上の 3 つのボタンはサイト全体の設定です。選択はブラウザーに保存されます。記事を閉じてから T キーを押しても明るさを切り替えられます。"
+          "上の 3 つのボタンはサイト全体の設定です。選択はブラウザーに保存されます。記事を閉じて、ホームの色も変わったか見てみましょう。"
         ]
       },
       ko: {
@@ -163,7 +163,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "오른쪽 위의 해는 조명 스위치예요. 누르면 밤하늘이 밝아지고 글자가 짙어지면서 해가 달로 바뀌어요. 달을 누르면 다시 어두워져요.",
           "휴대폰과 함께 바뀌게 하려면 ‘시스템’을 선택하세요. 기기가 다크 모드로 바뀌면 읽고 있는 이 글도 함께 어두워져요.",
-          "위의 세 버튼은 사이트 전체의 테마를 바꿔요. 브라우저가 선택한 테마를 기억해요. 글을 닫은 뒤 T 키로도 라이트와 다크를 전환할 수 있어요."
+          "위의 세 버튼은 사이트 전체의 테마를 바꿔요. 브라우저가 선택한 테마를 기억해요. 글을 닫고 홈 화면의 색도 바뀌었는지 확인해 보세요."
         ]
       },
       fr: {
@@ -172,7 +172,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "Le soleil en haut à droite sert d’interrupteur. Un clic éclaircit le ciel, assombrit le texte et transforme le soleil en lune. Touchez la lune pour éteindre la lumière.",
           "Choisissez « Système » pour suivre les réglages du téléphone. Quand celui-ci passe en mode sombre, même l’article en cours de lecture s’assombrit.",
-          "Les trois boutons ci-dessus changent le thème de tout le site. Votre navigateur mémorise votre choix. Une fois l’article fermé, la touche T permet aussi d’alterner entre clair et sombre."
+          "Les trois boutons ci-dessus changent le thème de tout le site. Votre navigateur mémorise votre choix. Fermez l’article pour voir les nouvelles couleurs sur la page d’accueil."
         ]
       }
     }
@@ -185,7 +185,7 @@ window.SITE_DATA.notes = [
         caption: "一页三架飞机",
         paragraphs: [
           "每次打开我做的 Flight Simulator 2，出发的机场都是随机的。今天想开轻巧的 C172，还是试试 A320 或 B738？",
-          "我用 HTML5 Canvas 绘制飞行画面。玩家用键盘操控飞机，想换机型时可以打开「世界」菜单，或者在游戏里输入 /plane。",
+          "我用 HTML5 Canvas 绘制飞行画面。在电脑上用键盘操控飞机，想换机型时可以打开「世界」菜单，或者在游戏里输入 /plane。",
           "这趟航班也能带走。入口页的「下载文件」会把模拟器存成一个 HTML 文件。下次没网的时候，双击它就能再飞一趟。"
         ]
       },
@@ -194,7 +194,7 @@ window.SITE_DATA.notes = [
         caption: "一頁三架飛機",
         paragraphs: [
           "打開我做的 Flight Simulator 2，每次出發的機場都是隨機的。今天想開輕巧的 C172，還是試試 A320 或 B738？",
-          "我用 HTML5 Canvas 畫出飛行畫面。用鍵盤就能操控飛機，想換機型，可以打開「世界」選單，或在遊戲裡輸入 /plane。",
+          "我用 HTML5 Canvas 畫出飛行畫面。在電腦上用鍵盤操控飛機，想換機型，可以打開「世界」選單，或在遊戲裡輸入 /plane。",
           "這趟航班也能帶走。入口頁的下載按鈕會把模擬器存成一個 HTML 檔案。下次沒網路時，點兩下就能再飛一趟。"
         ]
       },
@@ -203,7 +203,7 @@ window.SITE_DATA.notes = [
         caption: "Three planes",
         paragraphs: [
           "My Flight Simulator 2 picks a random airport for each trip. There’s one decision before takeoff. Will you fly the little C172, the A320 or the B738?",
-          "I draw the flight scene on an HTML5 canvas. Use the keyboard to fly. To change aircraft, open the World menu or type /plane in the game.",
+          "I draw the flight scene on an HTML5 canvas. Fly using your computer keyboard. To change aircraft, open the World menu or type /plane in the game.",
           "You can pack the whole simulator for later. The download button on its start page saves a single HTML file. Double-click it to fly again, even offline."
         ]
       },
@@ -212,7 +212,7 @@ window.SITE_DATA.notes = [
         caption: "3機の飛行機",
         paragraphs: [
           "自作の Flight Simulator 2 では、出発する空港が毎回ランダムに決まります。今日は小さな C172 で飛ぶ？ それとも A320 や B738 に挑戦する？",
-          "飛行画面は HTML5 Canvas に描いています。操作はキーボードで。機体を変えるときはワールドメニューを開くか、ゲーム内で /plane と入力します。",
+          "飛行画面は HTML5 Canvas に描いています。パソコンのキーボードで操縦します。機体を変えるときはワールドメニューを開くか、ゲーム内で /plane と入力します。",
           "スタート画面からダウンロードすると、シミュレーター全体が1つの HTML ファイルに。オフラインでもダブルクリックでまた飛べます。"
         ]
       },
@@ -221,7 +221,7 @@ window.SITE_DATA.notes = [
         caption: "비행기 세 대",
         paragraphs: [
           "제가 만든 Flight Simulator 2에서는 출발 공항이 매번 무작위로 정해져요. 오늘은 작은 C172를 고를까요, A320이나 B738을 타 볼까요?",
-          "비행 장면은 HTML5 Canvas에 그려요. 키보드로 조종하고, 기종을 바꾸려면 월드 메뉴를 열거나 게임 안에서 /plane을 입력하세요.",
+          "비행 장면은 HTML5 Canvas에 그려요. 컴퓨터 키보드로 조종하고, 기종을 바꾸려면 월드 메뉴를 열거나 게임 안에서 /plane을 입력하세요.",
           "시작 화면에서 다운로드하면 시뮬레이터가 HTML 파일 하나로 저장돼요. 인터넷이 없어도 더블 클릭하면 다시 날 수 있어요."
         ]
       },
@@ -230,7 +230,7 @@ window.SITE_DATA.notes = [
         caption: "Trois avions",
         paragraphs: [
           "Dans mon Flight Simulator 2, l’aéroport de départ est tiré au sort. Pour le vol du jour, tu préfères le petit C172, l’A320 ou le B738 ?",
-          "Je dessine la scène de vol sur un canevas HTML5. Le pilotage se fait au clavier. Pour changer d’avion, ouvre le menu Monde ou tape /plane dans le jeu.",
+          "Je dessine la scène de vol sur un canevas HTML5. Sur ordinateur, utilise le clavier pour piloter. Pour changer d’avion, ouvre le menu Monde ou tape /plane dans le jeu.",
           "Le bouton de téléchargement enregistre tout le simulateur dans un seul fichier HTML. Un double-clic suffit pour repartir, même hors connexion."
         ]
       }
@@ -245,7 +245,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "试试把上面的滑块拉到最左边，再一口气拉到最右边。轨道一歪，小 G 的屏幕上出现了什么？",
           "我把轨道和探测器分开画了。盯着光点看，小 G 每 7 秒浮动一次，最高时上升 9 像素，转过 1.5 度。打开系统的「减少动态效果」，它就会停下来。",
-          "回到首页，轻点小 G 的脸，它还会换表情。用键盘也能玩，按 Tab 选中它，再按回车或空格。"
+          "回到首页，轻点小 G 就能换表情。再试试连点 5 下，等下方的五个光点都亮起来，去「隐藏关」看看多了什么。"
         ]
       },
       "zh-TW": {
@@ -254,7 +254,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "把上面的滑桿拉到最左邊，再一口氣拉到最右邊。軌道一歪，小 G 的螢幕上出現了什麼？",
           "我把軌道和探測器分開畫了。看著光點，小 G 每 7 秒浮動一次，最高時上升 9 像素、旋轉 1.5 度。開啟系統的「減少動態效果」，它就會停下來。",
-          "回到首頁輕點小 G 的臉，它還會換表情。也可以按 Tab 選取它，再按 Enter 或空白鍵。"
+          "回到首頁，輕點小 G 就能換表情。連點 5 下，等下方的五個光點都亮起來，去「隱藏關」看看多了什麼。"
         ]
       },
       "en": {
@@ -263,7 +263,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "Slide the control above all the way to the left, then all the way to the right. As the orbit tilts, what appears on Little G’s screen?",
           "I drew the probe and its orbit separately. Watch a dot on the orbit. Every seven seconds Little G rises nine pixels, tilts 1.5 degrees and drifts back. Reduced motion turns off the drift.",
-          "Back on the homepage, tap Little G’s face for more expressions. On a keyboard, use Tab to select the probe, then press Enter or Space."
+          "Back on the homepage, tap Little G to change its expression. Tap five times in a row to light up all five dots. Check Secret to see what changed."
         ]
       },
       "ja": {
@@ -272,7 +272,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "上のスライダーを左端まで動かしてから、一気に右端まで動かしてみてください。軌道が傾くと、探査機 G の画面に何が映りますか？",
           "軌道と探査機は別々に描いています。軌道上の光に注目。G は 7 秒かけて 9 ピクセル浮かび、1.5 度傾いて元に戻ります。端末で動きを減らす設定にすると静止します。",
-          "トップページで G の顔をタップしても表情が変わります。キーボードなら Tab で選んで Enter またはスペースを押してみてください。"
+          "トップページで探査機 G をタップすると表情が変わります。5 回続けてタップして、下の光が全部ついたら「隠しエリア」をのぞいてみてください。"
         ]
       },
       "ko": {
@@ -281,7 +281,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "위의 슬라이더를 맨 왼쪽으로 옮긴 다음 오른쪽 끝까지 밀어 보세요. 궤도가 기울면 탐사선 G의 화면에 무엇이 나타나나요?",
           "궤도와 탐사선을 따로 그렸어요. 궤도 위의 빛을 보면 G만 움직여요. 7초마다 9픽셀 떠올라 1.5도 기울었다가 제자리로 돌아와요. 기기에서 동작 줄이기를 켜면 멈춰요.",
-          "홈에서 G의 얼굴을 누르면 또 다른 표정을 볼 수 있어요. 키보드에서는 Tab으로 선택한 뒤 Enter나 스페이스바를 눌러 보세요."
+          "홈에서 탐사선 G를 누르면 표정이 바뀌어요. 연속 5번 눌러서 불이 다 켜지면 비밀 구역에 어떤 변화가 생겼는지 살펴보세요."
         ]
       },
       "fr": {
@@ -290,7 +290,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "Fais glisser le curseur tout à gauche, puis tout à droite. Que vois-tu sur l’écran de Mini G quand son orbite bascule ?",
           "J’ai dessiné la sonde et son orbite séparément. Observe un point lumineux. En sept secondes, Mini G monte de neuf pixels, pivote de 1,5 degré et revient à sa place. L’option de réduction des animations la stabilise.",
-          "Sur la page d’accueil, touche le visage de Mini G pour découvrir ses autres expressions. Au clavier, sélectionne la sonde avec Tab et appuie sur Entrée ou sur la barre d’espace."
+          "Sur la page d’accueil, touche Mini G pour changer son expression. Touche la sonde cinq fois de suite pour allumer les cinq voyants, puis va voir ce qui a changé dans « Secret »."
         ]
       }
     }
@@ -304,7 +304,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "手里有个 PSD 文件，却忘了能打开它的工具叫什么？直接搜「PSD」就能找到 Photopea，即使卡片上只写着「网页版 PS」。",
           "我给搜索排了个顺序。名字完全相同的排第一，接着看名字的开头、名字的其他部分、网址，最后才查完整说明。卡片省略掉的字，搜索框也能看到。",
-          "想试试翻页？切到「全部」，搜「游戏」。每页最多 8 条结果，匹配的字会亮起来。按 ↓ 选到第 8 条，再按一次就翻页，回车就能跳到卡片。"
+          "试试在「全部」里搜「游戏」。每页最多 8 条结果，匹配的字会亮起来。点底部的翻页箭头看下一页，轻点结果就能跳到对应的卡片。"
         ]
       },
       "zh-TW": {
@@ -313,7 +313,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "手邊有個 PSD 檔案，卻忘了能開啟它的工具叫什麼？直接搜尋「PSD」就能找到 Photopea，即使卡片只寫著「網頁版 PS」。",
           "我替搜尋排了順序。先看完整名稱，再看開頭、名稱的其他部分、網址，最後查完整說明。卡片省略掉的字，搜尋框也能看到。",
-          "每頁顯示 8 筆結果，符合的字會標示出來。點「百寶箱」縮小範圍，用 ↑ ↓ 選取或跨頁，按 Enter 就能跳到卡片。"
+          "每頁最多 8 筆結果，符合的字會標示出來。點底部的箭頭翻頁，輕點搜尋結果就能跳到對應的卡片。"
         ]
       },
       "en": {
@@ -322,7 +322,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "You have a PSD file but can’t remember which tool opens it. Type “PSD” and Photopea shows up, even though its short caption leaves that detail out.",
           "I put exact names first, followed by names starting with the query, other name matches, URLs and finally full descriptions. Search can see the words that don’t fit on a card.",
-          "You get eight results per page, with matches highlighted. Narrow the list to the toolbox, use ↑ and ↓ to move between results and pages, then press Enter to jump to the card."
+          "Each page shows up to eight results with matching text highlighted. Tap the arrows at the bottom to turn the page, then tap a result to jump to its card."
         ]
       },
       "ja": {
@@ -331,7 +331,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "PSD ファイルを開くツールの名前を忘れたら「PSD」と入力してみてください。短い説明では省略された情報からも Photopea が見つかります。",
           "検索は名前の完全一致、前方一致、部分一致、URL、説明全文の順です。カードに表示しきれない文も検索できます。",
-          "一致した文字が強調され、結果は1ページに8件ずつ表示されます。ツールに絞り込み、↑ ↓ でページをまたいで選び、Enter でカードに移動できます。"
+          "一致した文字が強調され、1 ページに最大 8 件表示されます。下の矢印をタップしてページをめくり、結果を選ぶとカードに移動できます。"
         ]
       },
       "ko": {
@@ -340,7 +340,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "PSD 파일을 여는 도구의 이름을 잊었다면 ‘PSD’를 검색해 보세요. 카드의 짧은 설명에서 생략한 단어로도 Photopea를 찾을 수 있어요.",
           "이름 전체가 일치하는 항목부터 시작해 이름 앞부분, 나머지 부분, URL, 전체 설명 순으로 찾아요. 카드에 다 보이지 않는 설명도 검색할 수 있어요.",
-          "검색 결과를 한 페이지에 8개씩 보여 주고 일치하는 글자를 강조해요. 도구로 범위를 좁히고 ↑ ↓ 로 페이지를 넘겨 선택한 뒤 Enter를 누르면 카드로 이동해요."
+          "일치하는 글자가 강조되고 한 페이지에 최대 8개씩 나와요. 하단의 화살표를 눌러 페이지를 넘기고 검색 결과를 누르면 카드로 이동해요."
         ]
       },
       "fr": {
@@ -349,7 +349,7 @@ window.SITE_DATA.notes = [
         paragraphs: [
           "Tu as un fichier PSD mais tu as oublié quel outil peut l’ouvrir. Tape « PSD » pour retrouver Photopea, même si le résumé de la fiche ne le précise pas.",
           "Je donne la priorité au nom exact, puis au début du nom, au reste du nom, à l’adresse et enfin à la description complète. Les mots absents du résumé sont aussi pris en compte.",
-          "Les mots trouvés sont surlignés et les résultats s’affichent par pages de huit. Filtre par outils, utilise ↑ et ↓ pour passer d’une page à l’autre et appuie sur Entrée pour rejoindre la fiche."
+          "Les mots trouvés sont surlignés. Chaque page présente jusqu’à huit résultats. Touche les flèches en bas pour changer de page, puis un résultat pour rejoindre sa fiche."
         ]
       }
     }

@@ -8,7 +8,8 @@
 
   document.getElementById('showKeys').addEventListener('click', showHelp);
   function showHelp() {
-    const words = t('shortcuts');
+    const words = t(InputMode.touch ? 'touch_guide' : 'shortcuts');
+    help.classList.toggle('touch-guide', InputMode.touch);
     closeHelp.setAttribute('aria-label', t('modal_close'));
     help.querySelector('.xk-title').textContent = words.title;
     help.querySelector('.xk-foot').textContent = words.foot;
@@ -57,11 +58,10 @@
     const konami = keys.join('|') === sequence.join('|');
     if (!konami && !keys.join('').endsWith('guoguo')) return;
     keys.length = 0;
+    if (konami) return Festivals.celebrate('↑↑↓↓←→←→BA 彩蛋已触发');
     Festivals.unlock();
-    Festivals.play(konami
-      ? { id: 'egg_konami', emojis: ['🎉', '✨', '🎊'], effect: 'firework', brightness: 1.5 }
-      : { id: 'egg_word', emojis: ['🍀', '✨', '💫'], effect: 'happy', brightness: 1.3 });
-    toast(konami ? '↑↑↓↓←→←→BA 彩蛋已触发' : '口令正确，隐藏彩蛋已解锁');
+    Festivals.play({ id: 'egg_word', emojis: ['🍀', '✨', '💫'], effect: 'happy', brightness: 1.3 });
+    toast('口令正确，隐藏彩蛋已解锁');
   }
 
   document.addEventListener('keydown', event => {
@@ -95,7 +95,7 @@
     else if (/^[1-8]$/.test(key)) go(Number(key) - 1);
     else if (key === 'r') Cards.random();
     else if (key === 'g') Cards.random('arcade');
-    else if (key === 'b') Cards.random('tools');
+    else if (key === 'b' && !keys.join('|').endsWith(sequence.slice(0, -1).join('|'))) Cards.random('tools');
     else if (key === 'c') copyLink(location.href);
     else if (key === 't') toggleTheme();
     else if (key === 'escape') closeMobileDrawer();
