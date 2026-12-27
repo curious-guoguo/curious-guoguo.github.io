@@ -180,18 +180,45 @@ const Journal = (() => {
     body.scrollTop = 0;
   }
 
-  function refresh() {
-    close.setAttribute('aria-label', t('modal_close'));
-    indexButton.title = t('journal_index');
-    indexButton.setAttribute('aria-label', indexButton.title);
-    copy.title = t('journal_copy');
-    copy.setAttribute('aria-label', copy.title);
-    url.setAttribute('aria-label', t('journal_manual'));
-    allNotes.querySelector('span').textContent = t('journal_all').replace('{n}', notes.length);
-    refreshScope();
-    list.replaceChildren(...notes.slice(0, 3).map((note, index) => {
+  const shuffleNotes = document.getElementById('shuffleNotes');
+  let featured = [];
+
+  // 只打乱索引。目录、翻页、搜索和直达链接始终沿用原始顺序。
+  function pickArticles() {
+    const count = Math.min(3, notes.length);
+    const pool = notes.map((_, i) => i).filter(i => !featured.includes(i));
+    function draw(options, n) {
+      const picked = [];
+      while (picked.length < n && options.length) {
+        const i = Math.floor(Math.random() * options.length);
+        picked.push(options.splice(i, 1)[0]);
+      }
+      return picked;
+    }
+    const next = draw(pool, count);
+    if (next.length < count) next.push(...draw(featured.slice(), count - next.length));
+    // 同一标签页刷新时，避免碰巧再次显示完全相同的三篇。不记录阅读行为。
+    try {
+      const before = JSON.parse(sessionStorage.getItem('site_note_picks') || '[]');
+      if (!featured.length && pool.length && Array.isArray(before) &&
+          before.length === count && next.every(i => before.includes(notes[i].id))) {
+        next[0] = pool[0];
+      }
+      sessionStorage.setItem('site_note_picks', JSON.stringify(next.map(i => notes[i].id)));
+    } catch { /* 禁用存储时仍可换一组 */ }
+    featured = next;
+  }
+
+  function renderPicks(animate = false) {
+    if (!featured.length) pickArticles();
+    shuffleNotes.hidden = notes.length <= 3;
+    shuffleNotes.title = t('journal_more');
+    shuffleNotes.setAttribute('aria-label', shuffleNotes.title);
+    list.replaceChildren(...featured.map(index => {
+      const note = notes[index];
       const button = element('button', 'note-link');
       button.type = 'button';
+      button.dataset.id = note.id;
       button.setAttribute('aria-haspopup', 'dialog');
       const art = element('span', 'thumb thumb-' + note.id);
       const arrow = element('span', 'note-chevron', '›');
@@ -204,6 +231,31 @@ const Journal = (() => {
       button.addEventListener('click', () => show(index));
       return button;
     }));
+    // 只更新字和插图，不移动按钮和玻璃采样层。
+    if (animate && !prefersReduced && list.animate) {
+      list.querySelectorAll('.note-link').forEach((button, i) => {
+        for (const el of button.querySelectorAll('.thumb, .note-label')) {
+          el.animate([{ opacity: .2, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 250, delay: i * 42, fill: 'backwards', easing: 'cubic-bezier(.16,.8,.3,1)' });
+        }
+      });
+    }
+  }
+  shuffleNotes.addEventListener('click', () => {
+    pickArticles();
+    renderPicks(true);
+  });
+
+  function refresh() {
+    close.setAttribute('aria-label', t('modal_close'));
+    indexButton.title = t('journal_index');
+    indexButton.setAttribute('aria-label', indexButton.title);
+    copy.title = t('journal_copy');
+    copy.setAttribute('aria-label', copy.title);
+    url.setAttribute('aria-label', t('journal_manual'));
+    allNotes.querySelector('span').textContent = t('journal_all').replace('{n}', notes.length);
+    refreshScope();
+    renderPicks();
     const entries = [];
     notes.forEach((note, index) => {
       if (index === 0 || note.group !== notes[index - 1].group) {

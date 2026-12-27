@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.11.0",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "神秘文章，每次三篇",
+        "items": [
+          "每次打开主页会随机选三篇不同的文章。切换语言、读完返回都保留原来的推荐。",
+          "点标题旁的换一组按钮可以看到另外三篇，目录和翻篇顺序保持不变。"
+        ]
+      },
+      "zh-TW": {
+        "title": "神秘文章，每次三篇",
+        "items": [
+          "每次打開首頁會隨機選出三篇不同的文章。切換語言或讀完返回都保留原本的推薦。",
+          "點標題旁的換一組按鈕即可看到另外三篇，目錄與翻頁順序維持不變。"
+        ]
+      },
+      "en": {
+        "title": "Three articles at a time",
+        "items": [
+          "The homepage picks three different articles. Your selection stays put when you return from reading or switch languages.",
+          "Use the shuffle button to see three others. The directory and reading order stay the same."
+        ]
+      },
+      "ja": {
+        "title": "一度に3つのおすすめ記事",
+        "items": [
+          "ホームを開くと3つの記事をランダムに表示します。読み終えて戻ったり言語を変えたりしても、選んだ記事は変わりません。",
+          "シャッフルボタンで別の3つに切り替えられます。目次やページ送りの順番は変わりません。"
+        ]
+      },
+      "ko": {
+        "title": "한 번에 세 편씩 추천",
+        "items": [
+          "홈을 열 때마다 서로 다른 글 세 편을 무작위로 골라요. 읽고 돌아오거나 언어를 바꿔도 추천 목록은 그대로예요.",
+          "섞기 버튼을 누르면 다른 세 편이 나와요. 목차와 읽는 순서는 유지돼요."
+        ]
+      },
+      "fr": {
+        "title": "Trois articles à découvrir",
+        "items": [
+          "À chaque visite, trois articles différents sont tirés au sort. Ils restent en place au retour de lecture ou au changement de langue.",
+          "Le bouton de mélange en propose trois autres sans changer le sommaire ni l’ordre de lecture."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.10.1",
     "date": "2026-12-27",
     "text": {

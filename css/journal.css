@@ -1,4 +1,4 @@
-/* 首页只列出最新三篇，完整目录放在阅读器里。 */
+/* 首页随机推荐三篇，完整目录放在阅读器里。 */
 .journal h2, .note-link, .reader-bar, .reader-close, .angle-control, .project-actions,
 .project-actions button, .note-action { display: flex; align-items: center; }
 .journal {
@@ -344,4 +344,28 @@ html[data-theme="light"] .theme-scene { background: linear-gradient(#ffffff65,#f
 @media (max-width: 430px) {
   #readerIndex:not([hidden]) { width: 44px; height: 44px; justify-content: center; padding: 0; }
   #readerIndex span { display: none; }
+}
+
+/* 推荐栏操作保持在同一行，留足触屏点击范围。 */
+.journal-tools { display: flex; align-items: center; gap: 6px; }
+.journal-tools .all-notes { min-height: 40px; border-radius: 99px; }
+.journal-tools .journal-shuffle:not([hidden]) { display: grid; place-items: center; width: 40px; padding: 0; }
+.journal-shuffle .icon { width: 18px; height: 18px; }
+.journal-shuffle[hidden] { display: none; }
+@media (max-width: 768px) {
+  .journal-tools { grid-area: 1 / 2; margin: -9px 0; }
+  .journal-tools .all-notes { margin: 0; }
+  .journal-tools .journal-shuffle:not([hidden]) { width: 40px; }
+  html[data-glass="full"] .journal-shuffle::before { inset: 5px; }
+}
+@media (min-width: 769px) and (max-width: 930px) {
+  .journal { gap: .55em; }
+  .journal h2 { font-size: .91em; gap: 5px; }
+  .journal-tools .all-notes { font-size: .78rem; }
+  .note-link { padding-inline: .42em; }
+}
+@media (max-width: 374px) {
+  .journal h2 { font-size: .92em; gap: 6px; }
+  .journal-tools { gap: 2px; }
+  .journal-tools .all-notes { font-size: .76rem; }
 }

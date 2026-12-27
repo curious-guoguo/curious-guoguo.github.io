@@ -78,7 +78,7 @@ async function run(browser) {
   assert.equal(await probe.getAttribute('data-face'), 'wink');
   const counts = await page.locator('.destination .quantity').allTextContents();
   assert.deepEqual(counts.map(x => parseInt(x, 10)), totals.slice(1));
-  // 首页展示站内指南。抽卡不提前创建站点卡片或打开外部链接。
+  // 首页抽取三篇随机文章。具体的互动示例通过目录定位。
   assert.equal(await count('.note-link'), 3);
   assert.equal(await text('#allNotes span'), '全部 6 篇');
   assert.equal(await count('.journal a, .reader a, .project a'), 0);
@@ -86,6 +86,9 @@ async function run(browser) {
   const initialOrbit = await homeOrbit();
   await click('.note-link:first-child');
   assert.equal(await count('.reader[open]'), 1);
+  assert.equal(await text('#noteTitle'), await text('.note-link:first-child .note-long'));
+  await click('#readerIndex');
+  await click('.directory-entry[data-id="draw"]');
   assert.equal(await text('#noteIndex'), '1 / 6');
   await key('ArrowLeft');
   assert.equal(await text('#noteIndex'), '6 / 6');
@@ -157,11 +160,15 @@ async function run(browser) {
   assert.equal(await count('[data-cards] .link-card'), 0);
   await key('Escape');
   await click('.note-link:first-child');
+  await click('#readerIndex');
+  await click('.directory-entry[data-id="draw"]');
   await click('#previousNote');
   assert.equal(await text('#noteIndex'), '6 / 6');
   await key('Escape');
   await page.waitForSelector('.note-link:first-child:focus');
   await click('.note-link:first-child');
+  await click('#readerIndex');
+  await click('.directory-entry[data-id="draw"]');
   const selected = await text('#pickTitle');
   await click('#findPick');
   await current('links');
@@ -337,7 +344,8 @@ async function run(browser) {
     await click('.release-close');
     await click('.note-link:nth-child(2)');
     assert.equal(await text('#noteTitle'), await text('.note-link:nth-child(2) .note-long'));
-    assert.equal(await count('#noteParagraphs p'), 3);
+    assert.equal(await count('#noteParagraphs p'), await page.locator('.note-link:nth-child(2)').evaluate(el =>
+      tx(SITE_DATA.notes.find(n=>n.id===el.dataset.id).text).paragraphs.length));
     await click('.reader-close');
     assert.equal(await count('[data-cards="arcade"] .link-card'), totals[1]);
     await key('?');
@@ -412,6 +420,8 @@ async function touchReader(browser) {
   assert.equal(await page.locator('#releaseDialog[open]').count(), 1);
   await page.tap('.release-close');
   await page.locator('.note-link').first().tap();
+  await page.locator('#readerIndex').tap();
+  await page.locator('.directory-entry[data-id="draw"]').tap();
   const session = await page.context().newCDPSession(page);
   async function drag(selector, dx, dy) {
     const box = await page.locator(selector).boundingBox();

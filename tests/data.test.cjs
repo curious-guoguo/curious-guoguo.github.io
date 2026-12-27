@@ -69,7 +69,7 @@ test('神秘文章的正文与操作都有六种语言，作品和搜索示例�
   assert.equal(ids.size, notes.length);
   assert.deepEqual([...ids], ['draw', 'greeting', 'theme', 'flight', 'orbit', 'search']);
   for (const lang of langs) {
-    for (const key of ['journal_guides', 'journal_notes', 'journal_scope', 'journal_all']) {
+    for (const key of ['journal_guides', 'journal_notes', 'journal_scope', 'journal_all', 'journal_more']) {
       assert.ok(i18n[lang][key].trim(), lang + ' / ' + key);
     }
   }
@@ -147,4 +147,13 @@ test('更新日志日期、版本和六语内容一致', () => {
       assert.ok(entry.items.every(s => s.trim()));
     }
   });
+});
+
+test('小站历程的各个版本都有独立的六语说明', () => {
+  const keys = [...html.matchAll(/<li><strong>[\d.]+<\/strong><span data-i18n="(history_[a-z_]+)"/g)].map(m=>m[1]);
+  assert.ok(keys.length>0);
+  assert.equal(new Set(keys).size,keys.length);
+  for (const lang of langs) {
+    assert.equal(new Set(keys.map(key=>i18n[lang][key])).size, keys.length,lang);
+  }
 });
