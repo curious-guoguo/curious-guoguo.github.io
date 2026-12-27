@@ -149,6 +149,7 @@ async function run(browser) {
   assert.equal(await homeOrbit(), initialOrbit);
   await click('#nextNote');
   await click('.note-action[data-note="search"]');
+  await page.waitForSelector('#polishSearchDialog[open]');
   assert.equal(await count('.reader[open]'), 0);
   assert.equal(await page.inputValue('.ps-input'), 'PSD');
   assert.match(await text('.ps-list'), /Photopea/);

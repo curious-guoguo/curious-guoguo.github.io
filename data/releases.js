@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.2.0",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "分享正在读的文章",
+        "items": [
+          "点阅读器顶部的链接图标，复制当前文章地址。收到链接的人可以直接打开这一篇。",
+          "翻篇后按浏览器后退，回到打开文章的栏目。切换页面时，更新日志等弹窗也会收起。"
+        ]
+      },
+      "zh-TW": {
+        "title": "分享正在讀的文章",
+        "items": [
+          "點選閱讀器頂端的連結圖示，複製目前文章的網址。收到連結的人可直接開啟這一篇。",
+          "翻頁後按瀏覽器上一頁，回到開啟文章的區域。切換頁面時，更新日誌等視窗也會關閉。"
+        ]
+      },
+      "en": {
+        "title": "Share the article you’re reading",
+        "items": [
+          "Use the link icon at the top of the reader to copy a direct link to the current article.",
+          "Back returns you to the section where you opened the reader, even after several articles. Changing sections now closes open dialogs."
+        ]
+      },
+      "ja": {
+        "title": "読んでいる記事を共有",
+        "items": [
+          "閲覧画面の上部にあるリンクアイコンで、今の記事を直接開けるアドレスをコピーできます。",
+          "何記事か読み進めても、ブラウザの「戻る」で元のページに戻れます。移動すると更新履歴などの画面も閉じます。"
+        ]
+      },
+      "ko": {
+        "title": "읽고 있는 글 공유하기",
+        "items": [
+          "상단의 링크 아이콘을 누르면 지금 읽는 글을 바로 열 수 있는 주소가 복사돼요.",
+          "여러 글을 읽어도 브라우저에서 뒤로 가면 처음 글을 열었던 곳으로 돌아가요. 페이지를 이동하면 업데이트 기록 같은 창도 닫혀요."
+        ]
+      },
+      "fr": {
+        "title": "Partager un article",
+        "items": [
+          "Utilisez l’icône de lien en haut du lecteur pour copier un lien direct vers l’article affiché.",
+          "Le bouton de retour du navigateur ramène à la rubrique de départ, même après plusieurs articles. Changer de rubrique ferme aussi les fenêtres ouvertes."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.1.1",
     "date": "2026-12-27",
     "text": {

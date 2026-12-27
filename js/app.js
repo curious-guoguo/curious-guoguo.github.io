@@ -265,7 +265,10 @@ function go(target, fromHistory = false) {
   Cards.closePreview();
   const changed = idx !== target;
   if (changed) activateSlide(target);
-  syncHash(changed && !fromHistory);
+  const article = Journal.route();
+  if (article && fromHistory) return;
+  syncHash(changed && !fromHistory && !article);
+  if (article && !changed) updateDocumentTitle();
 }
 
 function applyLanguage(lang) {
@@ -407,7 +410,7 @@ function toast(message) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
 }
 
-async function copyLink(text) {
+async function copyText(text, container = document.body) {
   let copied = false;
   try {
     await navigator.clipboard.writeText(text);
@@ -416,12 +419,18 @@ async function copyLink(text) {
     const previous = document.activeElement;
     const field = element('textarea', 'copy-field');
     field.value = text;
-    document.body.append(field);
+    if (!container.isConnected || (container.matches('dialog') && !container.open)) return false;
+    container.append(field);
     field.select();
     try { copied = document.execCommand('copy'); } catch { /* 浏览器禁用剪贴板 */ }
     field.remove();
     previous?.focus({ preventScroll: true });
   }
+  return copied;
+}
+
+async function copyLink(text) {
+  const copied = await copyText(text);
   toast(copied ? t('toast_copied').replace('{url}', text) : t('toast_copy_failed'));
 }
 
@@ -451,9 +460,16 @@ function initNavigation() {
     else Collections.open(trigger);
   });
   window.addEventListener('hashchange', () => {
-    const target = slideFromHash(location.hash);
-    if (target < 0) syncHash(false);
-    else go(target, true);
+    // 页面切换后不能让原来的弹窗继续挡住内容。
+    const article = Journal.route();
+    for (const dialog of document.querySelectorAll('dialog[open]')) {
+      if (!article || !dialog.matches('.reader')) dialog.close();
+    }
+    closePopovers();
+    const target = article?.slide ?? slideFromHash(location.hash);
+    go(target < 0 ? idx : target, true);
+    if (article) article.open();
+    else updateDocumentTitle();
   });
   document.addEventListener('scroll', updateReadingBar, true);
   window.addEventListener('resize', updateReadingBar);
@@ -462,13 +478,15 @@ function initNavigation() {
 function init() {
   initSettings();
   initNavigation();
-  const target = slideFromHash(location.hash);
+  const article = Journal.route();
+  const target = article?.slide ?? slideFromHash(location.hash);
   const saved = Number(safeGet('site_slide'));
   const start = target >= 0 ? target : slides[saved] ? saved : 0;
   applyTheme(themePreference);
   applyLanguage(currentLang);
   activateSlide(start);
-  syncHash(false);
+  if (article) article.open();
+  else syncHash(false);
   // 登录回调可能只带查询参数，此时也要让留言板处理授权结果。
   if (new URLSearchParams(location.search).has('giscus')) mountGiscus();
   document.fonts.ready.then(updateReadingBar);

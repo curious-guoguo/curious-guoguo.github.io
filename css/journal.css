@@ -311,3 +311,37 @@ html[data-theme="light"] .theme-scene { background: linear-gradient(#ffffff65,#f
   .timeline li::before { top: 7px; left: -4px; }
   .timeline li:last-child { padding-bottom: 0; }
 }
+
+/* 读者可以在弹窗内复制独立链接，即使浏览器拒绝剪贴板权限。 */
+.reader-page { position: relative; }
+#readerCopy:not([hidden]) {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px;
+  padding: 0; color: var(--accent);
+}
+#readerHeading { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#readerIndex, .reader .reader-close { flex-shrink: 0; }
+.reader-feedback {
+  position: absolute; z-index: 4; top: 64px; right: 16px; max-width: calc(100% - 32px);
+  display: grid; gap: 7px; color: var(--ink); font-size: .88rem;
+  border-radius: 18px; font-weight: 600;
+}
+.reader-feedback:has(#readerStatus:not(:empty)) {
+  background: var(--dense); border: 1px solid var(--line); padding: 10px 15px;
+  box-shadow: 0 4px 18px #08142e33;
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  backdrop-filter: blur(24px) saturate(145%);
+}
+#readerUrl {
+  width: 100%; min-width: 0; padding: 6px 8px; background: var(--surface);
+  color: inherit; border: 1px solid var(--line); border-radius: 8px;
+  font-size: 16px; user-select: text;
+}
+@media (max-width: 600px) {
+  #readerCopy:not([hidden]) { width: 44px; height: 44px; }
+  header.reader-bar { gap: 4px; }
+  #readerIndex { padding-inline: 8px; }
+}
+@media (max-width: 430px) {
+  #readerIndex:not([hidden]) { width: 44px; height: 44px; justify-content: center; padding: 0; }
+  #readerIndex span { display: none; }
+}

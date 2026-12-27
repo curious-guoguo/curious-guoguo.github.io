@@ -19,6 +19,66 @@ const Journal = (() => {
   let current = 0;
   let picked;
 
+  // 同一次阅读共用一条浏览记录。直接打开的链接没有站内来源，关闭时回到首页。
+  const copy = document.getElementById('readerCopy');
+  const status = document.getElementById('readerStatus');
+  const url = document.getElementById('readerUrl');
+  const base = document.querySelector('link[rel="canonical"]').href;
+  let copyRevision = 0, statusTimer;
+
+  function route() {
+    const path = location.hash.replace(/^#\/?/, '').toLowerCase();
+    const index = notes.findIndex(note => path === 'note/' + note.id);
+    if (index < 0 && path !== 'notes') return null;
+    const from = SLIDE_KEYS.indexOf(history.state?.readerFrom);
+    return { slide: Math.max(0, from), open: () => index < 0 ? openDirectory() : show(index) };
+  }
+
+  function address(hash, title) {
+    document.title = title + ' | curious-guoguo';
+    if (location.hash === hash) return;
+    try {
+      if (route()) history.replaceState(history.state, '', hash);
+      else history.pushState({ readerFrom: SLIDE_KEYS[idx] }, '', hash);
+    } catch { /* 本地预览禁用历史记录时，仍能阅读、复制文章。 */ }
+  }
+
+  function exit() {
+    if (route() && history.state?.readerFrom === SLIDE_KEYS[idx]) {
+      history.back();
+      return;
+    }
+    reader.close();
+    syncHash(false);
+    updateDocumentTitle();
+  }
+
+  function clearStatus() {
+    ++copyRevision;
+    clearTimeout(statusTimer);
+    status.textContent = '';
+    url.hidden = true;
+  }
+
+  copy.addEventListener('click', async () => {
+    clearStatus();
+    const request = copyRevision;
+    const link = new URL('#note/' + notes[current].id, base).href;
+    const copied = await copyText(link, reader);
+    if (request !== copyRevision || !reader.open) return;
+    status.textContent = t(copied ? 'journal_copied' : 'journal_manual');
+    if (copied) statusTimer = setTimeout(clearStatus, 2200);
+    else {
+      url.value = link;
+      url.hidden = false;
+      url.focus({ preventScroll: true });
+      url.select();
+    }
+  });
+  url.addEventListener('blur', clearStatus);
+  url.addEventListener('click', () => url.select());
+  reader.addEventListener('close', () => { if (!reader.open) clearStatus(); });
+
   // 先在文章里看卡片内容，只有明确选择定位时才离开阅读器。
   function updatePick() {
     const { section, card } = picked;
@@ -63,14 +123,16 @@ const Journal = (() => {
   }
 
   function setDirectory(open) {
+    clearStatus();
     directory.hidden = !open;
-    body.hidden = footer.hidden = indexButton.hidden = open;
+    body.hidden = footer.hidden = indexButton.hidden = copy.hidden = open;
     reader.setAttribute('aria-labelledby', open ? 'readerHeading' : 'noteTitle');
   }
 
   function openDirectory() {
     const inReader = reader.open;
     setDirectory(true);
+    address('#notes', t('journal_title'));
     if (!inReader) reader.showModal();
     directory.scrollTop = 0;
     directory.querySelectorAll('button')[inReader ? current : 0]?.focus();
@@ -98,6 +160,7 @@ const Journal = (() => {
     const note = notes[current];
     const { title, paragraphs } = tx(note.text);
     setDirectory(false);
+    address('#note/' + note.id, title);
     if (note.id === 'draw') {
       if (!picked) drawCard();
       else updatePick();
@@ -119,6 +182,11 @@ const Journal = (() => {
 
   function refresh() {
     close.setAttribute('aria-label', t('modal_close'));
+    indexButton.title = t('journal_index');
+    indexButton.setAttribute('aria-label', indexButton.title);
+    copy.title = t('journal_copy');
+    copy.setAttribute('aria-label', copy.title);
+    url.setAttribute('aria-label', t('journal_manual'));
     allNotes.querySelector('span').textContent = t('journal_all').replace('{n}', notes.length);
     refreshScope();
     list.replaceChildren(...notes.slice(0, 3).map((note, index) => {
@@ -181,8 +249,9 @@ const Journal = (() => {
   allNotes.addEventListener('click', openDirectory);
   indexButton.addEventListener('click', openDirectory);
   updateAngle();
-  close.addEventListener('click', () => reader.close());
-  reader.addEventListener('click', event => { if (event.target === reader) reader.close(); });
+  close.addEventListener('click', exit);
+  reader.addEventListener('click', event => { if (event.target === reader) exit(); });
+  reader.addEventListener('cancel', event => { event.preventDefault(); exit(); });
   reader.addEventListener('keydown', event => {
     if (!directory.hidden || event.target.matches('input, select') || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -214,9 +283,11 @@ const Journal = (() => {
   document.getElementById('openFlight').addEventListener('click', locateFlight);
   flightButton.addEventListener('click', locateFlight);
   reader.querySelector('button[data-note="search"]').addEventListener('click', () => {
-    reader.close();
-    Search.open('PSD');
+    reader.addEventListener('close', () => {
+      if (!reader.open) Search.open('PSD');
+    }, { once: true });
+    exit();
   });
 
-  return { refresh };
+  return { refresh, route };
 })();
