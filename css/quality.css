@@ -289,7 +289,7 @@ html[data-theme="light"] .nav-shortcuts .active { color: var(--ink); }
 /* 光线位于玻璃背后。透明度变化只在触点进入、离开时发生。 */
 .contact-light { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-glass="full"] .contact-light {
+  html[data-glass="full"] :is(.contact-light, .sample-light) {
     display: block; position: fixed; top: 0; left: 0; z-index: -2; pointer-events: none;
     width: 0; height: 0; border-radius: 50%;
     background:
@@ -302,8 +302,8 @@ html[data-theme="light"] .nav-shortcuts .active { color: var(--ink); }
     mask-image: radial-gradient(ellipse closest-side, #000 6%, #000c 38%, transparent 93%);
     opacity: 0; transition: opacity .46s ease-out;
   }
-  html[data-glass="full"] .contact-light.on { opacity: .88; transition-duration: .12s; }
-  html[data-glass="full"][data-theme="light"] .contact-light {
+  html[data-glass="full"] :is(.contact-light, .sample-light).on { opacity: .88; transition-duration: .12s; }
+  html[data-glass="full"][data-theme="light"] :is(.contact-light, .sample-light) {
     background:
       radial-gradient(ellipse 66% 101% at 6% -16%, transparent 70%, #2682fa3b 79%, #1568fc9c 83%,
         #daffffef 84%, transparent 96%),
@@ -346,4 +346,45 @@ html.first-surface .illustration .probe { filter: none; animation: none; }
   display: block; width: 100%; min-width: 0; padding: 8px; margin-top: 5px; font-size: 16px;
   border: 1px solid var(--edge); border-radius: 10px; background: var(--surface);
   color: inherit; user-select: text; -webkit-user-select: text;
+}
+
+/* 兼容路径只弯折与当前控件等大的图层。留出波纹晃动的空间，裁剪不影响文字和焦点框。 */
+.glass-sample { display: none; }
+html[data-refraction="wallpaper"] :is(.guest-actions, #noteList, .page-copy) { position: relative; }
+html[data-refraction="wallpaper"][data-glass="full"]:not(.first-surface) :not(.expanded) > .glass-sample {
+  display: block;
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  overflow: hidden; contain: paint; z-index: -2;
+  --rim-mask: linear-gradient(to bottom, #000, #0007 28%, #0004 51%, #0007 72%, #000),
+    linear-gradient(to right, #000, transparent min(15%, 36px), transparent max(85%, 100% - 36px), #000);
+  -webkit-mask-image: var(--rim-mask); mask-image: var(--rim-mask);
+}
+html[data-refraction="wallpaper"] :is(.page-copy, .guest-actions, #noteList, .destination, .link-card,
+    .vote-card, .cat-chip, .hero-actions button, .icon-button) { isolation: isolate; }
+.glass-sample::before {
+  content: ""; position: absolute; inset: -6vmax;
+  --wx: calc(var(--wave-x) + 6vmax);
+  --wy: calc(var(--wave-y) + 6vmax);
+  background: var(--wave-image) var(--wx) var(--wy) / var(--wave-size) no-repeat;
+  transform-origin: calc(var(--wx) + var(--origin-x)) calc(var(--wy) + var(--origin-y));
+  opacity: .77;
+}
+html[data-theme="light"] .glass-sample::before { opacity: .45; }
+@media (prefers-reduced-motion: no-preference) {
+  .glass-sample::before { animation: tide 19s ease-in-out infinite alternate; }
+  .slide:not(.active) .glass-sample::before { animation-play-state: paused; }
+  html[data-glass="full"] .glass-sample .sample-light { position: absolute; z-index: 1; pointer-events: none; }
+}
+@media (max-width: 768px) {
+  html[data-refraction="wallpaper"][data-glass] #noteList > .glass-sample { display: none; }
+  .glass-sample::before { opacity: .61; }
+  html[data-theme="light"] .glass-sample::before { opacity: .4; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .glass-sample { display: none !important; }
+}
+
+/* 操作提示避开手机展开的设置选项。 */
+@media (max-width: 768px) {
+  .toast.raised { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto; }
 }

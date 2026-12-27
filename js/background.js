@@ -54,9 +54,15 @@
 
 // 将圆角截面上的入射角按折射率转换为采样偏移，只折弯背后的图像。
 // 同形状共用滤镜。静止时无绘制循环，窗口尺寸变化后仅更新受影响的镜片。
-(() => {
+const glassProjection = (() => {
   const root = document.documentElement;
-  if (!window.SVGFEDisplacementMapElement || !CSS.supports('backdrop-filter', 'url("#rim")')) return;
+  if (!window.SVGFEDisplacementMapElement ||
+      !(CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'))) return;
+  // WebKit 和 Gecko 能解析 backdrop-filter 的 url()，但不一定绘制位移。
+  // 让普通 filter 单独采样对齐的壁纸与触点光，避免影响按钮内的字形。
+  const local = !CSS.supports('backdrop-filter', 'url("#rim")') ||
+    CSS.supports('-webkit-backdrop-filter', 'blur(1px)') || CSS.supports('-moz-appearance', 'none');
+  if (local && !CSS.supports('filter', 'url("#rim")')) return;
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('aria-hidden', 'true');
@@ -138,6 +144,76 @@
     return 'blur(' + blur + 'px) saturate(145%) url("#' + id + '")';
   }
 
+  const backdrop = document.querySelector('.bg-base');
+  const samples = new Map();
+  const positions = new WeakMap();
+  let queued;
+  function sample(node, value, radius) {
+    let layer = samples.get(node);
+    if (!layer) {
+      layer = element('span', 'glass-sample');
+      layer.setAttribute('aria-hidden', 'true');
+      samples.set(node, layer);
+    }
+    if (layer.parentElement !== node) node.append(layer);
+    layer.style.filter = value;
+    layer.style.clipPath = 'inset(0 round ' + radius + 'px)';
+    return layer;
+  }
+
+  function place() {
+    queued = 0;
+    if (root.dataset.glass !== 'full' || root.classList.contains('first-surface')) return;
+    const wave = getComputedStyle(backdrop, '::after');
+    const width = parseFloat(wave.width), height = parseFloat(wave.height);
+    if (!width || !height || wave.backgroundImage === 'none') return;
+    const numbers = new Map();
+    for (const [host, layer] of samples) {
+      if (!layer.isConnected || host.closest('.slide:not(.active)') || host.classList.contains('expanded')) continue;
+      const rect = layer.getBoundingClientRect();
+      if (rect.width && rect.height) numbers.set(layer, rect);
+    }
+    const left = parseFloat(wave.left), top = parseFloat(wave.top);
+    const size = width + 'px ' + height + 'px';
+    const picture = wave.backgroundImage;
+    for (const [layer, rect] of numbers) {
+      const point = [size, left, top, rect.left, rect.top, picture].join('/');
+      if (positions.get(layer) === point) continue;
+      positions.set(layer, point);
+      const style = layer.style;
+      style.setProperty('--wave-image', picture);
+      style.setProperty('--wave-size', size);
+      style.setProperty('--wave-x', (left - rect.left).toFixed(1) + 'px');
+      style.setProperty('--wave-y', (top - rect.top).toFixed(1) + 'px');
+      style.setProperty('--origin-x', width / 2 + 'px');
+      style.setProperty('--origin-y', height / 2 + 'px');
+    }
+
+    // 与真实壁纸共用动画起点，浏览器负责后续合成。静置时没有逐帧脚本。
+    const tide = backdrop.getAnimations?.({ subtree: true }).find(a => a.animationName === 'tide');
+    if (!tide?.startTime || tide.playState !== 'running') return;
+    for (const layer of numbers.keys()) {
+      const copy = layer.getAnimations?.({ subtree: true }).find(a => a.animationName === 'tide');
+      if (copy && copy.startTime !== tide.startTime) copy.startTime = tide.startTime;
+    }
+  }
+  function align() {
+    if (local && !queued && root.dataset.glass === 'full') queued = requestAnimationFrame(place);
+  }
+  const watched = new WeakSet();
+  function settle() {
+    if (root.dataset.glass !== 'full') return;
+    align();
+    // 入场动画有不同的错开时间。对齐以实际动画结束为准，避免依赖固定延迟。
+    for (const host of document.querySelectorAll('.slide.active :is(.rise, .illustration), .mobile-bottom-nav')) {
+      for (const motion of host.getAnimations?.() || []) {
+        if (watched.has(motion) || !Number.isFinite(motion.effect?.getComputedTiming().endTime)) continue;
+        watched.add(motion);
+        motion.finished.then(align, align);
+      }
+    }
+  }
+
   const targets = new Map();
   function refresh(node) {
     if (root.dataset.glass !== 'full') return;
@@ -147,7 +223,11 @@
     const radius = Math.min(corner.endsWith('%') ? h / 2 : parseFloat(corner), w / 2, h / 2);
     const [id, strength, blur] = targets.get(node);
     const value = lens(id, w, h, radius, strength, blur);
-    if (value) node.style.setProperty('--refract', value);
+    if (!value) return;
+    if (local) {
+      sample(node, value, radius);
+      align();
+    } else node.style.setProperty('--refract', value);
   }
   const pending = new Set();
   let timer;
@@ -176,24 +256,74 @@
     ['--panel-refract', 'panel-rim', 420, 440, 32, 68, 9],
     ['--pill-refract', 'pill-rim', 116, 42, 21, 34, 2.1]
   ];
+  if (local) {
+    observe('.icon-button', 'icon-rim', 32, 1.3);
+    observe('.page-copy', 'share-rim', 35, 1.8);
+    window.addEventListener('resize', settle, { passive: true });
+    document.addEventListener('scroll', align, { capture: true, passive: true });
+    document.addEventListener('transitionend', event => {
+      if (samples.has(event.target) && ['scale', 'translate', 'transform', 'width', 'height'].includes(event.propertyName)) align();
+    });
+    const watchSlide = new MutationObserver(settle);
+    document.querySelectorAll('.slide, .mobile-bottom-nav').forEach(node =>
+      watchSlide.observe(node, { attributes: true, attributeFilter: ['class'] }));
+    new MutationObserver(() => {
+      const list = document.getElementById('noteList');
+      if (!list.querySelector('.glass-sample')) refresh(list);
+    }).observe(document.getElementById('noteList'), { childList: true });
+    new MutationObserver(settle).observe(root, { attributes: true, attributeFilter: ['class', 'lang', 'data-theme'] });
+  }
   function apply() {
     if (root.dataset.glass !== 'full') return;
-    for (const [token, ...options] of reusable) {
-      const value = lens(...options);
-      if (value) root.style.setProperty(token, value);
+    if (!local) {
+      for (const [token, ...options] of reusable) {
+        const value = lens(...options);
+        if (value) root.style.setProperty(token, value);
+      }
     }
     targets.forEach((_, node) => refresh(node));
+    if (local && samples.size) {
+      root.dataset.refraction = 'wallpaper';
+      settle();
+    }
   }
   new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['data-glass'] });
   requestAnimationFrame(apply);
+  if (!local) return;
+
+  // 长列表共用一块临时镜片。只有指针或触点下的项目会分配合成层。
+  let transient;
+  return surface => {
+    if (transient && transient !== surface) {
+      samples.get(transient)?.remove();
+      samples.delete(transient);
+      transient = null;
+    }
+    if (!surface) return null;
+    if (surface.matches('.nav-shortcuts')) surface = surface.closest('.mobile-bottom-nav');
+    if (surface.matches('.probe')) surface = surface.closest('.illustration').querySelector('.halo');
+    if (surface.matches('.note-link')) surface = surface.closest('#noteList');
+    if (samples.has(surface)) return samples.get(surface);
+    if (!surface.matches('.link-card, .vote-card, .cat-chip')) return null;
+    const radius = parseFloat(getComputedStyle(surface).borderTopLeftRadius);
+    const value = lens('focus-rim', surface.offsetWidth, surface.offsetHeight, radius, 42, 2);
+    if (!value) return null;
+    transient = surface;
+    const layer = sample(surface, value, radius);
+    align();
+    return layer;
+  };
 })();
 // 只在触点下方投一条光带。它与壁纸同层，先被玻璃折射，再绘制文字和图标。
 (() => {
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const selector = '.destination, .hero-actions button, .icon-button, .main-nav, .nav-shortcuts, ' +
-    '.link-card, .vote-card, .note-link, .cat-chip, .guest-actions, .illustration .probe';
+    '.link-card, .vote-card, .note-link, .cat-chip, .guest-actions, .page-copy, .illustration .probe';
   const light = element('div', 'contact-light');
+  const reflection = element('span', 'sample-light');
+  reflection.setAttribute('aria-hidden', 'true');
+  let offset;
   light.setAttribute('aria-hidden', 'true');
   document.querySelector('.bg-base').after(light);
   let target, frame, fade;
@@ -203,6 +333,9 @@
     if (!target) return;
     target = null;
     light.classList.remove('on');
+    reflection.classList.remove('on');
+    offset = null;
+    glassProjection?.(null);
   }
   function point(event) {
     if (!event.isPrimary || reduced.matches || root.dataset.glass !== 'full' || !(event.target instanceof Element)) return;
@@ -216,10 +349,23 @@
       const width = Math.max(152, Math.min(370, rect.height * 2.4 + rect.width * .38));
       light.style.width = Math.round(width) + 'px';
       light.style.height = Math.round(width * .68) + 'px';
+      const layer = glassProjection?.(surface);
+      offset = null;
+      if (layer) {
+        layer.append(reflection);
+        offset = layer.getBoundingClientRect();
+        reflection.style.width = light.style.width;
+        reflection.style.height = light.style.height;
+      } else reflection.remove();
     }
     frame = requestAnimationFrame(() => {
       light.style.transform = 'translate3d(' + event.clientX + 'px,' + event.clientY + 'px,0) translate(-50%, -50%)';
       light.classList.add('on');
+      if (offset) {
+        reflection.style.transform = 'translate3d(' + (event.clientX - offset.left) + 'px,' +
+          (event.clientY - offset.top) + 'px,0) translate(-50%, -50%)';
+        reflection.classList.add('on');
+      }
     });
   }
   document.addEventListener('pointermove', point, { passive: true });

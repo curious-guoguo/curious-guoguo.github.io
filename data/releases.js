@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.6.0",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "更多浏览器能看见玻璃折射",
+        "items": [
+          "修复部分浏览器显示「完整」但壁纸线条穿过玻璃时仍然笔直的问题。",
+          "在 WebKit 和 Firefox 中，玻璃会折射对应位置的壁纸和触点光带。设置里可以看到当前使用的效果。"
+        ]
+      },
+      "zh-TW": {
+        "title": "更多瀏覽器看得見玻璃折射",
+        "items": [
+          "修正部分瀏覽器顯示「完整」但桌布線條穿過玻璃時仍然筆直的問題。",
+          "WebKit 和 Firefox 會折射對應位置的桌布和觸點光帶。可在設定中查看目前效果。"
+        ]
+      },
+      "en": {
+        "title": "Glass refraction in more browsers",
+        "items": [
+          "Fixed a case where Settings reported full glass even though the background stayed flat.",
+          "In WebKit and Firefox, the wallpaper and highlights now bend at the edges of controls. Settings shows which effect is active."
+        ]
+      },
+      "ja": {
+        "title": "より多くのブラウザでガラスの屈折に対応",
+        "items": [
+          "設定がフル表示でも背景が屈折しない問題を修正しました。",
+          "WebKit と Firefox では、壁紙と指先の光がガラスの縁で曲がります。使用中の効果は設定で確認できます。"
+        ]
+      },
+      "ko": {
+        "title": "더 많은 브라우저에서 유리 굴절 지원",
+        "items": [
+          "설정에서 전체 효과로 표시돼도 배경이 굴절되지 않는 문제를 수정했어요.",
+          "WebKit과 Firefox에서는 배경과 손끝의 빛이 유리 가장자리에서 휘어져요. 설정에서 현재 효과를 확인할 수 있어요."
+        ]
+      },
+      "fr": {
+        "title": "La réfraction sur davantage de navigateurs",
+        "items": [
+          "Correction d’un affichage « complet » alors que le fond restait plat.",
+          "Dans WebKit et Firefox, le fond et les reflets au toucher se courbent au bord du verre. Les réglages indiquent l’effet actif."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.5.2",
     "date": "2026-12-27",
     "text": {

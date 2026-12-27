@@ -62,6 +62,11 @@ async function check(browser, mobile) {
   assert.equal((await page.textContent(copy)).trim(), '复制本页链接');
   await click(copy);
   await copied();
+  if (mobile) {
+    const toast = await page.locator('.toast.raised').boundingBox();
+    const panelBox = await page.locator(panel).boundingBox();
+    assert.ok(toast.y + toast.height <= panelBox.y, '复制提示不应覆盖设置项');
+  }
   await page.evaluate(() => { window.refuseCopy = true; });
   await click(copy);
   await selected();
