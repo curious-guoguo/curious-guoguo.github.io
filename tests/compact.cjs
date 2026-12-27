@@ -59,6 +59,8 @@ async function verify(browser) {
   await waitFor(false);
   await page.goBack();
   await page.waitForURL(url+'#about');
+  // 返回历史时地址会先变化，等 about 接管真正的滚动容器。
+  await page.waitForSelector('.slide.active.profile');
   await scroll(335);
   await waitFor(true);
   await page.keyboard.press('Tab');

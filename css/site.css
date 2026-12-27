@@ -531,15 +531,34 @@ a.link-card .link-title::after {
   .mobile-settings-trigger:active { background: rgba(255, 255, 255, .08); }
   .mobile-settings-trigger .chevron { margin-left: auto; transition: transform .3s var(--bounce-soft); }
   .mobile-settings-trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+  /* 开合以实际内容为准，禁止上一个分组的最大高度与下一个叠加。 */
+  .mobile-bottom-nav.resizing {
+    transition: left .33s var(--decelerate), right .33s var(--decelerate),
+      border-radius .33s var(--bounce-soft), background-color .3s;
+  }
+  .mobile-bottom-nav.resizing .nav-shortcuts { transition: opacity .16s; }
+  .mobile-bottom-nav.resizing:not(.expanded) .nav-shortcuts {
+    position: absolute; inset: auto 0 0; animation: restore-bar .3s var(--decelerate);
+  }
+  .mobile-bottom-nav.resizing:not(.expanded) .nav-expanded {
+    transition: opacity .11s, visibility 0s .11s;
+  }
+  @keyframes restore-bar {
+    from { opacity: 0; transform: translateY(5px); }
+    32% { opacity: 0; }
+    to { opacity: 1; transform: translateY(0); }
+  }
   .mobile-settings-sub {
     display: flex; flex-direction: column; gap: 4px;
     max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; padding: 0 12px;
-    transition: max-height 0.3s var(--bounce-soft), opacity 0.25s, padding 0.3s, visibility 0s 0.3s;
+    transition: opacity .14s, visibility 0s .18s;
   }
   .mobile-settings-sub.open {
-    max-height: 500px; opacity: 1; visibility: visible; padding: 0 12px 12px;
-    transition: max-height 0.3s var(--bounce-soft), opacity 0.25s, padding 0.3s, visibility 0s;
+    max-height: none; opacity: 1; visibility: visible;
+    transition: opacity .22s, visibility 0s;
   }
+  .mobile-settings-sub > * { flex: none; }
+  .mobile-settings-sub > :last-child { margin-bottom: 12px; }
   .mobile-settings-sub button {
     font-family: inherit; font-size: .88rem;
     color: rgba(220, 232, 255, .8);

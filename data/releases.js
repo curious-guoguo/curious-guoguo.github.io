@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.6.1",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "手机设置面板平滑伸缩",
+        "items": [
+          "切换语言、外观和液态玻璃时，面板随内容高度变化，避免先撑大再缩回。",
+          "打开、返回或快速收起「更多」时，玻璃从当前高度继续过渡。"
+        ]
+      },
+      "zh-TW": {
+        "title": "手機設定面板平滑伸縮",
+        "items": [
+          "切換語言、外觀和液態玻璃時，面板會跟著內容高度改變，避免先撐大再縮回。",
+          "開啟、返回或快速收起「更多」時，玻璃從目前高度繼續過渡。"
+        ]
+      },
+      "en": {
+        "title": "A smoother settings panel on mobile",
+        "items": [
+          "Switching between language, appearance and glass now follows the height of the content without jumping.",
+          "The More menu opens and closes smoothly, even when you change direction halfway."
+        ]
+      },
+      "ja": {
+        "title": "スマホの設定パネルを滑らかに",
+        "items": [
+          "言語、外観、ガラスの切り替えで、パネルが一瞬大きくなる問題を修正しました。",
+          "「その他」を途中で閉じても、現在の高さから滑らかに切り替わります。"
+        ]
+      },
+      "ko": {
+        "title": "모바일 설정 패널을 더 부드럽게",
+        "items": [
+          "언어, 화면, 유리 효과 사이를 전환할 때 패널이 순간적으로 커지는 문제를 고쳤어요.",
+          "더 보기를 여는 도중 닫아도 현재 높이에서 자연스럽게 이어져요."
+        ]
+      },
+      "fr": {
+        "title": "Un panneau de réglages plus fluide",
+        "items": [
+          "Le panneau s’adapte à la taille de la langue, de l’apparence ou du verre sans grandir brusquement.",
+          "Le menu Plus change de hauteur en douceur, même si vous inversez le mouvement en cours de route."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.6.0",
     "date": "2026-12-27",
     "text": {

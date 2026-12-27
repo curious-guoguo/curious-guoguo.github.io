@@ -287,7 +287,6 @@ function activateSlide(target) {
   idx = target;
   safeSet('site_slide', String(idx));
   displaySlide(idx);
-  compactDock.reset();
   mobileMoreBtn.classList.toggle('active', !mobileNav.querySelector('.nav-shortcuts a.active'));
   document.querySelector('.section-search').hidden = idx === 0;
   alignNavigation.forEach(align => align(true));
@@ -298,6 +297,8 @@ function activateSlide(target) {
   const body = slides[idx].querySelector('.slide-body');
   if (SLIDE_KEYS[idx] === 'guestbook') Guestbook.layout();
   else body.scrollTop = 0;
+  // 返回页面后，以新位置作为底栏判断滚动方向的起点。
+  compactDock.reset();
   updateReadingBar();
   if (rapid) cancelSprings();
   else playSprings(idx);
@@ -381,6 +382,41 @@ const compactDock = (() => {
   return { reset };
 })();
 
+// 从当前可见高度过渡到内容的自然高度。外层和两个切换中的子菜单使用同一条曲线。
+const resizeDrawer = (() => {
+  const boxes = [mobileNav, ...mobilePanel.querySelectorAll('.mobile-settings-sub')];
+  let movements = [];
+  function stop() {
+    for (const animation of movements) animation.cancel();
+    movements = [];
+    mobileNav.classList.remove('resizing');
+  }
+  window.addEventListener('resize', stop);
+  motionQuery.addEventListener('change', stop);
+  return change => {
+    // WebKit 与 Firefox 的既有查询会等到下一帧才发出 change。开始动作时再读取一次系统选择。
+    if (prefersReduced || matchMedia(motionQuery.media).matches || !mobileNav.animate || !mobileNav.offsetWidth) {
+      stop();
+      return change();
+    }
+    const heights = boxes.map(box => box.getBoundingClientRect().height);
+    stop();
+    mobileNav.classList.add('resizing');
+    change();
+    const ends = boxes.map(box => box.getBoundingClientRect().height);
+    const current = movements;
+    const options = { duration: 335, easing: 'cubic-bezier(.24,.81,.22,1)' };
+    const frame = value => ({ height: value + 'px', maxHeight: value + 'px' });
+    boxes.forEach((box, i) => {
+      if (Math.abs(heights[i] - ends[i]) < .5 || !box.offsetWidth) return;
+      current.push(box.animate([frame(heights[i]), frame(ends[i])], options));
+    });
+    Promise.allSettled(current.map(animation => animation.finished)).then(() => {
+      if (current === movements) stop();
+    });
+  };
+})();
+
 function selectMobileGroup(selected) {
   for (const button of mobilePanel.querySelectorAll('.mobile-settings-trigger')) {
     const open = button === selected;
@@ -404,6 +440,10 @@ function showMobileSettings(visible, focus = true) {
 }
 
 function setDrawer(open) {
+  resizeDrawer(() => applyDrawer(open));
+}
+
+function applyDrawer(open) {
   if (open) compactDock.reset();
   const restore = !open && mobileNav.classList.contains('expanded') &&
     (drawer.contains(document.activeElement) || document.activeElement === document.body);
@@ -484,6 +524,10 @@ function initDrawer() {
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) drawerHandle.addEventListener(type, finish);
   window.addEventListener('blur', () => finish());
   window.addEventListener('resize', () => finish());
+  motionQuery.addEventListener('change', () => {
+    finish();
+    settle?.cancel();
+  });
   drawerHandle.addEventListener('click', event => {
     if (!event.detail || !suppressClick) closeMobileDrawer();
   });
@@ -574,11 +618,11 @@ function initSettings() {
   }
   menu.addEventListener('click', changeSetting);
   mobilePanel.addEventListener('click', changeSetting);
-  settingsButton.addEventListener('click', () => showMobileSettings(true));
-  settingsBack.addEventListener('click', () => showMobileSettings(false));
+  settingsButton.addEventListener('click', () => resizeDrawer(() => showMobileSettings(true)));
+  settingsBack.addEventListener('click', () => resizeDrawer(() => showMobileSettings(false)));
   for (const button of mobilePanel.querySelectorAll('.mobile-settings-trigger')) {
     button.addEventListener('click', () => {
-      selectMobileGroup(button.getAttribute('aria-expanded') === 'true' ? null : button);
+      resizeDrawer(() => selectMobileGroup(button.getAttribute('aria-expanded') === 'true' ? null : button));
     });
   }
 }
@@ -644,7 +688,7 @@ async function sharePage(button) {
   if (!button) {
     if (mobileNav.offsetWidth) {
       if (!mobileNav.classList.contains('expanded')) setDrawer(true);
-      showMobileSettings(true);
+      resizeDrawer(() => showMobileSettings(true));
       button = mobilePanel.querySelector('.page-copy');
     } else {
       menu.open = true;
@@ -653,7 +697,8 @@ async function sharePage(button) {
   }
   const manual = button.closest('.page-share').querySelector('.page-manual');
   const input = manual.querySelector('input');
-  manual.hidden = false;
+  if (mobilePanel.contains(manual)) resizeDrawer(() => { manual.hidden = false; });
+  else manual.hidden = false;
   input.value = link;
   input.focus();
   input.select();
