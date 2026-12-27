@@ -9,8 +9,8 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '4.5.1',
-  updated: '2026-12-20',
+  version: '5.0.0',
+  updated: '2026-12-27',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
     tools: ["image","text","dev","file","net","utility"]
@@ -47,6 +47,7 @@ window.SITE_DATA = {
       history_directory: "神秘文章有了目录，可以直接选篇阅读。",
       history_guides: "在文章里抽取站内卡片、预览问候和切换主题。",
       history_probe: "点一下小 G，它会换个表情。",
+      history_glass: "全站换上液态玻璃，切换栏目时高光会跟着滑动。",
       probe_label: "轻点小 G 换表情，连点 5 下触发彩蛋",
       probe_reward: "小 G 解锁了全部节日卡！",
       touch_label: "玩法",
@@ -180,6 +181,7 @@ window.SITE_DATA = {
       history_directory: "神秘文章新增目錄，可以直接選篇閱讀。",
       history_guides: "在文章裡抽選站內卡片、預覽問候語和切換主題。",
       history_probe: "點一下小 G，它就會換個表情。",
+      history_glass: "全站換上液態玻璃，切換專區時亮光會跟著滑動。",
       probe_label: "輕點小 G 換表情，連點 5 下觸發彩蛋",
       probe_reward: "小 G 解鎖了所有節日卡！",
       touch_label: "玩法",
@@ -313,6 +315,7 @@ window.SITE_DATA = {
       history_directory: "A new contents page lets you jump straight to any article.",
       history_guides: "Try the card picker, greetings and themes inside the articles.",
       history_probe: "Tap Little G to change its expression.",
+      history_glass: "The site gets a Liquid Glass look. The highlight glides between tabs.",
       probe_label: "Tap Little G to change expressions. Tap five times for a surprise",
       probe_reward: "Little G received your signal. Festival cards unlocked!",
       touch_label: "Tips",
@@ -447,6 +450,7 @@ window.SITE_DATA = {
       history_directory: "目次から好きな記事を選べるようになりました。",
       history_guides: "記事の中でカードの抽選やあいさつの確認、テーマの変更ができます。",
       history_probe: "小さな探査機 G をタップすると表情が変わります。",
+      history_glass: "サイト全体を Liquid Glass 風に。選んだタブに光が滑るように移ります。",
       probe_label: "探査機 G をタップすると表情が変わります。5 回連続でタップするとおまけがあります",
       probe_reward: "G が信号を受信！イベントカードを解放しました。",
       touch_label: "遊び方",
@@ -580,6 +584,7 @@ window.SITE_DATA = {
       history_directory: "목차에서 읽고 싶은 글을 바로 고를 수 있어요.",
       history_guides: "글 안에서 카드를 뽑고 시간별 인사말을 확인하거나 테마를 바꿀 수 있어요.",
       history_probe: "꼬마 탐사선 G를 누르면 표정이 바뀌어요.",
+      history_glass: "사이트 전체에 리퀴드 글래스 스타일을 입혔어요. 선택한 탭으로 빛이 부드럽게 이동해요.",
       probe_label: "꼬마 탐사선 G를 누르면 표정이 바뀌고 연속 5번 누르면 이스터 에그가 나와요",
       probe_reward: "G가 신호를 받았어요! 기념일 카드가 열렸어요.",
       touch_label: "도움말",
@@ -713,6 +718,7 @@ window.SITE_DATA = {
       history_directory: "Le sommaire permet d’aller directement à l’article de son choix.",
       history_guides: "Les articles permettent de tirer une carte, de tester les salutations et de changer de thème.",
       history_probe: "Touche la sonde Mini G pour changer son expression.",
+      history_glass: "Le site adopte le style Liquid Glass. Le reflet glisse d’un onglet à l’autre.",
       probe_label: "Touche Mini G pour changer son expression. Cinq fois de suite pour une surprise",
       probe_reward: "Signal reçu par Mini G ! Les cartes de fête sont débloquées.",
       touch_label: "Astuces",

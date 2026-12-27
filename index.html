@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#05070d">
+<meta name="theme-color" content="#081937">
 <meta name="description" content="curious-guoguo 的个人主页：游乐场收 81 个在线小游戏，百宝箱收 80 个在线工具，友情链接 3 位朋友，一共 164 个站点——单页、六语、可换主题的导航站。">
 <meta name="author" content="curious-guoguo">
 <title>curious-guoguo | 首页</title>
@@ -32,27 +32,30 @@
     var isDark = pref === 'dark' || (pref === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     if (!isDark) document.documentElement.dataset.theme = 'light';
     var tcMeta = document.querySelector('meta[name="theme-color"]');
-    if (tcMeta) tcMeta.setAttribute('content', isDark ? '#05070d' : '#e9edf5');
+    if (tcMeta) tcMeta.setAttribute('content', isDark ? '#081937' : '#ddecff');
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="css/site.css?v=4.5.1">
-<link rel="stylesheet" href="css/home.css?v=4.5.1">
-<link rel="stylesheet" href="css/journal.css?v=4.5.0">
-<link rel="stylesheet" href="css/panels.css?v=4.5.1">
+<link rel="stylesheet" href="css/material.css?v=5.0.0">
+<link rel="stylesheet" href="css/site.css?v=5.0.0">
+<link rel="stylesheet" href="css/home.css?v=5.0.0">
+<link rel="stylesheet" href="css/journal.css?v=5.0.0">
+<link rel="stylesheet" href="css/panels.css?v=5.0.0">
+<link rel="stylesheet" href="css/motion.css?v=5.0.0">
 <!-- 并行预取，文末按依赖顺序执行。只有下载失败的文件需要重试。 -->
 <link rel="preload" as="script" href="data/sites.js?v=4.4.1" data-site-script>
-<link rel="preload" as="script" href="data/content.js?v=4.5.1" data-site-script>
+<link rel="preload" as="script" href="data/content.js?v=5.0.0" data-site-script>
+<link rel="preload" as="script" href="data/releases.js?v=5.0.0" data-site-script data-optional>
 <link rel="preload" as="script" href="data/notes.js?v=4.5.1" data-site-script>
-<link rel="preload" as="script" href="js/core.js?v=4.4.2" data-site-script>
-<link rel="preload" as="script" href="js/background.js?v=4.4.1" data-site-script data-optional>
-<link rel="preload" as="script" href="js/cards.js?v=4.4.2" data-site-script>
-<link rel="preload" as="script" href="js/collections.js?v=4.4.1" data-site-script>
-<link rel="preload" as="script" href="js/home.js?v=4.5.1" data-site-script>
+<link rel="preload" as="script" href="js/core.js?v=5.0.0" data-site-script>
+<link rel="preload" as="script" href="js/background.js?v=5.0.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/cards.js?v=5.0.0" data-site-script>
+<link rel="preload" as="script" href="js/collections.js?v=5.0.0" data-site-script>
+<link rel="preload" as="script" href="js/home.js?v=5.0.0" data-site-script>
 <link rel="preload" as="script" href="js/search.js?v=4.5.1" data-site-script>
-<link rel="preload" as="script" href="js/journal.js?v=4.5.0" data-site-script>
+<link rel="preload" as="script" href="js/journal.js?v=5.0.0" data-site-script>
 <link rel="preload" as="script" href="js/shortcuts.js?v=4.5.1" data-site-script data-optional>
-<link rel="preload" as="script" href="js/festivals.js?v=4.5.1" data-site-script>
-<link rel="preload" as="script" href="js/app.js?v=4.4.1" data-site-script>
+<link rel="preload" as="script" href="js/festivals.js?v=5.0.0" data-site-script>
+<link rel="preload" as="script" href="js/app.js?v=5.0.0" data-site-script>
 </head>
 <body>
 <noscript>
@@ -62,8 +65,6 @@
 </noscript>
 
 <div class="bg-base" aria-hidden="true"></div>
-<canvas id="bg-canvas" aria-hidden="true"></canvas>
-
 <div class="starfield" aria-hidden="true"></div>
 <header class="topbar">
   <a href="#home" class="site-logo" id="siteLogo" aria-label="首页">
@@ -214,7 +215,8 @@
             </div>
           </div>
           <div class="illustration">
-            <div class="orbit"></div>
+            <div class="orbit" aria-hidden="true"></div>
+            <div class="halo" aria-hidden="true"></div>
             <button type="button" class="probe" id="littleG" aria-label="轻点小 G 换表情，连点 5 下触发彩蛋">
               <img src="assets/little-g.webp" width="1024" height="1024" fetchpriority="high" alt="" draggable="false">
             </button>
@@ -264,6 +266,10 @@
             <span data-i18n="home_visit_3">次</span>
           </div>
           <div class="footer-links">
+            <button type="button" class="show-releases" aria-haspopup="dialog" aria-controls="releaseDialog" hidden>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v5h5M3 10a9 9 0 1 1 2.3 8.1M12 7v5l3 2"/></svg>
+              <span>更新日志</span>
+            </button>
             <details class="credits popover">
               <summary><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.6 3.5 12C-1 6.7 6.3 0 12 6.3 17.7 0 25 6.7 20.5 12Z"/></svg><span data-i18n="credits_label">致谢</span></summary>
               <div class="credit-notes">
@@ -326,7 +332,12 @@
       <div class="card-container" data-cards="about"></div>
       <div class="history-header">
         <h3 class="profile-subhead" data-i18n="about_history">小站历程</h3>
-        <span class="version-stamp"></span>
+        <div class="history-meta"><span class="version-stamp"></span>
+            <button type="button" class="show-releases" aria-haspopup="dialog" aria-controls="releaseDialog" hidden>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v5h5M3 10a9 9 0 1 1 2.3 8.1M12 7v5l3 2"/></svg>
+              <span>更新日志</span>
+            </button>
+          </div>
       </div>
       <ol class="timeline">
         <li><strong>1.0</strong><span data-i18n="history_one"></span></li>
@@ -338,6 +349,7 @@
         <li><strong>4.3</strong><span data-i18n="history_directory"></span></li>
         <li><strong>4.4</strong><span data-i18n="history_guides"></span></li>
         <li><strong>4.5</strong><span data-i18n="history_probe"></span></li>
+        <li><strong>5.0</strong><span data-i18n="history_glass"></span></li>
       </ol>
     </div>
   </section>
@@ -388,6 +400,18 @@
     <polyline points="22,6 12,13 2,6"></polyline>
   </svg>
 </template>
+
+<dialog class="release-dialog" id="releaseDialog" aria-labelledby="releaseHeading">
+  <section class="release-panel">
+    <header>
+      <h2 id="releaseHeading">更新日志</h2>
+      <button type="button" class="release-close" autofocus>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button>
+    </header>
+    <ol id="releaseList" tabindex="0" aria-labelledby="releaseHeading"></ol>
+  </section>
+</dialog>
 
 <dialog class="reader" aria-labelledby="noteTitle">
   <article class="reader-page">

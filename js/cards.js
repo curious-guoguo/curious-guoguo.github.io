@@ -235,6 +235,7 @@ const Cards = (() => {
       this.updateButtons();
       this.layout();
       updateReadingBar();
+      playSprings(idx, true);
     }
 
     layout() {

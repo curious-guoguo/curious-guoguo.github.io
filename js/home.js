@@ -67,6 +67,7 @@ const Home = (() => {
 
   function refresh() {
     const words = t('home');
+    ReleaseNotes.refresh();
     document.querySelector('[data-collection-label]').textContent = words.label;
     for (const link of document.querySelectorAll('.destination[data-count]')) {
       const number = SITES[link.dataset.count].length;
@@ -85,4 +86,50 @@ const Home = (() => {
   document.querySelector('.version-stamp').textContent = SITE_DATA.version + ' · ' + SITE_DATA.updated;
 
   return { refresh, periodAt, formatTime };
+})();
+
+// 首页与关于页共用一份日志，按当前语言显示最近几次更新。
+const ReleaseNotes = (() => {
+  const panel = document.getElementById('releaseDialog');
+  const triggers = document.querySelectorAll('.show-releases');
+  const close = panel.querySelector('.release-close');
+  const list = document.getElementById('releaseList');
+  const heading = document.getElementById('releaseHeading');
+
+  function render() {
+    const dateFormat = new Intl.DateTimeFormat(document.documentElement.lang, {
+      year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC'
+    });
+    list.replaceChildren(...SITE_DATA.releases.map(entry => {
+      const release = element('li', 'release');
+      const { title, items } = tx(entry.text);
+      const meta = element('div', 'release-meta');
+      const time = element('time', '', dateFormat.format(new Date(entry.date)));
+      time.dateTime = entry.date;
+      meta.append(element('strong', '', entry.version), time);
+      const changes = element('ul');
+      changes.append(...items.map(item => element('li', '', item)));
+      release.append(meta, element('h3', '', title), changes);
+      return release;
+    }));
+  }
+
+  function refresh() {
+    if (!SITE_DATA.releases?.length) return;
+    heading.textContent = tx(SITE_DATA.releaseLabels);
+    close.setAttribute('aria-label', t('modal_close'));
+    for (const button of triggers) {
+      button.querySelector('span').textContent = heading.textContent;
+      button.hidden = false;
+    }
+    if (panel.open) render();
+  }
+  for (const button of triggers) button.addEventListener('click', () => {
+    render();
+    panel.showModal();
+    list.scrollTop = 0;
+  });
+  close.addEventListener('click', () => panel.close());
+  panel.addEventListener('click', e => { if (e.target === panel) panel.close(); });
+  return { refresh };
 })();

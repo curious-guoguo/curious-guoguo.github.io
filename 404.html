@@ -3,66 +3,108 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#05070d">
+<meta name="theme-color" content="#081937">
 <meta name="robots" content="noindex">
 <title>404 · 这页不在站里 | curious-guoguo</title>
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<base href="/">
+<link id="material" rel="stylesheet" blocking="render">
+<noscript><link rel="stylesheet" href="css/material.css?v=5.0.0"></noscript>
+<script>
+  // 深层错误地址从站点根目录解析。双击预览时，页面和栏目都指向同级的首页。
+  if (location.protocol === 'file:') document.querySelector('base').href = new URL('index.html', location.href).href;
+  document.getElementById('material').href = 'css/material.css?v=5.0.0';
+  const system = matchMedia('(prefers-color-scheme: light)');
+  let theme;
+  try { theme = localStorage.getItem('site_theme'); } catch {}
+  function applyTheme() {
+    const light = theme === 'light' || (theme === 'auto' && system.matches);
+    if (light) document.documentElement.dataset.theme = 'light';
+    else document.documentElement.removeAttribute('data-theme');
+    document.querySelector('meta[name="theme-color"]').content = light ? '#ddecff' : '#081937';
+  }
+  applyTheme();
+  if (theme === 'auto') system.addEventListener('change', applyTheme);
+</script>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
-  :root { color-scheme: dark; }
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
   body {
-    margin: 0; display: flex; align-items: center; justify-content: center;
-    padding: 24px; background: #05070d; color: #dce9ff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    -webkit-font-smoothing: antialiased;
+    margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; isolation: isolate;
+    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+             max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink); -webkit-font-smoothing: antialiased;
   }
-  .card {
-    width: min(560px, 100%); padding: 2.4rem 2.2rem 2rem; border-radius: 22px;
-    background: rgba(255, 255, 255, .06);
-    border: 1px solid rgba(255, 255, 255, .14);
-    box-shadow: 0 24px 70px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .3);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
+  a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  main {
+    width: min(36rem, 100%); text-align: center; padding: clamp(22px, 5vw, 42px);
+    border-radius: clamp(28px, 6vw, 42px); border: 1px solid var(--edge); background: var(--glass);
+    -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); box-shadow: var(--glass-shadow);
   }
-  .logo { width: 34px; height: 34px; border-radius: 9px; display: block; margin-bottom: 1.6rem; }
-  .code { font-size: clamp(3.2rem, 12vw, 5.2rem); font-weight: 900; line-height: 1; letter-spacing: -.02em;
-          background: linear-gradient(90deg, #8fc4ff, #c4a0ff 60%, #ffb3d9);
-          -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-  h1 { margin: 1rem 0 .5rem; font-size: 1.15rem; font-weight: 600; letter-spacing: .02em; }
-  p { margin: 0; font-size: .95rem; line-height: 1.75; color: rgba(200, 218, 255, .62); }
-  .en { margin-top: .35rem; font-size: .82rem; color: rgba(200, 218, 255, .38); letter-spacing: .02em; }
-  .acts { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: baseline; }
-  .acts a {
-    color: #a8c8ff; text-decoration: none; font-size: .92rem;
-    border-bottom: 1px dashed rgba(156, 196, 255, .45); padding-bottom: 1px;
-    transition: color .2s ease, border-color .2s ease;
+  .brand {
+    display: inline-flex; align-items: center; gap: 9px; border-radius: 10px;
+    font-weight: 700; font-size: 1.1rem; letter-spacing: -.035em;
   }
-  .acts a.plain { color: rgba(200, 218, 255, .55); border-bottom-color: rgba(156, 196, 255, .22); }
+  .brand::before { content: ""; width: 30px; height: 30px; background: url("logo.svg") center / contain no-repeat; }
+  .code {
+    display: flex; justify-content: center; align-items: center; gap: .04em; margin: .15em 0;
+    font: 700 clamp(5rem, 24vw, 9rem)/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .zero {
+    position: relative; width: 1em; aspect-ratio: 1; color: transparent; border-radius: 50%;
+    border: 1px solid var(--line); box-shadow: var(--glass-shadow);
+    background: radial-gradient(ellipse at 27% 8%, #fff8, #b8eeff1c 26%, #2684ff1a 68%, #8aabff55);
+  }
+  .zero::before {
+    content: ""; position: absolute; inset: -3%;
+    background: url("assets/probe-face.svg") 33.333333% center / 400% 100% no-repeat,
+                url("assets/little-g.webp") center / contain no-repeat;
+    filter: drop-shadow(0 7px 6px #10255133);
+  }
+  h1 { font-size: clamp(1.4rem, 5.6vw, 2rem); margin: 0 0 .65rem; }
+  p { margin: auto; max-width: 22em; font-size: .97rem; line-height: 1.75; color: var(--ink-2); text-wrap: balance; }
+  p span { display: block; }
+  p:lang(en) { max-width: none; margin-top: .45rem; font-size: .86rem; color: var(--ink-3); }
+  nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 1.8rem; }
+  nav a {
+    display: grid; place-items: center; min-height: 46px; border-radius: 99px;
+    border: 1px solid var(--line); background: var(--glass); font-weight: 600; font-size: .91rem;
+    box-shadow: var(--control-shadow);
+  }
+  nav a:first-child { background: var(--blue); color: #fff; box-shadow: var(--blue-shadow); }
+  @media (max-width: 480px) { nav { grid-template-columns: repeat(2, 1fr); margin-top: 1.3rem; } }
   @media (hover: hover) and (pointer: fine) {
-    .acts a:hover { color: #fff; border-bottom-color: rgba(255, 255, 255, .65); }
-    .acts a.plain:hover { color: #dce9ff; }
+    nav a:hover { border-color: var(--accent); filter: brightness(1.08); }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .card { animation: rise .5s cubic-bezier(.16, 1, .3, 1) both; }
-    @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+    main { animation: reveal .52s var(--bounce-soft); }
+    .zero::before { animation: drift 6s ease-in-out infinite; }
+    a { transition: transform .32s var(--bounce), border-color .2s, filter .2s; }
+    a:active { transform: scale(.94); transition-duration: .1s; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+    @keyframes drift { 50% { transform: translateY(-4px) rotate(4deg); } }
   }
-  @media (max-width: 520px) { .card { padding: 1.8rem 1.4rem 1.6rem; } }
+  @media (forced-colors: active) {
+    .zero { color: CanvasText; border: none; }
+    .zero::before { display: none; }
+  }
 </style>
 </head>
 <body>
-  <main class="card">
-    <a href="/"><img class="logo" src="/logo.svg" alt="curious-guoguo" draggable="false"></a>
-    <div class="code">404</div>
+  <div class="bg-base" aria-hidden="true"></div>
+  <main>
+    <a class="brand" href="">curious-guoguo</a>
+    <div class="code">4<span class="zero">0</span>4</div>
     <h1>这页不在站里</h1>
-    <p>地址可能打错了一个字，也可能这页早被删了。回首页，或者去游乐场随便逛逛。</p>
-    <p class="en">This page isn't here. Check the URL, or head back home.</p>
-    <nav class="acts">
-      <a href="/">回首页</a>
-      <a href="/#arcade">去游乐场</a>
-      <a class="plain" href="/#tools">百宝箱</a>
-      <a class="plain" href="/#links">友情链接</a>
+    <p>地址可能打错了一个字，也可能这页早被删了。<span>回首页，或者去游乐场随便逛逛。</span></p>
+    <p lang="en">This page isn't here. Check the URL, or head back home.</p>
+    <nav aria-label="站内导航">
+      <a href="">回首页</a>
+      <a href="#arcade">去游乐场</a>
+      <a href="#tools">百宝箱</a>
+      <a href="#links">友情链接</a>
     </nav>
   </main>
 </body>

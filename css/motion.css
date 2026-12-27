@@ -1,0 +1,124 @@
+/* 沿边缘掠过的反光。光层不截获按钮、文字选择或长按。 */
+.icon-button, .hero-actions button, .vote-card { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.destination, .hero-actions button, .icon-button, .main-nav)::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(ellipse 170px 95px at var(--gx, 50%) var(--gy, 0%), #ffffff21, transparent 96%);
+    opacity: 0; transition: opacity .28s;
+  }
+  :is(.destination, .hero-actions button, .icon-button, .main-nav).lit::before {
+    opacity: 1;
+  }
+  .halo { transition: translate .75s var(--decelerate), scale .6s var(--bounce-soft); }
+  .illustration.lit .halo {
+    translate: calc((var(--gx) - 50%) * .05) calc((var(--gy) - 50%) * .05);
+    scale: 1.024;
+  }
+  .illustration:has(.probe:active) .halo { scale: .953; transition-duration: .13s; }
+  .illustration .orbit { animation: precess 12s ease-in-out infinite alternate; }
+  .illustration .orbit::before, .illustration .orbit::after {
+    animation: bob 6s ease-in-out infinite alternate;
+  }
+  .illustration .orbit::after { animation-delay: -4s; }
+  .slide:not(.active) :is(.probe, .orbit) { animation-play-state: paused; }
+  .slide:not(.active) :is(.probe, .orbit)::after, .slide:not(.active) .orbit::before { animation-play-state: paused; }
+  .destination-icon { transition: transform .45s var(--bounce-soft); }
+  :where(html[data-input="mouse"]) .destination:hover .destination-icon { transform: scale(1.065); }
+  .settings-options { transform-origin: 92% 0; }
+  .credit-notes { transform-origin: 90% 100%; }
+  details[open] :is(.settings-options, .credit-notes),
+  .release-dialog[open] .release-panel, .reader[open] .reader-page, .search-dialog[open] .ps-box, .xk-help[open] .xk-panel {
+    animation: expand-glass .38s var(--bounce-soft);
+  }
+  details[open] .settings-options { animation: unfold .36s var(--decelerate); }
+  .search-dialog[open] .ps-box { transform-origin: 50% 8%; }
+  :is(.reader, .search-dialog, .xk-help, .release-dialog)[open] { animation: shade .22s ease-out; }
+  #themeSwitch :is(.sun, .moon) { animation: turn-light .46s var(--bounce-soft); }
+  .grid-menu:not(.is-hidden), .mobile-settings-panel:not(.is-hidden) { animation: expand-glass .34s var(--bounce-soft); }
+  .cat-chip.on, .ps-filter.on { animation: select-chip .35s var(--bounce-soft); }
+  :is(button:not(.probe), .nav-item, .grid-item, .main-nav a, .icon-button, .link-card,
+    .vote-card, .destination, .split-item, .boardgames-item, .poki-game, .ps-item) {
+    /* 独立缩放可与上浮、展开和定位动画同时使用。 */
+    transition: scale .42s var(--bounce), transform .38s var(--bounce-soft), color .2s,
+      border-color .24s, background-color .24s, box-shadow .24s, filter .24s;
+  }
+  :is(button:enabled, .main-nav a, .nav-item, .grid-item, .icon-button, .link-card:not(.is-split),
+    .vote-card, .destination, .split-item, .boardgames-item, .poki-game, .ps-item):active {
+    scale: .959; transition-duration: .085s; transition-timing-function: ease-out;
+  }
+  .icon-button:active, .ps-close:active, .reader-close:active { scale: .89; }
+  @media (max-width: 768px) {
+    .release-dialog[open] .release-panel, .reader[open] .reader-page, .xk-help[open] .xk-panel { animation-name: sheet-rise; }
+  }
+}
+@keyframes unfold {
+  from { clip-path: inset(0 0 85% 83% round 32px); transform: translateY(-14px) scale(.85); }
+  to { clip-path: inset(0 round 25px); transform: none; }
+}
+@keyframes shade { from { background-color: transparent; } }
+@keyframes precess { from { rotate: -3deg; } to { rotate: 4deg; } }
+@keyframes bob { from { translate: 0 -3px; } to { translate: 1px 4px; } }
+@keyframes expand-glass {
+  from { opacity: 0; transform: translateY(8px) scale(.94); }
+  65% { opacity: 1; }
+}
+@keyframes sheet-rise {
+  from { opacity: 0; transform: translateY(52px) scale(.97); }
+  60% { opacity: 1; }
+}
+@keyframes turn-light { from { opacity: .25; transform: rotate(-80deg) scale(.65); } }
+@keyframes select-chip { from { transform: scale(.94); } 58% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide.active, .nav-shortcuts, .nav-expanded, .mobile-bottom-nav { transition: none; }
+  :is(.destination, .vote-card, .link-card, .site-logo img, .boardgames-item, .poki-game):not(#card-april_fool) {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
+  .halo { backdrop-filter: var(--refract, none); }
+  .main-nav, .destination, .mobile-bottom-nav:not(.expanded) { backdrop-filter: var(--refract, var(--frost)); }
+}
+
+/* iOS 风格的手指跟随。纵向滚动和双指缩放继续由浏览器处理。 */
+.nav-shortcuts { touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
+.nav-shortcuts.sliding .nav-item:not(.preview) { color: var(--ink-2); opacity: .82; }
+.nav-shortcuts.sliding .preview { color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-shortcuts .nav-lens { transition: scale .38s var(--bounce); }
+  .nav-shortcuts.sliding .nav-lens { scale: 1.08 1.035; }
+  .nav-shortcuts.sliding .preview svg { transform: scale(1.14); }
+  .nav-shortcuts.sliding .nav-item:active { transform: none; scale: 1; }
+}
+
+.changing-theme .bg-base::before, .changing-theme .bg-base::after { transition: none; }
+.changing-theme::view-transition-old(root), .changing-theme::view-transition-new(root) {
+  animation: none; mix-blend-mode: normal;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .changing-theme::view-transition-new(root) { animation: light-spread .52s var(--decelerate); }
+}
+@keyframes light-spread {
+  from { clip-path: circle(0 at var(--theme-x) var(--theme-y)); }
+  to { clip-path: circle(145vmax at var(--theme-x) var(--theme-y)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cat-chip { position: relative; }
+  :is(.main-nav, .nav-shortcuts, .icon-button, .hero-actions button, .destination, .cat-chip)::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(160px 95px at var(--contact-x,50%) var(--contact-y,50%), #ffffff57, #ffffff18 55%, transparent);
+    opacity: 0; transition: opacity .42s ease-out;
+  }
+  :is(.main-nav, .nav-shortcuts, .icon-button, .hero-actions button, .destination, .cat-chip):active::after,
+  .nav-shortcuts.sliding::after { opacity: 1; transition-duration: 30ms; }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .hero-title .grad { background: none; -webkit-text-fill-color: currentColor; }
+  :is(.main-nav, .nav-shortcuts) .active { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html .mobile-bottom-nav.over-content:not(.expanded),
+  html[data-theme="light"] .mobile-bottom-nav.over-content:not(.expanded) { background: var(--panel); }
+}

@@ -100,6 +100,7 @@ const Festivals = (() => {
     card.className = 'link-card';
     const nameStr = tx(f.name);
     const descStr = tx(f.desc);
+    card.append(element('div', 'link-title', nameStr), element('div', 'desc', descStr));
     if (f.isEscape) {
       card.style.position = 'fixed';
       card.style.zIndex = '9999';
@@ -109,12 +110,10 @@ const Festivals = (() => {
       card.style.top = '0';
       card.style.willChange = 'transform';
       card.style.transform = `translate3d(${Math.max(20, window.innerWidth - 240)}px, ${Math.max(20, window.innerHeight - 160)}px, 0)`;
-      card.innerHTML = `<div class="link-title" style="color: #c4a0ff;">${nameStr}</div><div class="desc">${descStr}</div>`;
       card.dataset.ready = '1';
     } else {
       card.setAttribute('role', 'button');
       card.tabIndex = 0;
-      card.innerHTML = `<div class="link-title" style="color: #ff9d00;">${nameStr}</div><div class="desc">${descStr}</div>`;
       card.addEventListener('click', () => play(f));
     }
     cardsHolder.appendChild(card);
@@ -315,10 +314,11 @@ const Festivals = (() => {
   /* =========================================================
      愚人节逃跑
      ========================================================= */
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let mouseX = 0, mouseY = 0, currentAngle = Math.PI, isEscaping = false;
   let escapeGeneration = 0;
   function startEscapeLoop() {
-    if (isEscaping) return;
+    if (isEscaping || reduceMotion.matches) return;
     const eggEscape = document.getElementById('card-april_fool');
     if (!eggEscape || eggEscape.style.display === 'none' || !eggEscape.isConnected) return;
     if (mouseX === 0 && mouseY === 0) { mouseX = window.innerWidth / 2; mouseY = window.innerHeight * 0.6; }
@@ -329,7 +329,7 @@ const Festivals = (() => {
     function update() {
       if (generation !== escapeGeneration) return;
       const el = document.getElementById('card-april_fool');
-      if (!el || el.style.display === 'none' || !el.isConnected || document.hidden || !el.closest('.slide.active')) {
+      if (!el || reduceMotion.matches || el.style.display === 'none' || !el.isConnected || document.hidden || !el.closest('.slide.active')) {
         isEscaping = false; return;
       }
       const centerX = window.innerWidth / 2, centerY = window.innerHeight / 2;

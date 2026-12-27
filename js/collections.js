@@ -58,14 +58,14 @@ const Collections = (() => {
     dialog.showModal();
     grid.scrollTop = 0;
     dialog.classList.add('show');
-    if (prefersReduced) return;
+    if (prefersReduced || !panel.animate) return;
     const to = panel.getBoundingClientRect();
     const start = `translate(${from.left - to.left}px, ${from.top - to.top}px) `
       + `scale(${from.width / to.width}, ${from.height / to.height})`;
     animation = panel.animate([
       { transformOrigin: 'top left', transform: start, opacity: 0 },
       { transformOrigin: 'top left', transform: 'none', opacity: 1 }
-    ], { duration: 420, easing: 'cubic-bezier(.22,1.2,.36,1)' });
+    ], { duration: 395, easing: 'cubic-bezier(.22,1.095,.34,1)' });
   }
 
   function dismiss() {
@@ -73,6 +73,7 @@ const Collections = (() => {
     if (animation.playbackRate < 0) return;
     dialog.classList.remove('show');
     animation.reverse();
+    animation.playbackRate = -1.45;
     animation.onfinish = () => dialog.close();
   }
 

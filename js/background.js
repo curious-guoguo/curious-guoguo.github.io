@@ -1,195 +1,132 @@
-/* =========================================================
-   WebGL 背景
-   ========================================================= */
-(function initWebGL() {
-  window.setBgBrightness = () => {};
-  window.setBgTheme = () => {};
+// 壁纸由 CSS 绘制。鼠标高光只更新指针下的那一块玻璃，无操作时不占用逐帧回调。
+(() => {
+  const backdrop = document.querySelector('.bg-base');
+  window.setBgBrightness = level => {
+    backdrop.style.filter = level === 1 ? '' : 'brightness(' + level + ')';
+  };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const selector = '.destination, .hero-actions button, .icon-button, .main-nav, .illustration';
+  let frame, current;
+  function clear() {
+    cancelAnimationFrame(frame);
+    if (!current) return;
+    current.classList.remove('lit');
+    current.style.removeProperty('--gx');
+    current.style.removeProperty('--gy');
+    current = null;
+  }
+  document.addEventListener('pointermove', event => {
+    if (reduce.matches || !InputMode.mouse || event.pointerType !== 'mouse') return;
+    const next = event.target.closest(selector);
+    if (current !== next) clear();
+    if (!next) return;
+    current = next;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const r = next.getBoundingClientRect();
+      if (!r.width || !r.height) return clear();
+      next.style.setProperty('--gx', ((event.clientX - r.x) / r.width * 100).toFixed(1) + '%');
+      next.style.setProperty('--gy', ((event.clientY - r.y) / r.height * 100).toFixed(1) + '%');
+      next.classList.add('lit');
+    });
+  }, { passive: true });
+  document.addEventListener('pointerout', e => {
+    if (current && !current.contains(e.relatedTarget)) clear();
+  }, { passive: true });
+  // 触点位于滑块内时，光照和底栏选中项一起跟随手指。
+  document.addEventListener('pointerdown', e => {
+    if (reduce.matches || !e.isPrimary || e.button !== 0) return;
+    const surface = e.target.closest('.nav-shortcuts, .main-nav, .icon-button, .hero-actions button, .destination, .cat-chip');
+    if (!surface) return;
+    const bounds = surface.getBoundingClientRect();
+    surface.style.setProperty('--contact-x', (e.clientX - bounds.left) + 'px');
+    surface.style.setProperty('--contact-y', (e.clientY - bounds.top) + 'px');
+  }, { passive: true });
+  reduce.addEventListener('change', clear);
+  window.addEventListener('blur', clear);
+})();
 
-  const canvas = document.getElementById('bg-canvas');
-  if (!canvas) return;
-  const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
-  if (!gl) return;
+// 支持 SVG 背景滤镜的浏览器额外折射边缘。只为几块固定大小的玻璃生成位移图，列表仍走普通模糊。
+(() => {
+  if (!window.SVGFEDisplacementMapElement || !CSS.supports('backdrop-filter', 'url("#rim")')) return;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'width:0;height:0;position:absolute;pointer-events:none';
+  document.body.append(svg);
 
-  const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
-  const precision = hp && hp.precision > 0 ? 'highp' : 'mediump';
-
-  const vsSource = `
-    attribute vec2 position;
-    void main() { gl_Position = vec4(position, 0.0, 1.0); }
-  `;
-  const fsSource = `
-    precision ${precision} float;
-    uniform float u_time;
-    uniform vec2 u_resolution;
-    uniform float u_brightness;
-    uniform float u_theme;
-
-    vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
-    vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
-    vec3 permute(vec3 x) { return mod289(((x*34.0)+1.0)*x); }
-    float snoise(vec2 v) {
-        const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
-        vec2 i  = floor(v + dot(v, C.yy) );
-        vec2 x0 = v -   i + dot(i, C.xx);
-        vec2 i1;
-        i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
-        vec4 x12 = x0.xyxy + C.xxzz;
-        x12.xy -= i1;
-        i = mod289(i);
-        vec3 p = permute( permute( i.y + vec3(0.0, i1.y, 1.0 )) + i.x + vec3(0.0, i1.x, 1.0 ));
-        vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
-        m = m*m ; m = m*m ;
-        vec3 x = 2.0 * fract(p * C.www) - 1.0;
-        vec3 h = abs(x) - 0.5;
-        vec3 ox = floor(x + 0.5);
-        vec3 a0 = x - ox;
-        m *= 1.79284291400159 - 0.85373472095314 * ( a0*a0 + h*h );
-        vec3 g;
-        g.x  = a0.x  * x0.x  + h.x  * x0.y;
-        g.yz = a0.yz * x12.xz + h.yz * x12.yw;
-        return 130.0 * dot(m, g);
+  // 到圆角矩形边缘的距离决定弯曲强度。R、G 分别编码向内的横向和纵向采样偏移。
+  function map(width, height, radius) {
+    const canvas = document.createElement('canvas');
+    const factor = Math.min(1, 320 / Math.max(width, height));
+    const w = canvas.width = Math.max(1, Math.round(width * factor));
+    const h = canvas.height = Math.max(1, Math.round(height * factor));
+    const r = Math.min(radius * factor, w / 2, h / 2);
+    const rim = Math.max(1, Math.min(r * .73, 32 * factor));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    const pixels = ctx.createImageData(w, h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const dx = x + .5 - w / 2, dy = y + .5 - h / 2;
+        const nx = Math.max(0, Math.abs(dx) - w / 2 + r) * Math.sign(dx);
+        const ny = Math.max(0, Math.abs(dy) - h / 2 + r) * Math.sign(dy);
+        const d = Math.sqrt(nx * nx + ny * ny);
+        const curve = Math.max(0, 1 - Math.max(0, r - d) / rim);
+        const k = d ? 127 * curve * curve / d : 0;
+        const i = (y * w + x) * 4;
+        pixels.data[i] = 128 - nx * k;
+        pixels.data[i + 1] = 128 - ny * k;
+        pixels.data[i + 3] = 255;
+      }
     }
-
-    void main() {
-        vec2 uv = gl_FragCoord.xy / u_resolution.xy;
-        uv.x *= u_resolution.x / u_resolution.y;
-        float t = u_time * 0.15;
-
-        vec2 p1 = vec2(0.2 + 0.15 * sin(t), 0.8 + 0.15 * cos(t));
-        vec2 p2 = vec2(0.8 + 0.15 * cos(t*0.8), 0.2 + 0.15 * sin(t*0.9));
-        vec2 p3 = vec2(0.5 + 0.2 * sin(t*0.7), 0.5 + 0.2 * cos(t*0.6));
-
-        vec3 c1 = vec3(0.17, 0.30, 1.0);
-        vec3 c2 = vec3(0.61, 0.30, 0.86);
-        vec3 c3 = vec3(0.0, 0.7, 0.84);
-
-        float d1 = length(uv - p1);
-        float d2 = length(uv - p2);
-        float d3 = length(uv - p3);
-
-        float noise = snoise(uv * 3.0 + t * 2.0) * 0.1;
-
-        vec3 baseDark = vec3(0.02, 0.03, 0.05);
-        vec3 baseLight = vec3(0.88, 0.91, 0.97);
-        vec3 color = mix(baseDark, baseLight, u_theme);
-
-        float glowAmt = mix(1.0, 0.60, u_theme);
-        color += c1 * smoothstep(0.7, 0.0, d1 + noise) * 0.6 * glowAmt;
-        color += c2 * smoothstep(0.8, 0.0, d2 - noise) * 0.5 * glowAmt;
-        color += c3 * smoothstep(0.6, 0.0, d3 + noise) * 0.4 * glowAmt;
-
-        float vignette = smoothstep(1.2, 0.3, length(uv - vec2(0.5)));
-        vignette = mix(vignette, mix(0.88, 1.0, vignette), u_theme);
-        color *= vignette;
-        color *= u_brightness;
-
-        gl_FragColor = vec4(color, 1.0);
-    }
-  `;
-
-  function compile(type, src) {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      console.error('Shader compile failed:', gl.getShaderInfoLog(s));
-      gl.deleteShader(s);
-      return null;
-    }
-    return s;
+    ctx.putImageData(pixels, 0, 0);
+    return canvas.toDataURL();
   }
 
-  let program = null, uTime = null, uRes = null, uBrightness = null, uTheme = null;
-  let vbo = null;
-  let elapsed = 0, lastTime = 0;
-  let targetBrightness = 1.0, currentBrightness = 1.0;
-
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let targetTheme = resolveTheme(themePreference) === 'light' ? 1 : 0;
-  let currentTheme = targetTheme;
-
-  let rafId = null;
-  let glLost = false;
-  let visible = !document.hidden;
-
-  function buildResources() {
-    const vs = compile(gl.VERTEX_SHADER, vsSource);
-    const fs = compile(gl.FRAGMENT_SHADER, fsSource);
-    if (!vs || !fs) { if (vs) gl.deleteShader(vs); if (fs) gl.deleteShader(fs); return false; }
-    program = gl.createProgram();
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      console.error('Program link failed:', gl.getProgramInfoLog(program));
-      gl.deleteProgram(program);
-      program = null;
-      return false;
+  function addLens(node, id, strength, blur) {
+    if (!node) return;
+    const filter = document.createElementNS(ns, 'filter');
+    filter.id = id;
+    filter.setAttribute('color-interpolation-filters', 'sRGB');
+    for (const name of ['x', 'y', 'width', 'height']) filter.setAttribute(name, name.length === 1 ? '0' : '100%');
+    const field = document.createElementNS(ns, 'feImage');
+    field.setAttribute('preserveAspectRatio', 'none');
+    field.setAttribute('result', 'field');
+    const bend = document.createElementNS(ns, 'feDisplacementMap');
+    bend.setAttribute('in', 'SourceGraphic');
+    bend.setAttribute('in2', 'field');
+    bend.setAttribute('scale', strength);
+    bend.setAttribute('xChannelSelector', 'R');
+    bend.setAttribute('yChannelSelector', 'G');
+    filter.append(field, bend);
+    svg.append(filter);
+    let timer, lastSize;
+    function refresh() {
+      const w = node.offsetWidth, h = node.offsetHeight;
+      if (!w || !h || node.classList.contains('expanded')) return;
+      const size = w + '/' + h;
+      if (size === lastSize) return;
+      lastSize = size;
+      const corner = getComputedStyle(node).borderTopLeftRadius;
+      const radius = corner.endsWith('%') ? h / 2 : Math.min(parseFloat(corner), h / 2);
+      const data = map(w, h, radius);
+      if (!data) return;
+      field.setAttribute('href', data);
+      node.style.setProperty('--refract', 'blur(' + blur + 'px) saturate(135%) url("#' + id + '")');
     }
-    gl.useProgram(program);
-    if (vbo) { gl.deleteBuffer(vbo); vbo = null; }
-    const positions = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]);
-    vbo = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-    gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
-    const posAttr = gl.getAttribLocation(program, 'position');
-    gl.enableVertexAttribArray(posAttr);
-    gl.vertexAttribPointer(posAttr, 2, gl.FLOAT, false, 0, 0);
-    uTime = gl.getUniformLocation(program, 'u_time');
-    uRes = gl.getUniformLocation(program, 'u_resolution');
-    uBrightness = gl.getUniformLocation(program, 'u_brightness');
-    uTheme = gl.getUniformLocation(program, 'u_theme');
-    return true;
+    const observer = new ResizeObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 120);
+    });
+    observer.observe(node);
+    requestAnimationFrame(refresh);
   }
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(window.innerWidth * dpr);
-    canvas.height = Math.floor(window.innerHeight * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-  }
-  function startLoop() { if (rafId === null) { lastTime = 0; rafId = requestAnimationFrame(render); } }
-  function stopLoop() { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } }
-  function render(time) {
-    rafId = null;
-    if (!visible || glLost || !program) return;
-    if (lastTime) elapsed += Math.min((time - lastTime) / 1000, 0.1);
-    lastTime = time;
-    const step = reduceMotion.matches ? 1 : .05;
-    currentBrightness += (targetBrightness - currentBrightness) * step;
-    currentTheme += (targetTheme - currentTheme) * step;
-    gl.uniform1f(uBrightness, currentBrightness);
-    gl.uniform1f(uTime, elapsed);
-    gl.uniform2f(uRes, canvas.width, canvas.height);
-    gl.uniform1f(uTheme, currentTheme);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
-    if (!reduceMotion.matches) rafId = requestAnimationFrame(render);
-  }
-  canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault(); glLost = true; stopLoop();
-    program = null; vbo = null; uTime = uRes = uBrightness = uTheme = null;
-  });
-  canvas.addEventListener('webglcontextrestored', () => {
-    program = null; vbo = null; uTime = uRes = uBrightness = uTheme = null;
-    if (buildResources()) { resize(); glLost = false; lastTime = 0; startLoop(); }
-  });
-  let resizeTimer = null;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { resize(); startLoop(); }, 100);
-  });
-  // 减少动态效果时只在偏好、尺寸或亮度变化时重绘一帧。
-  reduceMotion.addEventListener('change', startLoop);
-  window.setBgBrightness = (val) => { targetBrightness = val; startLoop(); };
-  window.setBgTheme = (isLight) => { targetTheme = isLight ? 1 : 0; startLoop(); };
-  document.addEventListener('visibilitychange', () => {
-    visible = !document.hidden;
-    if (!visible) stopLoop();
-    else if (!glLost && program) startLoop();
-  });
-  window.addEventListener('pagehide', stopLoop);
-  window.addEventListener('pageshow', (e) => { if (e.persisted && !glLost && program) startLoop(); });
 
-  if (!buildResources()) return;
-  resize();
-  startLoop();
+  addLens(document.querySelector('.main-nav'), 'top-rim', 28, 9);
+  addLens(document.querySelector('.halo'), 'orb-rim', 64, 1.6);
+  addLens(document.querySelector('.mobile-bottom-nav'), 'bottom-rim', 32, 14);
+  document.querySelectorAll('.destination').forEach((card, i) => {
+    addLens(card, 'card-rim-' + i, 38, 11);
+  });
 })();

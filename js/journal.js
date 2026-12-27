@@ -85,7 +85,15 @@ const Journal = (() => {
     angle.setAttribute('aria-valuetext', angle.value + '°');
   }
 
+  let pageTurn;
   function show(index) {
+    if (reader.open && directory.hidden && index !== current && !prefersReduced && body.animate) {
+      pageTurn?.cancel();
+      pageTurn = body.animate([
+        { opacity: .35, transform: 'translateX(' + (index > current ? 28 : -28) + 'px)' },
+        { opacity: 1, transform: 'none' }
+      ], { duration: 310, easing: 'cubic-bezier(.2,.8,.23,1)' });
+    }
     current = (index + notes.length) % notes.length;
     const note = notes[current];
     const { title, paragraphs } = tx(note.text);

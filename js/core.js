@@ -150,8 +150,28 @@ function resolveTheme(pref) {
   if (pref === 'dark') return 'dark';
   return systemIsDark ? 'dark' : 'light';
 }
+// 手动切换时从日月按钮展开新外观。启动、跟随系统和减少动态效果时直接同步。
+let themeChange;
 function toggleTheme() {
-  applyTheme(resolveTheme(themePreference) === 'light' ? 'dark' : 'light');
+  const next = resolveTheme(themePreference) === 'light' ? 'dark' : 'light';
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    applyTheme(next);
+    return;
+  }
+  const root = document.documentElement;
+  const box = document.getElementById('themeSwitch').getBoundingClientRect();
+  root.style.setProperty('--theme-x', (box.left + box.width / 2) + 'px');
+  root.style.setProperty('--theme-y', (box.top + box.height / 2) + 'px');
+  root.classList.add('changing-theme');
+  const transition = document.startViewTransition(() => applyTheme(next));
+  themeChange = transition;
+  transition.finished.finally(() => {
+    if (themeChange !== transition) return;
+    root.classList.remove('changing-theme');
+    root.style.removeProperty('--theme-x');
+    root.style.removeProperty('--theme-y');
+    themeChange = null;
+  });
 }
 function updateThemeLabel() {
   const button = document.getElementById('themeSwitch');
@@ -168,10 +188,8 @@ function applyTheme(pref) {
   if (resolved === 'light') document.documentElement.dataset.theme = 'light';
   else document.documentElement.removeAttribute('data-theme');
 
-  if (typeof window.setBgTheme === 'function') window.setBgTheme(resolved === 'light');
-
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', resolved === 'light' ? '#e9edf5' : '#05070d');
+  if (meta) meta.setAttribute('content', resolved === 'light' ? '#ddecff' : '#081937');
 
   updateThemeLabel();
   updateThemeButtons(pref);

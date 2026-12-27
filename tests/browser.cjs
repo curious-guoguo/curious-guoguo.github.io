@@ -168,6 +168,11 @@ async function run(browser) {
   assert.equal(await text('.card-highlight:focus :is(.link-title > span:last-child, .split-title)'), selected);
   assert.equal(page.context().pages().length, 1);
   await click('#siteNav [href="#about"]');
+  await click('.profile .show-releases');
+  assert.equal(await text('#releaseHeading'), '更新日志');
+  assert.equal(await text('.release:first-child strong'), await page.evaluate(() => SITE_DATA.version));
+  await key('Escape');
+  await page.waitForSelector('.profile .show-releases:focus');
   const email = page.locator('[data-cards="about"] a[href^="mailto:"]');
   assert.equal(await email.locator('.desc').textContent(), (await email.getAttribute('href')).slice(7));
   assert.equal(await text('.timeline li:last-child strong'), versionStamp.split('.').slice(0, 2).join('.'));
@@ -322,6 +327,11 @@ async function run(browser) {
     assert.equal(await page.locator('html').getAttribute('lang'), lang === 'zh' ? 'zh-CN' : lang);
     assert.ok((await text('.profile-bio')).includes(name));
     assert.ok((await page.title()).startsWith(name + ' | '));
+    await click('.home-footer .show-releases');
+    assert.equal(await text('#releaseHeading'), await page.evaluate(() => tx(SITE_DATA.releaseLabels)));
+    assert.equal(await count('.release'), await page.evaluate(() => SITE_DATA.releases.length));
+    assert.equal(await text('.release:first-child h3'), await page.evaluate(() => tx(SITE_DATA.releases[0].text).title));
+    await click('.release-close');
     await click('.note-link:nth-child(2)');
     assert.equal(await text('#noteTitle'), await text('.note-link:nth-child(2) .note-long'));
     assert.equal(await count('#noteParagraphs p'), 3);
@@ -390,6 +400,9 @@ async function touchReader(browser) {
   });
   await page.route(/^https?:/, route => route.abort());
   await page.goto(url + '#home');
+  await page.tap('.home-footer .show-releases');
+  assert.equal(await page.locator('#releaseDialog[open]').count(), 1);
+  await page.tap('.release-close');
   await page.locator('.note-link').first().tap();
   const session = await page.context().newCDPSession(page);
   async function drag(selector, dx, dy) {

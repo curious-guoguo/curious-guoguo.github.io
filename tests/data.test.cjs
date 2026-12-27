@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const html = read('index.html');
 const context = { window: {} };
-vm.runInNewContext(['data/sites.js', 'data/content.js', 'data/notes.js'].map(read).join('\n'), context);
+vm.runInNewContext(['data/sites.js', 'data/content.js', 'data/notes.js', 'data/releases.js'].map(read).join('\n'), context);
 const { cards, categories, i18n, festivals, notes } = context.window.SITE_DATA;
 const langs = ['zh', 'zh-TW', 'en', 'ja', 'ko', 'fr'];
 
@@ -130,4 +130,21 @@ test('节日日期函数可正常运行', () => {
     ids.add(festival.id);
     assert.equal(typeof festival.check(new Date(2026, 0, 1)), 'boolean');
   }
+});
+
+test('更新日志日期、版本和六语内容一致', () => {
+  const { releases, releaseLabels, version, updated } = context.window.SITE_DATA;
+  assert.equal(releases[0].version, version);
+  assert.equal(releases[0].date, updated);
+  assert.equal(releases.length, new Set(releases.map(r => r.version)).size);
+  checkText(releaseLabels, '更新日志入口');
+  releases.forEach((release, i) => {
+    assert.match(release.date, /^\d{4}-\d{2}-\d{2}$/);
+    if (i) assert.ok(release.date <= releases[i-1].date);
+    for (const lang of langs) {
+      const entry = release.text[lang];
+      assert.ok(entry.title.trim() && entry.items.length > 0);
+      assert.ok(entry.items.every(s => s.trim()));
+    }
+  });
 });

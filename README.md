@@ -4,7 +4,11 @@
 
 [线上主页](https://curious-guoguo.github.io/)
 
-**4.5.1** 首页连点小 G 五下，解锁「隐藏关」里的节日卡。手机页脚点「玩法」查看触屏提示。电脑仍能使用原来的快捷键。
+**5.0.0** 全站换上液态玻璃风格。深浅两套主题都有流动的光带，透过卡片能看到背景的颜色。切换栏目时，导航高光会滑向选中的一项。按下按钮再松开，按钮会轻轻回弹。
+
+首页底部和「关于我」的小站历程旁都能打开「更新日志」。最近六版的说明支持本站的全部六种语言。
+
+首页连点小 G 五下，解锁「隐藏关」里的节日卡。手机页脚点「玩法」查看触屏提示。电脑仍能使用原来的快捷键。
 
 首页的小 G 探测器会换表情。轻触或点击小 G，也可以用 Tab 选中它后按 Enter 或空格。到「神秘文章」里拖动轨道滑块，看看屏幕两端的表情。
 
@@ -20,7 +24,7 @@
 
 搜索每页显示最多 8 条。点底部箭头或按 Page Up / Page Down 翻页，也可以用 ↑ ↓ 连续选择，按 Enter 定位到卡片。点击「清空」只会清除当前关键词，保留已选板块。
 
-在电脑上用顶部导航切换页面，手机上用底栏和「更多」。日月按钮切换深浅主题，地球按钮可选语言或让主题跟随系统。首页底部可以查看致谢，手机点「玩法」，电脑点「快捷键」。开启系统的「减少动态效果」后，插画和背景会保持静止。
+在电脑上用顶部导航切换页面，手机上可轻点底栏，或横向拖动玻璃高光，松开后切换栏目。点「更多」展开完整菜单。日月按钮切换深浅主题，地球按钮可选语言或让主题跟随系统。首页底部可以查看致谢，手机点「玩法」，电脑点「快捷键」。开启系统的「减少动态效果」后，插画和背景会保持静止。
 
 ## 本地预览和发布
 
@@ -75,36 +79,40 @@ python -m http.server 8080 --bind 127.0.0.1
 | [index.html](index.html) | 八个页面、基础导航、留言板挂载、脚本加载与重试、设置和对话框结构、分享摘要 |
 | [data/sites.js](data/sites.js) | 有序站点列表、分类、各语言的完整说明和链接 |
 | [data/content.js](data/content.js) | 版本和日期、界面翻译、分类顺序、个人资料、投票、节日与精选游戏 |
+| [data/releases.js](data/releases.js) | 更新日志的入口名称、日期、版本号和六语说明，最新版本在前 |
 | [data/notes.js](data/notes.js) | 站内指南和创作手记的正文、完整标题及手机短标题，每篇含六种语言 |
 | [js/journal.js](js/journal.js) | 目录、翻篇、卡片抽选、时段预览、主题切换、轨道预览、搜索示例和作品定位 |
 | [assets/draw.svg](assets/draw.svg)、[greeting.svg](assets/greeting.svg)、[theme.svg](assets/theme.svg) | 站内指南的三张封面 |
-| [js/app.js](js/app.js) | 初始化、路由、切页动画、语言切换、桌面和移动端设置 |
+| [js/app.js](js/app.js) | 初始化、路由、切页动画、导航高光、语言切换、桌面和移动端设置 |
 | [js/core.js](js/core.js) | 翻译、主题、偏好存储、通用元素与留言板的语言和主题同步 |
 | [js/cards.js](js/cards.js) | 卡片渲染、分类、瀑布排列、展开、图标回退、投票布局和跳转 |
 | [js/collections.js](js/collections.js) | 桌游、poki、bloxd.io 共用的合集弹窗 |
 | [js/home.js](js/home.js) | 时钟、问候、站点统计和随机按钮 |
 | [js/search.js](js/search.js) | 搜索、筛选、命中数、最近打开和键盘选择 |
 | [js/shortcuts.js](js/shortcuts.js) | 全站快捷键、方向键、帮助和键盘彩蛋 |
-| [js/background.js](js/background.js)、[js/festivals.js](js/festivals.js) | WebGL 背景、节日和隐藏关 |
+| [js/background.js](js/background.js)、[js/festivals.js](js/festivals.js) | 玻璃边缘折射、指针高光、背景亮度联动、节日和隐藏关 |
 | [assets/little-g.webp](assets/little-g.webp)、[assets/stars.svg](assets/stars.svg) | 小 G 探测器、可切换的 [像素表情](assets/probe-face.svg) 和星空纹理 |
+| [css/material.css](css/material.css) | 深浅主题的颜色、玻璃质感、阴影和光带背景 |
+| [css/motion.css](css/motion.css)、[assets/tide.svg](assets/tide.svg) | 按压回弹、弹窗过渡、玻璃高光和光带插画 |
 | [css/home.css](css/home.css) | 首页、导航栏、插画动效与手机布局 |
 | [css/journal.css](css/journal.css)、[assets/flight.svg](assets/flight.svg) | 小记和关于页的布局、飞行插画 |
-| [css/site.css](css/site.css)、[css/panels.css](css/panels.css) | 主题色、页面、卡片、手机底栏、搜索和快捷键面板 |
+| [css/site.css](css/site.css)、[css/panels.css](css/panels.css) | 页面、卡片、手机底栏、搜索和快捷键面板 |
 
 页面先按地址选中栏目。留言板可以独立加载，无需等待收藏和文章数据。`index.html` 用 `data-site-script` 标记并行预加载的脚本，按标记顺序执行，最后调用 `app.js` 的 `init()`。下载失败会单独重试，执行出错时提示重新载入。搜索和随机跳转直接读取站点数据。卡片、投票和留言板在首次进入对应板块时加载。所有文件可直接由浏览器读取，无需打包。
 
 ## 回归检查
 
-在本目录使用 Node.js 运行以下命令。第一项只用 Node.js 自带的模块。第二项需要能加载 `playwright` 包并已安装 Chrome。
+在本目录使用 Node.js 运行以下命令。第一项只用 Node.js 自带的模块。其余测试需要能加载 `playwright` 包并已安装 Chrome。
 
 ```sh
 node --test tests/data.test.cjs
 node tests/browser.cjs
 node tests/startup.cjs
 node tests/input.cjs
+node tests/liquid.cjs
 ```
 
-数据检查会核对版本号、更新日期、分类和分享摘要。浏览器测试会检查宽屏布局、手机导航、分类、搜索、快捷键、语言和主题切换、合集与浏览器前进后退。启动测试模拟站点数据延迟、下载失败、手机重试和留言服务中断。输入测试覆盖触屏点按、滑动、鼠标悬停和键盘导航。测试拦截外部网络请求并模拟剪贴板，外部服务可用性需要单独验证。
+数据检查会核对版本号、更新日期、分类和分享摘要。浏览器测试会检查宽屏布局、手机导航、分类、搜索、快捷键、语言和主题切换、合集与浏览器前进后退。启动测试模拟站点数据延迟、下载失败、手机重试和留言服务中断。输入测试覆盖触屏点按、滑动、鼠标悬停和键盘导航。测试拦截外部网络请求并模拟剪贴板，外部服务可用性需要单独验证。液态玻璃检查覆盖手机底栏拖动与取消、外观切换、连续切页及动态偏好。
 
 ## 页面
 
@@ -138,7 +146,7 @@ node tests/input.cjs
 - **次版本**用于成规模的功能新增，如接入六语或增加新板块。
 - **补丁版本**用于问题修复、局部样式和文案调整。
 
-更新版本时，在 [data/content.js](data/content.js) 修改 `version` 和 `updated`。关于页自动读取这两个字段。同步更新版本目录名、本页开头和更新日志、[站点地图](sitemap.xml) 的 `lastmod` 与发布包名称。发布时在 `index.html` 里给有改动的脚本和样式更新 `?v=版本号`，避免浏览器继续使用旧文件。
+更新版本时，在 [data/content.js](data/content.js) 修改 `version` 和 `updated`。关于页自动读取这两个字段。在 [data/releases.js](data/releases.js) 开头补上这一版的六语更新说明。同步更新版本目录名、本页开头和更新日志、[站点地图](sitemap.xml) 的 `lastmod` 与发布包名称。发布时在 `index.html` 里给有改动的脚本和样式更新 `?v=版本号`，避免浏览器继续使用旧文件。
 
 ## 更新日志
 
@@ -176,6 +184,7 @@ node tests/input.cjs
 | 4.4.3 | 为导航和首页的站名添加 ™ 上标，给导航菜单留出间距 |
 | 4.5.0 | 小 G 探测器登场，首页支持点击、触摸和键盘切换表情，六种语言的轨道文章加入滑块联动。收藏清单不变。 |
 | 4.5.1 | 连点五下小 G 触发彩蛋。触屏提供玩法提示，搜索与文章支持纯触摸操作。 |
+| 5.0.0 | 全站采用液态玻璃风格，深浅主题配有流动光带。导航高光随栏目滑动，按钮和切页加入回弹动效。手机底栏支持横向拖动。搜索、文章阅读器、设置和 404 页同步更新。首页和关于页新增六语更新日志。 |
 
 更早的 3.4.x 及以前日志见仓库提交历史。
 

@@ -1,0 +1,224 @@
+// 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
+window.SITE_DATA.releases = [
+  {
+    version: '5.0.0', date: '2026-12-27',
+    text: {
+      zh: {
+        title: '全站换上液态玻璃',
+        items: [
+          '悬浮导航的高光会跟着选中的栏目滑动，按钮松手时轻轻回弹。手机上沿底栏左右拖动，松手就能切换栏目。',
+          '深浅主题都有了新配色。网页会跟随系统设置，降低透明度或减少动态效果。',
+          '从首页或「关于我」都能打开更新日志。'
+        ]
+      },
+      'zh-TW': {
+        title: '全站換上液態玻璃',
+        items: [
+          '浮動導覽列的亮光會滑向選取的項目，按鈕放開時會輕輕回彈。在手機底列左右拖曳，放開就能切換專區。',
+          '深淺色主題都有了新配色。網頁會依照系統設定，降低透明度或減少動態效果。',
+          '從首頁或「關於我」都能開啟更新紀錄。'
+        ]
+      },
+      en: {
+        title: 'A Liquid Glass look across the site',
+        items: [
+          'The highlight glides along the floating navigation bar, and buttons spring back on release. On phones, drag along the bottom bar and lift your finger to switch tabs.',
+          'Both themes have new colors. The site follows your system preferences for reduced transparency and motion.',
+          'Open What’s New from Home or About.'
+        ]
+      },
+      ja: {
+        title: 'サイト全体を Liquid Glass 風に',
+        items: [
+          'フローティングバーでは選んだタブに光が移り、ボタンは指を離すと軽く弾みます。スマホは下のバーを左右になぞって指を離すと、タブが切り替わります。',
+          'ライトとダークの配色を一新。透明度や動きを抑える端末の設定にも対応しました。',
+          'ホームとプロフィールから更新履歴を開けます。'
+        ]
+      },
+      ko: {
+        title: '사이트 전체에 리퀴드 글래스 적용',
+        items: [
+          '화면에 떠 있는 메뉴에서 빛이 선택한 탭으로 이동하고, 버튼은 손을 떼면 살짝 튕겨요. 휴대폰에서는 하단 바를 좌우로 쓸다가 원하는 탭에서 손을 떼세요.',
+          '라이트 모드와 다크 모드의 색상이 달라졌어요. 기기의 투명도 줄이기와 동작 줄이기 설정도 반영해요.',
+          '홈과 소개에서 업데이트 기록을 열 수 있어요.'
+        ]
+      },
+      fr: {
+        title: 'Le style Liquid Glass sur tout le site',
+        items: [
+          'Le reflet glisse le long de la barre flottante et les boutons rebondissent au relâchement. Sur mobile, fais glisser ton doigt sur la barre du bas et relève-le sur l’onglet de ton choix.',
+          'Les thèmes clair et sombre changent de couleurs. Le site respecte tes réglages de réduction de la transparence et des animations.',
+          'Retrouve les nouveautés dans « Accueil » et « À propos ».'
+        ]
+      }
+    }
+  },
+  {
+    version: '4.5.1', date: '2026-12-20',
+    text: {
+      zh: {
+        title: '小 G 的节日彩蛋',
+        items: [
+          '在首页连点小 G 五下，就能解锁「隐藏关」里的全部节日卡。',
+          '手机上点首页底部的「玩法」，可以查看触屏操作提示。'
+        ]
+      },
+      'zh-TW': {
+        title: '小 G 的節日彩蛋',
+        items: [
+          '在首頁連點小 G 五下，就能解鎖「隱藏關」裡的所有節日卡。',
+          '在手機上點首頁底部的「玩法」，就能查看觸控操作提示。'
+        ]
+      },
+      en: {
+        title: 'A surprise from Little G',
+        items: [
+          'Tap Little G five times in a row on Home to unlock all the festival cards in Secret.',
+          'On phones, tap Tips at the bottom of Home for a guide to touch controls.'
+        ]
+      },
+      ja: {
+        title: '探査機 G からのプレゼント',
+        items: [
+          'ホームで探査機 G を続けて 5 回タップすると、隠しエリアのイベントカードがすべて開きます。',
+          'スマホではホーム下部の「遊び方」でタッチ操作を確認できます。'
+        ]
+      },
+      ko: {
+        title: '꼬마 탐사선 G의 깜짝 선물',
+        items: [
+          '홈에서 G를 연속으로 다섯 번 누르면 비밀 구역의 기념일 카드가 모두 열려요.',
+          '휴대폰에서 홈 하단의 도움말을 누르면 터치 조작법을 볼 수 있어요.'
+        ]
+      },
+      fr: {
+        title: 'Une surprise de Mini G',
+        items: [
+          'Sur l’accueil, touche Mini G cinq fois de suite pour débloquer toutes les cartes de fête dans « Secret ».',
+          'Sur mobile, touche « Astuces » en bas de l’accueil pour découvrir les gestes tactiles.'
+        ]
+      }
+    }
+  },
+  {
+    version: '4.5.0', date: '2026-12-20',
+    text: {
+      zh: {
+        title: '小 G 会换表情了',
+        items: ['点一下首页的小 G，或拖动轨道文章里的滑块，看看它的表情。']
+      },
+      'zh-TW': {
+        title: '小 G 會換表情了',
+        items: ['點一下首頁的小 G，或拖曳軌道文章裡的滑桿，看看它的表情。']
+      },
+      en: {
+        title: 'Little G makes faces',
+        items: ['Tap Little G on Home or move the slider in the orbit article to see its expressions change.']
+      },
+      ja: {
+        title: '探査機 G に表情がつきました',
+        items: ['ホームで G をタップしたり、軌道の記事でスライダーを動かしたりすると表情が変わります。']
+      },
+      ko: {
+        title: '표정이 바뀌는 꼬마 탐사선 G',
+        items: ['홈에서 G를 누르거나 궤도에 관한 글에서 슬라이더를 움직여 보세요. G의 표정이 달라져요.']
+      },
+      fr: {
+        title: 'Les mimiques de Mini G',
+        items: ['Touche Mini G sur l’accueil ou déplace le curseur dans l’article sur son orbite pour voir ses expressions changer.']
+      }
+    }
+  },
+  {
+    version: '4.4.3', date: '2026-12-18',
+    text: {
+      zh: {
+        title: '站名多了一个小小的 ™',
+        items: ['导航和首页标题显示 curious-guoguo™，复制用户名时仍然是 curious-guoguo。']
+      },
+      'zh-TW': {
+        title: '站名多了一個小小的 ™',
+        items: ['導覽列和首頁標題顯示 curious-guoguo™，複製使用者名稱時仍是 curious-guoguo。']
+      },
+      en: {
+        title: 'A little ™ next to the name',
+        items: ['The navigation bar and home page show curious-guoguo™. Copying the username still gives you curious-guoguo.']
+      },
+      ja: {
+        title: 'サイト名に小さな ™ を追加',
+        items: ['ナビゲーションとホームの見出しは curious-guoguo™ に。コピーしたユーザー名は従来どおり curious-guoguo です。']
+      },
+      ko: {
+        title: '사이트 이름 옆에 작은 ™ 표시',
+        items: ['메뉴와 홈 제목에는 curious-guoguo™가 표시돼요. 사용자 이름을 복사하면 여전히 curious-guoguo예요.']
+      },
+      fr: {
+        title: 'Un petit ™ à côté du nom',
+        items: ['La barre de navigation et le titre de l’accueil affichent curious-guoguo™. Le nom copié reste curious-guoguo.']
+      }
+    }
+  },
+  {
+    version: '4.4.2', date: '2026-12-18',
+    text: {
+      zh: {
+        title: '手机上轻点一次就能打开卡片',
+        items: ['轻点卡片就能访问站点，轻点合集就能展开。滚动时不再弹出长说明。']
+      },
+      'zh-TW': {
+        title: '手機上的卡片更好操作',
+        items: ['輕點卡片就能前往網站，輕點合集就能展開。捲動頁面時不再跳出詳細說明。']
+      },
+      en: {
+        title: 'Easier taps on mobile',
+        items: ['Tap a card to visit a site or a collection to expand it. Scrolling no longer opens long descriptions.']
+      },
+      ja: {
+        title: 'スマホでカードを操作しやすく',
+        items: ['タップでサイトやコレクションが開きます。スクロール中に長い説明が出なくなりました。']
+      },
+      ko: {
+        title: '휴대폰에서 더 편해진 카드 조작',
+        items: ['카드를 한 번 누르면 사이트가 열리고 모음을 누르면 목록이 펼쳐져요. 스크롤할 때 긴 설명이 뜨지 않아요.']
+      },
+      fr: {
+        title: 'Des cartes plus faciles à utiliser sur mobile',
+        items: ['Touche une carte pour ouvrir un site ou déplier une collection. Les descriptions longues restent masquées pendant le défilement.']
+      }
+    }
+  },
+  {
+    version: '4.4.1', date: '2026-12-18',
+    text: {
+      zh: {
+        title: '留言板可以先打开了',
+        items: ['直接访问留言板时，不用等站点列表和文章加载完。遇到下载中断，可以点「重试」。']
+      },
+      'zh-TW': {
+        title: '留言板可以先開啟了',
+        items: ['直接前往留言板時，不必等網站清單和文章載入完畢。下載中斷時可以點「重試」。']
+      },
+      en: {
+        title: 'The Guestbook loads independently',
+        items: ['Open the Guestbook directly without waiting for sites and articles to load. If a download stops, tap Retry.']
+      },
+      ja: {
+        title: '掲示板を先に表示',
+        items: ['掲示板を直接開けば、サイト一覧や記事の読み込みを待たずに使えます。ダウンロードが中断しても再試行できます。']
+      },
+      ko: {
+        title: '먼저 열리는 방명록',
+        items: ['방명록으로 바로 가면 사이트 목록과 글이 로드될 때까지 기다릴 필요가 없어요. 다운로드가 끊기면 다시 시도할 수 있어요.']
+      },
+      fr: {
+        title: 'Le livre d’or se charge séparément',
+        items: ['Ouvre directement le livre d’or sans attendre le chargement des sites et des articles. Si un téléchargement s’interrompt, tu peux le relancer.']
+      }
+    }
+  }
+];
+
+window.SITE_DATA.releaseLabels = {
+  zh: '更新日志', 'zh-TW': '更新紀錄', en: 'What’s New',
+  ja: '更新履歴', ko: '업데이트 기록', fr: 'Nouveautés'
+};

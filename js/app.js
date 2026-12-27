@@ -18,80 +18,159 @@ function syncHash(push) {
   }
 }
 
-// 弹簧入场
-class Spring {
-  constructor(el, delay = 0) {
-    this.el = el; this.delay = delay;
-    this.y = 34; this.s = 0.92; this.vy = 0; this.vs = 0;
-    this.k = 160; this.d = 16; this.ty = 0; this.ts = 1;
-    this.running = false; this.timer = null; this.frame = null; this.last = 0;
-    el.classList.add('springing');
-    el.style.opacity = '0';
-    el.style.transform = `translateY(${this.y}px) scale(${this.s})`;
-  }
-  start() {
-    this.timer = setTimeout(() => {
-      this.el.style.opacity = '1';
-      this.running = true; this.last = performance.now();
-      this.frame = requestAnimationFrame(this.tick);
-    }, this.delay);
-  }
-  tick = (now) => {
-    if (!this.running) return;
-    const dt = Math.min((now - this.last) / 1000, 1 / 30);
-    this.last = now;
-    const ay = (this.ty - this.y) * this.k - this.vy * this.d;
-    this.vy += ay * dt; this.y += this.vy * dt;
-    const as = (this.ts - this.s) * this.k - this.vs * this.d;
-    this.vs += as * dt; this.s += this.vs * dt;
-    this.el.style.transform = `translateY(${this.y}px) scale(${this.s})`;
-    if (Math.abs(this.y) < .06 && Math.abs(this.vy) < .06 && Math.abs(this.s - 1) < .0006 && Math.abs(this.vs) < .0006) {
-      this.finish(); return;
-    }
-    this.frame = requestAnimationFrame(this.tick);
-  };
-  finish() { this.reset(); }
-  cancel() { this.reset(); }
-  reset() {
-    this.running = false;
-    cancelAnimationFrame(this.frame);
-    clearTimeout(this.timer);
-    this.el.classList.remove('springing');
-    this.el.style.transform = '';
-    this.el.style.opacity = '';
-  }
-}
-
+// 动画只控制视觉状态。中断切页、调整窗口或开启减少动态效果，都直接显示最终布局。
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 let prefersReduced = motionQuery.matches;
-let springs = [];
+const springs = new Set();
 function cancelSprings() {
-  springs.forEach(spring => spring.cancel());
-  springs = [];
+  for (const animation of springs) animation.cancel();
+  springs.clear();
 }
+function playSprings(i, filterOnly = false) {
+  cancelSprings();
+  if (prefersReduced || !Element.prototype.animate) return;
+  const items = slides[i].querySelectorAll(filterOnly ? '[data-cards] .link-card' :
+    '.slide-title, .cat-bar, .rise, .illustration, .link-card, .vote-card, .project, .profile-bio, #guestbookStatus');
+  const visible = [];
+  for (const el of items) {
+    if (el.id === 'card-april_fool' || el.id === 'trapCard') continue;
+    const { top, bottom, left, height } = el.getBoundingClientRect();
+    if (height && top < innerHeight && bottom > 0) visible.push({ el, top, left });
+  }
+  // 按屏幕位置依次显现，同一行轻微错开，最晚一组也能马上操作。
+  visible.sort((a, b) => a.top - b.top || a.left - b.left);
+  const start = document.timeline.currentTime;
+  visible.forEach(({ el }, index) => {
+    const motion = el.animate([
+      { opacity: .16, translate: '0 16px', scale: '.975', easing: 'cubic-bezier(.19,.76,.22,1)' },
+      { opacity: 1, translate: '0 -1px', scale: '1.003', offset: .71, easing: 'ease-out' },
+      { opacity: 1, translate: '0 0', scale: '1' }
+    ], { duration: filterOnly ? 325 : 455, delay: Math.min(index * (i ? 13 : 30), 140), fill: 'backwards' });
+    if (start != null) motion.startTime = start;
+    springs.add(motion);
+    motion.onfinish = motion.oncancel = () => springs.delete(motion);
+  });
+}
+
+// 导航底下是一整块会伸缩的玻璃。定位取实际文本宽度，支持多语言和中途改选。
+function makeLens(bar) {
+  const lens = element('span', 'nav-lens');
+  lens.setAttribute('aria-hidden', 'true');
+  bar.append(lens);
+  if (bar.matches('.nav-shortcuts')) enableDockSlide(bar, lens);
+  let movement;
+  function align(animate = false) {
+    const active = bar.querySelector('.active');
+    if (!active?.offsetWidth) return;
+    const nextX = active.offsetLeft;
+    const width = active.offsetWidth;
+    if (lens.offsetLeft === nextX && lens.offsetWidth === width) return;
+    const start = lens.getBoundingClientRect();
+    const parent = bar.getBoundingClientRect();
+    movement?.cancel();
+    lens.style.left = nextX + 'px';
+    lens.style.width = width + 'px';
+    bar.classList.add('has-lens');
+    if (!animate || !start.width || prefersReduced || !lens.animate) return;
+    const dx = start.left + start.width / 2 - (parent.left + bar.clientLeft + nextX + width / 2);
+    const stretch = Math.min(.44, Math.abs(dx) / 490);
+    movement = lens.animate([
+      { transform: `translateX(${dx}px) scaleX(${start.width / width})`, easing: 'cubic-bezier(.42,0,.75,.64)' },
+      { transform: `translateX(${dx * .55}px) scale(${1 + stretch}, .91)`, offset: .31, easing: 'cubic-bezier(.17,.68,.24,1)' },
+      { transform: `translateX(${-Math.sign(dx) * 2}px) scale(.97, 1.02)`, offset: .74, easing: 'ease-out' },
+      { transform: 'none' }
+    ], { duration: 440 });
+    // 快速连续切换时，按当前帧计时，避免上一页的绘制让滑块排队。
+    if (document.timeline.currentTime != null) movement.startTime = document.timeline.currentTime;
+  }
+  const observer = new ResizeObserver(() => align());
+  for (const item of bar.children) if (item !== lens) observer.observe(item);
+  observer.observe(bar);
+  motionQuery.addEventListener('change', () => movement?.cancel());
+  return align;
+}
+// 手机底栏可横向拖动高光。轻触仍交给原链接，手指纵向滑走或系统取消时不换页。
+function enableDockSlide(bar, lens) {
+  let drag = null;
+  let handled = false;
+  const items = [...bar.querySelectorAll('.nav-item')];
+  bar.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    handled = false;
+    if (e.pointerType !== 'touch') return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  });
+  bar.addEventListener('pointermove', e => {
+    if (e.pointerId !== drag?.id) return;
+    const dx = Math.abs(e.clientX - drag.x), dy = Math.abs(e.clientY - drag.y);
+    if (!drag.sliding) {
+      if (dy > dx && dy > 8) { drag = null; return; }
+      if (dx < 9) return;
+      drag.sliding = true;
+      bar.setPointerCapture(e.pointerId);
+      bar.classList.add('sliding');
+      lens.getAnimations().forEach(a => a.cancel());
+    }
+    const { left, width } = bar.getBoundingClientRect();
+    if (!width) return;
+    const x = Math.max(0, Math.min(e.clientX - left, width));
+    bar.style.setProperty('--contact-x', x + 'px');
+    const item = items[Math.min(items.length - 1, Math.floor(x / width * items.length))];
+    if (drag.item !== item) {
+      drag.item?.classList.remove('preview');
+      item.classList.add('preview');
+      drag.item = item;
+    }
+    const center = item.offsetLeft + item.offsetWidth / 2;
+    const delta = prefersReduced ? 0 : .4 * (x - center);
+    lens.style.translate = (item.offsetLeft - lens.offsetLeft + delta) + 'px 0';
+  });
+  // 横拖已交由底栏处理。阻止浏览器在松手后延续滚动并吞掉下一次轻触。
+  bar.addEventListener('touchmove', event => {
+    if (drag?.sliding && event.touches.length === 1 && event.cancelable) event.preventDefault();
+  }, { passive: false });
+  function end(e) {
+    if (e.pointerId !== drag?.id) return;
+    const { item, sliding } = drag;
+    drag = null;
+    if (!sliding) return;
+    bar.classList.remove('sliding');
+    if (!item) return;
+    handled = true;
+    const box = bar.getBoundingClientRect();
+    const commit = e.type === 'pointerup' && e.clientY >= box.top && e.clientY <= box.bottom &&
+      e.clientX >= box.left && e.clientX <= box.right;
+    if (commit) item.click();
+    item.classList.remove('preview');
+    lens.style.removeProperty('translate');
+  }
+  bar.addEventListener('pointerup', end);
+  bar.addEventListener('pointercancel', end);
+  bar.addEventListener('lostpointercapture', e => {
+    // 把触点从图标移交给底栏时，图标自己的失去捕获事件也会冒泡。
+    if (e.target === bar) end(e);
+  });
+  bar.addEventListener('click', e => {
+    if (e.detail && handled && e.pointerType !== 'mouse') {
+      e.preventDefault();
+      e.stopPropagation();
+      handled = false;
+    }
+  }, true);
+}
+
+const alignNavigation = [document.getElementById('siteNav'), document.querySelector('.nav-shortcuts')].map(makeLens);
 motionQuery.addEventListener('change', e => {
   prefersReduced = e.matches;
   if (prefersReduced) cancelSprings();
 });
 
-function playSprings(i) {
-  cancelSprings();
-  if (prefersReduced) return;
-  // 只对可见卡片做入场动画，搜索到列表末尾时无需等待前面几十张依次入场。
-  const elements = [...slides[i].querySelectorAll('.link-card, .vote-card, .rise')];
-  const visible = elements.filter(el => {
-    if (el.id === 'card-april_fool' || el.id === 'trapCard' || !el.offsetParent) return false;
-    const rect = el.getBoundingClientRect();
-    return rect.top < innerHeight && rect.bottom > 0;
-  });
-  springs = visible.map((el, i) => new Spring(el, 50 + i * 38));
-  springs.forEach(spring => spring.start());
-}
 
 const readingBar = document.getElementById('readingBar');
 function updateReadingBar() {
   const body = slides[idx].querySelector('.slide-body');
   const max = body.scrollHeight - body.clientHeight;
+  mobileNav.classList.toggle('over-content', idx !== 0 && max - body.scrollTop > 4);
   const progress = max > 4 ? Math.min(Math.max(body.scrollTop / max, 0), 1) : 0;
   readingBar.style.transform = `scaleX(${progress.toFixed(4)})`;
   readingBar.style.opacity = progress > 0.004 ? '1' : '0';
@@ -104,12 +183,18 @@ function prepareSection() {
   else Cards.prepare(section);
 }
 
+let lastSwitch = -Infinity;
 function activateSlide(target) {
+  const now = performance.now();
+  const rapid = now - lastSwitch < 180;
+  lastSwitch = now;
+  document.getElementById('deck').classList.toggle('rapid', rapid);
   idx = target;
   safeSet('site_slide', String(idx));
   displaySlide(idx);
   mobileMoreBtn.classList.toggle('active', !mobileNav.querySelector('.nav-shortcuts a.active'));
   document.querySelector('.section-search').hidden = idx === 0;
+  alignNavigation.forEach(align => align(true));
   closePopovers();
   updateDocumentTitle();
   Festivals.syncVisibility();
@@ -117,7 +202,8 @@ function activateSlide(target) {
   const body = slides[idx].querySelector('.slide-body');
   body.scrollTop = SLIDE_KEYS[idx] === 'guestbook' ? body.scrollHeight : 0;
   updateReadingBar();
-  playSprings(idx);
+  if (rapid) cancelSprings();
+  else playSprings(idx);
 }
 
 function go(target, fromHistory = false) {
@@ -132,6 +218,7 @@ function go(target, fromHistory = false) {
 function applyLanguage(lang) {
   cancelSprings();
   applyLanguageText(lang);
+  alignNavigation.forEach(align => align());
   updateDocumentTitle();
   prepareSection();
   Home.refresh();

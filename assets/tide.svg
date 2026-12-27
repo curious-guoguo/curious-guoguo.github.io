@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="none" fill="none">
+  <defs>
+    <!-- Translucent sheets share the same light source. -->
+    <linearGradient id="deep" x1="680" y1="340" x2="1110" y2="860" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3675ff" stop-opacity="0"/>
+      <stop offset=".46" stop-color="#3361ff" stop-opacity=".44"/>
+      <stop offset=".62" stop-color="#8abaff" stop-opacity=".68"/>
+      <stop offset=".74" stop-color="#245af8" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#4823ea" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ice" x1=".06" y1=".86" x2=".94" y2=".16">
+      <stop stop-color="#198aff" stop-opacity="0"/>
+      <stop offset=".28" stop-color="#41dfff" stop-opacity=".44"/>
+      <stop offset=".51" stop-color="#bafaff"/>
+      <stop offset=".72" stop-color="#4c7aff" stop-opacity=".5"/>
+      <stop offset=".86" stop-color="#e5ceff"/>
+      <stop offset="1" stop-color="#8f8aff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="720" y1="460" x2="850" y2="916" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#48e7ff" stop-opacity=".02"/>
+      <stop offset=".32" stop-color="#14b6ff" stop-opacity=".48"/>
+      <stop offset=".52" stop-color="#1165ff" stop-opacity=".58"/>
+      <stop offset=".8" stop-color="#1331b5" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#000046" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="0" y1="1" x2="1" y2=".3">
+      <stop stop-color="#efffff" stop-opacity=".07"/>
+      <stop offset=".34" stop-color="#60b1ff" stop-opacity=".03"/>
+      <stop offset=".6" stop-color="#9fa9ff" stop-opacity=".58"/>
+      <stop offset=".72" stop-color="#5a36ea" stop-opacity=".4"/>
+      <stop offset=".92" stop-color="#ffabd9" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#7446f7" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="edge" x1=".02" y1=".68" x2=".98" y2=".28">
+      <stop stop-color="#259dff" stop-opacity=".01"/>
+      <stop offset=".29" stop-color="#b5ffff" stop-opacity=".8"/>
+      <stop offset=".46" stop-color="#aceaff" stop-opacity=".04"/>
+      <stop offset=".63" stop-color="#85baff" stop-opacity=".12"/>
+      <stop offset=".8" stop-color="#ffd3f4" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#fdcfde" stop-opacity=".26"/>
+    </linearGradient>
+    <radialGradient id="veil" cx=".33" cy=".1" r=".76">
+      <stop stop-color="#8bd9ff" stop-opacity=".6"/>
+      <stop offset=".48" stop-color="#3883fa" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#212594" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" x="-30%" y="-40%" width="160%" height="180%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="31"/>
+    </filter>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <path id="a" d="M-90 896 C310 648 624 785 844 449 S1214 8 1720 64"/>
+    <path id="b" d="M-60 723 C463 820 833 626 998 381 S1285 191 1464 -92"/>
+    <path id="c" d="M-80 778 C298 592 541 641 923 599 S1368 274 1714 222"/>
+    <path id="d" d="M-170 1012 C170 660 564 742 955 723 S1446 470 1720 433"/>
+  </defs>
+  <path d="M-90 896 C310 648 624 785 844 449 S1214 8 1720 64 L1720 1200H-90Z" fill="url(#deep)"/>
+  <use href="#a" stroke="url(#ice)" stroke-width="58" filter="url(#blur)" opacity=".6"/>
+  <use href="#a" stroke="url(#ice)" stroke-width="8" filter="url(#glow)"/>
+  <use href="#a" stroke="url(#ice)" stroke-width="2"/>
+  <path d="M-60 723 C463 820 833 626 998 381 S1285 191 1464 -92 L1720 -92V1200H-60Z" fill="url(#sea)"/>
+  <use href="#b" stroke="url(#ice)" stroke-width="84" filter="url(#blur)" opacity=".56"/>
+  <use href="#b" stroke="url(#ice)" stroke-width="3" opacity=".66"/>
+  <path d="M-80 778 C298 592 541 641 923 599 S1368 274 1714 222 L1714 1140H-80Z" fill="url(#silk)"/>
+  <use href="#c" stroke="url(#edge)" stroke-width="47" filter="url(#blur)" opacity=".76"/>
+  <use href="#c" stroke="url(#edge)" stroke-width="10" filter="url(#glow)" opacity=".6"/>
+  <use href="#c" stroke="url(#edge)" stroke-width="2"/>
+  <path d="M-170 1012 C170 660 564 742 955 723 S1446 470 1720 433 L1720 1120H-170Z" fill="url(#veil)"/>
+  <use href="#d" stroke="url(#edge)" stroke-width="32" filter="url(#blur)"/>
+  <use href="#d" stroke="url(#edge)" stroke-width="2.5"/>
+</svg>

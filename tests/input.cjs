@@ -100,12 +100,19 @@ async function touch(browser) {
   // 从合集标题开始滑动，确认页面滚动且没有展开卡片。
   const rect = await header.boundingBox();
   const point = dy => [{ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 - dy }];
+  // Chrome 在惯性滚动中会用首次轻触停止滚动，不派发 click。等滑动真正停止后再测试导航。
+  await page.evaluate(() => {
+    const scroller = document.querySelector('.slide.active .slide-body');
+    window.slideSettled = false;
+    scroller.addEventListener('scrollend', () => { window.slideSettled = true; }, { once: true });
+  });
   await send('touchStart', point(0));
   assert.equal(await expanded(), 'false');
   for (const dy of [20, 45, 70]) await send('touchMove', point(dy));
   await send('touchEnd', []);
   await page.waitForFunction(() => document.querySelector('.slide.active .slide-body').scrollTop > 0);
   assert.equal(await expanded(), 'false');
+  await page.waitForFunction(() => window.slideSettled);
   await page.tap('#siteLogo');
   await page.tap('.ps-open');
   assert.equal(await page.locator('.ps-kbd').isVisible(), false);

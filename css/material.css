@@ -1,0 +1,107 @@
+/* 玻璃、图层和壁纸。404 也能单独加载此文件。 */
+:root {
+  color-scheme: dark;
+  --ink: #f8fbff;
+  --ink-2: #e0ebff;
+  --ink-3: #d0def4;
+  --accent: #a9dcff;
+  --line: #dbedff35;
+  --surface: #c5e3ff16;
+  --surface-hover: #e1f2ff2b;
+  --panel: #112447;
+  --content-fill: #15294ec2;
+  --specular: #ffffff88;
+  --edge: #d7ebff4d;
+  --shine: radial-gradient(ellipse 85% 120% at 2% -10%, #eaf7ff26, transparent 72%),
+           linear-gradient(148deg, #d5edff0a 25%, transparent 65%, #cee9ff13);
+  --glass: var(--shine), #22376357;
+  --dense: var(--shine), #122344c9;
+  --glass-shadow: inset 0 1px 0 var(--specular), inset 0 -1px 1px #ffffff21,
+    inset 1px 0 2px #ffffff17, inset -1px 0 1px #ffffff15,
+    0 1px 2px #01153814, 0 10px 30px -6px #010e343d;
+  --control-shadow: inset 0 1px 0 var(--specular), inset 0 -1px 1px #ffffff24, 0 3px 10px #00174717;
+  --frost: blur(22px) saturate(145%);
+  --blue: linear-gradient(166deg, #399fff 0%, #087df5 46%, #0064df 100%);
+  --blue-shadow: inset 0 1px 1px #ffffffa8, inset 0 -2px 3px #002e873d, 0 5px 20px #0372fb46;
+  --backdrop: #00133754;
+  --lens: linear-gradient(150deg, #ffffff55, #c7e4ff27 72%, #ffffff38);
+  --bounce: cubic-bezier(.28,1.52,.43,1);
+  --bounce-soft: cubic-bezier(.22,1.16,.35,1);
+  --decelerate: cubic-bezier(.2,.78,.22,1);
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --ink: #0a1b3a;
+  --ink-2: #223954;
+  --ink-3: #2b435f;
+  --accent: #005db4;
+  --line: #1e4b8b25;
+  --surface: #ffffff5e;
+  --surface-hover: #ffffffa8;
+  --panel: #eff7ff;
+  --content-fill: #f7fbffc7;
+  --specular: #fffffff0;
+  --edge: #ffffffb5;
+  --glass: var(--shine), #f6fcff60;
+  --dense: var(--shine), #f4f9ffd6;
+  --glass-shadow: inset 0 1px 1px white, inset 1px 0 1px #ffffff8c,
+    inset 0 -1px 1px #ffffff96, inset -1px 0 2px #fff8,
+    0 1px 2px #315e9312, 0 10px 26px -8px #20498535;
+  --control-shadow: inset 0 1px 1px white, inset 0 -1px 1px #ffffff4d, 0 3px 10px #0b3f7514;
+  --lens: linear-gradient(150deg, #fffffff0, #f6faff94 75%, #ffffffd4);
+  --backdrop: #17366240;
+}
+
+.bg-base {
+  position: fixed; inset: 0; pointer-events: none; z-index: -3; overflow: hidden;
+  background:
+    radial-gradient(ellipse 44% 78% at 96% 34%, #7746c9, transparent 82%),
+    radial-gradient(ellipse 52% 100% at 63% 32%, #204cb1, transparent 80%),
+    radial-gradient(ellipse 48% 54% at 5% 85%, #005197, transparent 90%),
+    linear-gradient(122deg, #06112d 6%, #0e2252 51%, #130f41);
+  transition: filter .65s ease;
+}
+.bg-base::before, .bg-base::after { content: ""; position: absolute; inset: 0; }
+.bg-base::before {
+  background: radial-gradient(ellipse 55% 82% at 97% 32%, #eac8ff, transparent 78%),
+    radial-gradient(ellipse 64% 86% at 68% 24%, #96ccff, transparent 80%),
+    linear-gradient(147deg, #e6f5ff 7%, #dfebff 40%, #aacbff 69%, #ead8ff);
+  opacity: 0;
+}
+.bg-base::after {
+  inset: -3.5%;
+  background: url("../assets/tide.svg") center / 100% 100% no-repeat;
+  opacity: .87;
+  mask-image: linear-gradient(to bottom, #000 39%, #000d 65%, #0002 99%);
+}
+html[data-theme="light"] .bg-base::before { opacity: 1; }
+html[data-theme="light"] .bg-base::after { opacity: .5; }
+@media (max-aspect-ratio: 1/1) {
+  .bg-base::after { inset: -4% -10% -6% -32%; opacity: .56; }
+  html[data-theme="light"] .bg-base::after { opacity: .33; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bg-base::before, .bg-base::after { transition: opacity .42s var(--decelerate); }
+  .bg-base::after { animation: tide 19s ease-in-out infinite alternate; }
+}
+@keyframes tide {
+  from { transform: translate(-1%, 1.25%) rotate(-1deg); }
+  to { transform: translate(1%, -1.25%) rotate(1deg) scale(1.04); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, html[data-theme="light"] { --glass: var(--panel); --content-fill: var(--panel); --dense: var(--panel); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root, html[data-theme="light"] {
+    --glass: var(--panel); --content-fill: var(--panel); --dense: var(--panel); --frost: none; --ink-3: var(--ink-2);
+  }
+  .bg-base::after, html[data-theme="light"] .bg-base::after { opacity: .13; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-base { transition: none; }
+}
+
+@media (prefers-contrast: more) {
+  :root { --ink: white; --ink-2: white; --line: #eee; --edge: #fff; --panel: #040923; }
+  html[data-theme="light"] { --ink: black; --ink-2: black; --line: #223; --edge: #111; --panel: white; }
+}
