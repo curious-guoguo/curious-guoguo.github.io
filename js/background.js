@@ -147,6 +147,7 @@ const glassProjection = (() => {
   }
 
   const backdrop = document.querySelector('.bg-base');
+  const narrow = matchMedia('(max-width: 768px)');
   const samples = new Map();
   const positions = new WeakMap();
   let queued;
@@ -172,7 +173,7 @@ const glassProjection = (() => {
     if (!width || !height || wave.backgroundImage === 'none') return;
     const numbers = new Map();
     for (const [host, layer] of samples) {
-      if (!layer.isConnected || host.closest('.slide:not(.active)') || host.classList.contains('expanded')) continue;
+      if (!layer.isConnected || host.closest('.slide:not(.active)') || host.classList.contains('resizing')) continue;
       const rect = layer.getBoundingClientRect();
       if (rect.width && rect.height) numbers.set(layer, rect);
     }
@@ -214,7 +215,7 @@ const glassProjection = (() => {
     if (root.dataset.glass !== 'full') return;
     align();
     // 入场动画有不同的错开时间。对齐以实际动画结束为准，避免依赖固定延迟。
-    for (const host of document.querySelectorAll('.slide.active :is(.rise, .illustration), .mobile-bottom-nav, dialog[open] > *')) {
+    for (const host of document.querySelectorAll('.slide.active :is(.rise, .illustration), .mobile-bottom-nav, dialog[open] > *, details[open] > :is(.settings-options,.credit-notes)')) {
       for (const motion of host.getAnimations?.() || []) {
         if (watched.has(motion) || !Number.isFinite(motion.effect?.getComputedTiming().endTime)) continue;
         watched.add(motion);
@@ -227,16 +228,21 @@ const glassProjection = (() => {
   function refresh(node) {
     if (root.dataset.glass !== 'full') return;
     const w = node.offsetWidth, h = node.offsetHeight;
-    if (!w || !h || node.classList.contains('expanded')) return;
+    if (!w || !h || !targets.has(node) || node.classList.contains('resizing')) return;
+    if (node.id === 'noteList' && narrow.matches) return;
+    const expanded = node.matches('.mobile-bottom-nav.expanded');
     const corner = getComputedStyle(node).borderTopLeftRadius;
     const radius = Math.min(corner.endsWith('%') ? h / 2 : parseFloat(corner), w / 2, h / 2);
-    const [id, strength, blur] = targets.get(node);
+    const [id, strength, blur] = expanded ? ['sheet-rim', 82, 6] : targets.get(node);
     const value = lens(id, w, h, radius, strength, blur);
     if (!value) return;
     if (local) {
-      sample(node, value, radius);
+      sample(node, value, radius).classList.toggle('sheet-sample', expanded);
       align();
-    } else node.style.setProperty('--refract', value);
+    } else {
+      const panel = expanded || node.matches('.settings-options, .credit-notes');
+      node.style.setProperty(panel ? '--sheet-refract' : '--refract', value);
+    }
   }
   const pending = new Set();
   let timer;
@@ -254,6 +260,7 @@ const glassProjection = (() => {
   }
   // 对话框会随搜索词、字号和方向改变长宽。仅展开后为当前尺寸生成位移图。
   observe('.ps-box, .release-panel, .reader-page, .xk-panel, .boardgames-panel', 'dialog-rim', 88, 6);
+  observe('.settings-options, .credit-notes', 'popover-rim', 69, 8);
   observe('.main-nav', 'top-rim', 52, 2);
   observe('.guest-actions', 'guest-rim', 40, 3);
   observe('.halo', 'orb-rim', 96, .75);
@@ -261,6 +268,37 @@ const glassProjection = (() => {
   observe('.destination', 'card-rim', 60, 1.8);
   observe('.hero-actions button', 'action-rim', 39, 1.5);
   observe('#noteList', 'journal-rim', 38, 2);
+  const noteList = document.getElementById('noteList');
+  if (noteList) {
+    // 桌面文章共用一片长玻璃。手机版有间隔，按每张卡片的实际宽高单独折射。
+    // 切换语言会重新创建按钮，先断开旧节点，避免保留旧的文章和监听器。
+    let previews = [];
+    function syncPreviews() {
+      const next = narrow.matches ? [...noteList.querySelectorAll('.note-link')] : [];
+      if (previews.length !== next.length || next.some((el, i) => el !== previews[i])) {
+        for (const node of previews) {
+          observer.unobserve(node);
+          pending.delete(node);
+          targets.delete(node);
+          samples.get(node)?.remove();
+          samples.delete(node);
+          node.style.removeProperty('--refract');
+        }
+        previews = next;
+        if (next.length) observe('#noteList .note-link', 'preview-rim', 37, 1.7);
+      }
+      if (!narrow.matches && local && !noteList.querySelector(':scope > .glass-sample')) refresh(noteList);
+    }
+    new MutationObserver(syncPreviews).observe(noteList, { childList: true });
+    narrow.addEventListener('change', syncPreviews);
+    syncPreviews();
+  }
+  const dock = document.querySelector('.mobile-bottom-nav');
+  if (dock) {
+    new MutationObserver(() => {
+      if (!dock.classList.contains('resizing')) refresh(dock);
+    }).observe(dock, { attributes: true, attributeFilter: ['class'] });
+  }
   observe('.recovery', 'return-rim', 68, 5);
   observe('.recovery nav a', 'route-rim', 33, 1.65);
   observe('.recovery .zero', 'zero-rim', 48, 1.25);
@@ -279,14 +317,10 @@ const glassProjection = (() => {
       if (samples.has(event.target) && ['scale', 'translate', 'transform', 'width', 'height'].includes(event.propertyName)) align();
     });
     const watchSlide = new MutationObserver(settle);
-    document.querySelectorAll('dialog').forEach(node => watchSlide.observe(node, { attributes: true, attributeFilter: ['open'] }));
+    document.querySelectorAll('dialog, details.popover').forEach(node => watchSlide.observe(node, { attributes: true, attributeFilter: ['open'] }));
     document.querySelectorAll('.slide, .mobile-bottom-nav').forEach(node =>
       watchSlide.observe(node, { attributes: true, attributeFilter: ['class'] }));
-    const list = document.getElementById('noteList');
-    if (list) new MutationObserver(() => {
-      if (!list.querySelector('.glass-sample')) refresh(list);
-    }).observe(list, { childList: true });
-    new MutationObserver(settle).observe(root, { attributes: true, attributeFilter: ['class', 'lang', 'data-theme', 'data-ambient'] });
+    new MutationObserver(settle).observe(root, { attributes: true, attributeFilter: ['class', 'lang', 'data-theme', 'data-ambient', 'data-wallpaper'] });
   }
   function apply() {
     if (root.dataset.glass !== 'full') return;
@@ -317,7 +351,7 @@ const glassProjection = (() => {
     if (!surface) return null;
     if (surface.matches('.nav-shortcuts')) surface = surface.closest('.mobile-bottom-nav');
     if (surface.matches('.probe')) surface = surface.closest('.illustration').querySelector('.halo');
-    if (surface.matches('.note-link')) surface = surface.closest('#noteList');
+    if (surface.matches('.note-link') && !narrow.matches) surface = surface.closest('#noteList');
     if (samples.has(surface)) return samples.get(surface);
     if (!surface.matches('.link-card, .vote-card, .cat-chip')) return null;
     const radius = parseFloat(getComputedStyle(surface).borderTopLeftRadius);

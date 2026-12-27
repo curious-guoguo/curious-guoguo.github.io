@@ -142,3 +142,35 @@ html[data-theme="light"] {
   :root { --ink: white; --ink-2: white; --line: #eee; --edge: #fff; --panel: #040923; }
   html[data-theme="light"] { --ink: black; --ink-2: black; --line: #223; --edge: #111; --panel: white; }
 }
+
+/* 颜色层和光带分开，深浅外观共用轮廓。兼容路径直接读当前光带的背景。 */
+html[data-wallpaper="aurora"] .bg-base {
+  background: radial-gradient(ellipse 55% 72% at 97% 17%, #12695f, transparent 84%),
+    radial-gradient(ellipse 64% 91% at 57% 40%, #103b80, transparent 72%),
+    radial-gradient(ellipse 47% 68% at 4% 94%, #175080, transparent 85%),
+    linear-gradient(120deg, #04152b 10%, #0b244b 63%, #201952);
+}
+html[data-wallpaper="aurora"] .bg-base::before {
+  background: radial-gradient(ellipse 62% 79% at 85% 25%, #94f4dd, transparent 70%),
+    linear-gradient(134deg, #edfffb, #b6dff9 52%, #bdd0ff);
+}
+html[data-wallpaper="aurora"] .bg-base::after { background-image: url("../assets/aurora.svg?v=5.10.0"); }
+html[data-wallpaper="sunset"] .bg-base {
+  background: radial-gradient(ellipse 54% 82% at 98% 60%, #ac3e6e, transparent 73%),
+    radial-gradient(ellipse 68% 83% at 59% 0%, #482674, transparent 85%),
+    radial-gradient(ellipse 50% 62% at 4% 100%, #403386, transparent 76%),
+    linear-gradient(135deg, #100e30 9%, #261248 70%, #411641);
+}
+html[data-wallpaper="sunset"] .bg-base::before {
+  background: radial-gradient(ellipse 64% 90% at 91% 20%, #ffd3bd, transparent 78%),
+    linear-gradient(134deg, #fff7ef, #f7dbfd 45%, #c5c9ff);
+}
+html[data-wallpaper="sunset"] .bg-base::after { background-image: url("../assets/sunset.svg?v=5.10.0"); }
+@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
+  html[data-wallpaper] .bg-base::after { opacity: .79; }
+  html[data-wallpaper][data-theme="light"] .bg-base::after { opacity: .56; }
+  @media (max-aspect-ratio: 1/1) {
+    html[data-wallpaper] .bg-base::after { opacity: .63; }
+    html[data-wallpaper][data-theme="light"] .bg-base::after { opacity: .43; }
+  }
+}

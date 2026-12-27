@@ -388,7 +388,8 @@ html.first-surface .illustration .probe { filter: none; animation: none; }
 /* 兼容路径只弯折与当前控件等大的图层。留出波纹晃动的空间，裁剪不影响文字和焦点框。 */
 .glass-sample { display: none; }
 html[data-refraction="wallpaper"] :is(.guest-actions, #noteList, .page-copy) { position: relative; }
-html[data-refraction="wallpaper"][data-glass="full"]:not(.first-surface) :not(.expanded) > .glass-sample {
+html[data-refraction="wallpaper"][data-glass="full"]:not(.first-surface) :not(.expanded) > .glass-sample:not(.sheet-sample),
+html[data-refraction="wallpaper"][data-glass="full"] .mobile-bottom-nav.expanded:not(.resizing) > .sheet-sample {
   display: block;
   position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   overflow: hidden; contain: paint; z-index: -2;
@@ -486,5 +487,97 @@ html[data-glass]:not([data-theme="light"]) .ps-item.on .ps-hl { text-decoration:
   html[data-glass]:not([data-theme="light"]) .note-link { background-color: #0b20533a; }
   html[data-glass]:not([data-theme="light"]) .destination {
     background: linear-gradient(transparent 20%, #01184444 76%, transparent), var(--glass);
+  }
+}
+
+/* 壁纸入口和预览在手机与桌面共用。 */
+[data-group="wallpaper"] .settings-sub, #mobileSubWallpaper {
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px;
+}
+#mobileSubWallpaper.open { padding-bottom: 12px; }
+#mobileSubWallpaper > :last-child { margin-bottom: 0; }
+[data-group="wallpaper"] :is(.settings-sub,.mobile-settings-sub) button {
+  display: flex; flex-direction: column; gap: 5px; align-items: center;
+  font-size: .8rem; font-weight: 500; line-height: 1.35; border-radius: 14px; padding: 4px 4px 5px;
+  word-break: normal; overflow-wrap: anywhere; text-align: center; min-width: 0;
+}
+.paper-swatch {
+  display: block; width: 100%; height: 36px; border-radius: 10px; pointer-events: none;
+  border: 1px solid #ffffff47; box-shadow: inset 0 1px 3px #10275938;
+  background: url("../assets/tide.svg?v=5.1.0") center / 100% 100%, linear-gradient(115deg,#061535,#2b5ab8 63%,#653fc1);
+}
+[data-paper="aurora"] .paper-swatch {
+  background-image: url("../assets/aurora.svg?v=5.10.0"), linear-gradient(117deg,#01152d,#04576e 66%,#08279e);
+}
+[data-paper="sunset"] .paper-swatch {
+  background-image: url("../assets/sunset.svg?v=5.10.0"), linear-gradient(122deg,#190e3c,#6a317e 62%,#c3616a);
+}
+html[data-theme="light"] .paper-swatch { background-color: #a9bded; background-blend-mode: soft-light, screen; }
+[data-paper][aria-pressed="true"] .paper-swatch::after {
+  content: "✓"; display: block; width: 16px; height: 16px; margin: 3px 3px 0 auto;
+  font: 700 11px/16px system-ui; border-radius: 50%; background: #fff; color: #0054be;
+  box-shadow: 0 2px 6px #06174254;
+}
+@media (min-width: 769px) {
+  .settings-options { max-height: min(82dvh, calc(100dvh - 92px)); overscroll-behavior: contain; }
+}
+@media (min-width: 769px) and (max-height: 770px) {
+  .settings-options .settings-group + .settings-group { margin-top: 10px; }
+  .settings-options .settings-group h3 { margin-bottom: 5px; }
+  .settings-options .settings-sub button:not([data-paper]) { padding-block: 6px; }
+  .settings-options .page-share { margin-top: 10px; padding-top: 9px; }
+}
+
+/* 设置列表内部滚动，镜片始终停在面板边缘。 */
+.settings-options { padding: 0; overflow: hidden; }
+.settings-scroll {
+  max-height: inherit; overflow-y: auto; max-width: 100%; padding: 18px;
+  overscroll-behavior: contain; scrollbar-width: thin;
+}
+html[data-glass="full"] :is(.settings-options, .credit-notes, .mobile-bottom-nav.expanded) {
+  backdrop-filter: var(--sheet-refract, var(--panel-refract, blur(17px) saturate(142%)));
+}
+html[data-glass="full"] .mobile-drawer-overlay.show {
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+html[data-refraction="wallpaper"] :is(.settings-options, .credit-notes, .mobile-bottom-nav.expanded, .note-link) {
+  isolation: isolate;
+}
+html[data-refraction="wallpaper"][data-glass="full"] :is(.settings-options, .credit-notes, .mobile-bottom-nav.expanded) > .glass-sample {
+  --rim-mask: linear-gradient(#000, transparent 41px, transparent calc(100% - 41px), #000),
+    linear-gradient(to right, #000, transparent 41px, transparent calc(100% - 41px), #000);
+}
+html[data-refraction="wallpaper"][data-glass="full"] :is(.settings-options, .credit-notes, .mobile-bottom-nav.expanded) > .glass-sample::before {
+  opacity: .52;
+}
+@media (max-width: 768px) {
+  html[data-glass="full"] .note-link { backdrop-filter: var(--refract, blur(5px) saturate(135%)); }
+  /* 从触屏切回键盘，部分浏览器会把焦点交还给更多却不显示轮廓。 */
+  .nav-shortcuts .nav-item:focus-visible,
+  html[data-input="keyboard"] .nav-shortcuts .nav-item:focus {
+    outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 32px;
+  }
+}
+
+/* 用渐变控制高亮区域，让晚霞在小 G 后面明亮，文字下方保持平静。 */
+html[data-wallpaper]:not([data-theme="light"]) .bg-base::before {
+  z-index: 1; opacity: 1; pointer-events: none;
+  background: linear-gradient(to bottom, #06133047, transparent 24%, transparent 45%, #020b301c 70%, #0811383d);
+}
+html[data-wallpaper="sunset"]:not([data-theme="light"]) .bg-base::before {
+  background: linear-gradient(to bottom, #17082e4f, transparent 19%, transparent 42%, #230c3f66 66%, #220e3b40);
+}
+html[data-wallpaper]:not([data-theme="light"])[data-glass] {
+  --pane-face: #09193e54; --pane-deep: #07193db6;
+}
+html[data-wallpaper]:not([data-theme="light"]) :is(.greeting, .settings-group h3, .settings-sub button:not([aria-pressed="true"])) {
+  color: var(--ink);
+}
+html[data-wallpaper]:not([data-theme="light"])[data-glass="full"] .all-notes::before {
+  background-color: #0615374a;
+}
+@media (max-aspect-ratio: 1/1) {
+  html[data-wallpaper]:not([data-theme="light"]) .bg-base::before {
+    background: linear-gradient(#09132e25 4%, transparent 13%, #050f334d 31%, #0310394f 53%, #0a133b13 74%, #07113654);
   }
 }

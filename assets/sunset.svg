@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="none" fill="none">
+  <defs>
+    <radialGradient id="sky" cx=".84" cy=".52" r=".59">
+      <stop stop-color="#ffce8c"/>
+      <stop offset=".47" stop-color="#ff7e87" stop-opacity=".92"/>
+      <stop offset=".74" stop-color="#be52da" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#6230ee" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rose" x1=".39" y1=".08" x2=".73" y2=".9">
+      <stop stop-color="#7c46ce" stop-opacity="0"/>
+      <stop offset=".42" stop-color="#ff6096" stop-opacity=".42"/>
+      <stop offset=".57" stop-color="#ff908e" stop-opacity=".64"/>
+      <stop offset=".71" stop-color="#ea3672" stop-opacity=".67"/>
+      <stop offset="1" stop-color="#741f88" stop-opacity=".37"/>
+    </linearGradient>
+    <linearGradient id="skyline" x1=".04" y1=".76" x2=".98" y2=".34">
+      <stop stop-color="#c8a1ff" stop-opacity="0"/>
+      <stop offset=".27" stop-color="#d693ff"/>
+      <stop offset=".44" stop-color="#ffebcc" stop-opacity=".27"/>
+      <stop offset=".56" stop-color="#fff5cd"/>
+      <stop offset=".83" stop-color="#ffe7cb"/>
+      <stop offset="1" stop-color="#ffb1dc" stop-opacity=".22"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1=".22" x2=".83" y2=".83">
+      <stop stop-color="#4432ae" stop-opacity="0"/>
+      <stop offset=".34" stop-color="#5d35c3" stop-opacity=".52"/>
+      <stop offset=".58" stop-color="#e047bd" stop-opacity=".56"/>
+      <stop offset=".84" stop-color="#ff9e94" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#ffe3c0" stop-opacity=".48"/>
+    </linearGradient>
+    <linearGradient id="warm" x1=".09" y1=".6" x2="1" y2=".42">
+      <stop stop-color="#ffabf0" stop-opacity=".07"/>
+      <stop offset=".35" stop-color="#f589ff"/>
+      <stop offset=".52" stop-color="#e590fb" stop-opacity=".2"/>
+      <stop offset=".75" stop-color="#ffe6c8"/>
+      <stop offset="1" stop-color="#ffc287" stop-opacity=".27"/>
+    </linearGradient>
+    <path id="silk" d="M-220 276C265 1190 968 731 1145 263S1678 -62 1750 -189"/>
+    <path id="flare" d="M-100 809C429 787 662 518 1076 627S1421 602 1689 92"/>
+    <path id="ridge" d="M-160 943C392 647 635 1029 1173 531S1402 220 1759 213"/>
+    <path id="crown" d="M110 -80C503 -98 577 278 885 129S1247 -224 1677 147"/>
+    <filter id="mist" x="-30%" y="-40%" width="160%" height="180%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="25"/>
+    </filter>
+    <filter id="gleam" x="-25%" y="-30%" width="150%" height="160%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+  <path d="M-120 -140H1740V1180H-120Z" fill="url(#sky)"/>
+  <path d="M110 -80C503 -98 577 278 885 129S1247 -224 1677 147V-300H110Z" fill="url(#fold)" opacity=".8"/>
+  <use href="#crown" stroke="url(#skyline)" stroke-width="53" filter="url(#mist)" opacity=".55"/>
+  <use href="#crown" stroke="url(#skyline)" stroke-width="3"/>
+  <path d="M-220 276C265 1190 968 731 1145 263S1678 -62 1750 -189V1120H-220Z" fill="url(#rose)"/>
+  <use href="#silk" stroke="url(#skyline)" stroke-width="60" filter="url(#mist)" opacity=".64"/>
+  <use href="#silk" stroke="url(#skyline)" stroke-width="8" filter="url(#gleam)" opacity=".66"/>
+  <use href="#silk" stroke="url(#skyline)" stroke-width="3"/>
+  <path d="M-100 809C429 787 662 518 1076 627S1421 602 1689 92V1100H-100Z" fill="url(#fold)"/>
+  <use href="#flare" stroke="url(#warm)" stroke-width="57" filter="url(#mist)" opacity=".57"/>
+  <use href="#flare" stroke="url(#warm)" stroke-width="3.7" opacity=".94"/>
+  <path d="M-110 791C591 638 703 1032 1215 420S1330 245 1728 149L1751 223C1304 239 1324 396 1070 625S335 814 -110 840Z" fill="url(#skyline)" opacity=".26"/>
+  <use href="#ridge" stroke="url(#skyline)" stroke-width="32" filter="url(#mist)" opacity=".56"/>
+  <use href="#ridge" stroke="url(#skyline)" stroke-width="3.6"/>
+  <path d="M-216 635C229 478 395 959 994 749S1253 345 1770 85" stroke="url(#warm)" stroke-width="2.6" opacity=".7"/>
+</svg>

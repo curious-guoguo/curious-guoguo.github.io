@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.10.0",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "玻璃下的三种风景",
+        "items": [
+          "在设置里换上极光或晚霞，随时可以切回潮汐。选择会记在这台设备上，深浅外观都能用。",
+          "搜索「壁纸」可以直达设置。手机展开菜单、设置面板和文章卡片的折射会随壁纸更新。"
+        ]
+      },
+      "zh-TW": {
+        "title": "玻璃下的三種風景",
+        "items": [
+          "在設定中換成極光或晚霞，也能隨時切回潮汐。桌布選擇只存在這台裝置，支援深淺外觀。",
+          "搜尋「桌布」可直達設定。手機選單、設定面板和文章卡片的折射會隨桌布更新。"
+        ]
+      },
+      "en": {
+        "title": "Three views through glass",
+        "items": [
+          "Pick Aurora or Sunset in Settings, or switch back to Tide. Your choice stays on this device and works in both light and dark mode.",
+          "Search for wallpaper to go straight there. The mobile menu, settings and article cards now refract the new background."
+        ]
+      },
+      "ja": {
+        "title": "ガラス越しの三つの風景",
+        "items": [
+          "設定でオーロラや夕焼けに切り替えられます。いつでも潮に戻せます。選択はこの端末に保存され、ライトとダークの両方に対応します。",
+          "「壁紙」で検索すると設定が開きます。スマホのメニュー、設定、記事カードの光の屈折も壁紙に合わせて変わります。"
+        ]
+      },
+      "ko": {
+        "title": "유리 너머로 보이는 세 가지 풍경",
+        "items": [
+          "설정에서 오로라나 노을을 고르고 언제든 물결로 돌아갈 수 있어요. 선택은 이 기기에 저장되며 밝은 모드와 어두운 모드에서 모두 적용돼요.",
+          "‘배경화면’을 검색하면 설정으로 이동해요. 모바일 메뉴와 설정, 글 카드에도 새 배경의 빛이 굴절돼요."
+        ]
+      },
+      "fr": {
+        "title": "Trois paysages sous le verre",
+        "items": [
+          "Dans les réglages, choisissez Aurore ou Crépuscule, ou revenez à Marée. Le choix reste sur cet appareil en mode clair et sombre.",
+          "Recherchez « fond » pour accéder au réglage. Le menu mobile, les réglages et les cartes de lecture réfractent le nouveau fond."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.9.0",
     "date": "2026-12-27",
     "text": {

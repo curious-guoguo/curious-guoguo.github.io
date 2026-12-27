@@ -93,8 +93,15 @@ async function exercise(browser, engine) {
   assert.equal(await page.locator('#settingsMenu .glass-effective').getAttribute('data-state'), 'wallpaper');
   await pixels(page, '.main-nav');
   await pixels(page, '.destination');
+  await page.click('#settingsMenu summary');
+  await pixels(page, '.settings-options');
+  await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 390, height: 844 });
   await pixels(page, '.mobile-bottom-nav');
+  await page.click('#mobileMoreBtn');
+  await pixels(page, '.mobile-bottom-nav.expanded');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.mobile-bottom-nav:not(.expanded) > .glass-sample:not(.sheet-sample)');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const card = page.locator('.destination').first();
   await card.hover();
@@ -112,7 +119,9 @@ async function exercise(browser, engine) {
   await page.waitForSelector('.mobile-bottom-nav > .glass-sample');
   await page.evaluate(() => document.querySelector('#mobileMoreBtn').click());
   await page.waitForSelector('.mobile-bottom-nav.expanded');
-  assert.equal(await page.locator('.mobile-bottom-nav > .glass-sample:visible').count(), 0);
+  await page.waitForSelector('.mobile-bottom-nav.expanded > .glass-sample.sheet-sample');
+  assert.equal(await page.locator('.mobile-bottom-nav > .glass-sample:not(.sheet-sample):visible').count(), 0);
+  assert.match(await page.locator('.sheet-sample').evaluate(el => el.style.filter), /sheet-rim/);
   await page.keyboard.press('Escape');
   await page.waitForSelector('.mobile-bottom-nav:not(.expanded) > .glass-sample');
   await page.setViewportSize({ width: 1280, height: 800 });

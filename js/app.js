@@ -556,8 +556,10 @@ function updateGlassStatus() {
   }
 }
 
-// 搜索结果直接打开当前设备的玻璃选项。等触发搜索的点击传递结束再展开设置。
-function revealGlassSettings() {
+// 搜索结果直接打开当前设备的外观选项。等触发搜索的点击传递结束再展开设置。
+function revealAppearance(group) {
+  const wallpaper = group === 'wallpaper';
+  const triggerSelector = wallpaper ? '[data-target="mobileSubWallpaper"]' : '[data-target="mobileSubGlass"]';
   requestAnimationFrame(() => {
     if (document.querySelector('dialog[open]')) return;
     const mobile = mobileNav.offsetWidth > 0;
@@ -566,13 +568,13 @@ function revealGlassSettings() {
       resizeDrawer(() => {
         applyDrawer(true);
         showMobileSettings(true);
-        selectMobileGroup(mobilePanel.querySelector('[data-target="mobileSubGlass"]'));
+        selectMobileGroup(mobilePanel.querySelector(triggerSelector));
       });
     } else menu.open = true;
     const panel = mobile ? mobilePanel : menu;
-    const trigger = panel.querySelector(mobile ? '[data-target="mobileSubGlass"]' : 'summary');
+    const trigger = panel.querySelector(mobile ? triggerSelector : 'summary');
     const focus = () => {
-      const selected = panel.querySelector('[data-glass-mode][aria-pressed="true"]');
+      const selected = panel.querySelector(wallpaper ? '[data-paper][aria-pressed="true"]' : '[data-glass-mode][aria-pressed="true"]');
       if (!selected?.offsetWidth || document.activeElement !== trigger || selected.closest('[inert]')) return;
       selected.focus({ preventScroll: true });
       selected.scrollIntoView({ block: 'nearest' });
@@ -586,9 +588,15 @@ function revealGlassSettings() {
 function initSettings() {
   const menu = document.getElementById('settingsMenu');
   const glass = window.glassQuality;
+  const papers = ['tide', 'aurora', 'sunset'];
+  const chosen = document.documentElement.dataset.wallpaper || 'tide';
   const controls = {
     lang: ['mobileSubLang', buildLangButtonsHTML],
-    theme: ['mobileSubTheme', buildThemeButtonsHTML]
+    theme: ['mobileSubTheme', buildThemeButtonsHTML],
+    wallpaper: ['mobileSubWallpaper', () => papers.map(paper =>
+      '<button type="button" data-paper="' + paper + '" aria-pressed="' + (chosen === paper) +
+      '"><span class="paper-swatch" aria-hidden="true"></span><span data-i18n="paper_' + paper +
+      '"></span></button>').join('')]
   };
   if (glass) {
     controls.glass = ['mobileSubGlass', () => ['auto', 'full', 'lite'].map(mode =>
@@ -630,8 +638,19 @@ function initSettings() {
   document.getElementById('themeSwitch').addEventListener('click', toggleTheme);
 
   function changeSetting(event) {
-    const btn = event.target.closest('button[data-lang], button[data-theme], button[data-glass-mode]');
+    const btn = event.target.closest('button[data-lang], button[data-theme], button[data-glass-mode], button[data-paper]');
     if (!btn) return;
+    const paper = btn.dataset.paper;
+    if (papers.includes(paper)) {
+      if (paper === 'tide') delete document.documentElement.dataset.wallpaper;
+      else document.documentElement.dataset.wallpaper = paper;
+      safeSet('site_wallpaper', paper);
+      for (const choice of document.querySelectorAll('button[data-paper]')) {
+        choice.setAttribute('aria-pressed', String(choice.dataset.paper === paper));
+      }
+      window.checkGlass?.();
+      return;
+    }
     if (btn.dataset.glassMode && glass) {
       glass.select(btn.dataset.glassMode);
       updateGlassStatus();

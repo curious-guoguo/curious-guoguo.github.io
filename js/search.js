@@ -40,7 +40,7 @@ const Search = (() => {
     section('guestbook', t('guest_read') + ' · ' + t('guest_write'));
     if (!document.querySelector('#settingsMenu [data-group="glass"]').hidden) {
       page('glass', t('settings_glass'), ['settings_label', 'glass_auto', 'glass_full', 'glass_lite'].map(t).join(' · '),
-        '#mobileSettingsPanel [data-target="mobileSubGlass"] svg', revealGlassSettings,
+        '#mobileSettingsPanel [data-target="mobileSubGlass"] svg', () => revealAppearance('glass'),
         ['glass', 'liquid glass', '液态玻璃', '液態玻璃']);
     }
     if (SITE_DATA.releases?.length) {
@@ -54,6 +54,10 @@ const Search = (() => {
     section('home', t('hero_sub'));
     section('links', SITE_DATA.cards.links.map(card => tx(card.title)).join(' · '));
     section('vote', t('title_vote'));
+    page('wallpaper', t('settings_wallpaper'), ['paper_tide', 'paper_aurora', 'paper_sunset'].map(t).join(' · '),
+      '#mobileSettingsPanel [data-target="mobileSubWallpaper"] svg', () => revealAppearance('wallpaper'),
+      ['background', '背景', ...Object.values(i18n).flatMap(dict =>
+        [dict.settings_wallpaper, dict.paper_tide, dict.paper_aurora, dict.paper_sunset])]);
     SITE_DATA.notes.forEach((note, index) => {
       const { title, caption, paragraphs } = tx(note.text);
       result.push({
