@@ -1,6 +1,60 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.4.0",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "让光穿过玻璃",
+        "items": [
+          "在导航栏、按钮或卡片上移动指针，光带会跟随触点，经过边缘时弯折。",
+          "「液态玻璃」设置会显示自动模式当前选用的效果。系统关闭透明度时也有提示。",
+          "修复了首次打开页面时，单次停顿可能导致玻璃效果误降档的问题。"
+        ]
+      },
+      "zh-TW": {
+        "title": "讓光穿過玻璃",
+        "items": [
+          "在導覽列、按鈕或卡片上移動游標，光帶會跟著觸點，在邊緣彎折。",
+          "「液態玻璃」設定會顯示自動模式目前選用的效果。系統關閉透明度時也會提示。",
+          "修正首次開啟頁面時，單次停頓可能讓玻璃效果誤降為輕量的問題。"
+        ]
+      },
+      "en": {
+        "title": "Light through glass",
+        "items": [
+          "A ribbon of light follows your pointer or touch across the navigation bar, buttons and cards, bending at the edges.",
+          "Liquid Glass settings now show which effect Auto is using and when your system reduces transparency.",
+          "Fixed an early switch to Lite after a single pause while loading the page."
+        ]
+      },
+      "ja": {
+        "title": "ガラスを通る光",
+        "items": [
+          "ナビゲーションやボタン、カードでは、指やポインタに合わせて光が移動し、ガラスの縁で屈折します。",
+          "設定で自動モードの現在の効果を確認できます。システム設定で透明度が制限されている場合もお知らせします。",
+          "初回表示の一度の停止で軽量モードに切り替わることがある問題を修正しました。"
+        ]
+      },
+      "ko": {
+        "title": "유리를 통과하는 빛",
+        "items": [
+          "탐색 막대와 버튼, 카드에서 손가락이나 포인터를 따라 빛이 움직이고 유리 가장자리에서 휘어져요.",
+          "설정에서 자동 모드가 적용한 효과와 시스템의 투명도 감소 여부를 확인할 수 있어요.",
+          "처음 페이지를 열 때 한 번의 지연으로 경량 모드로 전환되는 문제를 고쳤어요."
+        ]
+      },
+      "fr": {
+        "title": "La lumière traverse le verre",
+        "items": [
+          "Survolez ou touchez la barre, les boutons et les cartes. Un ruban de lumière vous suit et se courbe au bord du verre.",
+          "Les réglages indiquent l’effet sélectionné en mode Auto et signalent la réduction de transparence du système.",
+          "Correction du passage prématuré en mode léger après une pause au chargement initial."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.3.1",
     "date": "2026-12-27",
     "text": {

@@ -165,3 +165,19 @@ test('手动档位不受采样影响，系统不透明偏好优先，自动模�
   p.advance(8800, 90);
   assert.equal(p.level(), 'full');
 });
+
+test('单次超长停顿不应连同恢复期触发降档，连续长帧仍要降档', () => {
+  const p = simulate();
+  p.activate();
+  p.advance(17, 60);
+  p.advance(1900, 1000 / 1900);
+  p.advance(635, 35);
+  assert.equal(p.level(), 'full');
+  p.advance(3400, 60);
+  assert.equal(p.level(), 'full');
+  assert.equal(p.waiting(), 0);
+  p.activate();
+  p.advance(17, 60);
+  p.advance(4200, 1000 / 700);
+  assert.equal(p.level(), 'lite');
+});

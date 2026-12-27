@@ -318,6 +318,7 @@ function go(target, fromHistory = false) {
 function applyLanguage(lang) {
   cancelSprings();
   applyLanguageText(lang);
+  updateGlassStatus();
   drawer.setAttribute('aria-label', t('nav_more'));
   drawerHandle.setAttribute('aria-label', t('modal_close'));
   alignNavigation.forEach(align => align());
@@ -452,6 +453,21 @@ function closePopovers(except) {
   }
 }
 
+function updateGlassStatus() {
+  const glass = window.glassQuality;
+  const level = document.documentElement.dataset.glass;
+  let state = level;
+  if (!glass) state = 'unavailable';
+  else if (!level) state = 'reduced';
+  else if (level === 'lite' && glass.preference === 'auto') state = 'saving';
+  else if (level === 'full' && !document.documentElement.style.getPropertyValue('--round-refract')) state = 'soft';
+  for (const tag of document.querySelectorAll('.glass-effective')) {
+    const label = t('glass_status_' + state);
+    if (tag.textContent !== label) tag.textContent = label;
+    tag.dataset.state = state;
+  }
+}
+
 function initSettings() {
   const menu = document.getElementById('settingsMenu');
   const glass = window.glassQuality;
@@ -463,20 +479,22 @@ function initSettings() {
     controls.glass = ['mobileSubGlass', () => ['auto', 'full', 'lite'].map(mode =>
       '<button type="button" data-glass-mode="' + mode + '" data-i18n="glass_' + mode +
       '" aria-pressed="' + (mode === glass.preference) + '"></button>').join('')];
+  }
+  if (glass || (!CSS.supports('backdrop-filter', 'blur(1px)') && !CSS.supports('-webkit-backdrop-filter', 'blur(1px)'))) {
     document.querySelectorAll('[data-group="glass"]').forEach(group => { group.hidden = false; });
   }
   for (const group of menu.querySelectorAll('.settings-group')) {
-    if (group.hidden) continue;
+    if (group.hidden || !controls[group.dataset.group]) continue;
     const [id, build] = controls[group.dataset.group];
     const html = build();
     group.querySelector('.settings-sub').innerHTML = html;
     document.getElementById(id).innerHTML = html;
   }
-  if (glass) {
-    for (const hint of menu.querySelectorAll('[data-group="glass"] small')) {
-      document.getElementById('mobileSubGlass').append(hint.cloneNode(true));
-    }
-  }
+  document.getElementById('mobileSubGlass').append(menu.querySelector('.glass-effective').cloneNode(true));
+  new MutationObserver(updateGlassStatus).observe(document.documentElement, {
+    attributes: true, attributeFilter: ['data-glass']
+  });
+  requestAnimationFrame(updateGlassStatus);
   document.addEventListener('click', e => closePopovers(e.target));
   document.addEventListener('focusin', e => closePopovers(e.target));
   document.addEventListener('keydown', e => {
@@ -494,6 +512,7 @@ function initSettings() {
     if (!btn) return;
     if (btn.dataset.glassMode && glass) {
       glass.select(btn.dataset.glassMode);
+      updateGlassStatus();
       document.querySelectorAll('button[data-glass-mode]').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.glassMode === glass.preference));
       });

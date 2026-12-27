@@ -222,16 +222,24 @@ html[data-glass="lite"] .hero-actions button { -webkit-backdrop-filter: none; ba
 [data-group="glass"] small {
   display: block; margin-top: 8px; color: var(--ink-2); line-height: 1.5; font-size: .78rem;
 }
-[data-group="glass"] .glass-reduced { display: none; }
-[data-group="glass"] .glass-advice { text-wrap: pretty; }
+[data-group="glass"] .glass-effective {
+  display: flex; align-items: center; gap: 8px; padding-inline: 3px;
+  text-wrap: pretty; font-variant-numeric: tabular-nums;
+}
+.glass-effective::before {
+  content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%;
+  background: currentColor; box-shadow: inset 0 1px 1px #ffffffae, 0 0 0 3px var(--surface);
+}
+.glass-effective[data-state="full"]::before { background: #2bdbad; }
+.glass-effective:is([data-state="lite"],[data-state="saving"])::before { background: #88bbff; }
+html[data-theme="light"] .glass-effective[data-state="full"]::before { background: #08856d; }
+html[data-theme="light"] .glass-effective:is([data-state="lite"],[data-state="saving"])::before { background: #0069c9; }
 @media (prefers-contrast: more), (forced-colors: active) {
   html[data-theme] .nav-lens, html .nav-lens { border: 2px solid currentColor; }
 }
 
 /* 系统偏好改变的当帧直接生效，即使浏览器还没有派发 matchMedia 的 change 事件。 */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  [data-group="glass"] .glass-advice { display: none; }
-  [data-group="glass"] .glass-reduced { display: block; }
   :is(.main-nav,.mobile-bottom-nav,.nav-lens,.hero-actions button,.icon-button,.link-card,.vote-card,.destination,.cat-chip,.note-action,.vote-btn)::before {
     display: none;
   }
@@ -275,5 +283,32 @@ html[data-theme="light"] .nav-shortcuts .active { color: var(--ink); }
   html[data-glass="full"] :is(.main-nav, .nav-shortcuts).sliding .nav-lens::before {
     background: conic-gradient(from 244deg, transparent 0deg, white 53deg, transparent 96deg,
       #e1fdff88 162deg, white 191deg, transparent 236deg, #c5eaff39 306deg, transparent 350deg);
+  }
+}
+
+/* 光线位于玻璃背后。透明度变化只在触点进入、离开时发生。 */
+.contact-light { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-glass="full"] .contact-light {
+    display: block; position: fixed; top: 0; left: 0; z-index: -2; pointer-events: none;
+    width: 0; height: 0; border-radius: 50%;
+    background:
+      radial-gradient(ellipse 66% 101% at 6% -16%, transparent 67%, #2ad4ff33 78%,
+        #80ffff8a 82.5%, #d8ffffdb 83.5%, #67caff70 85%, transparent 96%),
+      radial-gradient(ellipse 63% 92% at 98% 104%, transparent 81%, #e5b9ff66 84%,
+        #ffe5ffb8 85.5%, #e59aff61 87%, transparent 95%),
+      radial-gradient(ellipse closest-side, #47baff42, transparent);
+    -webkit-mask-image: radial-gradient(ellipse closest-side, #000 6%, #000c 38%, transparent 93%);
+    mask-image: radial-gradient(ellipse closest-side, #000 6%, #000c 38%, transparent 93%);
+    opacity: 0; transition: opacity .46s ease-out;
+  }
+  html[data-glass="full"] .contact-light.on { opacity: .88; transition-duration: .12s; }
+  html[data-glass="full"][data-theme="light"] .contact-light {
+    background:
+      radial-gradient(ellipse 66% 101% at 6% -16%, transparent 70%, #2682fa3b 79%, #1568fc9c 83%,
+        #daffffef 84%, transparent 96%),
+      radial-gradient(ellipse 63% 92% at 98% 104%, transparent 79%, #a15aff5e 84%,
+        #f9fafff2 86%, transparent 95%),
+      radial-gradient(ellipse closest-side, #e4fcff66, transparent);
   }
 }

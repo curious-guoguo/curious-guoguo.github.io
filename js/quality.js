@@ -19,6 +19,7 @@
     }
   };
   let frame = null, timer, last, since, count, late, remaining;
+  let skippedPause = false;
   let good = 0, poor = 0, retryAt = 0, retries = 0;
 
   function reset(now) {
@@ -35,6 +36,13 @@
 
   function measure(now) {
     if (last === undefined) reset(now);
+    // 冷启动时编译图形效果或系统暂停，可能使单帧覆盖整个采样窗口。
+    // 一轮测量只排除一次长停顿。连续长帧仍参与判断，避免慢设备卡在完整档。
+    if (!skippedPause && now - last >= period / 2) {
+      since += now - last;
+      last = now;
+      skippedPause = true;
+    }
     if (now > last) {
       if (now - last > 27) late++;
       count++;
@@ -75,6 +83,7 @@
     remaining = 4;
     if (frame !== null) return;
     clearTimeout(timer);
+    skippedPause = false;
     reset(undefined);
     frame = requestAnimationFrame(measure);
   }

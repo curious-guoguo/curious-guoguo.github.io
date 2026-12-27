@@ -590,7 +590,6 @@ html[data-theme="light"] .mobile-bottom-nav .grid-item.active {
   background: rgba(90, 140, 220, .22);
   color: #1a2332;
 }
-html[data-theme="light"] .drawer-divider { background: rgba(80, 110, 180, .14); }
 html[data-theme="light"] .mobile-settings-group { background: rgba(80, 110, 180, .06); }
 html[data-theme="light"] .mobile-settings-trigger { color: #1e3a6a; }
 html[data-theme="light"] .mobile-settings-trigger:active { background: rgba(80, 110, 180, .10); }

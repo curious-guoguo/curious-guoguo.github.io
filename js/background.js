@@ -73,7 +73,8 @@
     const h = canvas.height = Math.max(1, Math.round(height * factor));
     const r = Math.min(radius * factor, w / 2, h / 2);
     const rim = Math.max(1, Math.min(r * .86, 34 * factor));
-    const ctx = canvas.getContext('2d', { alpha: false });
+    // 位移图只写入一次、立即读回编码。避免在冷启动时同步等待 GPU。
+    const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
     if (!ctx) return null;
     const pixels = ctx.createImageData(w, h);
     const data = pixels.data;
@@ -185,4 +186,56 @@
   }
   new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['data-glass'] });
   requestAnimationFrame(apply);
+})();
+// 只在触点下方投一条光带。它与壁纸同层，先被玻璃折射，再绘制文字和图标。
+(() => {
+  const root = document.documentElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const selector = '.destination, .hero-actions button, .icon-button, .main-nav, .nav-shortcuts, ' +
+    '.link-card, .vote-card, .note-link, .cat-chip, .guest-actions, .illustration .probe';
+  const light = element('div', 'contact-light');
+  light.setAttribute('aria-hidden', 'true');
+  document.querySelector('.bg-base').after(light);
+  let target, frame, fade;
+  function hide() {
+    clearTimeout(fade);
+    cancelAnimationFrame(frame);
+    if (!target) return;
+    target = null;
+    light.classList.remove('on');
+  }
+  function point(event) {
+    if (!event.isPrimary || reduced.matches || root.dataset.glass !== 'full' || !(event.target instanceof Element)) return;
+    const surface = event.target.closest(selector);
+    if (!surface) return hide();
+    clearTimeout(fade);
+    cancelAnimationFrame(frame);
+    if (surface !== target) {
+      target = surface;
+      const rect = surface.getBoundingClientRect();
+      const width = Math.max(152, Math.min(370, rect.height * 2.4 + rect.width * .38));
+      light.style.width = Math.round(width) + 'px';
+      light.style.height = Math.round(width * .68) + 'px';
+    }
+    frame = requestAnimationFrame(() => {
+      light.style.transform = 'translate3d(' + event.clientX + 'px,' + event.clientY + 'px,0) translate(-50%, -50%)';
+      light.classList.add('on');
+    });
+  }
+  document.addEventListener('pointermove', point, { passive: true });
+  document.addEventListener('visibilitychange', hide);
+  document.addEventListener('pointerdown', point, { passive: true });
+  document.addEventListener('pointerout', event => {
+    if (event.pointerType === 'mouse' && target && !target.contains(event.relatedTarget)) hide();
+  }, { passive: true });
+  document.addEventListener('pointerup', event => {
+    if (event.pointerType !== 'mouse' && target) fade = setTimeout(hide, 140);
+  }, { passive: true });
+  for (const type of ['pointercancel', 'keydown', 'scroll']) {
+    document.addEventListener(type, hide, { passive: true, capture: true });
+  }
+  window.addEventListener('blur', hide);
+  window.addEventListener('resize', hide);
+  reduced.addEventListener('change', hide);
+  new MutationObserver(hide).observe(root, { attributes: true, attributeFilter: ['data-glass'] });
 })();
