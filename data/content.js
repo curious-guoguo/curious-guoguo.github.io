@@ -9,7 +9,7 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '5.6.1',
+  version: '5.7.0',
   updated: '2026-12-27',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
@@ -54,6 +54,7 @@ window.SITE_DATA = {
       history_light: "触点下的光会在玻璃边缘弯折。",
       history_compact: "阅读长页面时，手机底栏会自动收窄。",
       history_wallpaper: "WebKit 和 Firefox 也能看见壁纸和触点光带的折射。",
+      history_recovery: "旧链接打不开时，可以从 404 页找回栏目和文章。",
       journal_copy: "复制文章链接",
       share_page: "复制本页链接",
       journal_copied: "链接已复制",
@@ -207,6 +208,7 @@ window.SITE_DATA = {
       history_light: "觸點下的光會在玻璃邊緣彎折。",
       history_compact: "閱讀長頁面時，底部導覽列會自動收合。",
       history_wallpaper: "WebKit 和 Firefox 也能看見桌布和觸點光帶的折射。",
+      history_recovery: "舊連結打不開時，可以從 404 頁找回區域和文章。",
       journal_copy: "複製文章連結",
       share_page: "複製本頁連結",
       journal_copied: "已複製連結",
@@ -360,6 +362,7 @@ window.SITE_DATA = {
       history_light: "Light follows your touch across the glass.",
       history_compact: "The mobile bar shrinks as you read.",
       history_wallpaper: "Wallpaper and touch highlights bend in WebKit and Firefox.",
+      history_recovery: "The 404 page points you back to articles and sections.",
       journal_copy: "Copy article link",
       share_page: "Copy page link",
       journal_copied: "Link copied",
@@ -514,6 +517,7 @@ window.SITE_DATA = {
       history_light: "指に合わせてガラスの光が動きます。",
       history_compact: "長いページでは下部バーが小さくなります。",
       history_wallpaper: "WebKit と Firefox で壁紙と指先の光が屈折。",
+      history_recovery: "古いリンクでも 404 ページから記事や各ページを探せます。",
       journal_copy: "記事のリンクをコピー",
       share_page: "ページのリンクをコピー",
       journal_copied: "コピーしました",
@@ -667,6 +671,7 @@ window.SITE_DATA = {
       history_light: "손끝을 따라 유리 위의 빛이 움직여요.",
       history_compact: "긴 페이지에서 하단 바가 작아져요.",
       history_wallpaper: "WebKit과 Firefox에서도 배경과 손끝의 빛이 굴절돼요.",
+      history_recovery: "404 페이지에서 예전 링크에 맞는 글과 메뉴를 찾을 수 있어요.",
       journal_copy: "글 링크 복사",
       share_page: "페이지 링크 복사",
       journal_copied: "링크를 복사했어요",
@@ -820,6 +825,7 @@ window.SITE_DATA = {
       history_light: "La lumière suit le mouvement du doigt.",
       history_compact: "Sur mobile, la barre se réduit pendant la lecture.",
       history_wallpaper: "Le fond et les reflets tactiles se courbent dans WebKit et Firefox.",
+      history_recovery: "La page 404 vous aide à retrouver les articles et rubriques.",
       journal_copy: "Copier le lien de l’article",
       share_page: "Copier le lien de la page",
       journal_copied: "Lien copié",

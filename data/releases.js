@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.7.0",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "从旧链接找到原来的页面",
+        "items": [
+          "遇到旧的栏目或文章地址时，404 页会优先给出对应的站内入口。认不出的地址可以从首页重新出发。",
+          "错误页沿用你的语言、外观和液态玻璃设置。"
+        ]
+      },
+      "zh-TW": {
+        "title": "從舊連結找到原來的頁面",
+        "items": [
+          "遇到舊的區域或文章網址時，404 頁會優先提供對應的站內連結。認不出的網址可從首頁重新出發。",
+          "錯誤頁沿用你的語言、外觀和液態玻璃設定。"
+        ]
+      },
+      "en": {
+        "title": "Find your way back from an old link",
+        "items": [
+          "If an old section or article address looks familiar, the 404 page offers a direct link. You can always head home.",
+          "The page now uses your language, appearance and glass settings."
+        ]
+      },
+      "ja": {
+        "title": "古いリンクから目的のページへ",
+        "items": [
+          "以前のページや記事のアドレスがわかる場合、404 ページに移動先が表示されます。ホームにも戻れます。",
+          "エラーページにも言語、外観、ガラスの設定が反映されます。"
+        ]
+      },
+      "ko": {
+        "title": "예전 링크에서 원하는 페이지 찾기",
+        "items": [
+          "404 페이지에서 예전 주소와 맞는 페이지나 글을 찾으면 바로 가기를 보여 줘요. 언제든 홈으로 돌아갈 수 있어요.",
+          "오류 페이지에도 언어, 테마, 유리 효과 설정이 적용돼요."
+        ]
+      },
+      "fr": {
+        "title": "Retrouver une page depuis un ancien lien",
+        "items": [
+          "La page 404 propose un lien direct si elle reconnaît l’adresse d’une rubrique ou d’un article. Vous pouvez aussi revenir à l’accueil.",
+          "Elle reprend vos réglages de langue, d’apparence et de verre."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.6.1",
     "date": "2026-12-27",
     "text": {

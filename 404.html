@@ -8,14 +8,16 @@
 <title>404 · 这页不在站里 | curious-guoguo</title>
 <base href="/">
 <link id="material" rel="stylesheet" blocking="render">
+<link id="quality" rel="stylesheet" blocking="render">
 <noscript><link rel="stylesheet" href="css/material.css?v=5.1.0"></noscript>
 <script>
   // 深层错误地址从站点根目录解析。双击预览时，页面和栏目都指向同级的首页。
   if (location.protocol === 'file:') document.querySelector('base').href = new URL('index.html', location.href).href;
   document.getElementById('material').href = 'css/material.css?v=5.1.0';
+  document.getElementById('quality').href = 'css/quality.css?v=5.6.0';
+  function safeGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
   const system = matchMedia('(prefers-color-scheme: light)');
-  let theme;
-  try { theme = localStorage.getItem('site_theme'); } catch {}
+  const theme = safeGet('site_theme');
   function applyTheme() {
     const light = theme === 'light' || (theme === 'auto' && system.matches);
     if (light) document.documentElement.dataset.theme = 'light';
@@ -64,17 +66,43 @@
     filter: drop-shadow(0 7px 6px #10255133);
   }
   h1 { font-size: clamp(1.4rem, 5.6vw, 2rem); margin: 0 0 .65rem; }
-  p { margin: auto; max-width: 22em; font-size: .97rem; line-height: 1.75; color: var(--ink-2); text-wrap: balance; }
-  p span { display: block; }
-  p:lang(en) { max-width: none; margin-top: .45rem; font-size: .86rem; color: var(--ink-3); }
-  nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 1.8rem; }
+  p { margin: auto; max-width: 29em; font-size: .96rem; line-height: 1.65; color: var(--ink-2); text-wrap: balance; }
+  nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 1.45rem; }
   nav a {
-    display: grid; place-items: center; min-height: 46px; border-radius: 99px;
-    border: 1px solid var(--line); background: var(--glass); font-weight: 600; font-size: .91rem;
+    display: flex; align-items: center; justify-content: center; text-wrap: balance;
+    min-height: 46px; border-radius: 99px; padding: 7px 10px; overflow-wrap: anywhere;
+    border: 1px solid var(--edge); background: var(--glass); font-weight: 600; font-size: .91rem;
     box-shadow: var(--control-shadow);
   }
-  nav a:first-child { background: var(--blue); color: #fff; box-shadow: var(--blue-shadow); }
-  @media (max-width: 480px) { nav { grid-template-columns: repeat(2, 1fr); margin-top: 1.3rem; } }
+  nav .primary { grid-column: 1/-1; background: var(--blue); color: #fff; box-shadow: var(--blue-shadow); gap: 8px; min-height: 50px; }
+  .primary svg { flex: none; }
+  .recovery, nav a { position: relative; isolation: isolate; }
+  .recovery, .zero, nav a { --fallback: blur(12px) saturate(140%); }
+  nav a, .zero { --fallback: blur(5px) saturate(138%); }
+  html[data-glass="full"] :is(.recovery, .zero, nav a) {
+    -webkit-backdrop-filter: var(--fallback);
+    backdrop-filter: var(--refract, var(--fallback));
+  }
+  .recovery.lit { box-shadow: var(--glass-shadow), inset 0 1px 2px #fff9; }
+  .recovery nav a::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: radial-gradient(ellipse 115px 50px at var(--gx, -150px) var(--gy, 0), #e4fbff44, transparent);
+  }
+  .recovery nav a:active::after { background: radial-gradient(ellipse 100px 60px at var(--contact-x,50%) var(--contact-y,50%), #fff6, transparent); }
+  @media (max-width: 520px) {
+    nav { grid-template-columns: repeat(2, minmax(0,1fr)); margin-top: 1.2rem; gap: 8px; }
+    main { padding: 22px 18px; }
+    .code { margin: .13em 0; }
+    h1 { font-size: 1.32rem; }
+    nav a { font-size: .86rem; }
+    p { font-size: .9rem; }
+  }
+  @media (max-height: 490px) and (min-width: 521px) {
+    .code { font-size: 4.8rem; }
+    main { padding: 15px 24px; }
+    h1 { font-size: 1.35rem; margin-bottom: .35rem; }
+    nav { margin-top: .75rem; gap: 7px; }
+  }
   @media (hover: hover) and (pointer: fine) {
     nav a:hover { border-color: var(--accent); filter: brightness(1.08); }
   }
@@ -94,18 +122,70 @@
 </head>
 <body>
   <div class="bg-base" aria-hidden="true"></div>
-  <main>
-    <a class="brand" href="">curious-guoguo</a>
-    <div class="code">4<span class="zero">0</span>4</div>
+  <main class="recovery">
+    <a class="brand" href="#home">curious-guoguo</a>
+    <div class="code" aria-hidden="true">4<span class="zero">0</span>4</div>
     <h1>这页不在站里</h1>
-    <p>地址可能打错了一个字，也可能这页早被删了。<span>回首页，或者去游乐场随便逛逛。</span></p>
-    <p lang="en">This page isn't here. Check the URL, or head back home.</p>
+    <p id="hint">可以回到首页，或选择其他栏目。</p>
     <nav aria-label="站内导航">
-      <a href="">回首页</a>
-      <a href="#arcade">去游乐场</a>
-      <a href="#tools">百宝箱</a>
+      <a class="primary" id="suggestion" href="#home">
+        <span>首页</span>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a href="#guestbook">留言板</a>
+      <a href="#notes">神秘文章</a>
       <a href="#links">友情链接</a>
+      <a href="#about">关于我</a>
+      <a href="#tools">百宝箱</a>
+      <a href="#arcade">游乐场</a>
     </nav>
   </main>
+<script>
+  // 即使首页脚本或站点数据临时不可用，也保留独立的返回入口。
+  (() => {
+    const languages = {
+      "zh": ["zh-CN","这页不在站里","可以回到首页，或选择其他栏目。","这个地址已失效，你可能在找这个页面。","站内导航","打开文章","首页","留言板","神秘文章","友情链接","关于我","百宝箱","游乐场","打榜","隐藏关"],
+      "zh-TW": ["zh-TW","找不到這個頁面","可以回到首頁，或選擇其他區域。","這個網址已失效，你可能在找這個頁面。","站內導覽","開啟文章","首頁","留言板","神秘文章","友情連結","關於我","百寶箱","遊樂場","打榜","隱藏關"],
+      "en": ["en","Page not found","Go home or pick a section below to keep exploring.","This address no longer works. You might be looking for this page.","Site navigation","Open article","Home","Guestbook","Mystery Articles","Links","About","Toolbox","Arcade","Vote","Secret"],
+      "ja": ["ja","ページが見つかりません","ホームに戻るか、下のリンクを選んでください。","このアドレスは使えません。こちらのページをお探しですか？","サイト内の移動","記事を開く","ホーム","掲示板","謎の記事","リンク","プロフィール","ツール","ゲーム","投票","隠しエリア"],
+      "ko": ["ko","페이지를 찾을 수 없어요","홈으로 돌아가거나 아래에서 메뉴를 선택하세요.","이 주소는 더 이상 사용할 수 없어요. 이 페이지를 찾으셨나요?","사이트 메뉴","글 열기","홈","방명록","신비한 글","링크","소개","도구함","게임","투표","비밀 구역"],
+      "fr": ["fr","Page introuvable","Revenez à l’accueil ou choisissez une rubrique ci-dessous.","Cette adresse ne fonctionne plus. Vous cherchiez peut-être cette page.","Navigation du site","Ouvrir l’article","Accueil","Livre d’or","Articles mystérieux","Liens","À propos","Boîte à outils","Arcade","Vote","Secret"]
+    };
+    const pref = safeGet('site_lang');
+    const [lang, title, fallback, recognized, navigation, article, ...captions] =
+      Object.hasOwn(languages, pref) ? languages[pref] : languages.zh;
+    const sections = ['home', 'guestbook', 'notes', 'links', 'about', 'tools', 'arcade', 'vote', 'secret'];
+    const names = Object.fromEntries(sections.map((key, i) => [key, captions[i]]));
+    const aliases = {
+      index: 'home', main: 'home', start: 'home', board: 'guestbook', message: 'guestbook',
+      messages: 'guestbook', friend: 'links', friends: 'links', link: 'links', profile: 'about',
+      me: 'about', voting: 'vote', rank: 'vote', tool: 'tools', toolbox: 'tools', game: 'arcade',
+      games: 'arcade', play: 'arcade', hidden: 'secret', other: 'secret', articles: 'notes', note: 'notes'
+    };
+    // 只匹配站内的完整路径。查询参数、来源网址和未知片段都不会成为链接的一部分。
+    const path = location.protocol === 'file:' ? '' : location.pathname.toLowerCase()
+      .replace(/^\//, '').replace(/\/$/, '').replace(/(?:\/index)?\.html?$/, '');
+    const note = /^notes?\/(draw|greeting|theme|flight|orbit|search)$/.exec(path);
+    let route = Object.hasOwn(names, path) ? path : Object.hasOwn(aliases, path) ? aliases[path] : '';
+    if (note) route = 'note/' + note[1];
+    else if (/^notes?\/[a-z0-9-]+$/.test(path)) route = 'notes';
+    document.documentElement.lang = lang;
+    document.title = '404 · ' + title + ' | curious-guoguo';
+    document.querySelector('h1').textContent = title;
+    document.getElementById('hint').textContent = route ? recognized : fallback;
+    document.querySelector('nav').setAttribute('aria-label', navigation);
+    const first = document.getElementById('suggestion');
+    const target = route || 'home';
+    first.setAttribute('href', '#' + target);
+    first.querySelector('span').textContent = note ? article : names[target];
+    const other = sections.filter(key => key !== target);
+    document.querySelectorAll('nav a:not(.primary)').forEach((link, i) => {
+      link.setAttribute('href', '#' + other[i]);
+      link.textContent = names[other[i]];
+    });
+  })();
+</script>
+<script defer src="js/quality.js?v=5.5.1"></script>
+<script defer src="js/background.js?v=5.7.0"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
     backdrop.style.filter = level === 1 ? '' : 'brightness(' + level + ')';
   };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const selector = '.destination, .hero-actions button, .icon-button, .main-nav, .illustration';
+  const selector = '.destination, .hero-actions button, .icon-button, .main-nav, .illustration, .recovery, .recovery nav a, .recovery .zero';
   const extras = '.link-card, .vote-card, .note-link, .all-notes, .release, .directory-entry, .ps-item, .boardgames-item, .poki-game, .grid-item, .split-item, .cat-chip, .ps-filter, .settings-sub button, .mobile-settings-sub button, .project-actions button, .history-meta button';
   const detailed = () => document.documentElement.dataset.glass === 'full';
   let frame, current;
@@ -19,7 +19,8 @@
     current = null;
   }
   document.addEventListener('pointermove', event => {
-    if (reduce.matches || !InputMode.mouse || event.pointerType !== 'mouse') return;
+    if (reduce.matches || event.pointerType !== 'mouse' ||
+        (typeof InputMode !== 'undefined' && !InputMode.mouse)) return;
     const next = event.target.closest(selector) || (detailed() ? event.target.closest(extras) : null);
     if (current !== next) clear();
     if (!next) return;
@@ -41,7 +42,7 @@
   // 触点位于滑块内时，光照和底栏选中项一起跟随手指。
   document.addEventListener('pointerdown', e => {
     if (reduce.matches || !e.isPrimary || e.button !== 0) return;
-    const surface = e.target.closest('.nav-shortcuts, .main-nav, .icon-button, .hero-actions button, .destination, .cat-chip')
+    const surface = e.target.closest('.nav-shortcuts, .main-nav, .icon-button, .hero-actions button, .destination, .cat-chip, .recovery nav a')
       || (detailed() ? e.target.closest(extras) : null);
     if (!surface) return;
     const bounds = surface.getBoundingClientRect();
@@ -151,7 +152,8 @@ const glassProjection = (() => {
   function sample(node, value, radius) {
     let layer = samples.get(node);
     if (!layer) {
-      layer = element('span', 'glass-sample');
+      layer = document.createElement('span');
+      layer.className = 'glass-sample';
       layer.setAttribute('aria-hidden', 'true');
       samples.set(node, layer);
     }
@@ -250,6 +252,9 @@ const glassProjection = (() => {
   observe('.destination', 'card-rim', 60, 1.8);
   observe('.hero-actions button', 'action-rim', 39, 1.5);
   observe('#noteList', 'journal-rim', 38, 2);
+  observe('.recovery', 'return-rim', 68, 5);
+  observe('.recovery nav a', 'route-rim', 33, 1.65);
+  observe('.recovery .zero', 'zero-rim', 48, 1.25);
   const reusable = [
     ['--list-refract', 'list-rim', 335, 98, 23, 48, 2.5],
     ['--round-refract', 'round-rim', 48, 48, 24, 34, 1.6],
@@ -267,10 +272,10 @@ const glassProjection = (() => {
     const watchSlide = new MutationObserver(settle);
     document.querySelectorAll('.slide, .mobile-bottom-nav').forEach(node =>
       watchSlide.observe(node, { attributes: true, attributeFilter: ['class'] }));
-    new MutationObserver(() => {
-      const list = document.getElementById('noteList');
+    const list = document.getElementById('noteList');
+    if (list) new MutationObserver(() => {
       if (!list.querySelector('.glass-sample')) refresh(list);
-    }).observe(document.getElementById('noteList'), { childList: true });
+    }).observe(list, { childList: true });
     new MutationObserver(settle).observe(root, { attributes: true, attributeFilter: ['class', 'lang', 'data-theme'] });
   }
   function apply() {
@@ -319,9 +324,11 @@ const glassProjection = (() => {
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const selector = '.destination, .hero-actions button, .icon-button, .main-nav, .nav-shortcuts, ' +
-    '.link-card, .vote-card, .note-link, .cat-chip, .guest-actions, .page-copy, .illustration .probe';
-  const light = element('div', 'contact-light');
-  const reflection = element('span', 'sample-light');
+    '.link-card, .vote-card, .note-link, .cat-chip, .guest-actions, .page-copy, .illustration .probe, .recovery, .recovery nav a, .recovery .zero';
+  const light = document.createElement('div');
+  light.className = 'contact-light';
+  const reflection = document.createElement('span');
+  reflection.className = 'sample-light';
   reflection.setAttribute('aria-hidden', 'true');
   let offset;
   light.setAttribute('aria-hidden', 'true');
