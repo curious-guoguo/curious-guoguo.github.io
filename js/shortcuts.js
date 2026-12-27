@@ -96,7 +96,7 @@
     else if (key === 'r') Cards.random();
     else if (key === 'g') Cards.random('arcade');
     else if (key === 'b' && !keys.join('|').endsWith(sequence.slice(0, -1).join('|'))) Cards.random('tools');
-    else if (key === 'c') copyLink(location.href);
+    else if (key === 'c') sharePage();
     else if (key === 't') toggleTheme();
     else if (key === 'escape') closeMobileDrawer();
     else return;

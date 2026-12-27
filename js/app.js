@@ -392,6 +392,8 @@ function selectMobileGroup(selected) {
 }
 
 function showMobileSettings(visible, focus = true) {
+  const manual = mobilePanel.querySelector('.page-manual');
+  if (!visible && manual) manual.hidden = true;
   mobileGrid.classList.toggle('is-hidden', visible);
   mobilePanel.classList.toggle('is-hidden', !visible);
   settingsButton.setAttribute('aria-expanded', String(visible));
@@ -434,7 +436,7 @@ function initDrawer() {
       return;
     }
     if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
-    const buttons = [...drawer.querySelectorAll('a, button:enabled')].filter(el =>
+    const buttons = [...drawer.querySelectorAll('a, button:enabled, input:enabled')].filter(el =>
       el.offsetWidth && !el.closest('[inert]') && getComputedStyle(el).visibility !== 'hidden');
     const first = buttons[0], last = buttons[buttons.length - 1];
     if (event.shiftKey ? event.target !== first : event.target !== last) return;
@@ -531,6 +533,13 @@ function initSettings() {
     document.getElementById(id).innerHTML = html;
   }
   document.getElementById('mobileSubGlass').append(menu.querySelector('.glass-effective').cloneNode(true));
+  mobilePanel.append(menu.querySelector('.page-share').cloneNode(true));
+  for (const button of document.querySelectorAll('.page-copy')) {
+    button.addEventListener('click', () => sharePage(button));
+  }
+  menu.addEventListener('toggle', () => {
+    if (!menu.open) menu.querySelector('.page-manual').hidden = true;
+  });
   new MutationObserver(updateGlassStatus).observe(document.documentElement, {
     attributes: true, attributeFilter: ['data-glass']
   });
@@ -613,6 +622,41 @@ async function copyText(text, container = document.body) {
 async function copyLink(text) {
   const copied = await copyText(text);
   toast(copied ? t('toast_copied').replace('{url}', text) : t('toast_copy_failed'));
+}
+
+// 只分享当前栏目的公开地址。预览路径和登录回调等查询参数保留在当前浏览器。
+async function sharePage(button) {
+  const section = SLIDE_KEYS[idx];
+  const link = new URL('#' + section, document.querySelector('link[rel="canonical"]').href).href;
+  const menu = document.getElementById('settingsMenu');
+  const container = button?.closest('.page-share') || (menu.open ? menu : document.body);
+  const copied = await copyText(link, container);
+  if (section !== SLIDE_KEYS[idx] || document.querySelector('dialog[open]')) return;
+  if (copied) {
+    document.querySelectorAll('.page-manual').forEach(field => { field.hidden = true; });
+    toast(t('journal_copied'));
+    return;
+  }
+
+  // 快捷键也能进入手动复制。等待权限期间用户若已退出设置，尊重这一操作。
+  if (button && !button.offsetWidth) return;
+  if (!button) {
+    if (mobileNav.offsetWidth) {
+      if (!mobileNav.classList.contains('expanded')) setDrawer(true);
+      showMobileSettings(true);
+      button = mobilePanel.querySelector('.page-copy');
+    } else {
+      menu.open = true;
+      button = menu.querySelector('.page-copy');
+    }
+  }
+  const manual = button.closest('.page-share').querySelector('.page-manual');
+  const input = manual.querySelector('input');
+  manual.hidden = false;
+  input.value = link;
+  input.focus();
+  input.select();
+  input.scrollIntoView({ block: 'nearest' });
 }
 
 function initNavigation() {

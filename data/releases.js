@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.5.2",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "把当前栏目分享给朋友",
+        "items": [
+          "从设置里复制本页链接，手机上也能用。浏览器禁止自动复制时，可以手动复制已选中的地址。",
+          "修复快捷键 C 把网址中的临时参数一起复制的问题。"
+        ]
+      },
+      "zh-TW": {
+        "title": "將目前區域分享給朋友",
+        "items": [
+          "在設定裡複製本頁連結，手機也能用。瀏覽器不允許自動複製時，可手動複製選取的網址。",
+          "修正快捷鍵 C 一併複製網址暫存參數的問題。"
+        ]
+      },
+      "en": {
+        "title": "Share the current section",
+        "items": [
+          "Copy a direct link from Settings on desktop or mobile. If the browser blocks copying, select the highlighted address.",
+          "The C shortcut now leaves temporary parameters out of the link."
+        ]
+      },
+      "ja": {
+        "title": "今のページを共有",
+        "items": [
+          "スマホでもパソコンでも、設定からページのリンクをコピーできます。自動コピーできない場合は選択済みのアドレスをコピーできます。",
+          "C キーで一時的なパラメータもコピーしてしまう問題を修正しました。"
+        ]
+      },
+      "ko": {
+        "title": "지금 보고 있는 페이지 공유",
+        "items": [
+          "휴대폰과 컴퓨터에서 설정을 열고 페이지 링크를 복사하세요. 자동 복사가 차단되면 선택된 주소를 직접 복사할 수 있어요.",
+          "C 단축키로 링크를 복사할 때 임시 매개변수가 따라오지 않아요."
+        ]
+      },
+      "fr": {
+        "title": "Partager la rubrique active",
+        "items": [
+          "Copiez le lien depuis les réglages, sur mobile ou sur ordinateur. Si le navigateur refuse, copiez l’adresse sélectionnée.",
+          "Le raccourci C exclut désormais les paramètres temporaires du lien."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.5.1",
     "date": "2026-12-27",
     "text": {

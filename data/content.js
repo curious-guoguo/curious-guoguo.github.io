@@ -9,7 +9,7 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '5.5.1',
+  version: '5.5.2',
   updated: '2026-12-27',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
@@ -54,6 +54,7 @@ window.SITE_DATA = {
       history_light: "触点下的光会在玻璃边缘弯折。",
       history_compact: "阅读长页面时，手机底栏会自动收窄。",
       journal_copy: "复制文章链接",
+      share_page: "复制本页链接",
       journal_copied: "链接已复制",
       journal_manual: "请手动复制下方链接",
       probe_label: "轻点小 G 换表情，连点 5 下触发彩蛋",
@@ -204,6 +205,7 @@ window.SITE_DATA = {
       history_light: "觸點下的光會在玻璃邊緣彎折。",
       history_compact: "閱讀長頁面時，底部導覽列會自動收合。",
       journal_copy: "複製文章連結",
+      share_page: "複製本頁連結",
       journal_copied: "已複製連結",
       journal_manual: "請手動複製下方連結",
       probe_label: "輕點小 G 換表情，連點 5 下觸發彩蛋",
@@ -354,6 +356,7 @@ window.SITE_DATA = {
       history_light: "Light follows your touch across the glass.",
       history_compact: "The mobile bar shrinks as you read.",
       journal_copy: "Copy article link",
+      share_page: "Copy page link",
       journal_copied: "Link copied",
       journal_manual: "Copy the link below",
       probe_label: "Tap Little G to change expressions. Tap five times for a surprise",
@@ -505,6 +508,7 @@ window.SITE_DATA = {
       history_light: "指に合わせてガラスの光が動きます。",
       history_compact: "長いページでは下部バーが小さくなります。",
       journal_copy: "記事のリンクをコピー",
+      share_page: "ページのリンクをコピー",
       journal_copied: "コピーしました",
       journal_manual: "下のリンクをコピーしてください",
       probe_label: "探査機 G をタップすると表情が変わります。5 回連続でタップするとおまけがあります",
@@ -655,6 +659,7 @@ window.SITE_DATA = {
       history_light: "손끝을 따라 유리 위의 빛이 움직여요.",
       history_compact: "긴 페이지에서 하단 바가 작아져요.",
       journal_copy: "글 링크 복사",
+      share_page: "페이지 링크 복사",
       journal_copied: "링크를 복사했어요",
       journal_manual: "아래 링크를 직접 복사하세요",
       probe_label: "꼬마 탐사선 G를 누르면 표정이 바뀌고 연속 5번 누르면 이스터 에그가 나와요",
@@ -805,6 +810,7 @@ window.SITE_DATA = {
       history_light: "La lumière suit le mouvement du doigt.",
       history_compact: "Sur mobile, la barre se réduit pendant la lecture.",
       journal_copy: "Copier le lien de l’article",
+      share_page: "Copier le lien de la page",
       journal_copied: "Lien copié",
       journal_manual: "Copiez le lien ci-dessous",
       probe_label: "Touche Mini G pour changer son expression. Cinq fois de suite pour une surprise",

@@ -63,11 +63,11 @@
 <link rel="stylesheet" href="css/journal.css?v=5.2.0">
 <link rel="stylesheet" href="css/panels.css?v=5.0.0">
 <link rel="stylesheet" href="css/motion.css?v=5.3.0">
-<link rel="stylesheet" href="css/quality.css?v=5.5.1">
+<link rel="stylesheet" href="css/quality.css?v=5.5.2">
 <!-- 并行预取，文末按依赖顺序执行。只有下载失败的文件需要重试。 -->
 <link rel="preload" as="script" href="data/sites.js?v=5.0.4" data-site-script>
-<link rel="preload" as="script" href="data/content.js?v=5.5.1" data-site-script>
-<link rel="preload" as="script" href="data/releases.js?v=5.5.1" data-site-script data-optional>
+<link rel="preload" as="script" href="data/content.js?v=5.5.2" data-site-script>
+<link rel="preload" as="script" href="data/releases.js?v=5.5.2" data-site-script data-optional>
 <link rel="preload" as="script" href="data/notes.js?v=4.5.1" data-site-script>
 <link rel="preload" as="script" href="js/core.js?v=5.0.2" data-site-script>
 <link rel="preload" as="script" href="js/background.js?v=5.4.0" data-site-script data-optional>
@@ -77,9 +77,9 @@
 <link rel="preload" as="script" href="js/home.js?v=5.0.0" data-site-script>
 <link rel="preload" as="script" href="js/search.js?v=4.5.1" data-site-script>
 <link rel="preload" as="script" href="js/journal.js?v=5.2.0" data-site-script>
-<link rel="preload" as="script" href="js/shortcuts.js?v=4.5.1" data-site-script data-optional>
+<link rel="preload" as="script" href="js/shortcuts.js?v=5.5.2" data-site-script data-optional>
 <link rel="preload" as="script" href="js/festivals.js?v=5.0.0" data-site-script>
-<link rel="preload" as="script" href="js/app.js?v=5.5.0" data-site-script>
+<link rel="preload" as="script" href="js/app.js?v=5.5.2" data-site-script>
 </head>
 <body>
 <noscript>
@@ -123,6 +123,17 @@
           <h3 data-i18n="settings_glass">液态玻璃</h3>
           <div class="settings-sub"></div>
           <small class="glass-effective" role="status" aria-live="polite"></small>
+        </div>
+        <div class="page-share">
+          <button type="button" class="page-copy">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 14 14 10M9 7l-4 4a5.7 5.7 0 0 0 8 8l3-3M8 8l3-3a5.7 5.7 0 0 1 8 8l-4 4"/>
+            </svg>
+            <span data-i18n="share_page">复制本页链接</span>
+          </button>
+          <div class="page-manual" hidden>
+            <label><span data-i18n="journal_manual">请手动复制下方链接</span><input readonly type="text" autocomplete="off" spellcheck="false"></label>
+          </div>
         </div>
       </div>
     </details>
@@ -673,7 +684,7 @@ function loadStatus(box, state, retry) {
 function giscusTheme(theme) {
   const mode = theme === 'light' ? 'light' : 'dark';
   if (location.protocol !== 'https:') return mode;
-  return new URL('css/giscus-' + mode + '.css?v=5.5.1', document.baseURI).href;
+  return new URL('css/giscus-' + mode + '.css?v=5.5.2', document.baseURI).href;
 }
 
 function mountGiscus() {

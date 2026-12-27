@@ -316,7 +316,7 @@ async function run(browser) {
   await click('[data-copy]');
   assert.equal(await page.evaluate(() => window.lastCopy), 'chrome://dino/');
   await key('c');
-  assert.equal(await page.evaluate(() => window.lastCopy), page.url());
+  assert.equal(await page.evaluate(() => window.lastCopy), new URL(new URL(page.url()).hash, 'https://curious-guoguo.github.io/').href);
   await key('t');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
 
