@@ -1,4 +1,4 @@
-/* curious-guoguo · giscus · 晨光  |  5.0.2
+/* curious-guoguo · giscus · 晨光  |  5.1.0
    单文件主题。可从下方调整正文、点缀色与玻璃透明度。 */
 :root {
   --gg-scheme: light;
@@ -117,8 +117,8 @@ main {
   --color-prettylights-syntax-sublimelinter-gutter-mark: var(--gg-muted);
   --color-prettylights-syntax-constant-other-reference-link: var(--gg-link);
   --gg-inner: max(0px, calc(var(--gg-radius) - 1px));
-  --gg-film: linear-gradient(144deg, var(--gg-tint), transparent 58%, #bcdcff0a);
-  --gg-rim: inset 0 1px 1px var(--gg-gleam), inset 1px 0 1px #ffffff1a, inset 0 -1px 1px #d6edff21;
+  --gg-film: linear-gradient(142deg, var(--gg-tint), transparent 46%, #bcdcff0e);
+  --gg-rim: inset 0 1px 1px var(--gg-gleam), inset 1px 0 1px #ffffff40, inset 0 -1px 1px #d6edff62;
   --gg-ease: cubic-bezier(.22,1.22,.36,1);
 }
 
@@ -156,12 +156,63 @@ main .gsc-right-header.BtnGroup .BtnGroup-item--selected .btn {
   box-shadow: var(--gg-rim), inset 0 0 0 1px var(--gg-edge), 0 2px 6px var(--gg-shadow);
 }
 
-/* 玻璃边缘留在卡片上，表情菜单可以伸出卡片。 */
+/* 透明嵌入页只绘制每个气泡自己的边缘，保留弹出菜单越过卡片的空间。 */
 main .gsc-comment > .color-bg-primary, main .gsc-comments .gsc-comment-box {
+  position: relative;
   border-radius: var(--gg-radius) !important; border: 1px solid var(--gg-edge);
-  background: var(--gg-film), var(--gg-sheet);
-  box-shadow: var(--gg-rim), 0 7px 18px -8px var(--gg-shadow);
+  background:
+    radial-gradient(ellipse 68% 40% at 8% -6%, var(--gg-tint), transparent),
+    radial-gradient(ellipse 54% 55% at 104% 113%, #a3dbff2b, transparent 83%),
+    var(--gg-film), var(--gg-sheet);
+  box-shadow: var(--gg-rim), inset 0 5px 10px -6px #e4f8ffbf,
+    inset 0 -9px 13px -9px #b4e5ffa6, inset 0 0 0 3px #849dd21c,
+    inset 0 0 20px -9px #b7e6ff80, 0 9px 19px -10px var(--gg-shadow);
+  -webkit-backdrop-filter: blur(5px) saturate(138%);
+  backdrop-filter: blur(5px) saturate(138%);
 }
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  main .gsc-comment > .color-bg-primary::before, main .gsc-comments .gsc-comment-box::before {
+    content: ""; position: absolute; pointer-events: none; inset: -1px; border-radius: inherit; padding: 2px;
+    background:
+      radial-gradient(ellipse 28% 22% at 8% 0%, #ffffffed, transparent),
+      radial-gradient(ellipse 30% 36% at 94% 100%, #d6f5ffcb, transparent),
+      linear-gradient(127deg, #effaffcc 0%, transparent 20%, var(--gg-gleam) 42%, transparent 62%, #bcdfffb8 80%, transparent 92%, #ffffffbf);
+    background-size: 100% 100%, 100% 100%, 160% 100%;
+    background-position: center, center, 98% 50%;
+    -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    mask-composite: exclude;
+    opacity: .84;
+  }
+}
+main .gsc-comment .gsc-replies {
+  border-radius: 0 !important;
+  background: linear-gradient(112deg, var(--gg-inset), transparent 95%);
+  box-shadow: inset 0 1px 0 #e9faff0d;
+}
+main .gsc-comment .gsc-replies:last-child { border-radius: 0 0 var(--gg-inner) var(--gg-inner) !important; }
+main .gsc-reply .gsc-tl-line { background: linear-gradient(var(--gg-line), var(--gg-edge)); }
+main .gsc-main .gsc-social-reaction-summary-item, main .gsc-main .gsc-reactions-menu > summary {
+  border-radius: 40px; box-shadow: var(--gg-rim), inset 0 0 7px #b9dfff31, 0 2px 5px var(--gg-shadow);
+}
+main .gsc-comment-box .gsc-comment-box-write {
+  background-image: linear-gradient(166deg, #121f4212, transparent 63%, #b4e5ff12);
+  box-shadow: inset 0 2px 6px var(--gg-shadow), 0 1px 1px #fff3;
+}
+main .gsc-main .gsc-comment-box .gsc-comment-box-write:focus-within {
+  box-shadow: inset 0 2px 5px var(--gg-shadow), 0 0 0 3px var(--gg-pressed), 0 1px 1px #fff3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  main .gsc-comment > .color-bg-primary::before, main .gsc-comments .gsc-comment-box::before {
+    transition: background-position .88s cubic-bezier(.2,.78,.22,1), opacity .24s;
+  }
+  main .gsc-comment > .color-bg-primary:is(:hover,:focus-within)::before,
+  main .gsc-comments .gsc-comment-box:is(:hover,:focus-within)::before {
+    background-position: center, center, 4% 50%; opacity: 1;
+  }
+}
+
 main .gsc-comment-header { padding: 16px 18px 0; }
 main .gsc-comment-author img, main .gsc-reply-author img, main .gsc-reply-author-avatar img {
   border-radius: 50%; box-shadow: 0 0 0 1.5px var(--gg-edge), 0 3px 7px var(--gg-shadow);
@@ -179,10 +230,6 @@ main .markdown pre { border-radius: 14px; border: 1px solid var(--gg-line); }
 main .markdown pre code { background: transparent; }
 main .markdown a { color: var(--gg-link); text-underline-offset: .18em; }
 main .markdown blockquote { border-inline-start-color: var(--gg-accent); color: var(--gg-muted); }
-main .gsc-comment .gsc-replies {
-  background: var(--gg-inset); border-color: var(--gg-line); border-radius: 0 0 var(--gg-inner) var(--gg-inner) !important;
-}
-main .gsc-reply .gsc-tl-line { background: var(--gg-line); }
 main .gsc-reply-content { font-size: .94rem; line-height: 1.68; }
 main .gsc-reactions-menu .gsc-reactions-popover {
   color: var(--gg-muted); background: var(--gg-overlay); border-color: var(--gg-edge);
@@ -192,7 +239,7 @@ main .gsc-reactions-menu .gsc-reactions-popover {
 main .gsc-main .gsc-social-reaction-summary-item {
   border-radius: 50px; border: 1px solid var(--gg-edge); color: var(--gg-muted);
   background: var(--gg-film), var(--gg-control);
-  box-shadow: var(--gg-rim), 0 2px 6px -2px var(--gg-shadow);
+  box-shadow: var(--gg-rim), inset 0 0 7px #b9dfff31, 0 2px 6px -2px var(--gg-shadow);
 }
 main .gsc-main .gsc-social-reaction-summary-item:is([aria-pressed="true"], .has-reacted) {
   background: var(--gg-pressed); color: var(--gg-accent); border-color: var(--gg-accent);
@@ -212,7 +259,7 @@ main .gsc-comment-box-tabs > div:first-child button.color-text-primary {
 main .gsc-comment-box .gsc-toolbar-item { border-radius: 9px; color: var(--gg-muted); }
 main .gsc-comment-box .gsc-comment-box-write {
   background-color: var(--gg-inset); border: 1px solid var(--gg-line);
-  border-radius: 16px; box-shadow: inset 0 1px 4px var(--gg-shadow);
+  border-radius: 16px;
 }
 main .gsc-comment-box .gsc-comment-box-write:focus-within {
   border-color: var(--gg-focus); box-shadow: 0 0 0 3px var(--gg-pressed);
@@ -270,6 +317,10 @@ main .gsc-main .btn-primary:not(:disabled):not([aria-disabled="true"]) {
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   :root { --gg-sheet: var(--gg-solid); --gg-overlay: var(--gg-solid); }
+  main .gsc-comment > .color-bg-primary, main .gsc-comments .gsc-comment-box {
+    -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--gg-solid); box-shadow: none;
+  }
+  main .gsc-comment > .color-bg-primary::before, main .gsc-comments .gsc-comment-box::before { display: none; }
   main .gsc-reactions-menu .gsc-reactions-popover { -webkit-backdrop-filter: none; backdrop-filter: none; }
   main { --gg-film: linear-gradient(transparent, transparent); --gg-rim: inset 0 0 transparent; }
 }

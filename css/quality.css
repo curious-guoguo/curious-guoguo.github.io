@@ -1,13 +1,13 @@
 /* 在帧率稳定时扩展到内容区域。只改绘制，不改变卡片的盒模型和滚动位置。 */
 html[data-glass="full"] {
-  --sheet: var(--shine), #12285480;
+  --sheet: #071c404d;
   --mini: linear-gradient(150deg, #effaff19, transparent 75%, #eaffff10), #cedfff12;
   --mini-edge: inset 0 0 0 1px #daedff31, inset 0 1px 1px #fff3, 0 3px 8px #061e4a10;
   --blue: linear-gradient(165deg, #64c8ffda, #0477f7e8 45%, #004fc4f0);
   --dense: var(--shine), #102346ae;
 }
 html[data-glass="full"][data-theme="light"] {
-  --sheet: var(--shine), #f7fcff68;
+  --sheet: #f8fdff60;
   --mini: linear-gradient(145deg, #ffffff62, transparent 72%, #ffffff3b), #f5fbff54;
   --mini-edge: inset 0 0 0 1px #ffffff80, inset 0 1px 1px #fff, 0 3px 8px #31598910;
   --dense: var(--shine), #f2f8ffbe;
@@ -15,9 +15,9 @@ html[data-glass="full"][data-theme="light"] {
 
 /* 同一块边缘镜片可以覆盖整列卡片。WebKit 等不支持位移映射的浏览器仍有透色和景深。 */
 html[data-glass="full"] :is(.link-card, .vote-card) {
-  background: var(--sheet); border-color: var(--edge); box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(13px) saturate(138%);
-  backdrop-filter: var(--list-refract, blur(13px) saturate(138%));
+  border-color: var(--edge);
+  -webkit-backdrop-filter: blur(5px) saturate(138%);
+  backdrop-filter: var(--list-refract, blur(5px) saturate(138%));
 }
 html[data-glass="full"] :is(.link-card, .vote-card):is(.lit, :focus-visible, .is-split) {
   border-color: var(--specular); box-shadow: var(--glass-shadow), 0 9px 22px -7px #061c5f33;
@@ -30,13 +30,11 @@ html[data-glass="full"] :is(.link-card.is-split, .link-card.is-desc-open) {
   html[data-glass="full"] .slide:not(.home) .slide-body { -webkit-mask-image: none; mask-image: none; }
 }
 
-html[data-glass="full"] :is(#noteList, .history-meta button, .mini-site, .toast, .project, .ps-open, .vote-btn, .note-action, .project-actions button) {
+html[data-glass="full"] :is(.mini-site, .project, .project-actions button) {
   -webkit-backdrop-filter: blur(13px) saturate(140%);
   backdrop-filter: blur(13px) saturate(140%);
 }
-html[data-glass="full"] #noteList {
-  border-radius: 20px; background: var(--mini); box-shadow: var(--mini-edge);
-}
+html[data-glass="full"] #noteList { border-radius: 20px; }
 html[data-glass="full"] .note-link { border-radius: inherit; }
 html[data-glass="full"] .note-link:first-child::before { display: none; }
 html[data-glass="full"] .project {
@@ -56,14 +54,14 @@ html[data-glass="full"] :is(.footer-links, .timeline, .all-notes)::before {
   inset: -7px -10px; border-radius: 99px; background: var(--mini); box-shadow: var(--mini-edge);
   -webkit-backdrop-filter: blur(12px) saturate(132%); backdrop-filter: blur(12px) saturate(132%);
 }
-html[data-glass="full"] .all-notes::before { inset: 0; }
+html[data-glass="full"] .all-notes::before { inset: 0; backdrop-filter: var(--pill-refract, blur(4px) saturate(136%)); }
 html[data-glass="full"] .all-notes { border-radius: 99px; }
 html[data-glass="full"] .timeline::before { inset: -8px -12px -12px; border-radius: 22px; }
 @media (max-width: 768px) {
-  html[data-glass="full"] #noteList { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html[data-glass="full"] #noteList { border-radius: 0; }
   html[data-glass="full"] .note-link {
     border-radius: 14px; background: var(--mini); box-shadow: var(--mini-edge);
-    -webkit-backdrop-filter: blur(10px) saturate(135%); backdrop-filter: blur(10px) saturate(135%);
+    -webkit-backdrop-filter: blur(6px) saturate(135%); backdrop-filter: var(--list-refract, blur(6px) saturate(135%));
   }
   html[data-glass="full"] .all-notes::before { inset: 5px 0; }
   .footer-links { right: 6px; }
@@ -132,11 +130,117 @@ html[data-glass="lite"] :is(.halo, .release-dialog, .reader, .search-dialog, .xk
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 
+/* 每个弧形边缘是两束非均匀高光。镜片的形状由元素的圆角决定，不遮住内容。 */
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  :is(.main-nav, .mobile-bottom-nav:not(.expanded), .nav-lens, .destination, .hero-actions button,
+     .icon-button, .link-card, .vote-card, .cat-chip, .note-action, .vote-btn)::before {
+    content: ""; position: absolute; pointer-events: none; inset: -1px; border-radius: inherit;
+    padding: 1.5px;
+    background: radial-gradient(ellipse 88px 75px at var(--gx, -200px) var(--gy, 0%), #fff, transparent),
+      conic-gradient(from var(--light-angle, -43deg),
+        var(--glint-up), #e3ffff99 18deg, var(--glint-low) 53deg, #aeccff30 91deg, transparent 114deg,
+        #c1efffa6 159deg, var(--glint-down) 181deg, #bdefff73 207deg, transparent 234deg,
+        #d1e6ff40 251deg, transparent 286deg, #c4eaff6b 330deg, var(--glint-up));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: .9;
+  }
+  :is(.link-card,.vote-card,.destination)::before { inset: 0; padding: 1.5px; }
+  :is(.hero-actions button,.icon-button,.nav-lens,.cat-chip,.note-action,.vote-btn)::before {
+    inset: 0; padding: 1.5px;
+  }
+  :is(.main-nav, .destination, .hero-actions button, .link-card, .vote-card, .icon-button).lit::before { opacity: 1; }
+}
+:where(.cat-chip,.note-action,.vote-btn) { position: relative; }
+:is(.main-nav, .mobile-bottom-nav:not(.expanded), .destination, .hero-actions button,
+     .icon-button, .link-card, .vote-card, .nav-lens) { border-color: #edfaff36; }
+.nav-lens {
+  background: radial-gradient(ellipse at 44% 116%, #dffbff4a, transparent 63%),
+    linear-gradient(165deg, #fff6, #e9faff21 48%, #9dcfff35 67%, #b6e9ff5c);
+  box-shadow: var(--pane-rim), 0 2px 5px #07153636;
+}
+html[data-theme="light"] .nav-lens {
+  background: linear-gradient(155deg, #ffffffa1, #ecf9ff6b 50%, #ffffff96);
+  box-shadow: var(--pane-rim), 0 2px 9px #2d5ca431;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.main-nav, .destination, .hero-actions button, .icon-button).lit:not(:active)::after {
+    opacity: 1;
+    background: radial-gradient(ellipse 135px 94px at var(--gx) var(--gy), #ffffff24, transparent);
+  }
+  :is(.nav-shortcuts.sliding,.main-nav:active) .nav-lens {
+    scale: 1.075 1.02; box-shadow: var(--pane-rim), 0 6px 12px #06173d48;
+  }
+  .nav-lens { transition: scale .3s var(--bounce), box-shadow .3s; }
+  :is(.icon-button,.hero-actions button,.destination,.link-card,.vote-card):active::before {
+    background: radial-gradient(ellipse 125px 80px at var(--contact-x, 50%) var(--contact-y, 0%), white, transparent), linear-gradient(120deg, #fff9, #aff1ff24, #fff8);
+  }
+}
+/* 低开销模式仍有弧面和光影。完整模式在此基础上采样、位移背后经过的内容。 */
+html[data-glass] :is(.link-card,.vote-card):not(.is-desc-open,.is-split) {
+  background: var(--pane-shine), var(--sheet, var(--pane-face));
+  border-color: #ddf4ff38;
+  box-shadow: var(--pane-rim), var(--pane-shade);
+}
+html[data-glass="full"] :is(.destination,.main-nav,.mobile-bottom-nav:not(.expanded),.hero-actions button) {
+  -webkit-backdrop-filter: blur(5px) saturate(138%);
+  backdrop-filter: var(--refract, blur(5px) saturate(138%));
+}
+html[data-glass="full"] .icon-button {
+  -webkit-backdrop-filter: blur(4px) saturate(140%);
+  backdrop-filter: var(--round-refract, blur(4px) saturate(140%));
+}
+html[data-glass="full"] :is(.cat-chip,.toast,.history-meta button,.note-action,.vote-btn) {
+  -webkit-backdrop-filter: blur(4px) saturate(136%);
+  backdrop-filter: var(--pill-refract, blur(4px) saturate(136%));
+}
+html[data-glass="full"] :is(.settings-options, .credit-notes, .mobile-bottom-nav.expanded) {
+  background: var(--pane-shine), var(--pane-deep);
+  -webkit-backdrop-filter: blur(19px) saturate(145%);
+  backdrop-filter: var(--panel-refract, blur(19px) saturate(145%));
+  box-shadow: var(--pane-rim), 0 18px 45px -10px #01113352;
+}
+html[data-glass="full"] :is(.reader-page,.ps-box,.release-panel,.xk-panel,.boardgames-panel) {
+  background: var(--pane-shine), var(--pane-deep);
+  box-shadow: var(--pane-rim), 0 20px 57px -10px #05184760;
+}
+@media(min-width:769px) {
+  html[data-glass="full"] #noteList {
+    background: var(--pane-shine), var(--pane-face); box-shadow: var(--pane-rim), var(--pane-shade);
+    -webkit-backdrop-filter: blur(5px) saturate(138%);
+    backdrop-filter: var(--refract, blur(5px) saturate(138%));
+  }
+}
+html[data-glass="lite"] :is(.link-card,.vote-card) { --sheet: #0b224b6e; }
+html[data-theme="light"][data-glass="lite"] :is(.link-card,.vote-card) { --sheet: #f6fbff78; }
+html[data-glass="lite"] .hero-actions button { -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-group="glass"][hidden] { display: none; }
+[data-group="glass"] .settings-sub { grid-template-columns: repeat(3, minmax(0,1fr)); }
+[data-group="glass"] .settings-sub button { padding-inline: 2px; }
+[data-group="glass"] small {
+  display: block; margin-top: 8px; color: var(--ink-2); line-height: 1.5; font-size: .78rem;
+}
+[data-group="glass"] .glass-reduced { display: none; }
+[data-group="glass"] .glass-advice { text-wrap: pretty; }
+@media (prefers-contrast: more), (forced-colors: active) {
+  html[data-theme] .nav-lens, html .nav-lens { border: 2px solid currentColor; }
+}
+
 /* 系统偏好改变的当帧直接生效，即使浏览器还没有派发 matchMedia 的 change 事件。 */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  [data-group="glass"] .glass-advice { display: none; }
+  [data-group="glass"] .glass-reduced { display: block; }
+  :is(.main-nav,.mobile-bottom-nav,.nav-lens,.hero-actions button,.icon-button,.link-card,.vote-card,.destination,.cat-chip,.note-action,.vote-btn)::before {
+    display: none;
+  }
+  :is(.main-nav,.nav-shortcuts) .nav-lens { background: var(--surface-hover); box-shadow: inset 0 0 0 1px var(--line); }
   html, html[data-glass], html[data-glass][data-theme] {
     --dense: var(--panel); --glass: var(--panel); --content-fill: var(--panel); --sheet: var(--panel);
     --mini: var(--panel); --frost: none; --list-refract: none;
+    --pane-face: var(--panel); --pane-deep: var(--panel); --pane-shine: linear-gradient(transparent, transparent);
+    --pane-rim: 0 0 0 1px var(--line); --pane-shade: 0 0 transparent;
   }
   *, *::before, *::after {
     -webkit-backdrop-filter: none !important;

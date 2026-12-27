@@ -15,6 +15,7 @@
     current.classList.remove('lit');
     current.style.removeProperty('--gx');
     current.style.removeProperty('--gy');
+    current.style.removeProperty('--light-angle');
     current = null;
   }
   document.addEventListener('pointermove', event => {
@@ -29,6 +30,8 @@
       if (!r.width || !r.height) return clear();
       next.style.setProperty('--gx', ((event.clientX - r.x) / r.width * 100).toFixed(1) + '%');
       next.style.setProperty('--gy', ((event.clientY - r.y) / r.height * 100).toFixed(1) + '%');
+      const angle = Math.atan2(event.clientY - r.y - r.height / 2, event.clientX - r.x - r.width / 2);
+      next.style.setProperty('--light-angle', (angle + Math.PI / 2).toFixed(3) + 'rad');
       next.classList.add('lit');
     });
   }, { passive: true });
@@ -49,44 +52,59 @@
   window.addEventListener('blur', clear);
 })();
 
-// 支持 SVG 背景滤镜的浏览器额外折射边缘。长列表复用一张随元素尺寸缩放的位移图。
+// 将圆角截面上的入射角按折射率转换为采样偏移，只折弯背后的图像。
+// 同形状共用滤镜。静止时无绘制循环，窗口尺寸变化后仅更新受影响的镜片。
 (() => {
+  const root = document.documentElement;
   if (!window.SVGFEDisplacementMapElement || !CSS.supports('backdrop-filter', 'url("#rim")')) return;
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('aria-hidden', 'true');
-  svg.style.cssText = 'width:0;height:0;position:absolute;pointer-events:none';
+  svg.setAttribute('width', '0');
+  svg.setAttribute('height', '0');
+  svg.style.cssText = 'position:absolute;pointer-events:none;overflow:hidden';
   document.body.append(svg);
 
-  // 到圆角矩形边缘的距离决定弯曲强度。R、G 分别编码向内的横向和纵向采样偏移。
-  function map(width, height, radius) {
+  function displacement(width, height, radius) {
+    // CSS 像素与位图保持等比。圆角的四个象限对称，圆角以外保持中性。
+    const factor = Math.min(1, 600 / Math.max(width, height));
     const canvas = document.createElement('canvas');
-    const factor = Math.min(1, 320 / Math.max(width, height));
     const w = canvas.width = Math.max(1, Math.round(width * factor));
     const h = canvas.height = Math.max(1, Math.round(height * factor));
     const r = Math.min(radius * factor, w / 2, h / 2);
-    const rim = Math.max(1, Math.min(r * .73, 32 * factor));
-    const ctx = canvas.getContext('2d');
+    const rim = Math.max(1, Math.min(r * .86, 34 * factor));
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return null;
     const pixels = ctx.createImageData(w, h);
+    const data = pixels.data;
+    // 四分之一圆弧，n≈1.5。位移从中心平滑过渡，越靠近轮廓弯曲越明显。
+    const curve = new Float32Array(257);
+    for (let t = 0; t <= 256; t++) {
+      const s = t / 256;
+      const incident = Math.asin(s);
+      const transmitted = Math.asin(s / 1.5);
+      curve[t] = Math.tan(incident - transmitted) * (.88 + .43 * Math.sqrt(1 - s * s));
+    }
     for (let y = 0; y < h; y++) {
+      const dy = y + .5 - h / 2;
+      const ny = Math.max(0, Math.abs(dy) - h / 2 + r) * Math.sign(dy);
       for (let x = 0; x < w; x++) {
-        const dx = x + .5 - w / 2, dy = y + .5 - h / 2;
+        const dx = x + .5 - w / 2;
         const nx = Math.max(0, Math.abs(dx) - w / 2 + r) * Math.sign(dx);
-        const ny = Math.max(0, Math.abs(dy) - h / 2 + r) * Math.sign(dy);
         const d = Math.sqrt(nx * nx + ny * ny);
-        const curve = Math.max(0, 1 - Math.max(0, r - d) / rim);
-        const k = d ? 127 * curve * curve / d : 0;
+        const t = Math.max(0, Math.min(1, 1 - (r - d) / rim));
+        const k = t && d ? 127 * curve[Math.round(t * 256)] / d : 0;
         const i = (y * w + x) * 4;
-        pixels.data[i] = 128 - nx * k;
-        pixels.data[i + 1] = 128 - ny * k;
-        pixels.data[i + 3] = 255;
+        data[i] = 128 - nx * k;
+        data[i + 1] = 128 - ny * k;
+        data[i + 3] = 255;
       }
     }
     ctx.putImageData(pixels, 0, 0);
     return canvas.toDataURL();
   }
 
+  const fields = new Map();
   function createField(id, strength) {
     const filter = document.createElementNS(ns, 'filter');
     filter.id = id;
@@ -103,50 +121,67 @@
     bend.setAttribute('yChannelSelector', 'G');
     filter.append(field, bend);
     svg.append(filter);
+    fields.set(id, field);
     return field;
   }
 
-  function addLens(node, id, strength, blur) {
-    if (!node) return;
-    const field = createField(id, strength);
-    let timer, lastSize;
-    function refresh() {
-      const w = node.offsetWidth, h = node.offsetHeight;
-      if (!w || !h || node.classList.contains('expanded')) return;
-      const size = w + '/' + h;
-      if (size === lastSize) return;
-      lastSize = size;
-      const corner = getComputedStyle(node).borderTopLeftRadius;
-      const radius = corner.endsWith('%') ? h / 2 : Math.min(parseFloat(corner), h / 2);
-      const data = map(w, h, radius);
-      if (!data) return;
-      field.setAttribute('href', data);
-      node.style.setProperty('--refract', 'blur(' + blur + 'px) saturate(135%) url("#' + id + '")');
+  function lens(id, w, h, r, strength, blur) {
+    const field = fields.get(id) || createField(id, strength);
+    const key = w + '/' + h + '/' + r;
+    if (field.dataset.size !== key) {
+      const map = displacement(w, h, r);
+      if (!map) return '';
+      field.setAttribute('href', map);
+      field.dataset.size = key;
     }
-    const observer = new ResizeObserver(() => {
-      clearTimeout(timer);
-      timer = setTimeout(refresh, 120);
-    });
-    observer.observe(node);
-    requestAnimationFrame(refresh);
+    return 'blur(' + blur + 'px) saturate(145%) url("#' + id + '")';
   }
 
-  addLens(document.querySelector('.main-nav'), 'top-rim', 28, 9);
-  addLens(document.querySelector('.halo'), 'orb-rim', 64, 1.6);
-  addLens(document.querySelector('.mobile-bottom-nav'), 'bottom-rim', 32, 14);
-  document.querySelectorAll('.destination').forEach((card, i) => {
-    addLens(card, 'card-rim-' + i, 38, 11);
-  });
-
-  // 首次确定能流畅绘制时再生成通用镜片。卡片的数量、筛选和滚动都不会增加画布或观察器。
-  const root = document.documentElement;
-  const quality = new MutationObserver(() => {
+  const targets = new Map();
+  function refresh(node) {
     if (root.dataset.glass !== 'full') return;
-    quality.disconnect();
-    const data = map(284, 96, 23);
-    if (!data) return;
-    createField('list-rim', 29).setAttribute('href', data);
-    root.style.setProperty('--list-refract', 'blur(10px) saturate(138%) url("#list-rim")');
+    const w = node.offsetWidth, h = node.offsetHeight;
+    if (!w || !h || node.classList.contains('expanded')) return;
+    const corner = getComputedStyle(node).borderTopLeftRadius;
+    const radius = Math.min(corner.endsWith('%') ? h / 2 : parseFloat(corner), w / 2, h / 2);
+    const [id, strength, blur] = targets.get(node);
+    const value = lens(id, w, h, radius, strength, blur);
+    if (value) node.style.setProperty('--refract', value);
+  }
+  const pending = new Set();
+  let timer;
+  const observer = new ResizeObserver(entries => {
+    if (root.dataset.glass !== 'full') return;
+    entries.forEach(({target}) => pending.add(target));
+    clearTimeout(timer);
+    timer = setTimeout(() => { pending.forEach(refresh); pending.clear(); }, 95);
   });
-  quality.observe(root, { attributes: true, attributeFilter: ['data-glass'] });
+  function observe(selector, id, strength, blur) {
+    document.querySelectorAll(selector).forEach((node, i) => {
+      targets.set(node, [id + '-' + i, strength, blur]);
+      observer.observe(node);
+    });
+  }
+  observe('.main-nav', 'top-rim', 52, 2);
+  observe('.halo', 'orb-rim', 96, .75);
+  observe('.mobile-bottom-nav', 'bottom-rim', 56, 4);
+  observe('.destination', 'card-rim', 60, 1.8);
+  observe('.hero-actions button', 'action-rim', 39, 1.5);
+  observe('#noteList', 'journal-rim', 38, 2);
+  const reusable = [
+    ['--list-refract', 'list-rim', 335, 98, 23, 48, 2.5],
+    ['--round-refract', 'round-rim', 48, 48, 24, 34, 1.6],
+    ['--panel-refract', 'panel-rim', 420, 440, 32, 68, 9],
+    ['--pill-refract', 'pill-rim', 116, 42, 21, 34, 2.1]
+  ];
+  function apply() {
+    if (root.dataset.glass !== 'full') return;
+    for (const [token, ...options] of reusable) {
+      const value = lens(...options);
+      if (value) root.style.setProperty(token, value);
+    }
+    targets.forEach((_, node) => refresh(node));
+  }
+  new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['data-glass'] });
+  requestAnimationFrame(apply);
 })();

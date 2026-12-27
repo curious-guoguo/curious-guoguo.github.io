@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.1.0",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "液态玻璃可以调了",
+        "items": [
+          "导航、按钮和卡片的边缘会折弯背景光带，指针经过时高光跟着移动。留言卡片也有了更清晰的弧面边缘。",
+          "在「设置 → 液态玻璃」里选择自动、完整或轻量。自动模式会根据流畅度调整，选择会保存在当前设备。"
+        ]
+      },
+      "zh-TW": {
+        "title": "液態玻璃可以調整了",
+        "items": [
+          "導覽列、按鈕與卡片的邊緣會折射背景光帶，高光會跟著游標移動。留言卡片也有了更清晰的弧面邊緣。",
+          "在「設定 → 液態玻璃」選擇自動、完整或輕量。自動模式會依流暢度調整，選擇會保存在這台裝置。"
+        ]
+      },
+      "en": {
+        "title": "Adjust the glass effect",
+        "items": [
+          "Light bends along the edges of navigation controls and cards. Highlights follow your pointer, and guestbook comments have more defined glass edges.",
+          "Choose Auto, Full or Lite in Settings → Liquid Glass. Auto adjusts to frame rate. Your choice stays on this device."
+        ]
+      },
+      "ja": {
+        "title": "ガラス効果を選べるようになりました",
+        "items": [
+          "ナビゲーションやカードの縁で背景の光が屈折し、ハイライトがポインターに追従します。掲示板のコメントにも丸みのある縁を付けました。",
+          "「設定 → Liquid Glass」で自動、フル、軽量から選べます。自動では滑らかさに合わせて調整します。選択はこの端末に保存されます。"
+        ]
+      },
+      "ko": {
+        "title": "유리 효과를 선택할 수 있어요",
+        "items": [
+          "탐색 막대와 카드 가장자리에서 배경의 빛이 굴절되고 포인터를 따라 반사가 움직여요. 방명록에도 둥근 유리 테두리를 적용했어요.",
+          "설정 → Liquid Glass에서 자동, 전체, 경량 중 하나를 선택하세요. 자동 모드는 프레임 속도에 맞춰 조절돼요. 선택은 이 기기에 저장돼요."
+        ]
+      },
+      "fr": {
+        "title": "Réglez les effets de verre",
+        "items": [
+          "Les bords des commandes et des cartes réfractent la lumière. Les reflets suivent le pointeur et les contours des messages sont plus nets.",
+          "Dans Réglages → Liquid Glass, choisissez Auto, Complet ou Léger. Le mode Auto adapte les effets à la fluidité de l’affichage. Votre choix est conservé sur cet appareil."
+        ]
+      }
+    }
+  },
+  {
     version: '5.0.4', date: '2026-12-27',
     text: {
       zh: { title: '友链地址更新', items: ['点击「友情链接」里的 suziyue1227，即可访问新主页 home.szysuziyue.com。'] },

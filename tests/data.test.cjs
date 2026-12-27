@@ -46,7 +46,7 @@ test('脚本顺序、静态文件和语法', () => {
     exists(file);
     if (!file.endsWith('.css')) continue;
     for (const [, asset] of read(file).matchAll(/url\(["']?([.][.][^"')]+)["']?\)/g)) {
-      exists(path.join(path.dirname(file), asset));
+      exists(path.join(path.dirname(file), localPath(asset)));
     }
   }
 });

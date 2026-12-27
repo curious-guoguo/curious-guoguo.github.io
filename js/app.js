@@ -277,12 +277,28 @@ function closePopovers(except) {
 
 function initSettings() {
   const menu = document.getElementById('settingsMenu');
-  const groups = [...menu.querySelectorAll('.settings-group')];
-  for (const group of groups) {
-    const lang = group.dataset.group === 'lang';
-    const html = lang ? buildLangButtonsHTML() : buildThemeButtonsHTML();
+  const glass = window.glassQuality;
+  const controls = {
+    lang: ['mobileSubLang', buildLangButtonsHTML],
+    theme: ['mobileSubTheme', buildThemeButtonsHTML]
+  };
+  if (glass) {
+    controls.glass = ['mobileSubGlass', () => ['auto', 'full', 'lite'].map(mode =>
+      '<button type="button" data-glass-mode="' + mode + '" data-i18n="glass_' + mode +
+      '" aria-pressed="' + (mode === glass.preference) + '"></button>').join('')];
+    document.querySelectorAll('[data-group="glass"]').forEach(group => { group.hidden = false; });
+  }
+  for (const group of menu.querySelectorAll('.settings-group')) {
+    if (group.hidden) continue;
+    const [id, build] = controls[group.dataset.group];
+    const html = build();
     group.querySelector('.settings-sub').innerHTML = html;
-    document.getElementById(lang ? 'mobileSubLang' : 'mobileSubTheme').innerHTML = html;
+    document.getElementById(id).innerHTML = html;
+  }
+  if (glass) {
+    for (const hint of menu.querySelectorAll('[data-group="glass"] small')) {
+      document.getElementById('mobileSubGlass').append(hint.cloneNode(true));
+    }
   }
   document.addEventListener('click', e => closePopovers(e.target));
   document.addEventListener('focusin', e => closePopovers(e.target));
@@ -297,8 +313,15 @@ function initSettings() {
   document.getElementById('themeSwitch').addEventListener('click', toggleTheme);
 
   function changeSetting(event) {
-    const btn = event.target.closest('button[data-lang], button[data-theme]');
+    const btn = event.target.closest('button[data-lang], button[data-theme], button[data-glass-mode]');
     if (!btn) return;
+    if (btn.dataset.glassMode && glass) {
+      glass.select(btn.dataset.glassMode);
+      document.querySelectorAll('button[data-glass-mode]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.glassMode === glass.preference));
+      });
+      return;
+    }
     if (btn.dataset.lang) applyLanguage(btn.dataset.lang);
     else applyTheme(btn.dataset.theme);
     if (event.currentTarget === menu) menu.open = false;

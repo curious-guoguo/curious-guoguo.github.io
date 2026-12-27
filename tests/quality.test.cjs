@@ -39,6 +39,7 @@ function simulate({ opaque = false, supported = true } = {}) {
   return {
     advance, fire, preferences: query, document,
     level: () => root.dataset.glass, activate: () => window.checkGlass?.(),
+    select: mode => window.glassQuality?.select(mode), choice: () => window.glassQuality?.preference,
     waiting: () => frames.size + timers.size
   };
 }
@@ -47,8 +48,9 @@ test('稳定的 60、90 和 120 帧都能启用完整材质，空闲后停止采
   for (const fps of [60, 90, 120]) {
     const p = simulate();
     p.activate();
+    assert.equal(p.level(), 'full');
     p.advance(800, fps);
-    assert.equal(p.level(), undefined);
+    assert.equal(p.level(), 'full');
     p.advance(700, fps);
     assert.equal(p.level(), 'full');
     p.advance(3000, fps);
@@ -60,7 +62,7 @@ test('短暂卡顿和临界帧率不会让样式来回切换', () => {
   const p = simulate();
   p.activate();
   p.advance(3200, 50);
-  assert.equal(p.level(), undefined);
+  assert.equal(p.level(), 'full');
   p.fire('pointerdown');
   p.advance(4000, 60);
   assert.equal(p.level(), 'full');
@@ -97,7 +99,7 @@ test('滚动时持续掉帧降档，冷却后重新测量，反复掉帧时等�
   assert.equal(p.level(), 'full');
 });
 
-test('低帧率首次加载保持轻量，后台不误判，前台重新采样', () => {
+test('低帧率首次加载自动降档，后台不误判，前台重新采样', () => {
   const p = simulate();
   p.activate();
   p.advance(1500, 30);
@@ -134,4 +136,32 @@ test('无滤镜支持或要求不透明时跳过采样，系统偏好变化立�
   p.fire('change');
   assert.equal(p.waiting(), 0);
   assert.equal(p.level(), undefined);
+});
+
+test('手动档位不受采样影响，系统不透明偏好优先，自动模式可重新降档', () => {
+  const p = simulate();
+  p.select('lite');
+  p.fire('scroll');
+  p.advance(4000, 120);
+  assert.equal(p.level(), 'lite');
+  assert.equal(p.waiting(), 0);
+  p.select('full');
+  p.fire('scroll');
+  p.advance(5000, 18);
+  assert.equal(p.level(), 'full');
+  assert.equal(p.waiting(), 0);
+  p.preferences.matches = true;
+  p.fire('change');
+  p.select('lite');
+  assert.equal(p.level(), undefined);
+  p.preferences.matches = false;
+  p.fire('change');
+  assert.equal(p.level(), 'lite');
+  p.select('auto');
+  assert.equal(p.choice(), 'auto');
+  p.advance(2600, 20);
+  assert.equal(p.level(), 'lite');
+  p.activate();
+  p.advance(8800, 90);
+  assert.equal(p.level(), 'full');
 });

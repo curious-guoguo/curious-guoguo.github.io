@@ -6,6 +6,18 @@
   const root = document.documentElement;
   const opaque = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)');
   const period = 600;
+  const saved = typeof safeGet === 'function' ? safeGet('site_glass') : null;
+  let preference = ['full', 'lite'].includes(saved) ? saved : 'auto';
+  window.glassQuality = {
+    get preference() { return preference; },
+    select(value) {
+      if (!['auto', 'full', 'lite'].includes(value) || preference === value) return;
+      preference = value;
+      if (typeof safeSet === 'function') safeSet('site_glass', value);
+      retryAt = retries = 0;
+      resume();
+    }
+  };
   let frame = null, timer, last, since, count, late, remaining;
   let good = 0, poor = 0, retryAt = 0, retries = 0;
 
@@ -59,7 +71,7 @@
   }
 
   function check() {
-    if (opaque.matches || document.hidden || performance.now() < retryAt) return;
+    if (preference !== 'auto' || opaque.matches || document.hidden || performance.now() < retryAt) return;
     remaining = 4;
     if (frame !== null) return;
     clearTimeout(timer);
@@ -72,7 +84,11 @@
     if (opaque.matches) {
       delete root.dataset.glass;
       retryAt = retries = 0;
+    } else if (preference !== 'auto') {
+      root.dataset.glass = preference;
     } else if (!document.hidden) {
+      // 首屏和持续处于 45–53 fps 的设备也有玻璃，持续卡顿才降档。
+      if (!root.dataset.glass || !retryAt) root.dataset.glass = 'full';
       timer = setTimeout(check, Math.max(350, retryAt - performance.now() + 10));
     }
   }
@@ -85,7 +101,11 @@
     window.addEventListener(type, check, { passive: true, capture: true });
   }
   window.checkGlass = () => {
+    if (preference !== 'auto' || opaque.matches || document.hidden) return;
+    if (performance.now() < retryAt) return;
+    clearTimeout(timer);
     if (root.classList.contains('starting')) timer = setTimeout(check, 600);
     else check();
   };
+  resume();
 })();

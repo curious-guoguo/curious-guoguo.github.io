@@ -1,14 +1,6 @@
 /* 沿边缘掠过的反光。光层不截获按钮、文字选择或长按。 */
 .icon-button, .hero-actions button, .vote-card { position: relative; }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.destination, .hero-actions button, .icon-button, .main-nav)::before {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: radial-gradient(ellipse 170px 95px at var(--gx, 50%) var(--gy, 0%), #ffffff21, transparent 96%);
-    opacity: 0; transition: opacity .28s;
-  }
-  :is(.destination, .hero-actions button, .icon-button, .main-nav).lit::before {
-    opacity: 1;
-  }
   .halo { transition: translate .75s var(--decelerate), scale .6s var(--bounce-soft); }
   .illustration.lit .halo {
     translate: calc((var(--gx) - 50%) * .05) calc((var(--gy) - 50%) * .05);
@@ -76,8 +68,7 @@
 }
 
 @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
-  .halo { backdrop-filter: var(--refract, none); }
-  .main-nav, .destination, .mobile-bottom-nav:not(.expanded) { backdrop-filter: var(--refract, var(--frost)); }
+  html[data-glass="full"] .halo { backdrop-filter: var(--refract, none); }
 }
 
 /* iOS 风格的手指跟随。纵向滚动和双指缩放继续由浏览器处理。 */
