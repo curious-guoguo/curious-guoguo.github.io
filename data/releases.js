@@ -1,6 +1,53 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    version: '5.0.1', date: '2026-12-27',
+    text: {
+      zh: {
+        title: '液态玻璃会跟着帧率调整',
+        items: [
+          '页面运行流畅时，站点卡片、文章目录、搜索结果和更新日志也会透出背景的光影。',
+          '滚动或切页时如果持续掉帧，页面会减轻模糊和折射效果。帧率恢复稳定后，完整效果会自动回来。'
+        ]
+      },
+      'zh-TW': {
+        title: '液態玻璃會隨影格率調整',
+        items: [
+          '頁面運作順暢時，網站卡片、文章目錄、搜尋結果和更新紀錄也會透出背景的光影。',
+          '捲動或切換頁面時若持續掉幀，頁面會降低模糊和折射效果。影格率恢復穩定後，完整效果會自動回來。'
+        ]
+      },
+      en: {
+        title: 'Liquid Glass adapts to your frame rate',
+        items: [
+          'When the page runs smoothly, the background shines through site cards, the article directory, search results and release notes.',
+          'If scrolling or switching sections keeps dropping frames, blur and refraction ease off. The full effect returns automatically when the frame rate stabilizes.'
+        ]
+      },
+      ja: {
+        title: 'フレームレートに合わせてガラスの表現を調整',
+        items: [
+          '動作が滑らかなときは、サイトのカードや記事一覧、検索結果、更新履歴にも背景の光が透けて見えます。',
+          'スクロールやページの切り替えでコマ落ちが続くと、ぼかしや屈折を控えめにします。動作が安定すると自動で元に戻ります。'
+        ]
+      },
+      ko: {
+        title: '프레임 속도에 맞춰 달라지는 리퀴드 글래스',
+        items: [
+          '페이지가 부드럽게 움직일 때는 사이트 카드, 글 목록, 검색 결과와 업데이트 기록에도 배경의 빛이 비쳐요.',
+          '스크롤하거나 페이지를 전환할 때 프레임이 계속 떨어지면 흐림과 굴절 효과가 줄어들어요. 프레임 속도가 안정되면 전체 효과가 자동으로 돌아와요.'
+        ]
+      },
+      fr: {
+        title: 'Liquid Glass s’adapte à la fluidité de l’affichage',
+        items: [
+          'Quand la navigation est fluide, la lumière du fond traverse aussi les cartes des sites, le sommaire des articles, les résultats de recherche et le journal des mises à jour.',
+          'Si le défilement ou les changements de rubrique restent saccadés, le flou et la réfraction diminuent. Les effets reviennent automatiquement dès que l’affichage se stabilise.'
+        ]
+      }
+    }
+  },
+  {
     version: '5.0.0', date: '2026-12-27',
     text: {
       zh: {

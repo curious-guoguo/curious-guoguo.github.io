@@ -6,6 +6,8 @@
   };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const selector = '.destination, .hero-actions button, .icon-button, .main-nav, .illustration';
+  const extras = '.link-card, .vote-card, .note-link, .all-notes, .release, .directory-entry, .ps-item, .boardgames-item, .poki-game, .grid-item, .split-item, .cat-chip, .ps-filter, .settings-sub button, .mobile-settings-sub button, .project-actions button, .history-meta button';
+  const detailed = () => document.documentElement.dataset.glass === 'full';
   let frame, current;
   function clear() {
     cancelAnimationFrame(frame);
@@ -17,7 +19,7 @@
   }
   document.addEventListener('pointermove', event => {
     if (reduce.matches || !InputMode.mouse || event.pointerType !== 'mouse') return;
-    const next = event.target.closest(selector);
+    const next = event.target.closest(selector) || (detailed() ? event.target.closest(extras) : null);
     if (current !== next) clear();
     if (!next) return;
     current = next;
@@ -36,7 +38,8 @@
   // 触点位于滑块内时，光照和底栏选中项一起跟随手指。
   document.addEventListener('pointerdown', e => {
     if (reduce.matches || !e.isPrimary || e.button !== 0) return;
-    const surface = e.target.closest('.nav-shortcuts, .main-nav, .icon-button, .hero-actions button, .destination, .cat-chip');
+    const surface = e.target.closest('.nav-shortcuts, .main-nav, .icon-button, .hero-actions button, .destination, .cat-chip')
+      || (detailed() ? e.target.closest(extras) : null);
     if (!surface) return;
     const bounds = surface.getBoundingClientRect();
     surface.style.setProperty('--contact-x', (e.clientX - bounds.left) + 'px');
@@ -46,7 +49,7 @@
   window.addEventListener('blur', clear);
 })();
 
-// 支持 SVG 背景滤镜的浏览器额外折射边缘。只为几块固定大小的玻璃生成位移图，列表仍走普通模糊。
+// 支持 SVG 背景滤镜的浏览器额外折射边缘。长列表复用一张随元素尺寸缩放的位移图。
 (() => {
   if (!window.SVGFEDisplacementMapElement || !CSS.supports('backdrop-filter', 'url("#rim")')) return;
   const ns = 'http://www.w3.org/2000/svg';
@@ -84,8 +87,7 @@
     return canvas.toDataURL();
   }
 
-  function addLens(node, id, strength, blur) {
-    if (!node) return;
+  function createField(id, strength) {
     const filter = document.createElementNS(ns, 'filter');
     filter.id = id;
     filter.setAttribute('color-interpolation-filters', 'sRGB');
@@ -101,6 +103,12 @@
     bend.setAttribute('yChannelSelector', 'G');
     filter.append(field, bend);
     svg.append(filter);
+    return field;
+  }
+
+  function addLens(node, id, strength, blur) {
+    if (!node) return;
+    const field = createField(id, strength);
     let timer, lastSize;
     function refresh() {
       const w = node.offsetWidth, h = node.offsetHeight;
@@ -129,4 +137,16 @@
   document.querySelectorAll('.destination').forEach((card, i) => {
     addLens(card, 'card-rim-' + i, 38, 11);
   });
+
+  // 首次确定能流畅绘制时再生成通用镜片。卡片的数量、筛选和滚动都不会增加画布或观察器。
+  const root = document.documentElement;
+  const quality = new MutationObserver(() => {
+    if (root.dataset.glass !== 'full') return;
+    quality.disconnect();
+    const data = map(284, 96, 23);
+    if (!data) return;
+    createField('list-rim', 29).setAttribute('href', data);
+    root.style.setProperty('--list-refract', 'blur(10px) saturate(138%) url("#list-rim")');
+  });
+  quality.observe(root, { attributes: true, attributeFilter: ['data-glass'] });
 })();

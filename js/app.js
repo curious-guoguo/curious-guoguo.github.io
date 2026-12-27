@@ -204,6 +204,7 @@ function activateSlide(target) {
   updateReadingBar();
   if (rapid) cancelSprings();
   else playSprings(idx);
+  window.checkGlass?.();
 }
 
 function go(target, fromHistory = false) {
