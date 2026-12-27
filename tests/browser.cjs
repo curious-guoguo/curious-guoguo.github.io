@@ -207,13 +207,15 @@ async function run(browser) {
   }
   await click('.ps-open');
   assert.equal(await count('.ps-input:focus'), 1);
-  assert.deepEqual((await page.locator('.ps-count').allTextContents()).map(Number), totals);
+  const articles = await page.evaluate(() => SITE_DATA.notes.length);
+  const searchTotal = totals[0] + 8 + articles;
+  assert.deepEqual((await page.locator('.ps-count').allTextContents()).map(Number), [searchTotal, 8, articles, ...totals.slice(1)]);
   assert.equal(await count('.ps-item'), 8);
-  const totalPages = Math.ceil(totals[0] / 8);
+  const totalPages = Math.ceil(searchTotal / 8);
   assert.equal(await text('.ps-page'), '1 / ' + totalPages);
   await key('ArrowUp');
   assert.equal(await text('.ps-page'), totalPages + ' / ' + totalPages);
-  assert.equal(await page.locator('.ps-item.on').getAttribute('aria-posinset'), String(totals[0]));
+  assert.equal(await page.locator('.ps-item.on').getAttribute('aria-posinset'), String(searchTotal));
   await key('ArrowDown');
   assert.equal(await text('.ps-page'), '1 / ' + totalPages);
   await key('PageDown');
@@ -343,6 +345,11 @@ async function run(browser) {
     await key('Escape');
     await key('Control+k');
     await page.fill('.ps-input', 'Flight Simulator 2');
+    // 站点标题精确匹配在前，提到同名项目的飞行文章在后。
+    assert.equal(await count('.ps-item'), 2);
+    assert.equal(await count('.ps-item:first-child[data-count="arcade"]'), 1);
+    assert.equal(await count('.ps-item[data-local="note/flight"]'), 1);
+    await click('.ps-filter[data-sec="arcade"]');
     assert.equal(await count('.ps-item'), 1);
     if (lang === 'en') assert.match(await text('.ps-tip'), /^1 result /);
     if (lang === 'fr') assert.match(await text('.ps-tip'), /^1 résultat /);

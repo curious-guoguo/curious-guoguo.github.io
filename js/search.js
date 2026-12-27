@@ -24,6 +24,62 @@ const Search = (() => {
   let cursor = 0;
   let page = -1;
 
+  function sectionLabel(section) {
+    return t('search')[section] || t('nav_' + section);
+  }
+
+  // 本站入口保留稳定的标识，最近记录可以跨语言恢复，不把输入过的关键词保存下来。
+  function localEntries() {
+    const result = [];
+    function page(id, title, summary, icon, visit, aliases = []) {
+      result.push({ section: 'pages', local: id, title, summary, icon, visit, aliases });
+    }
+    const section = (key, summary) => page(key, t('nav_' + key), summary,
+      '#mobileGridMenu [href="#' + key + '"] svg', () => go(SLIDE_KEYS.indexOf(key)),
+      [key, ...HASH_ALIASES[key]]);
+    section('guestbook', t('guest_read') + ' · ' + t('guest_write'));
+    if (!document.querySelector('#settingsMenu [data-group="glass"]').hidden) {
+      page('glass', t('settings_glass'), ['settings_label', 'glass_auto', 'glass_full', 'glass_lite'].map(t).join(' · '),
+        '#mobileSettingsPanel [data-target="mobileSubGlass"] svg', revealGlassSettings,
+        ['glass', 'liquid glass', '液态玻璃', '液態玻璃']);
+    }
+    if (SITE_DATA.releases?.length) {
+      const release = SITE_DATA.releases[0];
+      page('releases', tx(SITE_DATA.releaseLabels), release.version + ' · ' + tx(release.text).title,
+        '.show-releases svg', ReleaseNotes.open, ['changelog', 'updates']);
+    }
+    page('notes', t('journal_title'), t('journal_all').replace('{n}', SITE_DATA.notes.length) + ' · ' + t('journal_index'),
+      '#journalTitle svg', Journal.openDirectory, ['notes', 'articles']);
+    section('about', t('about_bio'));
+    section('home', t('hero_sub'));
+    section('links', SITE_DATA.cards.links.map(card => tx(card.title)).join(' · '));
+    section('vote', t('title_vote'));
+    SITE_DATA.notes.forEach((note, index) => {
+      const { title, caption, paragraphs } = tx(note.text);
+      result.push({
+        section: 'articles', local: 'note/' + note.id, title, caption: caption.toLowerCase(),
+        summary: [caption, ...paragraphs].join(' · '),
+        visit: () => Journal.openNote(index), aliases: [note.id]
+      });
+    });
+    return result.map(item => ({
+      ...item, name: item.title.toLowerCase(), desc: item.summary.toLowerCase(),
+      address: '', aliases: item.aliases.map(value => value.toLowerCase())
+    }));
+  }
+
+  function resultIcon(item) {
+    if (item.section === 'articles') {
+      return element('span', 'thumb thumb-' + item.local.slice(5));
+    }
+    if (!item.local) return icons.get(item.section).cloneNode(true);
+    const holder = element('span', 'destination-icon');
+    const svg = document.querySelector(item.icon).cloneNode(true);
+    svg.classList.add('icon');
+    holder.append(svg);
+    return holder;
+  }
+
   function refresh() {
     const words = t('search');
     document.querySelector('.ps-open-t').textContent = words.input;
@@ -58,11 +114,13 @@ const Search = (() => {
         desc: summary.toLowerCase()
       };
     });
-    filters.replaceChildren(...['all', ...SITE_SECTIONS].map(key => {
+    const local = localEntries();
+    catalog = [...local.slice(0, 4), ...catalog, ...local.slice(4)];
+    filters.replaceChildren(...['all', 'pages', 'articles', ...SITE_SECTIONS].map(key => {
       const btn = element('button', 'ps-filter');
       btn.type = 'button';
       btn.dataset.sec = key;
-      const label = key === 'all' ? words.all : t('nav_' + key);
+      const label = sectionLabel(key);
       btn.append(label + ' ', element('span', 'ps-count'));
       return btn;
     }));
@@ -76,6 +134,8 @@ const Search = (() => {
     if (!Array.isArray(saved)) return [];
     return saved.slice(0, 5).map(record => catalog.find(item => {
       if (!record || (record.s && record.s !== item.section)) return false;
+      if (record.local) return record.local === item.local;
+      if (!item.card) return false;
       if (record.u) return record.u === item.url;
       const title = item.card.title;
       return typeof title === 'string' ? title === record.t : Object.values(title).includes(record.t);
@@ -84,17 +144,19 @@ const Search = (() => {
 
   function remember(item) {
     const entries = [item, ...recent().filter(x => x !== item)].slice(0, 5);
-    safeSet(RECENT_KEY, JSON.stringify(entries.map(x => ({
+    safeSet(RECENT_KEY, JSON.stringify(entries.map(x => x.local ? { local: x.local, s: x.section } : ({
       u: x.url, t: x.card.title.zh || x.title, s: x.section
     }))));
   }
 
   function score(item, key) {
     if (!key || item.name === key) return 0;
+    if (item.aliases?.includes(key)) return 1;
     if (item.name.startsWith(key)) return 1;
     if (item.name.includes(key)) return 2;
+    if (item.caption?.includes(key)) return 2;
     if (item.address.includes(key)) return 3;
-    if (item.desc.includes(key)) return 4;
+    if (item.desc.includes(key)) return item.section === 'articles' ? 5 : 4;
     return -1;
   }
 
@@ -153,9 +215,12 @@ const Search = (() => {
     highlight(snippet, value.slice(start), matchAt - start);
     copy.append(label, snippet);
     const isRecent = recentItems.has(item);
-    const section = element('span', 'ps-sec', isRecent ? t('search').recent : t('nav_' + item.section));
+    const section = element('span', 'ps-sec', isRecent ? t('search').recent : sectionLabel(item.section));
     section.classList.toggle('is-recent', isRecent);
-    row.append(icons.get(item.section).cloneNode(true), copy, section);
+    const marker = resultIcon(item);
+    marker.setAttribute('aria-hidden', 'true');
+    if (item.local) row.dataset.local = item.local;
+    row.append(marker, copy, section);
     return row;
   }
 
@@ -176,7 +241,8 @@ const Search = (() => {
       btn.setAttribute('aria-pressed', String(section === scope));
     }
     const total = counts[scope] || 0;
-    const template = !query ? words.emptyTip : total === 1 && words.single ? words.single : words.tip;
+    const template = !query && SITE_SECTIONS.includes(scope) ? words.emptyTip
+      : total === 1 && words.single ? words.single : words.tip;
     tip.textContent = template.replace('{n}', total);
     if (total) tip.append(' ', element('span', 'ps-hint', words.keys));
     if (!items.length) {
@@ -217,14 +283,21 @@ const Search = (() => {
   }
 
   function fitViewport() {
-    dialog.style.setProperty('--search-height', (window.visualViewport?.height || innerHeight) + 'px');
+    const height = window.visualViewport?.height || innerHeight;
+    dialog.style.setProperty('--search-height', height + 'px');
+    const short = height < 470;
+    if (dialog.classList.contains('short-search') !== short) {
+      dialog.classList.toggle('short-search', short);
+      if (dialog.open) filters.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
   }
 
   function choose(item) {
     if (!item) return;
     remember(item);
     dialog.close();
-    Cards.reveal(item);
+    if (item.visit) item.visit();
+    else Cards.reveal(item);
   }
 
   function open(query = '') {
@@ -236,6 +309,7 @@ const Search = (() => {
     window.visualViewport?.addEventListener('resize', fitViewport);
     buttons.forEach(button => button.setAttribute('aria-expanded', 'true'));
     dialog.showModal();
+    filters.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   function toggle() {
@@ -248,6 +322,7 @@ const Search = (() => {
     if (!btn) return;
     scope = btn.dataset.sec;
     render();
+    btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     input.focus({ preventScroll: true });
   });
   input.addEventListener('input', render);

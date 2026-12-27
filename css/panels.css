@@ -196,3 +196,34 @@ html[data-input="touch"] .ps-hint, html[data-input="touch"] .ps-kbd { display: n
   .footer-links { gap: 10px; }
   .footer-links .icon { display: none; }
 }
+
+/* 页面复用导航图标，文章沿用阅读器缩略图。 */
+.ps-item[data-count="pages"] { --tone: 53 154 255; --beam: #84dfff; --shade: #165de9; }
+.ps-item[data-count="articles"] { --tone: 153 135 255; }
+.ps-item .thumb { width: 38px; height: 34px; border-radius: 11px; }
+.ps-item .ps-copy { min-width: 0; }
+.ps-filters { font-variant-numeric: tabular-nums; }
+@media (max-width: 680px) {
+  .ps-filters {
+    flex-wrap: nowrap; overflow-x: auto; scroll-padding-inline: 10px;
+    scrollbar-width: none; overscroll-behavior-inline: contain;
+  }
+  .ps-filters::-webkit-scrollbar { display: none; }
+  .ps-filter { flex: none; min-height: 34px; }
+  .ps-item .thumb { width: 32px; height: 32px; border-radius: 10px; }
+}
+
+@media (max-width: 680px) {
+  .search-dialog:not(.short-search) .ps-filters {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+    padding: 8px 10px; overflow: visible;
+  }
+  .search-dialog:not(.short-search) .ps-filter {
+    white-space: normal; padding: 5px 4px; min-height: 37px; height: 100%;
+    text-wrap: balance; overflow-wrap: anywhere; line-height: 1.24;
+  }
+}
+.search-dialog.short-search .ps-filters {
+  display: flex; flex-wrap: nowrap; overflow-x: auto; scroll-padding-inline: 10px;
+}
+.search-dialog.short-search .ps-filter { flex: none; }

@@ -124,12 +124,13 @@ const ReleaseNotes = (() => {
     }
     if (panel.open) render();
   }
-  for (const button of triggers) button.addEventListener('click', () => {
+  function open() {
     render();
     panel.showModal();
     list.scrollTop = 0;
-  });
+  }
+  for (const button of triggers) button.addEventListener('click', open);
   close.addEventListener('click', () => panel.close());
   panel.addEventListener('click', e => { if (e.target === panel) panel.close(); });
-  return { refresh };
+  return { refresh, open };
 })();

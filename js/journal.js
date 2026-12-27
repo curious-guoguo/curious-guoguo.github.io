@@ -289,5 +289,5 @@ const Journal = (() => {
     exit();
   });
 
-  return { refresh, route };
+  return { refresh, route, openDirectory, openNote: show };
 })();

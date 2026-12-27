@@ -9,7 +9,7 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '5.7.0',
+  version: '5.8.0',
   updated: '2026-12-27',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
@@ -55,6 +55,7 @@ window.SITE_DATA = {
       history_compact: "阅读长页面时，手机底栏会自动收窄。",
       history_wallpaper: "WebKit 和 Firefox 也能看见壁纸和触点光带的折射。",
       history_recovery: "旧链接打不开时，可以从 404 页找回栏目和文章。",
+      history_find: "全站搜索可以找文章、页面和玻璃设置。",
       journal_copy: "复制文章链接",
       share_page: "复制本页链接",
       journal_copied: "链接已复制",
@@ -67,7 +68,7 @@ window.SITE_DATA = {
         foot: "底部导航里找不到「隐藏关」时，点「更多」。",
         rows: [
           ["小 G","轻点换表情，连点 5 下，看看会发生什么。"],
-          ["搜索","点「搜索站点」，再点结果就能找到卡片。"],
+          ["搜索","点「全站搜索」，输入关键词就能找页面、文章和站点。"],
           ["文章","打开「神秘文章」，左右轻扫就能翻篇。"],
           ["隐藏关","按住「千万别点」3 秒，解锁节日卡。"]
         ]
@@ -102,10 +103,12 @@ window.SITE_DATA = {
         utility: "效率工具"
       },
       search: {
-        ph: "搜索名称、网址或说明…",
+        ph: "搜页面、文章或站点…",
+        pages: "页面",
+        articles: "文章",
         none: "没找到，换个词试试",
         tip: "{n} 个结果",
-        keys: "↑ ↓ 选择 · Enter 定位",
+        keys: "↑ ↓ 选择 · Enter 打开",
         prev: "上一页",
         next: "下一页",
         clear: "清空",
@@ -114,7 +117,7 @@ window.SITE_DATA = {
         all: "全部",
         close: "关闭搜索",
         dialog: "站内搜索",
-        input: "搜索站点",
+        input: "全站搜索",
         emptyTip: "{n} 个站点"
       },
       shortcuts: {
@@ -209,6 +212,7 @@ window.SITE_DATA = {
       history_compact: "閱讀長頁面時，底部導覽列會自動收合。",
       history_wallpaper: "WebKit 和 Firefox 也能看見桌布和觸點光帶的折射。",
       history_recovery: "舊連結打不開時，可以從 404 頁找回區域和文章。",
+      history_find: "全站搜尋可以找文章、頁面和玻璃設定。",
       journal_copy: "複製文章連結",
       share_page: "複製本頁連結",
       journal_copied: "已複製連結",
@@ -221,7 +225,7 @@ window.SITE_DATA = {
         foot: "在底部導覽找不到「隱藏關」時，點「更多」。",
         rows: [
           ["小 G","輕點換表情，連點 5 下看看會發生什麼。"],
-          ["搜尋","點「搜尋站點」，再點搜尋結果就能找到卡片。"],
+          ["搜尋","點「全站搜尋」，輸入關鍵字就能找頁面、文章和站點。"],
           ["文章","打開「神秘文章」，左右輕掃就能翻篇。"],
           ["隱藏關","按住「千萬別點」3 秒，解鎖節日卡。"]
         ]
@@ -256,10 +260,12 @@ window.SITE_DATA = {
         utility: "效率工具"
       },
       search: {
-        ph: "搜尋名稱、網址或說明…",
+        ph: "搜尋頁面、文章或站點…",
+        pages: "頁面",
+        articles: "文章",
         none: "沒找到，換個詞試試",
         tip: "{n} 個結果",
-        keys: "↑ ↓ 選取 · Enter 定位",
+        keys: "↑ ↓ 選擇 · Enter 開啟",
         prev: "上一頁",
         next: "下一頁",
         clear: "清除",
@@ -268,7 +274,7 @@ window.SITE_DATA = {
         all: "全部",
         close: "關閉搜尋",
         dialog: "站內搜尋",
-        input: "搜尋站點",
+        input: "全站搜尋",
         emptyTip: "{n} 個站點"
       },
       shortcuts: {
@@ -363,6 +369,7 @@ window.SITE_DATA = {
       history_compact: "The mobile bar shrinks as you read.",
       history_wallpaper: "Wallpaper and touch highlights bend in WebKit and Firefox.",
       history_recovery: "The 404 page points you back to articles and sections.",
+      history_find: "Search articles, pages and glass settings.",
       journal_copy: "Copy article link",
       share_page: "Copy page link",
       journal_copied: "Link copied",
@@ -375,7 +382,7 @@ window.SITE_DATA = {
         foot: "If Secret is missing from the bottom bar, tap More.",
         rows: [
           ["Little G","Tap to change expression. Tap five times in a row for a surprise."],
-          ["Search","Tap Search sites, then a result to find its card."],
+          ["Search","Tap Search to find pages, articles or sites by keyword."],
           ["Articles","Open a Mystery Article and swipe left or right to change articles."],
           ["Secret","Hold the red warning for 3 seconds to unlock the festival cards."]
         ]
@@ -410,10 +417,12 @@ window.SITE_DATA = {
         utility: "Utilities"
       },
       search: {
-        ph: "Search names, URLs or descriptions…",
+        ph: "Search pages, articles and sites…",
+        pages: "Pages",
+        articles: "Articles",
         none: "Nothing here. Try another word.",
         tip: "{n} results",
-        keys: "↑ ↓ Select · Enter to locate",
+        keys: "↑ ↓ Select · Enter Open",
         prev: "Previous page",
         next: "Next page",
         clear: "Clear",
@@ -422,7 +431,7 @@ window.SITE_DATA = {
         all: "All",
         close: "Close search",
         dialog: "Site search",
-        input: "Search sites",
+        input: "Search",
         emptyTip: "{n} sites",
         single: "{n} result"
       },
@@ -518,6 +527,7 @@ window.SITE_DATA = {
       history_compact: "長いページでは下部バーが小さくなります。",
       history_wallpaper: "WebKit と Firefox で壁紙と指先の光が屈折。",
       history_recovery: "古いリンクでも 404 ページから記事や各ページを探せます。",
+      history_find: "記事、ページ、ガラスの設定を検索できます。",
       journal_copy: "記事のリンクをコピー",
       share_page: "ページのリンクをコピー",
       journal_copied: "コピーしました",
@@ -530,7 +540,7 @@ window.SITE_DATA = {
         foot: "下のメニューに「隠しエリア」がないときは「もっと」をタップ。",
         rows: [
           ["探査機 G","タップして表情を変更。5 回続けてタップすると何かが起きます。"],
-          ["検索","「サイトを検索」をタップし、検索結果を選ぶとカードに移動します。"],
+          ["検索","「サイト内検索」でページ、記事、サイトを探せます。"],
           ["記事","「謎の記事」を開いて左右にスワイプすると記事が切り替わります。"],
           ["隠しエリア","赤い警告を 3 秒長押しするとイベントカードが現れます。"]
         ]
@@ -565,10 +575,12 @@ window.SITE_DATA = {
         utility: "便利ツール"
       },
       search: {
-        ph: "サイトを検索…",
+        ph: "ページ、記事、サイトを検索…",
+        pages: "ページ",
+        articles: "記事",
         none: "見つかりません。別の言葉で",
         tip: "{n} 件",
-        keys: "↑ ↓ 選択 · Enter で移動",
+        keys: "↑ ↓ 選択 · Enter 開く",
         prev: "前のページ",
         next: "次のページ",
         clear: "クリア",
@@ -577,7 +589,7 @@ window.SITE_DATA = {
         all: "すべて",
         close: "検索を閉じる",
         dialog: "サイト内検索",
-        input: "サイトを検索",
+        input: "サイト内検索",
         emptyTip: "{n} サイト"
       },
       shortcuts: {
@@ -672,6 +684,7 @@ window.SITE_DATA = {
       history_compact: "긴 페이지에서 하단 바가 작아져요.",
       history_wallpaper: "WebKit과 Firefox에서도 배경과 손끝의 빛이 굴절돼요.",
       history_recovery: "404 페이지에서 예전 링크에 맞는 글과 메뉴를 찾을 수 있어요.",
+      history_find: "글, 페이지, 유리 설정을 찾을 수 있어요.",
       journal_copy: "글 링크 복사",
       share_page: "페이지 링크 복사",
       journal_copied: "링크를 복사했어요",
@@ -684,7 +697,7 @@ window.SITE_DATA = {
         foot: "하단에 비밀 구역이 보이지 않으면 더보기를 누르세요.",
         rows: [
           ["탐사선 G","누르면 표정이 바뀌어요. 연속 5번 눌러 보세요."],
-          ["검색","사이트 검색을 누르고 검색 결과를 선택하면 카드로 이동해요."],
+          ["검색","통합 검색에서 페이지와 글, 사이트를 찾을 수 있어요."],
           ["글","신비한 글을 열고 좌우로 쓸어 넘겨 보세요."],
           ["비밀 구역","빨간 경고를 3초간 길게 누르면 기념일 카드가 열려요."]
         ]
@@ -719,10 +732,12 @@ window.SITE_DATA = {
         utility: "편의 도구"
       },
       search: {
-        ph: "사이트 검색…",
+        ph: "페이지, 글, 사이트 검색…",
+        pages: "페이지",
+        articles: "글",
         none: "찾지 못했어요. 다른 단어로",
         tip: "{n}개 결과",
-        keys: "↑ ↓ 선택 · Enter 이동",
+        keys: "↑ ↓ 선택 · Enter 열기",
         prev: "이전 페이지",
         next: "다음 페이지",
         clear: "지우기",
@@ -731,7 +746,7 @@ window.SITE_DATA = {
         all: "전체",
         close: "검색 닫기",
         dialog: "사이트 검색",
-        input: "사이트 검색",
+        input: "통합 검색",
         emptyTip: "{n}개 사이트"
       },
       shortcuts: {
@@ -826,6 +841,7 @@ window.SITE_DATA = {
       history_compact: "Sur mobile, la barre se réduit pendant la lecture.",
       history_wallpaper: "Le fond et les reflets tactiles se courbent dans WebKit et Firefox.",
       history_recovery: "La page 404 vous aide à retrouver les articles et rubriques.",
+      history_find: "La recherche inclut articles, pages et réglages du verre.",
       journal_copy: "Copier le lien de l’article",
       share_page: "Copier le lien de la page",
       journal_copied: "Lien copié",
@@ -838,7 +854,7 @@ window.SITE_DATA = {
         foot: "Si « Secret » ne figure pas en bas, touche « Plus ».",
         rows: [
           ["Mini G","Touche la sonde pour changer son expression. Essaie cinq fois de suite !"],
-          ["Recherche","Touche « Rechercher un site », puis un résultat pour voir sa fiche."],
+          ["Recherche","Touchez Rechercher pour trouver une page, un article ou un site."],
           ["Articles","Ouvre un article et balaie vers la gauche ou la droite pour en changer."],
           ["Secret","Garde le doigt sur le texte rouge pendant 3 secondes pour débloquer les cartes de fête."]
         ]
@@ -873,10 +889,12 @@ window.SITE_DATA = {
         utility: "Utilitaires"
       },
       search: {
-        ph: "Chercher un site…",
+        ph: "Pages, articles et sites…",
+        pages: "Pages",
+        articles: "Articles",
         none: "Rien trouvé. Essayez un autre mot.",
         tip: "{n} résultats",
-        keys: "↑ ↓ Choisir · Entrée pour localiser",
+        keys: "↑ ↓ Choisir · Entrée Ouvrir",
         prev: "Page précédente",
         next: "Page suivante",
         clear: "Effacer",
@@ -885,7 +903,7 @@ window.SITE_DATA = {
         all: "Tout",
         close: "Fermer la recherche",
         dialog: "Recherche dans le site",
-        input: "Rechercher un site",
+        input: "Rechercher",
         emptyTip: "{n} sites",
         single: "{n} résultat"
       },

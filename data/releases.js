@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.8.0",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "搜索也能直达站内页面",
+        "items": [
+          "按 Ctrl + K 或点「全站搜索」，可以打开液态玻璃设置、留言板和更新日志。",
+          "新增「页面」和「文章」筛选。文章可以按标题或正文查找，搜索结果会标出匹配的句子。"
+        ]
+      },
+      "zh-TW": {
+        "title": "搜尋也能直達站內頁面",
+        "items": [
+          "按 Ctrl + K 或點「全站搜尋」，可以開啟液態玻璃設定、留言板和更新日誌。",
+          "新增「頁面」與「文章」篩選。可依標題或內文查找文章，結果會標出符合的句子。"
+        ]
+      },
+      "en": {
+        "title": "Jump to a page from search",
+        "items": [
+          "Open search to go directly to Liquid Glass settings, the guestbook or the changelog.",
+          "Use Pages and Articles to filter results. Find articles by title or body text and see the matching passage."
+        ]
+      },
+      "ja": {
+        "title": "検索からページへ直接移動",
+        "items": [
+          "サイト内検索から Liquid Glass の設定、掲示板、更新履歴を開けます。",
+          "「ページ」と「記事」で絞り込み、タイトルや本文の一致箇所を確認できます。"
+        ]
+      },
+      "ko": {
+        "title": "검색에서 원하는 페이지 바로 열기",
+        "items": [
+          "통합 검색에서 Liquid Glass 설정, 방명록, 업데이트 기록을 열 수 있어요.",
+          "페이지와 글을 따로 볼 수 있고 글 제목과 본문에서 검색어가 나온 부분을 확인할 수 있어요."
+        ]
+      },
+      "fr": {
+        "title": "Accéder aux pages depuis la recherche",
+        "items": [
+          "Ouvrez les réglages Liquid Glass, le livre d’or ou les mises à jour depuis la recherche.",
+          "Filtrez par pages ou articles. Cherchez un titre ou un passage pour lire l’extrait correspondant."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.7.0",
     "date": "2026-12-27",
     "text": {

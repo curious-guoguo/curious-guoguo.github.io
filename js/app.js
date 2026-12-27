@@ -555,6 +555,33 @@ function updateGlassStatus() {
   }
 }
 
+// 搜索结果直接打开当前设备的玻璃选项。等触发搜索的点击传递结束再展开设置。
+function revealGlassSettings() {
+  requestAnimationFrame(() => {
+    if (document.querySelector('dialog[open]')) return;
+    const mobile = mobileNav.offsetWidth > 0;
+    const menu = document.getElementById('settingsMenu');
+    if (mobile) {
+      resizeDrawer(() => {
+        applyDrawer(true);
+        showMobileSettings(true);
+        selectMobileGroup(mobilePanel.querySelector('[data-target="mobileSubGlass"]'));
+      });
+    } else menu.open = true;
+    const panel = mobile ? mobilePanel : menu;
+    const trigger = panel.querySelector(mobile ? '[data-target="mobileSubGlass"]' : 'summary');
+    const focus = () => {
+      const selected = panel.querySelector('[data-glass-mode][aria-pressed="true"]');
+      if (!selected?.offsetWidth || document.activeElement !== trigger || selected.closest('[inert]')) return;
+      selected.focus({ preventScroll: true });
+      selected.scrollIntoView({ block: 'nearest' });
+    };
+    trigger.focus({ preventScroll: true });
+    if (mobile) Promise.allSettled(mobileNav.getAnimations().map(motion => motion.finished)).then(focus);
+    else focus();
+  });
+}
+
 function initSettings() {
   const menu = document.getElementById('settingsMenu');
   const glass = window.glassQuality;
