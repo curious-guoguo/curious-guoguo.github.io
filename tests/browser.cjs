@@ -215,8 +215,8 @@ async function run(browser) {
   await click('.ps-open');
   assert.equal(await count('.ps-input:focus'), 1);
   const articles = await page.evaluate(() => SITE_DATA.notes.length);
-  const searchTotal = totals[0] + 9 + articles;
-  assert.deepEqual((await page.locator('.ps-count').allTextContents()).map(Number), [searchTotal, 9, articles, ...totals.slice(1)]);
+  const searchTotal = totals[0] + 11 + articles;
+  assert.deepEqual((await page.locator('.ps-count').allTextContents()).map(Number), [searchTotal, 11, articles, ...totals.slice(1)]);
   assert.equal(await count('.ps-item'), 8);
   const totalPages = Math.ceil(searchTotal / 8);
   assert.equal(await text('.ps-page'), '1 / ' + totalPages);

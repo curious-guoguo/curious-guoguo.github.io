@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.12.0",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "读者也能写文章了",
+        "items": [
+          "首页「读者来稿」可以写文章、保存本机草稿、预览和导出。",
+          "在 GitHub 确认公开后，来稿会出现在独立列表中，可分享、查看原文和讨论。"
+        ]
+      },
+      "zh-TW": {
+        "title": "讀者也能寫文章了",
+        "items": [
+          "首頁「讀者來稿」可以寫文章、儲存本機草稿、預覽和匯出。",
+          "在 GitHub 確認公開後，來稿會在獨立清單中顯示，支援分享、查看原文與討論。"
+        ]
+      },
+      "en": {
+        "title": "Stories from readers",
+        "items": [
+          "Write, preview and export an article in Reader posts. Drafts stay in your browser.",
+          "Confirm publication on GitHub to add your article to the reader list. Share a direct link or join the discussion."
+        ]
+      },
+      "ja": {
+        "title": "読者も記事を書けます",
+        "items": [
+          "「みんなの投稿」から記事を書き、下書き保存・プレビュー・書き出しができます。",
+          "GitHub で公開すると読者の投稿一覧に表示されます。記事の共有やコメントの確認もできます。"
+        ]
+      },
+      "ko": {
+        "title": "독자도 글을 쓸 수 있어요",
+        "items": [
+          "독자 글에서 글을 쓰고 초안을 브라우저에 저장하거나 미리 보고 내보내세요.",
+          "GitHub에서 공개하면 독자 목록에 글이 표시돼요. 링크를 공유하고 원문과 댓글을 볼 수 있어요."
+        ]
+      },
+      "fr": {
+        "title": "La parole aux lecteurs",
+        "items": [
+          "Dans Contributions, rédigez un article, enregistrez un brouillon local, prévisualisez le texte ou exportez-le.",
+          "Confirmez la publication sur GitHub pour rejoindre la liste des lecteurs. Partagez un lien direct ou participez à la discussion."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.11.0",
     "date": "2026-12-27",
     "text": {

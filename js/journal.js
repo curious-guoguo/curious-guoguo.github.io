@@ -6,6 +6,7 @@ const Journal = (() => {
   const close = reader.querySelector('.reader-close');
   const list = document.getElementById('noteList');
   const allNotes = document.getElementById('allNotes');
+  const write = document.getElementById('writeLetter');
   const directory = document.getElementById('noteDirectory');
   const indexButton = document.getElementById('readerIndex');
   const footer = reader.querySelector('footer');
@@ -29,9 +30,14 @@ const Journal = (() => {
   function route() {
     const path = location.hash.replace(/^#\/?/, '').toLowerCase();
     const index = notes.findIndex(note => path === 'note/' + note.id);
-    if (index < 0 && path !== 'notes') return null;
+    const mail = ReaderMail.matches(path);
+    if (index < 0 && path !== 'notes' && !mail) return null;
     const from = SLIDE_KEYS.indexOf(history.state?.readerFrom);
-    return { slide: Math.max(0, from), open: () => index < 0 ? openDirectory() : show(index) };
+    return { slide: Math.max(0, from), open: () => {
+      if (mail) openMail(path);
+      else if (index < 0) openDirectory();
+      else show(index);
+    } };
   }
 
   function address(hash, title) {
@@ -63,7 +69,7 @@ const Journal = (() => {
   copy.addEventListener('click', async () => {
     clearStatus();
     const request = copyRevision;
-    const link = new URL('#note/' + notes[current].id, base).href;
+    const link = new URL('#' + (ReaderMail.active || 'note/' + notes[current].id), base).href;
     const copied = await copyText(link, reader);
     if (request !== copyRevision || !reader.open) return;
     status.textContent = t(copied ? 'journal_copied' : 'journal_manual');
@@ -122,7 +128,20 @@ const Journal = (() => {
     previewTime();
   }
 
+  function openMail(path='letters', options) {
+    if (!ReaderMail.matches(path)) return;
+    clearStatus();
+    directory.hidden = body.hidden = footer.hidden = indexButton.hidden = copy.hidden = write.hidden = true;
+    reader.setAttribute('aria-labelledby','readerHeading');
+    address('#'+path,t('letters')[path==='write'?'write':'title']);
+    if (!reader.open) reader.showModal();
+    ReaderMail.show(path,options);
+  }
+
   function setDirectory(open) {
+    ReaderMail.hide();
+    document.getElementById('readerHeading').textContent = t('journal_title');
+    write.hidden = !open;
     clearStatus();
     directory.hidden = !open;
     body.hidden = footer.hidden = indexButton.hidden = copy.hidden = open;
@@ -276,7 +295,8 @@ const Journal = (() => {
       document.getElementById('projectName').textContent = tx(flight.card.title);
       document.getElementById('projectSummary').textContent = tx(flight.card.desc);
     }
-    if (reader.open && directory.hidden) show(current);
+    ReaderMail.refresh();
+    if (reader.open && directory.hidden && !ReaderMail.active) show(current);
   }
 
   function locateFlight() {
@@ -305,7 +325,7 @@ const Journal = (() => {
   reader.addEventListener('click', event => { if (event.target === reader) exit(); });
   reader.addEventListener('cancel', event => { event.preventDefault(); exit(); });
   reader.addEventListener('keydown', event => {
-    if (!directory.hidden || event.target.matches('input, select') || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (ReaderMail.active || !directory.hidden || event.target.matches('input, textarea, select') || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
     if (!event.repeat) show(current + (event.key === 'ArrowLeft' ? -1 : 1));
@@ -341,5 +361,5 @@ const Journal = (() => {
     exit();
   });
 
-  return { refresh, route, openDirectory, openNote: show };
+  return { refresh, route, openDirectory, openMail, openNote: show };
 })();

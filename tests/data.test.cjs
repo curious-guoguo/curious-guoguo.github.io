@@ -60,6 +60,8 @@ test('六语文案、分类名和快捷键齐全', () => {
     for (const key of [...categories.arcade, ...categories.tools]) assert.ok(dict.category[key], key);
     for (const key of Object.keys(i18n.zh.search)) assert.ok(dict.search[key], key);
     for (const key of Object.keys(i18n.zh.home)) assert.ok(dict.home[key], key);
+    assert.deepEqual(Object.keys(dict.letters),Object.keys(i18n.zh.letters));
+    for (const value of Object.values(dict.letters)) assert.ok(value.trim());
     assert.deepEqual(dict.shortcuts.rows.map(row => row[0]), i18n.zh.shortcuts.rows.map(row => row[0]));
   }
 });

@@ -50,6 +50,10 @@ const Search = (() => {
     }
     page('notes', t('journal_title'), t('journal_all').replace('{n}', SITE_DATA.notes.length) + ' · ' + t('journal_index'),
       '#journalTitle svg', Journal.openDirectory, ['notes', 'articles']);
+    page('letters', t('letters').title, t('letters').subline, '#readLetters svg',
+      () => Journal.openMail('letters'), ['来稿', '讀者來稿', 'letters', 'reader posts']);
+    page('write', t('letters').write, t('letters').private, '#readLetters svg',
+      () => Journal.openMail('write'), ['新建文章', '写作', '投稿', '草稿', '寫文章', 'write', 'submit']);
     section('about', t('about_bio'));
     section('home', t('hero_sub'));
     section('links', SITE_DATA.cards.links.map(card => tx(card.title)).join(' · '));
