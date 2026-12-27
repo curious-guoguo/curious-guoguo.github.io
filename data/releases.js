@@ -1,6 +1,17 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    version: '5.0.4', date: '2026-12-27',
+    text: {
+      zh: { title: '友链地址更新', items: ['点击「友情链接」里的 suziyue1227，即可访问新主页 home.szysuziyue.com。'] },
+      'zh-TW': { title: '友站連結更新', items: ['點選「友情連結」中的 suziyue1227，即可前往新首頁 home.szysuziyue.com。'] },
+      en: { title: 'A new address for suziyue1227', items: ['The suziyue1227 link now opens home.szysuziyue.com.'] },
+      ja: { title: 'リンク先を更新', items: ['suziyue1227 のリンクから新しいホームページ home.szysuziyue.com に移動できます。'] },
+      ko: { title: '친구 사이트 주소 변경', items: ['suziyue1227 링크를 누르면 새 홈페이지 home.szysuziyue.com으로 이동해요.'] },
+      fr: { title: 'Nouvelle adresse de suziyue1227', items: ['Le lien de suziyue1227 mène désormais à home.szysuziyue.com.'] }
+    }
+  },
+  {
     version: '5.0.3', date: '2026-12-27',
     text: {
       zh: { title: '留言板去掉外框', items: ['留言和输入框直接显示在页面背景上，手机上每行能多放几个字。'] },

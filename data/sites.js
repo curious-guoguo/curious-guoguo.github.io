@@ -2672,7 +2672,7 @@ const SITES = {
         ko: "Terminal-style personal site",
         fr: "Terminal-style personal site"
       },
-      url: "https://suziyue1227.github.io",
+      url: "https://home.szysuziyue.com/",
       icon: "https://cdn.luogu.com.cn/upload/image_hosting/uoba4bc0.webp",
       iconFallback: "S"
     },
