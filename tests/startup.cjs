@@ -226,10 +226,43 @@ async function guestbookTheme(browser) {
   await page.close();
 }
 
+// 控制首次绘制通知，核对过渡前后内容、位置及兜底状态。
+async function firstSurface(browser) {
+  const { page, ready } = await fixture(browser, () => false);
+  await page.addInitScript(() => {
+    window.PerformanceObserver = class {
+      static supportedEntryTypes = ['paint'];
+      constructor(callback) { window.firstPaint = () => callback({getEntriesByName: () => [{}]}); }
+      observe() {}
+      disconnect() {}
+    };
+  });
+  await page.goto(origin + '/#home');
+  await ready();
+  const layout = () => page.evaluate(() => ['#littleG', '.destination', '#noteList', '.hero-title'].map(sel => {
+    const { top, left, width, height } = document.querySelector(sel).getBoundingClientRect();
+    return [top, left, width, height];
+  }));
+  const initial = await layout();
+  assert.ok(initial.every(row => row[2] && row[3]));
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains('first-surface')));
+  assert.equal(await page.locator('#littleG').evaluate(el => getComputedStyle(el,'::after').visibility), 'visible');
+  await page.evaluate(() => window.firstPaint());
+  await page.waitForSelector('html:not(.first-surface)');
+  assert.deepEqual(await layout(), initial);
+  assert.equal(await page.locator('.bg-base').evaluate(el => getComputedStyle(el,'::after').visibility), 'visible');
+  await page.goto(origin + '/?slow#note/theme');
+  await ready();
+  await page.waitForSelector('.reader[open]');
+  await page.waitForSelector('html:not(.first-surface)');
+  assert.equal(await page.textContent('#noteIndex'), '3 / 6');
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
-    for (const run of [delayedData, interrupted, offlineThenRetry, guestbookRetry, guestbookTheme, guestbookReading]) {
+    for (const run of [delayedData, interrupted, offlineThenRetry, guestbookRetry, guestbookTheme, guestbookReading, firstSurface]) {
       await run(browser);
       console.log('通过', run.name);
     }

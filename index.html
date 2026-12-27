@@ -22,6 +22,23 @@
 <meta name="twitter:description" content="游乐场收 81 个在线小游戏，百宝箱收 80 个在线工具，一共 164 个站点。单页、六语、可换主题。">
 <script>
   document.documentElement.classList.add('starting');
+  // 首先显示可用的内容和玻璃控件。在第一帧之后再绘制大面积壁纸和轨道。
+  if (window.PerformanceObserver?.supportedEntryTypes?.includes('paint')) {
+    const root = document.documentElement;
+    const observer = new PerformanceObserver(entries => {
+      if (entries.getEntriesByName('first-contentful-paint').length) reveal();
+    });
+    function reveal() {
+      observer.disconnect();
+      clearTimeout(fallback);
+      root.classList.remove('first-surface');
+      requestAnimationFrame(() => window.checkGlass?.());
+    }
+    const fallback = setTimeout(reveal, 2800);
+    observer.observe({ type: 'paint', buffered: true });
+    root.classList.add('first-surface');
+  }
+
   if (!window.matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)').matches &&
       (CSS.supports('backdrop-filter','blur(2px)') || CSS.supports('-webkit-backdrop-filter','blur(2px)'))) {
     document.documentElement.dataset.glass = 'full';
@@ -46,15 +63,15 @@
 <link rel="stylesheet" href="css/journal.css?v=5.2.0">
 <link rel="stylesheet" href="css/panels.css?v=5.0.0">
 <link rel="stylesheet" href="css/motion.css?v=5.3.0">
-<link rel="stylesheet" href="css/quality.css?v=5.4.0">
+<link rel="stylesheet" href="css/quality.css?v=5.5.1">
 <!-- 并行预取，文末按依赖顺序执行。只有下载失败的文件需要重试。 -->
 <link rel="preload" as="script" href="data/sites.js?v=5.0.4" data-site-script>
-<link rel="preload" as="script" href="data/content.js?v=5.5.0" data-site-script>
-<link rel="preload" as="script" href="data/releases.js?v=5.5.0" data-site-script data-optional>
+<link rel="preload" as="script" href="data/content.js?v=5.5.1" data-site-script>
+<link rel="preload" as="script" href="data/releases.js?v=5.5.1" data-site-script data-optional>
 <link rel="preload" as="script" href="data/notes.js?v=4.5.1" data-site-script>
 <link rel="preload" as="script" href="js/core.js?v=5.0.2" data-site-script>
 <link rel="preload" as="script" href="js/background.js?v=5.4.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/quality.js?v=5.4.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/quality.js?v=5.5.1" data-site-script data-optional>
 <link rel="preload" as="script" href="js/cards.js?v=5.0.0" data-site-script>
 <link rel="preload" as="script" href="js/collections.js?v=5.0.0" data-site-script>
 <link rel="preload" as="script" href="js/home.js?v=5.0.0" data-site-script>
@@ -656,7 +673,7 @@ function loadStatus(box, state, retry) {
 function giscusTheme(theme) {
   const mode = theme === 'light' ? 'light' : 'dark';
   if (location.protocol !== 'https:') return mode;
-  return new URL('css/giscus-' + mode + '.css?v=5.5.0', document.baseURI).href;
+  return new URL('css/giscus-' + mode + '.css?v=5.5.1', document.baseURI).href;
 }
 
 function mountGiscus() {

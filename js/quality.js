@@ -79,6 +79,7 @@
   }
 
   function check() {
+    if (root.classList.contains('first-surface')) return;
     if (preference !== 'auto' || opaque.matches || document.hidden || performance.now() < retryAt) return;
     remaining = 4;
     if (frame !== null) return;

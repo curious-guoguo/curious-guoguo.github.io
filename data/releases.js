@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.5.1",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "更快看到首页",
+        "items": [
+          "先显示内容、小 G 和玻璃控件，随后补上光带与轨道。",
+          "修正首屏加载过程可能导致玻璃过早降档的问题。"
+        ]
+      },
+      "zh-TW": {
+        "title": "更快看到首頁",
+        "items": [
+          "先顯示內容、小 G 與玻璃控制項，接著顯示光帶與軌道。",
+          "修正首頁載入期間可能過早切換至輕量效果的問題。"
+        ]
+      },
+      "en": {
+        "title": "A quicker first look",
+        "items": [
+          "Content, Little G and glass controls appear first. Light ribbons and the orbit follow.",
+          "Auto now checks motion after content appears to avoid switching to Lite too early."
+        ]
+      },
+      "ja": {
+        "title": "最初の表示をより速く",
+        "items": [
+          "本文と小さな G、ガラスのボタンを先に表示し、そのあとに光の帯と軌道が現れます。",
+          "読み込み中に軽量効果に切り替わってしまう問題を修正しました。"
+        ]
+      },
+      "ko": {
+        "title": "더 빨리 보이는 첫 화면",
+        "items": [
+          "글과 꼬마 G, 유리 버튼을 먼저 표시하고 빛의 띠와 궤도를 이어서 표시해요.",
+          "첫 화면이 뜨기도 전에 경량 모드로 바뀌던 문제를 고쳤어요."
+        ]
+      },
+      "fr": {
+        "title": "Un premier affichage plus rapide",
+        "items": [
+          "Le contenu, Petit G et les commandes apparaissent en premier. Les rubans de lumière et l’orbite suivent.",
+          "Le mode Auto attend le premier affichage pour éviter de passer trop tôt en mode léger."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.5.0",
     "date": "2026-12-27",
     "text": {

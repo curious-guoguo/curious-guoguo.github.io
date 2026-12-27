@@ -312,3 +312,13 @@ html[data-theme="light"] .nav-shortcuts .active { color: var(--ink); }
       radial-gradient(ellipse closest-side, #e4fcff66, transparent);
   }
 }
+
+/* 不改变尺寸和文字。首帧保留玻璃、缩略图和小 G 的面部，再渐显壁纸细节。 */
+html.first-surface .bg-base { background: linear-gradient(115deg, #06132f, #173b87 58%, #463e95); }
+html.first-surface[data-theme="light"] .bg-base { background: linear-gradient(115deg, #eaf6ff, #bad8ff 59%, #dadcff); }
+html.first-surface .bg-base::after, html.first-surface .starfield, html.first-surface .illustration .orbit,
+html.first-surface .halo::before, html.first-surface .halo::after { visibility: hidden; opacity: 0; }
+html.first-surface .illustration .probe { filter: none; animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .starfield, .illustration .orbit, .halo::before, .halo::after { transition: opacity .48s var(--decelerate); }
+}
