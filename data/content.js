@@ -9,7 +9,7 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '5.8.0',
+  version: '5.8.1',
   updated: '2026-12-27',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
@@ -147,6 +147,7 @@ window.SITE_DATA = {
       theme_auto: '跟随系统', theme_light: '浅色', theme_dark: '深色',
       settings_glass: "液态玻璃", glass_auto: "自动", glass_full: "完整", glass_lite: "轻量",
       glass_status_full: "当前使用完整效果",
+      glass_status_still: "保留玻璃效果，背景动画已暂停",
       glass_status_wallpaper: "当前折射壁纸和触点光带",
       glass_status_lite: "当前使用轻量效果",
       glass_status_saving: "为保持流畅，已自动切到轻量",
@@ -304,6 +305,7 @@ window.SITE_DATA = {
       theme_auto: '跟隨系統', theme_light: '淺色', theme_dark: '深色',
       settings_glass: "液態玻璃", glass_auto: "自動", glass_full: "完整", glass_lite: "輕量",
       glass_status_full: "目前使用完整效果",
+      glass_status_still: "保留玻璃效果，背景動畫已暫停",
       glass_status_wallpaper: "目前折射桌布和觸點光帶",
       glass_status_lite: "目前使用輕量效果",
       glass_status_saving: "為了保持流暢，已自動切換為輕量",
@@ -462,6 +464,7 @@ window.SITE_DATA = {
       theme_auto: 'System', theme_light: 'Light', theme_dark: 'Dark',
       settings_glass: "Liquid Glass", glass_auto: "Auto", glass_full: "Full", glass_lite: "Lite",
       glass_status_full: "Full effects in use",
+      glass_status_still: "Glass is on. Background motion is paused.",
       glass_status_wallpaper: "Refracting wallpaper and touch highlights",
       glass_status_lite: "Lite effects in use",
       glass_status_saving: "Auto switched to Lite for smoother motion",
@@ -619,6 +622,7 @@ window.SITE_DATA = {
       theme_auto: 'システム', theme_light: 'ライト', theme_dark: 'ダーク',
       settings_glass: "Liquid Glass", glass_auto: "自動", glass_full: "フル", glass_lite: "軽量",
       glass_status_full: "フル効果を使用中",
+      glass_status_still: "ガラス効果を維持し、背景の動きを一時停止中",
       glass_status_wallpaper: "壁紙と指先の光を屈折させています",
       glass_status_lite: "軽量効果を使用中",
       glass_status_saving: "滑らかさを保つため自動で軽量に切り替えました",
@@ -776,6 +780,7 @@ window.SITE_DATA = {
       theme_auto: '시스템', theme_light: '라이트', theme_dark: '다크',
       settings_glass: "Liquid Glass", glass_auto: "자동", glass_full: "전체", glass_lite: "경량",
       glass_status_full: "전체 효과 사용 중",
+      glass_status_still: "유리 효과를 유지하고 배경 움직임을 멈췄어요",
       glass_status_wallpaper: "배경과 손끝의 빛을 굴절하고 있어요",
       glass_status_lite: "경량 효과 사용 중",
       glass_status_saving: "부드럽게 표시하기 위해 경량 모드로 바뀌었어요",
@@ -934,6 +939,7 @@ window.SITE_DATA = {
       theme_auto: 'Système', theme_light: 'Clair', theme_dark: 'Sombre',
       settings_glass: "Liquid Glass", glass_auto: "Auto", glass_full: "Complet", glass_lite: "Léger",
       glass_status_full: "Effet complet actif",
+      glass_status_still: "Effet de verre actif, fond en pause.",
       glass_status_wallpaper: "Réfraction du fond et des reflets tactiles",
       glass_status_lite: "Effet léger actif",
       glass_status_saving: "Mode léger activé automatiquement pour préserver la fluidité",

@@ -19,9 +19,9 @@
     current = null;
   }
   document.addEventListener('pointermove', event => {
-    if (reduce.matches || event.pointerType !== 'mouse' ||
+    if (reduce.matches || !detailed() || event.pointerType !== 'mouse' ||
         (typeof InputMode !== 'undefined' && !InputMode.mouse)) return;
-    const next = event.target.closest(selector) || (detailed() ? event.target.closest(extras) : null);
+    const next = event.target.closest(selector) || event.target.closest(extras);
     if (current !== next) clear();
     if (!next) return;
     current = next;
@@ -50,6 +50,7 @@
     surface.style.setProperty('--contact-y', (e.clientY - bounds.top) + 'px');
   }, { passive: true });
   reduce.addEventListener('change', clear);
+  new MutationObserver(clear).observe(document.documentElement, { attributes: true, attributeFilter: ['data-glass'] });
   window.addEventListener('blur', clear);
 })();
 
@@ -193,10 +194,16 @@ const glassProjection = (() => {
 
     // 与真实壁纸共用动画起点，浏览器负责后续合成。静置时没有逐帧脚本。
     const tide = backdrop.getAnimations?.({ subtree: true }).find(a => a.animationName === 'tide');
-    if (!tide?.startTime || tide.playState !== 'running') return;
+    if (tide?.currentTime == null) return;
     for (const layer of numbers.keys()) {
       const copy = layer.getAnimations?.({ subtree: true }).find(a => a.animationName === 'tide');
-      if (copy && copy.startTime !== tide.startTime) copy.startTime = tide.startTime;
+      if (!copy) continue;
+      // 暂停后新打开的栏目和刚创建的临时镜片也要停在同一帧。
+      if (tide.playState === 'paused' && copy.playState === 'paused') {
+        if (copy.currentTime !== tide.currentTime) copy.currentTime = tide.currentTime;
+      } else if (tide.startTime != null && copy.playState === 'running' && copy.startTime !== tide.startTime) {
+        copy.startTime = tide.startTime;
+      }
     }
   }
   function align() {
@@ -276,7 +283,7 @@ const glassProjection = (() => {
     if (list) new MutationObserver(() => {
       if (!list.querySelector('.glass-sample')) refresh(list);
     }).observe(list, { childList: true });
-    new MutationObserver(settle).observe(root, { attributes: true, attributeFilter: ['class', 'lang', 'data-theme'] });
+    new MutationObserver(settle).observe(root, { attributes: true, attributeFilter: ['class', 'lang', 'data-theme', 'data-ambient'] });
   }
   function apply() {
     if (root.dataset.glass !== 'full') return;

@@ -181,3 +181,68 @@ test('单次超长停顿不应连同恢复期触发降档，连续长帧仍要�
   p.advance(4200, 1000 / 700);
   assert.equal(p.level(), 'lite');
 });
+
+test('先暂停装饰，帧率恢复就保留折射；反复卡顿时避免频繁开关动画', () => {
+  const p = simulate();
+  const scene = () => p.document.documentElement.dataset.ambient;
+  p.activate();
+  p.advance(730, 30);
+  assert.equal(p.level(), 'full');
+  assert.equal(scene(), 'still');
+  p.advance(2150, 60);
+  assert.equal(p.level(), 'full');
+  assert.equal(scene(), undefined);
+  p.fire('scroll');
+  p.advance(1050, 25);
+  assert.equal(p.level(), 'full');
+  assert.equal(scene(), 'still');
+  p.advance(5500, 60);
+  assert.equal(p.level(), 'full');
+  assert.equal(scene(), 'still');
+  assert.equal(p.waiting(), 0);
+  p.advance(14500);
+  p.fire('pointerdown');
+  p.advance(3500);
+  assert.equal(scene(), undefined);
+  assert.equal(p.waiting(), 0);
+});
+
+test('操作持续卡顿时继续降档，手动选择或系统限制会取消自动暂停', () => {
+  const p = simulate();
+  const scene = () => p.document.documentElement.dataset.ambient;
+  p.activate();
+  p.advance(1550, 25);
+  assert.equal(p.level(), 'lite');
+  p.select('full');
+  assert.equal(p.level(), 'full');
+  assert.equal(scene(), undefined);
+  p.select('auto');
+  p.activate();
+  p.advance(800, 24);
+  assert.equal(scene(), 'still');
+  p.preferences.matches = true;
+  p.fire('change');
+  assert.equal(scene(), undefined);
+  assert.equal(p.level(), undefined);
+  assert.equal(p.waiting(), 0);
+});
+
+test('在同一控件中持续移动也能检测卡顿，手动模式和停手后不轮询', () => {
+  const p = simulate();
+  p.activate();
+  p.advance(4500);
+  assert.equal(p.waiting(), 0);
+  for (let i = 0; i < 100; i++) p.fire('pointermove');
+  assert.equal(p.waiting(), 1);
+  p.advance(750, 30);
+  assert.equal(p.level(), 'full');
+  assert.equal(p.document.documentElement.dataset.ambient, 'still');
+  p.advance(900, 30);
+  assert.equal(p.level(), 'lite');
+  p.select('full');
+  p.fire('pointermove');
+  assert.equal(p.waiting(), 0);
+  p.select('auto');
+  p.advance(5200);
+  assert.equal(p.waiting(), 0);
+});

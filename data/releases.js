@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.8.1",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "卡顿时优先保留玻璃",
+        "items": [
+          "自动模式会先暂停壁纸和小 G 的循环动画。如果操作仍然卡顿，再切到轻量效果。",
+          "流畅后会逐步恢复。设置里可以看到什么时候暂停了背景动画。"
+        ]
+      },
+      "zh-TW": {
+        "title": "卡頓時優先保留玻璃",
+        "items": [
+          "自動模式會先暫停桌布和小 G 的循環動畫。如果操作仍然卡頓，再切到輕量效果。",
+          "流暢後會逐步恢復。設定中可以看到何時暫停了背景動畫。"
+        ]
+      },
+      "en": {
+        "title": "Keep glass when motion gets heavy",
+        "items": [
+          "Auto pauses looping wallpaper and Little G animations first. If stutter continues, it switches to lighter glass.",
+          "Effects return in stages. Settings tells you when background motion is paused."
+        ]
+      },
+      "ja": {
+        "title": "ガラスの効果を優先",
+        "items": [
+          "自動モードではまず壁紙と小さな G のループアニメーションを止め、まだ重い場合は軽量表示に切り替えます。",
+          "滑らかになると順番に復帰します。背景の一時停止は設定で確認できます。"
+        ]
+      },
+      "ko": {
+        "title": "프레임이 떨어져도 유리 효과 우선",
+        "items": [
+          "자동 모드는 배경과 작은 G의 반복 애니메이션을 먼저 멈춰요. 끊김이 계속되면 가벼운 유리 효과로 전환해요.",
+          "부드러워지면 단계적으로 복원해요. 배경이 멈췄는지 설정에서 확인할 수 있어요."
+        ]
+      },
+      "fr": {
+        "title": "Conserver les reflets en priorité",
+        "items": [
+          "En mode automatique, le fond et Mini G s’arrêtent en premier. Si les saccades continuent, le verre s’allège.",
+          "Les effets reviennent par étapes. Les réglages signalent la mise en pause du fond."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.8.0",
     "date": "2026-12-27",
     "text": {

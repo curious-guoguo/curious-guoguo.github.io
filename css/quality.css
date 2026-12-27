@@ -122,6 +122,11 @@ html[data-glass="full"] .poki-game-desc { color: var(--ink-2); }
 
 /* 持续掉帧时保留易读的玻璃导航，暂停壁纸，暂停 SVG 折射和嵌套模糊。 */
 html[data-glass="lite"] { --frost: blur(9px) saturate(125%); }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-glass="lite"] :is(.destination, .destination-icon, .destination .corner, .link-card, .vote-card, .hero-actions button, .icon-button) {
+    transition: transform .12s ease-out, scale .1s ease-out;
+  }
+}
 html[data-glass="lite"] .bg-base::after { animation-play-state: paused; }
 html[data-glass="lite"] :is(.main-nav, .mobile-bottom-nav, .destination, .cat-chip, .toast) {
   -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost);
@@ -387,4 +392,14 @@ html[data-theme="light"] .glass-sample::before { opacity: .45; }
 /* 操作提示避开手机展开的设置选项。 */
 @media (max-width: 768px) {
   .toast.raised { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto; }
+}
+
+/* 先让循环装饰停在当前位置。眨眼直接复原，以免小 G 停在闭眼的瞬间。 */
+html:is([data-glass="lite"], [data-ambient="still"]) :is(.illustration, .orbit-scene) :is(.orbit, .probe),
+html:is([data-glass="lite"], [data-ambient="still"]) :is(.bg-base, .orbit)::after,
+html:is([data-glass="lite"], [data-ambient="still"]) :is(.glass-sample, .zero, .orbit)::before {
+  animation-play-state: paused;
+}
+html:is([data-glass="lite"], [data-ambient="still"]) .illustration button.probe::after {
+  animation: none;
 }

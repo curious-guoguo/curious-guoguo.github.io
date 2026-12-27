@@ -546,6 +546,7 @@ function updateGlassStatus() {
   if (!glass) state = 'unavailable';
   else if (!level) state = 'reduced';
   else if (level === 'lite' && glass.preference === 'auto') state = 'saving';
+  else if (level === 'full' && document.documentElement.dataset.ambient === 'still') state = 'still';
   else if (level === 'full' && document.documentElement.dataset.refraction === 'wallpaper') state = 'wallpaper';
   else if (level === 'full' && !document.documentElement.style.getPropertyValue('--round-refract')) state = 'soft';
   for (const tag of document.querySelectorAll('.glass-effective')) {
@@ -613,7 +614,7 @@ function initSettings() {
     if (!menu.open) menu.querySelector('.page-manual').hidden = true;
   });
   new MutationObserver(updateGlassStatus).observe(document.documentElement, {
-    attributes: true, attributeFilter: ['data-glass', 'data-refraction']
+    attributes: true, attributeFilter: ['data-glass', 'data-refraction', 'data-ambient']
   });
   requestAnimationFrame(updateGlassStatus);
   document.addEventListener('click', e => closePopovers(e.target));

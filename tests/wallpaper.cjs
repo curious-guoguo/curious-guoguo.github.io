@@ -102,6 +102,11 @@ async function exercise(browser, engine) {
   await page.mouse.move(0, 0);
   await page.waitForSelector('.sample-light.on', { state: 'hidden' });
   await page.evaluate(() => window.glassQuality.select('lite'));
+  await card.hover();
+  await page.mouse.move(6, 2);
+  await card.hover();
+  assert.equal(await card.evaluate(el => el.matches('.lit') || !!el.style.getPropertyValue('--gx')), false);
+  assert.equal(await page.locator('.contact-light.on').count(), 0);
   assert.equal(await page.locator('.glass-sample:visible').count(), 0);
   await page.evaluate(() => window.glassQuality.select('full'));
   await page.waitForSelector('.mobile-bottom-nav > .glass-sample');
@@ -111,10 +116,28 @@ async function exercise(browser, engine) {
   await page.keyboard.press('Escape');
   await page.waitForSelector('.mobile-bottom-nav:not(.expanded) > .glass-sample');
   await page.setViewportSize({ width: 1280, height: 800 });
+  await page.evaluate(() => { document.documentElement.dataset.ambient = 'still'; });
+  await page.waitForFunction(() => {
+    const tide = document.querySelector('.bg-base').getAnimations({ subtree: true }).find(a => a.animationName === 'tide');
+    const probe = document.getElementById('littleG');
+    return tide?.playState === 'paused' && tide.currentTime > 0 &&
+      getComputedStyle(probe).animationPlayState === 'paused' && getComputedStyle(probe, '::after').animationName === 'none';
+  });
   await page.click('#siteNav a[href="#links"]');
   await page.locator('.slide.active .link-card').first().hover();
   await page.waitForSelector('.slide.active .link-card > .glass-sample');
   assert.equal(await page.locator('.link-card > .glass-sample').count(), 1);
+  await page.waitForFunction(() => {
+    function tide(el) { return el?.getAnimations({ subtree: true }).find(a => a.animationName === 'tide'); }
+    const copy = tide(document.querySelector('.link-card .glass-sample'));
+    const wave = tide(document.querySelector('.bg-base'));
+    return copy?.playState === 'paused' && Math.abs(wave.currentTime - copy.currentTime) < 2;
+  });
+  await page.evaluate(() => { delete document.documentElement.dataset.ambient; });
+  await page.waitForFunction(() => {
+    const wave = document.querySelector('.bg-base').getAnimations({ subtree: true }).find(a => a.animationName === 'tide');
+    return wave?.playState === 'running';
+  });
   await page.click('#siteNav a[href="#home"]');
   await page.waitForSelector('.slide.home.active');
   await page.waitForFunction(() => {
