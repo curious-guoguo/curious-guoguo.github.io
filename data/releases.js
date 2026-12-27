@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.10.1",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "横屏时也能点到最后一项",
+        "items": [
+          "修复横屏时底栏挡住顶部设置里「复制本页链接」的问题。",
+          "在窄屏上切换语言后，致谢里的链接仍在屏幕内。"
+        ]
+      },
+      "zh-TW": {
+        "title": "橫向顯示也能點到最後一項",
+        "items": [
+          "修正橫向顯示時底欄擋住上方設定中「複製本頁連結」的問題。",
+          "窄螢幕切換語言後，致謝中的連結仍在畫面內。"
+        ]
+      },
+      "en": {
+        "title": "Room for settings in landscape",
+        "items": [
+          "The bottom bar no longer covers Copy page link in the top settings menu.",
+          "Credits stay on screen when the footer wraps in another language."
+        ]
+      },
+      "ja": {
+        "title": "横向きでも最後の項目を操作可能に",
+        "items": [
+          "上部の設定にあるリンクのコピーボタンが下部バーに隠れなくなりました。",
+          "小さな画面で言語を切り替えても、謝辞のリンクが画面内に収まります。"
+        ]
+      },
+      "ko": {
+        "title": "가로 화면에서 설정 가림 수정",
+        "items": [
+          "상단 설정의 페이지 링크 복사 버튼이 하단 막대에 가리지 않아요.",
+          "좁은 화면에서 언어를 바꿔도 감사의 글에 있는 링크가 화면 안에 표시돼요."
+        ]
+      },
+      "fr": {
+        "title": "Les réglages restent accessibles",
+        "items": [
+          "En mode paysage, la barre du bas ne cache plus la copie du lien dans les réglages du haut.",
+          "Les liens des remerciements restent visibles quand le pied de page passe sur deux lignes."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.10.0",
     "date": "2026-12-27",
     "text": {
