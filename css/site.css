@@ -410,9 +410,7 @@ a.link-card .link-title::after {
     background: var(--dense); border-radius: 30px;
     max-height: calc(100vh - 32px - env(safe-area-inset-bottom));
     max-height: calc(100dvh - 32px - env(safe-area-inset-bottom));
-    overflow-y: auto;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
+    overflow: hidden;
   }
   .nav-shortcuts {
     display: flex; height: 64px;
@@ -445,7 +443,25 @@ a.link-card .link-title::after {
     opacity: 1; visibility: visible; pointer-events: auto;
     transition: opacity .3s .1s, visibility 0s;
   }
-  .drawer-divider { height: 5px; width: 36px; border-radius: 9px; background: var(--line); margin: 10px auto 14px; }
+  /* 44px 把手始终可达。只滚动其下方的宫格和设置列表。 */
+  .drawer-scroll {
+    max-height: calc(100vh - 93px - env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 93px - env(safe-area-inset-bottom));
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    margin: -4px; padding: 4px;
+  }
+  .drawer-divider {
+    display: grid; place-items: center; margin: 0 auto;
+    width: min(100%, 132px); height: 44px; padding: 0; touch-action: none;
+    cursor: grab; background: none; border: 0; color: var(--ink-2); border-radius: 22px;
+  }
+  .drawer-divider::before {
+    content: ""; display: block; width: 40px; height: 5px;
+    background: currentColor; border-radius: 9px; opacity: .55; transition: transform .22s var(--bounce);
+  }
+  .drawer-divider:active { cursor: grabbing; }
+  .drawer-divider:active::before { transform: scaleX(1.18); opacity: .9; }
+  .drawer-divider:focus-visible { outline-offset: -3px; }
 
   .grid-menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .grid-item {

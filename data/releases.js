@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.3.1",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "下拉收起「更多」",
+        "items": [
+          "向下拖动面板顶端的短横条，或轻点它，就能收起「更多」。",
+          "用键盘进入设置、返回、关闭时，焦点会跟随界面，Tab 也不会选到面板后面的内容。"
+        ]
+      },
+      "zh-TW": {
+        "title": "向下拖曳收起「更多」",
+        "items": [
+          "向下拖曳面板頂端的橫條，或輕點一下，就能收起「更多」。",
+          "用鍵盤進入設定、返回或關閉時，焦點會跟著畫面移動，Tab 不會選到面板後方的內容。"
+        ]
+      },
+      "en": {
+        "title": "Swipe down to close More",
+        "items": [
+          "Drag the handle at the top of the panel down or tap it to close More.",
+          "Keyboard focus now follows you into Settings and back, and Tab stays inside the open panel."
+        ]
+      },
+      "ja": {
+        "title": "下にドラッグして「その他」を閉じる",
+        "items": [
+          "パネル上部のバーを下にドラッグするか、タップすると閉じます。",
+          "設定を開いたときや元に戻ったときのフォーカスを修正。Tab キーでパネルの背後を選択することもなくなりました。"
+        ]
+      },
+      "ko": {
+        "title": "아래로 끌어 더 보기 닫기",
+        "items": [
+          "패널 상단의 손잡이를 아래로 끌거나 탭하면 더 보기가 닫혀요.",
+          "설정을 열고 돌아올 때 키보드 초점이 유지돼요. Tab 키로 패널 뒤의 항목이 선택되는 문제도 고쳤어요."
+        ]
+      },
+      "fr": {
+        "title": "Faites glisser pour fermer le menu",
+        "items": [
+          "Faites glisser la poignée du panneau vers le bas ou touchez-la pour fermer le menu.",
+          "Le focus suit la navigation dans les réglages. La touche Tab reste dans le panneau ouvert."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.3.0",
     "date": "2026-12-27",
     "text": {

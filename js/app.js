@@ -318,6 +318,8 @@ function go(target, fromHistory = false) {
 function applyLanguage(lang) {
   cancelSprings();
   applyLanguageText(lang);
+  drawer.setAttribute('aria-label', t('nav_more'));
+  drawerHandle.setAttribute('aria-label', t('modal_close'));
   alignNavigation.forEach(align => align());
   updateDocumentTitle();
   prepareSection();
@@ -336,36 +338,112 @@ const drawerOverlay = document.getElementById('mobileDrawerOverlay');
 const mobilePanel = document.getElementById('mobileSettingsPanel');
 const mobileGrid = document.getElementById('mobileGridMenu');
 const settingsButton = document.getElementById('mobileSettingsBtn');
+const settingsBack = document.getElementById('mobileSettingsBack');
+const drawerHandle = document.getElementById('drawerHandle');
 
 function selectMobileGroup(selected) {
   for (const button of mobilePanel.querySelectorAll('.mobile-settings-trigger')) {
     const open = button === selected;
     button.setAttribute('aria-expanded', String(open));
-    document.getElementById(button.dataset.target).classList.toggle('open', open);
+    const group = document.getElementById(button.dataset.target);
+    group.inert = !open;
+    group.classList.toggle('open', open);
   }
 }
 
-function showMobileSettings(visible) {
+function showMobileSettings(visible, focus = true) {
   mobileGrid.classList.toggle('is-hidden', visible);
   mobilePanel.classList.toggle('is-hidden', !visible);
   settingsButton.setAttribute('aria-expanded', String(visible));
   selectMobileGroup(null);
+  mobileNav.scrollTop = 0;
+  drawer.querySelector('.drawer-scroll').scrollTop = 0;
+  if (focus) (visible ? settingsBack : settingsButton).focus({ preventScroll: true });
 }
 
 function setDrawer(open) {
-  if (!open && drawer.contains(document.activeElement)) mobileMoreBtn.focus({ preventScroll: true });
+  const restore = !open && mobileNav.classList.contains('expanded') &&
+    (drawer.contains(document.activeElement) || document.activeElement === document.body);
   mobileNav.classList.toggle('expanded', open);
   drawerOverlay.classList.toggle('show', open);
   mobileMoreBtn.setAttribute('aria-expanded', String(open));
-  drawer.setAttribute('aria-hidden', String(!open));
+  // 先显示入口再归还焦点。隐藏的按钮无法接收 focus()。
+  mobileNav.querySelector('.nav-shortcuts').inert = open;
+  document.querySelector('.topbar').inert = document.getElementById('deck').inert = open;
+  if (restore) {
+    const target = mobileMoreBtn.offsetWidth ? mobileMoreBtn : document.querySelector('#siteNav .active');
+    target?.focus({ preventScroll: true });
+  }
   drawer.inert = !open;
-  showMobileSettings(false);
-  if (open) mobileGrid.querySelector('a').focus({ preventScroll: true });
+  drawer.setAttribute('aria-hidden', String(!open));
+  showMobileSettings(false, false);
+  if (open) (mobileGrid.querySelector('.active') || mobileGrid.querySelector('a')).focus({ preventScroll: true });
   updateToastPosition();
 }
 
 function closeMobileDrawer() {
   if (mobileNav.classList.contains('expanded')) setDrawer(false);
+}
+
+function initDrawer() {
+  drawer.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeMobileDrawer();
+      return;
+    }
+    if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
+    const buttons = [...drawer.querySelectorAll('a, button:enabled')].filter(el =>
+      el.offsetWidth && !el.closest('[inert]') && getComputedStyle(el).visibility !== 'hidden');
+    const first = buttons[0], last = buttons[buttons.length - 1];
+    if (event.shiftKey ? event.target !== first : event.target !== last) return;
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  });
+
+  // 只接管把手上的手势，设置和语言列表仍可按原来的方式滚动。
+  let drag, suppressClick = false, settle;
+  drawerHandle.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || drag) return;
+    settle?.cancel();
+    suppressClick = false;
+    drag = { id: event.pointerId, y: event.clientY, threshold: Math.min(90, mobileNav.offsetHeight * .24) };
+    drawerHandle.setPointerCapture(drag.id);
+  });
+  drawerHandle.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    const distance = event.clientY - drag.y;
+    if (Math.abs(distance) > 6) suppressClick = true;
+    if (prefersReduced || !suppressClick) return;
+    const limit = drag.threshold * 1.55;
+    const travel = distance < 0 ? Math.max(-9, distance * .14)
+      : Math.min(distance, limit + Math.max(0, distance - limit) * .12);
+    mobileNav.style.translate = '0 ' + travel + 'px';
+    drawerOverlay.style.opacity = Math.max(.28, 1 - Math.max(0, travel) / (limit * 1.4));
+  });
+  // 浏览器可能把下拉的惯性带到下一次轻触。只阻止把手上已确认的单指拖动。
+  drawerHandle.addEventListener('touchmove', event => {
+    if (drag && suppressClick && event.touches.length === 1 && event.cancelable) event.preventDefault();
+  }, { passive: false });
+  function finish(event) {
+    if (!drag || (event && event.pointerId !== drag.id)) return;
+    const dismiss = event?.type === 'pointerup' && event.clientY - drag.y >= drag.threshold;
+    const start = mobileNav.style.translate;
+    drag = null;
+    drawerOverlay.style.removeProperty('opacity');
+    mobileNav.style.removeProperty('translate');
+    if (dismiss) closeMobileDrawer();
+    if (start && !prefersReduced && mobileNav.animate) {
+      settle = mobileNav.animate([{ translate: start }, { translate: '0 0' }],
+        { duration: dismiss ? 350 : 310, easing: dismiss ? 'ease-out' : 'cubic-bezier(.2,1.25,.3,1)' });
+    }
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) drawerHandle.addEventListener(type, finish);
+  window.addEventListener('blur', () => finish());
+  window.addEventListener('resize', () => finish());
+  drawerHandle.addEventListener('click', event => {
+    if (!event.detail || !suppressClick) closeMobileDrawer();
+  });
 }
 
 function closePopovers(except) {
@@ -428,7 +506,7 @@ function initSettings() {
   menu.addEventListener('click', changeSetting);
   mobilePanel.addEventListener('click', changeSetting);
   settingsButton.addEventListener('click', () => showMobileSettings(true));
-  document.getElementById('mobileSettingsBack').addEventListener('click', () => showMobileSettings(false));
+  settingsBack.addEventListener('click', () => showMobileSettings(false));
   for (const button of mobilePanel.querySelectorAll('.mobile-settings-trigger')) {
     button.addEventListener('click', () => {
       selectMobileGroup(button.getAttribute('aria-expanded') === 'true' ? null : button);
@@ -487,6 +565,7 @@ function initNavigation() {
       go(Number(link.dataset.slide));
     });
   }
+  initDrawer();
   setDrawer(false);
   mobileMoreBtn.addEventListener('click', () => setDrawer(true));
   mobileMoreBtn.addEventListener('keydown', event => {
