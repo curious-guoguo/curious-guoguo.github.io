@@ -207,9 +207,41 @@ html[data-glass="full"] :is(.settings-options, .credit-notes, .mobile-bottom-nav
   backdrop-filter: var(--panel-refract, blur(19px) saturate(145%));
   box-shadow: var(--pane-rim), 0 18px 45px -10px #01113352;
 }
-html[data-glass="full"] :is(.reader-page,.ps-box,.release-panel,.xk-panel,.boardgames-panel) {
+/* 把外侧虚化放在遮罩上。若对整个 dialog 先做模糊，面板内部就采样不到原页面。 */
+html[data-glass="full"] dialog[open] {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-glass="full"] dialog[open]::backdrop {
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+html[data-glass="full"] dialog > :is(.reader-page,.ps-box,.release-panel,.xk-panel,.boardgames-panel) {
+  position: relative;
+  border-color: #f0faff59;
   background: var(--pane-shine), var(--pane-deep);
+  -webkit-backdrop-filter: blur(17px) saturate(142%);
+  backdrop-filter: var(--refract, var(--panel-refract, blur(17px) saturate(142%)));
   box-shadow: var(--pane-rim), 0 20px 57px -10px #05184760;
+}
+html[data-refraction="wallpaper"] dialog > :is(.reader-page,.ps-box,.release-panel,.xk-panel,.boardgames-panel) {
+  isolation: isolate;
+}
+html[data-refraction="wallpaper"][data-glass="full"] dialog .glass-sample {
+  --rim-mask: linear-gradient(#000, transparent 54px, transparent calc(100% - 54px), #000),
+    linear-gradient(to right, #000, transparent 54px, transparent calc(100% - 54px), #000);
+}
+html[data-refraction="wallpaper"][data-glass="full"] dialog .glass-sample::before { opacity: .62; }
+html[data-refraction="wallpaper"][data-glass="full"][data-theme="light"] dialog .glass-sample::before { opacity: .45; }
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  html[data-glass="full"] dialog > :is(.reader-page,.ps-box,.release-panel,.xk-panel,.boardgames-panel)::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; box-sizing: border-box;
+    padding: 1.5px; pointer-events: none;
+    background: conic-gradient(from -50deg, #fcffff, #ecfaff33 20deg, transparent 85deg,
+      #ebfaff36 148deg, #f2ffffdb 175deg, #95d1ff21 211deg, transparent 265deg, #e6ffff38 324deg, white);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
 }
 @media(min-width:769px) {
   html[data-glass="full"] #noteList {
@@ -402,4 +434,57 @@ html:is([data-glass="lite"], [data-ambient="still"]) :is(.glass-sample, .zero, .
 }
 html:is([data-glass="lite"], [data-ambient="still"]) .illustration button.probe::after {
   animation: none;
+}
+/* 搜索结果的选中镜片随指针与方向键移动。装饰与选项分离，不放大正文。 */
+.ps-list { position: relative; isolation: isolate; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-glass="full"] .ps-list.has-highlight::before {
+    content: ""; position: absolute; top: 0; left: 7px; right: 7px;
+    height: var(--highlight-height); transform: translateY(var(--highlight-y));
+    border-radius: 17px; z-index: -1; pointer-events: none;
+    background: linear-gradient(105deg, rgb(var(--highlight-tone, 53 154 255) / .23), transparent 74%), var(--lens);
+    box-shadow: var(--control-shadow), inset 0 0 0 1.5px var(--specular), inset 0 -4px 8px -5px #a1dbffb0;
+    transition: transform .24s cubic-bezier(.2,.82,.28,1.06);
+  }
+  html[data-glass="full"] .ps-list.has-highlight .ps-item.on::before {
+    background: var(--mini); box-shadow: var(--mini-edge);
+  }
+}
+
+/* 高光放在玻璃边缘。文字下方只加一层柔和底色，保持壁纸可见。 */
+html[data-glass] {
+  --blue: linear-gradient(165deg, #55bfffe0, #0662daf5 33%, #024eaff2);
+}
+html[data-glass] .ps-open kbd { background: #0026722e; }
+html[data-glass][data-theme="light"] .nav-item:not(.active) { color: #233858; }
+html[data-glass][data-theme="light"] .collection-total { color: var(--ink); }
+html[data-glass][data-theme="light"] .all-notes { color: #004482; }
+html[data-glass]:not([data-theme="light"]) :is(.hero-sub, .quantity, .note-label, .home-footer, .collection-total, .all-notes) {
+  color: #f6faff;
+}
+html[data-glass]:not([data-theme="light"]) .nav-lens { background-color: #00153858; }
+html[data-glass]:not([data-theme="light"]) .destination {
+  background: radial-gradient(ellipse 68% 110% at 36% 55%, #0010344d, transparent),
+    linear-gradient(110deg, rgb(var(--tone) / .12), transparent 85%), var(--glass);
+}
+html[data-glass]:not([data-theme="light"]) .ps-box {
+  --lens: linear-gradient(145deg, #f6fbff27, #8ccaff1a 58%, #d6efff2e), #03245344;
+}
+html[data-glass]:not([data-theme="light"]) .ps-item.on :is(.ps-hl,.ps-snippet,.ps-sec) { color: white; }
+html[data-glass]:not([data-theme="light"]) .ps-hl { background: #0045aa87; color: #eaffff; }
+html[data-glass]:not([data-theme="light"]) .ps-sec:not(.is-recent) { color: var(--ink-2); }
+html[data-glass]:not([data-theme="light"]) :is(.ps-filter:not(.on), .directory-arrow) { color: var(--ink); }
+html[data-glass]:not([data-theme="light"]) .ps-item.on .ps-hl { text-decoration: underline; text-underline-offset: .13em; }
+@media (max-width: 768px) {
+  html[data-glass]:not([data-theme="light"]) .collection-total {
+    color: white;
+    background: radial-gradient(ellipse 60% 65% at center, #081a4357, transparent);
+  }
+  html[data-glass]:not([data-theme="light"]) .hero-sub {
+    background: radial-gradient(ellipse 47% 55% at center, #081a4360, transparent);
+  }
+  html[data-glass]:not([data-theme="light"]) .note-link { background-color: #0b20533a; }
+  html[data-glass]:not([data-theme="light"]) .destination {
+    background: linear-gradient(transparent 20%, #01184444 76%, transparent), var(--glass);
+  }
 }

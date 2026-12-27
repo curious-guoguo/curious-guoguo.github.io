@@ -227,3 +227,6 @@ html[data-input="touch"] .ps-hint, html[data-input="touch"] .ps-kbd { display: n
   display: flex; flex-wrap: nowrap; overflow-x: auto; scroll-padding-inline: 10px;
 }
 .search-dialog.short-search .ps-filter { flex: none; }
+
+.ps-item[data-expand] .ps-title, .ps-item[data-expand] .ps-snippet { white-space: normal; overflow-wrap: anywhere; }
+.ps-item[data-expand] .ps-sec { color: var(--ink); padding-inline: 6px; }

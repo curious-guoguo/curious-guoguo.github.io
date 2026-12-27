@@ -63,6 +63,27 @@ async function run(browser, engine) {
   await page.waitForSelector('.reader', {state: 'hidden'});
   assert.equal(new URL(page.url()).hash,'#about');
 
+  await page.click('#siteNav a[href="#links"]');
+  await page.waitForURL(url+'#links');
+  const previous = await page.evaluate(()=>localStorage.site_recent);
+  await open('液态玻璃');
+  assert.equal(await page.getAttribute('.ps-filter.on','data-sec'), 'links');
+  assert.equal(await page.textContent('.ps-item[data-expand] .ps-title'), '查看全站结果');
+  assert.equal(await page.getAttribute(field,'aria-activedescendant'), await page.getAttribute('.ps-item[data-expand]','id'));
+  await key('Enter');
+  assert.equal(await page.getAttribute('.ps-filter.on','data-sec'),'all');
+  assert.equal(await page.getAttribute('.ps-item.on','data-local'),'glass');
+  assert.equal(await page.inputValue(field),'液态玻璃');
+  assert.equal(await page.evaluate(()=>localStorage.site_recent), previous);
+  await page.click('.ps-filter[data-sec="links"]');
+  await page.fill(field, 'not-a-real-result-824572');
+  assert.equal(await page.locator('.ps-item[data-expand]').count(), 0);
+  assert.equal(await page.getAttribute(field,'aria-activedescendant'), null);
+  await key('Enter');
+  assert.ok(await page.isVisible(dialog));
+  await key('Escape');
+  await page.click('#siteNav a[href="#about"]');
+  await page.waitForURL(url+'#about');
   await page.setViewportSize({ width: 320, height: 568 });
   for (const locale of ['en','fr','zh-TW','ja','ko','zh']) {
     await page.evaluate(language => applyLanguage(language),locale);
@@ -78,10 +99,34 @@ async function run(browser, engine) {
     await page.fill(field,titles[1]);
     assert.equal(await page.getAttribute('.ps-item.on','data-local'),'guestbook');
     await page.fill(field,'Liquid Glass');
+    await page.click('.ps-filter[data-sec="links"]');
+    const elsewhere = page.locator('.ps-item[data-expand]');
+    assert.equal(await elsewhere.locator('.ps-title').innerText(),await page.evaluate(()=>t('search').showAll));
+    assert.ok(await elsewhere.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await elsewhere.tap();
+    assert.equal(await page.inputValue(field),'Liquid Glass');
+    assert.equal(await page.getAttribute('.ps-item.on','data-local'),'glass');
+    assert.equal(await page.getAttribute('.ps-filter.on','data-sec'),'all');
+    assert.equal(await page.locator('.ps-input:focus').count(),1);
+    assert.equal(await page.evaluate(()=>localStorage.site_recent), previous);
     assert.equal(await page.getAttribute('.ps-item.on','data-local'),'glass');
     await key('Escape');
   }
   await page.emulateMedia({reducedMotion:'no-preference'});
+  await open('');
+  await page.waitForSelector('.ps-list.has-highlight');
+  for (const name of ['ArrowDown','ArrowDown','ArrowDown','ArrowUp','ArrowDown','PageDown','ArrowUp']) {
+    await key(name);
+  }
+  await page.waitForFunction(() => {
+    const list = document.querySelector('.ps-list');
+    const el = list.querySelector('.ps-item.on');
+    const rect = getComputedStyle(list,'::before');
+    const y = new DOMMatrixReadOnly(rect.transform).m42;
+    return Math.abs(y - el.offsetTop - 2)<1 && parseFloat(rect.height) === el.offsetHeight - 4;
+  });
+  assert.equal(await page.getAttribute('.ps-item.on','aria-posinset'),'8');
+  await key('Escape');
   await open('液态玻璃');
   await page.tap('.ps-item.on');
   await page.waitForSelector('#mobileSubGlass.open [data-glass-mode="full"]:focus');

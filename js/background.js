@@ -214,7 +214,7 @@ const glassProjection = (() => {
     if (root.dataset.glass !== 'full') return;
     align();
     // 入场动画有不同的错开时间。对齐以实际动画结束为准，避免依赖固定延迟。
-    for (const host of document.querySelectorAll('.slide.active :is(.rise, .illustration), .mobile-bottom-nav')) {
+    for (const host of document.querySelectorAll('.slide.active :is(.rise, .illustration), .mobile-bottom-nav, dialog[open] > *')) {
       for (const motion of host.getAnimations?.() || []) {
         if (watched.has(motion) || !Number.isFinite(motion.effect?.getComputedTiming().endTime)) continue;
         watched.add(motion);
@@ -252,6 +252,8 @@ const glassProjection = (() => {
       observer.observe(node);
     });
   }
+  // 对话框会随搜索词、字号和方向改变长宽。仅展开后为当前尺寸生成位移图。
+  observe('.ps-box, .release-panel, .reader-page, .xk-panel, .boardgames-panel', 'dialog-rim', 88, 6);
   observe('.main-nav', 'top-rim', 52, 2);
   observe('.guest-actions', 'guest-rim', 40, 3);
   observe('.halo', 'orb-rim', 96, .75);
@@ -277,6 +279,7 @@ const glassProjection = (() => {
       if (samples.has(event.target) && ['scale', 'translate', 'transform', 'width', 'height'].includes(event.propertyName)) align();
     });
     const watchSlide = new MutationObserver(settle);
+    document.querySelectorAll('dialog').forEach(node => watchSlide.observe(node, { attributes: true, attributeFilter: ['open'] }));
     document.querySelectorAll('.slide, .mobile-bottom-nav').forEach(node =>
       watchSlide.observe(node, { attributes: true, attributeFilter: ['class'] }));
     const list = document.getElementById('noteList');

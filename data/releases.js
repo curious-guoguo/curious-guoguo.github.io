@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.9.0",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "弹窗边缘也能折射背景",
+        "items": [
+          "搜索、文章、更新日志和快捷键面板会按各自的圆角弯折光线，正文保持清晰。",
+          "如果当前分类里搜不到，但别处有匹配，可以点「查看全站结果」或按回车继续。"
+        ]
+      },
+      "zh-TW": {
+        "title": "彈窗邊緣也會折射背景",
+        "items": [
+          "搜尋、文章、更新日誌和快捷鍵面板會依各自的圓角折射光線，內文保持清晰。",
+          "如果在目前的分類中找不到，但其他地方有符合項目，可以點「查看全站結果」或按 Enter 繼續。"
+        ]
+      },
+      "en": {
+        "title": "Glass edges on open panels",
+        "items": [
+          "Light bends around the corners of search, articles, release notes and keyboard help. Text stays sharp.",
+          "When a category has no matches, use Show all results or press Enter to search the whole site."
+        ]
+      },
+      "ja": {
+        "title": "パネルの縁にも光の屈折を",
+        "items": [
+          "検索、記事、更新履歴、ショートカットの各パネルで、角の丸みに沿って光が曲がります。本文は鮮明なままです。",
+          "選択中のカテゴリに結果がなくても、他に一致する項目があれば「すべての結果を表示」か Enter で確認できます。"
+        ]
+      },
+      "ko": {
+        "title": "패널의 둥근 모서리에도 반사되는 빛",
+        "items": [
+          "검색과 글, 업데이트 기록, 단축키 패널의 둥근 모서리에서 빛이 굴절돼요. 글자는 선명하게 유지해요.",
+          "현재 분류에 결과가 없어도 다른 곳에 일치하는 항목이 있으면 ‘전체 결과 보기’를 누르거나 Enter 키를 누르세요."
+        ]
+      },
+      "fr": {
+        "title": "Les panneaux prennent du relief",
+        "items": [
+          "Dans la recherche, les articles, le journal et les raccourcis, la lumière suit les bords arrondis. Le texte reste net.",
+          "Si une autre catégorie contient les seuls résultats, choisissez « Voir tous les résultats » ou appuyez sur Entrée."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.8.1",
     "date": "2026-12-27",
     "text": {

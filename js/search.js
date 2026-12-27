@@ -197,6 +197,15 @@ const Search = (() => {
     row.setAttribute('aria-setsize', items.length);
     row.setAttribute('aria-posinset', i + 1);
     const copy = element('span', 'ps-copy');
+    if (item.expand) {
+      const words = t('search');
+      const marker = resultIcon({ local: 'expand', icon: '.ps-row > .ps-ico' });
+      marker.setAttribute('aria-hidden', 'true');
+      copy.append(element('span', 'ps-title', words.showAll), element('span', 'ps-snippet', words.noHere));
+      row.dataset.expand = 'all';
+      row.append(marker, copy, element('span', 'ps-sec', String(item.expand)));
+      return row;
+    }
     const label = element('span', 'ps-title');
     const at = query ? item.name.indexOf(query) : -1;
     highlight(label, item.title, at);
@@ -245,13 +254,35 @@ const Search = (() => {
       : total === 1 && words.single ? words.single : words.tip;
     tip.textContent = template.replace('{n}', total);
     if (total) tip.append(' ', element('span', 'ps-hint', words.keys));
+    // 当前分类无结果时提供显式入口。第一次回车只展开范围，不会打开站外链接。
+    if (query && !items.length && counts.all) {
+      items = [{ expand: counts.all, section: 'pages' }];
+      const matches = counts.all === 1 && words.single ? words.single : words.tip;
+      tip.textContent = words.all + ' · ' + matches.replace('{n}', counts.all);
+    }
     if (!items.length) {
       list.replaceChildren(element('div', 'ps-none', words.none));
+      list.classList.remove('has-highlight');
       input.removeAttribute('aria-activedescendant');
       return;
     }
     select(0);
   }
+
+  // 高亮只移动一片玻璃。列表用自身的滚动坐标，换页、重新输入或旋转时直接重新对齐。
+  function alignHighlight() {
+    const row = list.querySelector('.ps-item.on');
+    if (!dialog.open || !row || !row.offsetWidth) {
+      list.classList.remove('has-highlight');
+      return;
+    }
+    const s = list.style;
+    s.setProperty('--highlight-y', (row.offsetTop + 2) + 'px');
+    s.setProperty('--highlight-height', (row.offsetHeight - 4) + 'px');
+    s.setProperty('--highlight-tone', getComputedStyle(row).getPropertyValue('--tone').trim());
+    list.classList.add('has-highlight');
+  }
+  if (window.ResizeObserver) new ResizeObserver(alignHighlight).observe(list);
 
   function select(index) {
     if (!items.length) return;
@@ -259,6 +290,7 @@ const Search = (() => {
     const target = Math.floor(cursor / PAGE_SIZE);
     if (page !== target) {
       page = target;
+      list.classList.remove('has-highlight');
       const start = page * PAGE_SIZE;
       const count = Math.ceil(items.length / PAGE_SIZE);
       list.replaceChildren(...items.slice(start, start + PAGE_SIZE).map((item, i) => resultRow(item, start + i)));
@@ -273,6 +305,7 @@ const Search = (() => {
       row.setAttribute('aria-selected', String(row === selected));
     }
     input.setAttribute('aria-activedescendant', selected.id);
+    alignHighlight();
   }
 
   function turn(delta) {
@@ -294,6 +327,10 @@ const Search = (() => {
 
   function choose(item) {
     if (!item) return;
+    if (item.expand) {
+      filterBy(filters.querySelector('[data-sec="all"]'));
+      return;
+    }
     remember(item);
     dialog.close();
     if (item.visit) item.visit();
@@ -309,6 +346,7 @@ const Search = (() => {
     window.visualViewport?.addEventListener('resize', fitViewport);
     buttons.forEach(button => button.setAttribute('aria-expanded', 'true'));
     dialog.showModal();
+    alignHighlight();
     filters.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
@@ -317,13 +355,15 @@ const Search = (() => {
     else open();
   }
 
-  filters.addEventListener('click', e => {
-    const btn = e.target.closest('.ps-filter');
-    if (!btn) return;
+  function filterBy(btn) {
     scope = btn.dataset.sec;
     render();
     btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     input.focus({ preventScroll: true });
+  }
+  filters.addEventListener('click', e => {
+    const btn = e.target.closest('.ps-filter');
+    if (btn) filterBy(btn);
   });
   input.addEventListener('input', render);
   clear.addEventListener('click', () => {
@@ -345,7 +385,7 @@ const Search = (() => {
       turn(e.key === 'PageDown' ? 1 : -1);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      choose(items[cursor]);
+      if (!e.repeat) choose(items[cursor]);
     }
   });
   list.addEventListener('pointermove', e => {
