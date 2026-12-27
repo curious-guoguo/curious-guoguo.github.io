@@ -884,3 +884,48 @@ html[data-theme="light"] .card-fb { color: hsl(var(--fb-h,215) 46% 26%);
 @media (prefers-reduced-motion: reduce) {
   .cat-chip { transition: none; }
 }
+
+/* 留言板的定位按钮留在标题边，不覆盖评论或输入框。 */
+.guest-heading {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 1.35rem; flex: none;
+}
+.guest-heading .slide-title { margin-bottom: 0; }
+.guest-actions:not([hidden]) {
+  display: flex; align-items: center; gap: 3px; flex: none; border-radius: 999px;
+  padding: 3px; border: 1px solid var(--edge); background: var(--glass);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost);
+}
+html[data-glass="full"] .guest-actions {
+  -webkit-backdrop-filter: blur(5px) saturate(145%);
+  backdrop-filter: var(--refract, blur(5px) saturate(145%));
+}
+.guest-actions button {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; min-height: 36px; padding: 0 14px; cursor: pointer;
+  font-size: .875rem; font-weight: 550; color: var(--ink); border: 0; border-radius: 999px; background: none;
+}
+.guest-actions button[aria-disabled="true"] { color: var(--ink-2); cursor: default; }
+.guest-actions button[aria-disabled="false"] {
+  box-shadow: var(--control-shadow); background: var(--lens);
+}
+.guest-actions button:focus-visible { outline-offset: -2px; }
+@media (hover:hover) {
+  .guest-actions button[aria-disabled="false"]:hover { filter: brightness(1.1); }
+}
+@media (max-width:768px) {
+  .guest-actions button { min-height: 40px; padding: 0 10px; gap: 4px; font-size: .8rem; }
+}
+@media (max-width:420px) {
+  html:not(:lang(zh)) .guest-actions button { min-width: 44px; }
+  html:not(:lang(zh)) .guest-actions button span {
+    position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; overflow: hidden;
+  }
+}
+@media (max-width:340px) {
+  .guest-actions button { padding-inline: 8px; }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .guest-actions button[aria-disabled="false"] { box-shadow: none; border: 1px solid currentColor; }
+}

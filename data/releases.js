@@ -1,6 +1,48 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.1.1",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "留言板记住阅读位置",
+        "items": [
+          "展开回复、调整窗口或暂时切到别的栏目，回来时可以接着读。点「看留言」回到顶部，点「写留言」直达输入区。"
+        ]
+      },
+      "zh-TW": {
+        "title": "留言板記住閱讀位置",
+        "items": [
+          "展開回覆、調整視窗或暫時切換到其他頁面，回來時可以接著讀。點「看留言」回到頂端，點「寫留言」直達輸入區。"
+        ]
+      },
+      "en": {
+        "title": "Keep your place in the guestbook",
+        "items": [
+          "Read on after opening a reply, resizing the window or visiting another section. Use Read to jump to the top and Write to reach the editor."
+        ]
+      },
+      "ja": {
+        "title": "掲示板の読んでいた位置を保持",
+        "items": [
+          "返信を開いたり、ウィンドウのサイズを変えたり、他のタブに移ったりしても、続きから読めます。「読む」で先頭へ、「書く」で入力欄へ移動できます。"
+        ]
+      },
+      "ko": {
+        "title": "방명록에서 읽던 위치 기억하기",
+        "items": [
+          "답글을 열거나 창 크기를 바꾸거나 다른 메뉴를 둘러본 뒤에도 이어서 읽을 수 있어요. 읽기를 누르면 맨 위로, 쓰기를 누르면 입력란으로 이동해요."
+        ]
+      },
+      "fr": {
+        "title": "Retrouvez votre place dans le livre d’or",
+        "items": [
+          "Continuez à lire après avoir ouvert une réponse, redimensionné la fenêtre ou changé de rubrique. Lire revient en haut de la page et Écrire mène au formulaire."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.1.0",
     "date": "2026-12-27",
     "text": {

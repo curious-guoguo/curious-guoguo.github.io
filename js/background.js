@@ -163,6 +163,7 @@
     });
   }
   observe('.main-nav', 'top-rim', 52, 2);
+  observe('.guest-actions', 'guest-rim', 40, 3);
   observe('.halo', 'orb-rim', 96, .75);
   observe('.mobile-bottom-nav', 'bottom-rim', 56, 4);
   observe('.destination', 'card-rim', 60, 1.8);

@@ -176,6 +176,57 @@ function updateReadingBar() {
   readingBar.style.opacity = progress > 0.004 ? '1' : '0';
 }
 
+// 留言板首次进入定位到输入区。向上阅读后，跨域框架改变高度时保持当前位置。
+const Guestbook = (() => {
+  const area = document.getElementById('guestScroll');
+  const mount = area.querySelector('.giscus');
+  const actions = document.getElementById('guestActions');
+  const read = document.getElementById('guestRead');
+  const write = document.getElementById('guestWrite');
+  const active = () => SLIDE_KEYS[idx] === 'guestbook';
+  let follow = true, measuredEnd = 0;
+  const limit = () => Math.max(0, area.scrollHeight - area.clientHeight);
+
+  function update(max) {
+    const top = area.scrollTop;
+    read.setAttribute('aria-disabled', String(top <= 2));
+    write.setAttribute('aria-disabled', String(top >= max - 2));
+  }
+  function layout() {
+    if (!active()) return;
+    actions.hidden = !mount.offsetHeight || limit() <= 10;
+    measuredEnd = limit();
+    if (follow) area.scrollTop = measuredEnd;
+    update(measuredEnd);
+    updateReadingBar();
+  }
+  function jump(toEnd) {
+    const target = toEnd ? write : read;
+    if (target.getAttribute('aria-disabled') === 'true') return;
+    follow = toEnd;
+    measuredEnd = limit();
+    area.scrollTo({ top: toEnd ? measuredEnd : 0, behavior: prefersReduced ? 'instant' : 'smooth' });
+  }
+  area.addEventListener('scroll', () => {
+    if (!active()) return;
+    const max = limit();
+    // 旧高度下滚到底部的事件可能晚于 iframe 增高，早于 ResizeObserver。
+    // 等布局更新后再切换参照点，避免把自动增长误判成向上滚动。
+    if (max > 10) {
+      const end = follow && measuredEnd > 10 ? Math.min(measuredEnd, max) : max;
+      follow = area.scrollTop >= end - 8;
+    }
+    update(max);
+  }, { passive: true });
+  read.addEventListener('click', () => jump(false));
+  write.addEventListener('click', () => jump(true));
+  const resize = new ResizeObserver(layout);
+  resize.observe(mount);
+  resize.observe(area);
+  resize.observe(document.getElementById('guestbookStatus'));
+  return { layout };
+})();
+
 function prepareSection() {
   const section = SLIDE_KEYS[idx];
   if (section === 'guestbook') mountGiscus();
@@ -200,7 +251,8 @@ function activateSlide(target) {
   Festivals.syncVisibility();
   prepareSection();
   const body = slides[idx].querySelector('.slide-body');
-  body.scrollTop = SLIDE_KEYS[idx] === 'guestbook' ? body.scrollHeight : 0;
+  if (SLIDE_KEYS[idx] === 'guestbook') Guestbook.layout();
+  else body.scrollTop = 0;
   updateReadingBar();
   if (rapid) cancelSprings();
   else playSprings(idx);
@@ -405,13 +457,6 @@ function initNavigation() {
   });
   document.addEventListener('scroll', updateReadingBar, true);
   window.addEventListener('resize', updateReadingBar);
-  // 留言板 iframe 异步撑高时保持底部可见。
-  const guestbook = document.querySelector('.giscus');
-  new ResizeObserver(() => {
-    if (SLIDE_KEYS[idx] !== 'guestbook') return;
-    const body = guestbook.closest('.slide-body');
-    body.scrollTop = body.scrollHeight;
-  }).observe(guestbook);
 }
 
 function init() {

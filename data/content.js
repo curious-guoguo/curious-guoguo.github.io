@@ -9,7 +9,7 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '5.1.0',
+  version: '5.1.1',
   updated: '2026-12-27',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
@@ -130,6 +130,7 @@ window.SITE_DATA = {
       nav_arcade: '游乐场', nav_tools: '百宝箱', nav_links: '友情链接', nav_secret: '隐藏关', nav_more: '更多',
       lang_label: '语言',
       settings_label: '设置', settings_lang: '语言', settings_theme: '外观', settings_back: '返回',
+      guest_read: '看留言', guest_write: '写留言',
       theme_auto: '跟随系统', theme_light: '浅色', theme_dark: '深色',
       settings_glass: "液态玻璃", glass_auto: "自动", glass_full: "完整", glass_lite: "轻量",
       glass_reduced: "系统已减少透明度", glass_advice: "自动模式会根据帧率调整效果",
@@ -267,6 +268,7 @@ window.SITE_DATA = {
       nav_arcade: '遊樂場', nav_tools: '百寶箱', nav_links: '友情連結', nav_secret: '隱藏關', nav_more: '更多',
       lang_label: '語言',
       settings_label: '設定', settings_lang: '語言', settings_theme: '外觀', settings_back: '返回',
+      guest_read: '看留言', guest_write: '寫留言',
       theme_auto: '跟隨系統', theme_light: '淺色', theme_dark: '深色',
       settings_glass: "液態玻璃", glass_auto: "自動", glass_full: "完整", glass_lite: "輕量",
       glass_reduced: "系統已降低透明度", glass_advice: "自動模式會依影格率調整效果",
@@ -405,6 +407,7 @@ window.SITE_DATA = {
       nav_arcade: 'Arcade', nav_tools: 'Toolbox', nav_links: 'Links', nav_secret: 'Secret', nav_more: 'More',
       lang_label: 'Language',
       settings_label: 'Settings', settings_lang: 'Language', settings_theme: 'Appearance', settings_back: 'Back',
+      guest_read: 'Read', guest_write: 'Write',
       theme_auto: 'System', theme_light: 'Light', theme_dark: 'Dark',
       settings_glass: "Liquid Glass", glass_auto: "Auto", glass_full: "Full", glass_lite: "Lite",
       glass_reduced: "Reduced transparency is active", glass_advice: "Auto adjusts effects to the frame rate",
@@ -542,6 +545,7 @@ window.SITE_DATA = {
       nav_arcade: 'ゲーム', nav_tools: 'ツール', nav_links: 'リンク', nav_secret: '隠しエリア', nav_more: 'もっと',
       lang_label: '言語',
       settings_label: '設定', settings_lang: '言語', settings_theme: '外観', settings_back: '戻る',
+      guest_read: '読む', guest_write: '書く',
       theme_auto: 'システム', theme_light: 'ライト', theme_dark: 'ダーク',
       settings_glass: "Liquid Glass", glass_auto: "自動", glass_full: "フル", glass_lite: "軽量",
       glass_reduced: "透明度を抑える設定が有効です", glass_advice: "自動ではフレームレートに合わせて調整します",
@@ -679,6 +683,7 @@ window.SITE_DATA = {
       nav_arcade: '게임', nav_tools: '도구함', nav_links: '링크', nav_secret: '비밀 구역', nav_more: '더보기',
       lang_label: '언어',
       settings_label: '설정', settings_lang: '언어', settings_theme: '테마', settings_back: '뒤로',
+      guest_read: '읽기', guest_write: '쓰기',
       theme_auto: '시스템', theme_light: '라이트', theme_dark: '다크',
       settings_glass: "Liquid Glass", glass_auto: "자동", glass_full: "전체", glass_lite: "경량",
       glass_reduced: "투명도 줄이기가 켜져 있어요", glass_advice: "자동은 프레임 속도에 따라 효과를 조절해요",
@@ -817,6 +822,7 @@ window.SITE_DATA = {
       nav_arcade: 'Arcade', nav_tools: 'Boîte à outils', nav_links: 'Liens', nav_secret: 'Secret', nav_more: 'Plus',
       lang_label: 'Langue',
       settings_label: 'Paramètres', settings_lang: 'Langue', settings_theme: 'Apparence', settings_back: 'Retour',
+      guest_read: 'Lire', guest_write: 'Écrire',
       theme_auto: 'Système', theme_light: 'Clair', theme_dark: 'Sombre',
       settings_glass: "Liquid Glass", glass_auto: "Auto", glass_full: "Complet", glass_lite: "Léger",
       glass_reduced: "La transparence est réduite", glass_advice: "Le mode Auto adapte les effets à la fluidité",

@@ -114,6 +114,65 @@ async function guestbookRetry(browser) {
   await page.close();
 }
 
+// 模拟留言板异步增高、回复展开和窄屏切换。测试不读取真实留言。
+async function guestbookReading(browser) {
+  const { page, ready } = await fixture(browser, () => false);
+  await page.goto(origin + '/#guestbook');
+  await ready();
+  await page.waitForSelector(frame);
+  const height = async h => {
+    await page.locator(frame).evaluate((el, px) => { el.style.height = px + 'px'; }, h);
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+  };
+  const scroll = async () => page.locator('#guestScroll').evaluate(el => el.scrollTop);
+  const end = () => page.waitForFunction(() => {
+    const el = document.getElementById('guestScroll');
+    return el.scrollHeight - el.clientHeight - el.scrollTop <= 2;
+  });
+  await height(3900);
+  await end();
+  assert.equal(await page.locator('#guestWrite').getAttribute('aria-disabled'), 'true');
+  await page.click('#guestRead');
+  assert.equal(await scroll(), 0);
+  await height(4200);
+  assert.equal(await scroll(), 0);
+  await page.locator('#guestScroll').evaluate(el => { el.scrollTop = 886; });
+  await page.waitForFunction(() => document.getElementById('guestRead').getAttribute('aria-disabled') === 'false');
+  await height(4710);
+  assert.equal(await scroll(), 886);
+  await page.click('#siteLogo');
+  await height(5010);
+  await page.click('#siteNav [href="#guestbook"]');
+  assert.equal(await scroll(), 886);
+  for (const width of [1440, 768, 430, 390, 320]) {
+    await page.setViewportSize({ width, height: 780 });
+    for (const lang of ['zh', 'zh-TW', 'en', 'ja', 'ko', 'fr']) {
+      const bounds = await page.evaluate(value => {
+        applyLanguage(value);
+        const rect = name => document.querySelector(name).getBoundingClientRect();
+        return [
+          rect('#guestTitle').right <= rect('#guestActions').left,
+          rect('#guestActions').right <= rect('.guest-heading').right + 1,
+          rect('#guestTitle').height < 59,
+          rect('#guestRead').width >= 40,
+          rect('#guestWrite').width >= 40,
+          document.querySelector('#guestRead span').textContent.length > 1,
+          document.querySelector('#guestWrite span').textContent.length > 1
+        ];
+      }, lang);
+      assert.ok(bounds.every(Boolean), width + ' ' + lang + ' ' + bounds);
+    }
+  }
+  assert.equal(await scroll(), 886);
+  await page.click('#guestWrite');
+  await end();
+  await height(6400);
+  await end();
+  await height(100);
+  assert.equal(await page.locator('#guestActions').isHidden(), true);
+  await page.close();
+}
+
 async function guestbookTheme(browser) {
   let firstTheme;
   const { page, ready } = await fixture(browser, async (source, route) => {
@@ -170,7 +229,7 @@ async function guestbookTheme(browser) {
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
-    for (const run of [delayedData, interrupted, offlineThenRetry, guestbookRetry, guestbookTheme]) {
+    for (const run of [delayedData, interrupted, offlineThenRetry, guestbookRetry, guestbookTheme, guestbookReading]) {
       await run(browser);
       console.log('通过', run.name);
     }

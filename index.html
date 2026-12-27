@@ -41,7 +41,7 @@
   } catch (e) {}
 </script>
 <link rel="stylesheet" href="css/material.css?v=5.1.0">
-<link rel="stylesheet" href="css/site.css?v=5.0.3">
+<link rel="stylesheet" href="css/site.css?v=5.1.1">
 <link rel="stylesheet" href="css/home.css?v=5.0.0">
 <link rel="stylesheet" href="css/journal.css?v=5.1.0">
 <link rel="stylesheet" href="css/panels.css?v=5.0.0">
@@ -49,11 +49,11 @@
 <link rel="stylesheet" href="css/quality.css?v=5.1.0">
 <!-- 并行预取，文末按依赖顺序执行。只有下载失败的文件需要重试。 -->
 <link rel="preload" as="script" href="data/sites.js?v=5.0.4" data-site-script>
-<link rel="preload" as="script" href="data/content.js?v=5.1.0" data-site-script>
-<link rel="preload" as="script" href="data/releases.js?v=5.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="data/content.js?v=5.1.1" data-site-script>
+<link rel="preload" as="script" href="data/releases.js?v=5.1.1" data-site-script data-optional>
 <link rel="preload" as="script" href="data/notes.js?v=4.5.1" data-site-script>
 <link rel="preload" as="script" href="js/core.js?v=5.0.2" data-site-script>
-<link rel="preload" as="script" href="js/background.js?v=5.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/background.js?v=5.1.1" data-site-script data-optional>
 <link rel="preload" as="script" href="js/quality.js?v=5.1.0" data-site-script data-optional>
 <link rel="preload" as="script" href="js/cards.js?v=5.0.0" data-site-script>
 <link rel="preload" as="script" href="js/collections.js?v=5.0.0" data-site-script>
@@ -62,7 +62,7 @@
 <link rel="preload" as="script" href="js/journal.js?v=5.0.0" data-site-script>
 <link rel="preload" as="script" href="js/shortcuts.js?v=4.5.1" data-site-script data-optional>
 <link rel="preload" as="script" href="js/festivals.js?v=5.0.0" data-site-script>
-<link rel="preload" as="script" href="js/app.js?v=5.1.0" data-site-script>
+<link rel="preload" as="script" href="js/app.js?v=5.1.1" data-site-script>
 </head>
 <body>
 <noscript>
@@ -313,8 +313,20 @@
   </section>
 
   <section class="slide">
-    <h2 class="slide-title" data-i18n="nav_guestbook">留言板</h2>
-    <div class="slide-body">
+    <div class="guest-heading">
+      <h2 id="guestTitle" class="slide-title" data-i18n="nav_guestbook">留言板</h2>
+      <div id="guestActions" class="guest-actions" role="group" aria-labelledby="guestTitle" hidden>
+        <button type="button" id="guestRead" aria-controls="guestScroll">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M12 20V9m-5 5 5-5 5 5"/></svg>
+          <span data-i18n="guest_read">看留言</span>
+        </button>
+        <button type="button" id="guestWrite" aria-controls="guestScroll">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-7M9 15l1-4 8-8a2.1 2.1 0 0 1 3 3l-8 8zM16 5l3 3"/></svg>
+          <span data-i18n="guest_write">写留言</span>
+        </button>
+      </div>
+    </div>
+    <div class="slide-body" id="guestScroll">
       <div class="load-status" id="guestbookStatus" role="status" hidden>
         <span></span><button type="button" hidden></button>
       </div>
@@ -630,7 +642,7 @@ function loadStatus(box, state, retry) {
 function giscusTheme(theme) {
   const mode = theme === 'light' ? 'light' : 'dark';
   if (location.protocol !== 'https:') return mode;
-  return new URL('css/giscus-' + mode + '.css?v=5.1.0', document.baseURI).href;
+  return new URL('css/giscus-' + mode + '.css?v=5.1.1', document.baseURI).href;
 }
 
 function mountGiscus() {
