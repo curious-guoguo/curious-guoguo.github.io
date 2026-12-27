@@ -148,6 +148,13 @@ async function guestbookTheme(browser) {
     await page.click('#themeSwitch');
     const url = origin + '/css/giscus-' + mode + '.css?v=' + version;
     await child.waitForFunction(u => document.body.dataset.theme === u, url);
+    for (const selector of ['.giscus', frame]) {
+      const styles = await page.locator(selector).evaluate(el => {
+        const css = getComputedStyle(el);
+        return [css.borderWidth, css.padding, css.backgroundColor, css.backgroundImage, css.boxShadow, css.backdropFilter];
+      });
+      assert.deepEqual(styles, ['0px', '0px', 'rgba(0, 0, 0, 0)', 'none', 'none', 'none'], selector);
+    }
     const css = await page.evaluate(u => fetch(u).then(r => r.text()), url);
     for (const name of ['.gsc-comment', '.gsc-reply', '.gsc-comment-box', '.gsc-reactions', 'prefers-reduced-motion']) {
       assert.ok(css.includes(name), name);

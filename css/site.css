@@ -799,11 +799,8 @@ html[data-theme="light"] .poki-game-tile {
 .card-container.card-cols { display: flex; align-items: flex-start; gap: 1.125rem; }
 .card-cols > .cg-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: inherit; }
 
-.giscus:has(iframe), #guestbookStatus:not([hidden]) {
-  padding: clamp(16px, 2vw, 32px); margin-top: 6px; border-radius: 26px;
-  background: var(--dense); border: 1px solid var(--edge); box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--frost); -webkit-backdrop-filter: var(--frost);
-}
+/* 留言板直接铺在页面背景上，卡片和输入区由 giscus 主题绘制。 */
+.giscus .giscus-frame { display: block; width: 100%; border: 0; }
 #guestbookStatus button, .load-status button {
   background: var(--blue); color: #fff; border-radius: 99px; box-shadow: var(--blue-shadow);
 }

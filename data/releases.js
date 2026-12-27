@@ -1,6 +1,17 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    version: '5.0.3', date: '2026-12-27',
+    text: {
+      zh: { title: '留言板去掉外框', items: ['留言和输入框直接显示在页面背景上，手机上每行能多放几个字。'] },
+      'zh-TW': { title: '留言板移除外框', items: ['留言和輸入框直接顯示在頁面背景上，手機上每行能多放幾個字。'] },
+      en: { title: 'A wider guestbook', items: ['Removing the outer frame gives comments and the editor more room, especially on phones.'] },
+      ja: { title: '掲示板の外枠を削除', items: ['コメントと入力欄の幅が広がり、スマートフォンでも一行により多くの文字が表示されます。'] },
+      ko: { title: '방명록 바깥 테두리 제거', items: ['댓글과 입력창이 넓어져 휴대폰에서도 한 줄에 더 많은 글자가 보여요.'] },
+      fr: { title: 'Un livre d’or sans cadre', items: ['Les commentaires et la zone de saisie gagnent en largeur, surtout sur mobile.'] }
+    }
+  },
+  {
     version: '5.0.2', date: '2026-12-27',
     text: {
       zh: { title: '留言板换上两套玻璃主题', items: [

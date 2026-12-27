@@ -41,7 +41,6 @@ header,.section-title,.value,.line,.action-bar{justify-content:space-between;gap
 .section-title h1,.section-title h2{margin:0;font-size:26px;line-height:1.24;letter-spacing:-.05em;font-weight:660}
 .section-title{margin-bottom:16px;min-height:38px}
 aside,article{min-width:0}
-.preview{padding:15px 15px 9px}
 iframe{width:100%;height:545px;display:block;border:0;background:none;color-scheme:light dark}
 .badge{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}
 .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#2bc998;box-shadow:0 0 0 4px #37dfa129}
@@ -67,13 +66,13 @@ input[type=range]{width:100%;margin:6px 0 0;cursor:pointer;accent-color:#1387ff;
 .bottom-note{margin:16px 4px 0;display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}
 .bottom-note svg{width:16px}
 @media(max-width:950px){
-  .shell{width:94%}.grid{grid-template-columns:minmax(0,1fr) 284px;gap:16px}.panel{padding:15px}.preview{padding:10px}.brand{font-size:17px}
+  .shell{width:94%}.grid{grid-template-columns:minmax(0,1fr) 284px;gap:16px}.panel{padding:15px}.brand{font-size:17px}
 }
 @media(max-width:750px){
   .shell{width:min(94%,560px);padding-top:15px}.grid{grid-template-columns:1fr;margin-top:22px;gap:24px}
   header{flex-wrap:wrap}.tools{display:contents}.brand{order:0}.modes{order:2}.primary{order:1;min-height:40px;padding-inline:14px}
   header .modes{width:100%;justify-content:center}header .modes button{flex:1}.section-title{margin:0 3px 9px;min-height:36px}
-  .section-title h1,.section-title h2{font-size:22px}.mark{height:33px;width:33px;border-radius:11px}.mark svg{width:22px;height:22px}.glass{border-radius:22px}.bottom-note{font-size:12px}.preview{padding:7px}
+  .section-title h1,.section-title h2{font-size:22px}.mark{height:33px;width:33px;border-radius:11px}.mark svg{width:22px;height:22px}.glass{border-radius:22px}.bottom-note{font-size:12px}
 }
 @media(max-width:370px){.primary{font-size:13px;gap:4px;padding-inline:10px}.brand{font-size:15px;gap:6px}.badge{font-size:12px}.primary svg{width:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -96,7 +95,7 @@ input[type=range]{width:100%;margin:6px 0 0;cursor:pointer;accent-color:#1387ff;
 <div class="grid">
 <article>
  <div class="section-title"><h1>留言板</h1><span class="badge">本地预览</span></div>
- <div class="glass preview"><iframe title="giscus 示例留言板" id="demo"></iframe></div>
+ <iframe title="giscus 示例留言板" id="demo"></iframe>
  <p class="bottom-note"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>这里是示例留言。输入和互动都只在当前页面生效。</p>
 </article>
 <aside>
