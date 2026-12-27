@@ -364,6 +364,7 @@ a.link-card .link-title::after {
     --header-height: calc(68px + env(safe-area-inset-top, 0px));
   }
   .slide-body { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  .slide:not(.home) .slide-body { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 
   /* ================================================
      投票卡（移动端）
@@ -396,6 +397,28 @@ a.link-card .link-title::after {
     overflow: hidden;
     max-height: 66px;
     transition: max-height .45s var(--decelerate), border-radius .4s var(--bounce-soft), background-color .35s;
+  }
+  /* 轻触缩小后的图标仍可直接切换。保留原始文字作为辅助功能名称。 */
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-bottom-nav {
+      transition: left .37s var(--decelerate), right .37s var(--decelerate),
+        max-height .4s var(--decelerate), border-radius .4s var(--bounce-soft), background-color .35s;
+    }
+    .mobile-bottom-nav.compact:not(.expanded) {
+      left: max(38px + env(safe-area-inset-left, 0px), 50% - 143px);
+      right: max(38px + env(safe-area-inset-right, 0px), 50% - 143px);
+      max-height: 52px;
+    }
+    .mobile-bottom-nav:not(.expanded) .nav-item span {
+      height: 16px; line-height: 16px; white-space: nowrap;
+      transition: opacity .2s ease-out .1s, height .35s var(--decelerate);
+    }
+    .mobile-bottom-nav.compact:not(.expanded) .nav-shortcuts { height: 50px; }
+    .mobile-bottom-nav.compact:not(.expanded) .nav-item span {
+      opacity: 0; height: 0; transition: opacity .12s, height .32s var(--decelerate);
+    }
+    .mobile-bottom-nav.compact .nav-item { gap: 0; }
+    .mobile-bottom-nav.compact .nav-shortcuts .nav-lens { top: 4px; bottom: 4px; }
   }
   .mobile-bottom-nav.over-content:not(.expanded) {
     box-shadow: var(--glass-shadow), 0 5px 20px #020e3747;

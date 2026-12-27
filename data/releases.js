@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.5.0",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "为阅读腾出空间",
+        "items": [
+          "手机上向下浏览长页面时，底栏会收成一排图标。回看上文时，栏目名会重新出现。",
+          "修复键盘选中的按钮被底栏挡住的问题。使用键盘或开启「减少动态效果」时，底栏会保留文字。"
+        ]
+      },
+      "zh-TW": {
+        "title": "讓閱讀空間更大",
+        "items": [
+          "手機上往下瀏覽長頁面，底部導覽列會收成一排圖示。回頭閱讀時，區域名稱會重新出現。",
+          "修正鍵盤焦點被底部導覽列遮住的問題。使用鍵盤或開啟「減少動態效果」時，保留文字標籤。"
+        ]
+      },
+      "en": {
+        "title": "More space for reading",
+        "items": [
+          "Scroll down a long page on mobile to shrink the bottom bar to icons. Scroll back up to see the labels again.",
+          "The bottom bar no longer covers focused controls. Labels stay visible with keyboard navigation or Reduce Motion."
+        ]
+      },
+      "ja": {
+        "title": "読みやすい画面に",
+        "items": [
+          "スマホで長いページを下に読み進めると下部バーはアイコンだけになります。上に戻ると名前も表示されます。",
+          "キーボードで選択したボタンが下部バーに隠れる問題を修正。キーボード操作中や視差効果を減らす設定では名前を表示します。"
+        ]
+      },
+      "ko": {
+        "title": "더 넓은 읽기 공간",
+        "items": [
+          "휴대폰에서 긴 페이지를 아래로 스크롤하면 하단 바에 아이콘만 남아요. 위로 스크롤하면 이름이 다시 보여요.",
+          "키보드로 선택한 버튼이 하단 바에 가려지는 문제를 고쳤어요. 키보드를 쓰거나 동작 줄이기를 켜면 이름이 항상 표시돼요."
+        ]
+      },
+      "fr": {
+        "title": "Plus de place pour lire",
+        "items": [
+          "Sur mobile, la barre du bas se réduit aux icônes pendant la lecture. Remontez dans la page pour revoir les libellés.",
+          "Les boutons sélectionnés au clavier restent visibles. Les libellés restent affichés avec le clavier ou la réduction des animations."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.4.0",
     "date": "2026-12-27",
     "text": {

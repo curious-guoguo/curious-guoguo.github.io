@@ -287,6 +287,7 @@ function activateSlide(target) {
   idx = target;
   safeSet('site_slide', String(idx));
   displaySlide(idx);
+  compactDock.reset();
   mobileMoreBtn.classList.toggle('active', !mobileNav.querySelector('.nav-shortcuts a.active'));
   document.querySelector('.section-search').hidden = idx === 0;
   alignNavigation.forEach(align => align(true));
@@ -342,6 +343,44 @@ const settingsButton = document.getElementById('mobileSettingsBtn');
 const settingsBack = document.getElementById('mobileSettingsBack');
 const drawerHandle = document.getElementById('drawerHandle');
 
+// 只根据当前正文的滚动方向收放，不响应弹窗、设置或子列表中的滚动。
+const compactDock = (() => {
+  const small = matchMedia('(max-width: 768px)');
+  const bar = mobileNav.querySelector('.nav-shortcuts');
+  let previous = 0, distance = 0;
+  function reset() {
+    previous = slides[idx].querySelector('.slide-body').scrollTop;
+    distance = 0;
+    mobileNav.classList.remove('compact');
+  }
+  function track(event) {
+    if (!small.matches || !idx || event.target !== slides[idx].querySelector('.slide-body')) return;
+    const body = event.target, end = body.scrollHeight - body.clientHeight;
+    const top = Math.min(end, Math.max(0, body.scrollTop));
+    const delta = top - previous;
+    previous = top;
+    if (prefersReduced || document.documentElement.dataset.input === 'keyboard' ||
+        mobileNav.classList.contains('expanded') || bar.classList.contains('sliding') ||
+        top < 28 || end < 135 || top >= end - 2) return reset();
+    if (!delta) return;
+    if (Math.sign(delta) !== Math.sign(distance)) distance = 0;
+    distance += delta;
+    if (distance >= 34 && top > 56) mobileNav.classList.add('compact');
+    if (distance <= -12) mobileNav.classList.remove('compact');
+  }
+  document.addEventListener('scroll', track, { capture: true, passive: true });
+  document.addEventListener('keydown', () => { if (mobileNav.classList.contains('compact')) reset(); }, { capture: true });
+  // 移动浏览器收起地址栏时也会改变视口高度，不要跟着反复展开底栏。
+  let width = innerWidth;
+  window.addEventListener('resize', () => {
+    if (width === innerWidth) return;
+    width = innerWidth;
+    reset();
+  });
+  motionQuery.addEventListener('change', reset);
+  return { reset };
+})();
+
 function selectMobileGroup(selected) {
   for (const button of mobilePanel.querySelectorAll('.mobile-settings-trigger')) {
     const open = button === selected;
@@ -363,6 +402,7 @@ function showMobileSettings(visible, focus = true) {
 }
 
 function setDrawer(open) {
+  if (open) compactDock.reset();
   const restore = !open && mobileNav.classList.contains('expanded') &&
     (drawer.contains(document.activeElement) || document.activeElement === document.body);
   mobileNav.classList.toggle('expanded', open);

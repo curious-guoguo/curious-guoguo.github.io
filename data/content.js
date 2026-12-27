@@ -9,7 +9,7 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '5.4.0',
+  version: '5.5.0',
   updated: '2026-12-27',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
@@ -52,6 +52,7 @@ window.SITE_DATA = {
       history_share: "每篇神秘文章都可以单独分享。",
       history_dock: "拖动导航镜片，松手切换栏目。",
       history_light: "触点下的光会在玻璃边缘弯折。",
+      history_compact: "阅读长页面时，手机底栏会自动收窄。",
       journal_copy: "复制文章链接",
       journal_copied: "链接已复制",
       journal_manual: "请手动复制下方链接",
@@ -201,6 +202,7 @@ window.SITE_DATA = {
       history_share: "每篇神秘文章都能單獨分享。",
       history_dock: "拖曳導覽列上的鏡片，放開切換區域。",
       history_light: "觸點下的光會在玻璃邊緣彎折。",
+      history_compact: "閱讀長頁面時，底部導覽列會自動收合。",
       journal_copy: "複製文章連結",
       journal_copied: "已複製連結",
       journal_manual: "請手動複製下方連結",
@@ -350,6 +352,7 @@ window.SITE_DATA = {
       history_share: "Share a direct link to any article.",
       history_dock: "Drag the lens to switch sections.",
       history_light: "Light follows your touch across the glass.",
+      history_compact: "The mobile bar shrinks as you read.",
       journal_copy: "Copy article link",
       journal_copied: "Link copied",
       journal_manual: "Copy the link below",
@@ -500,6 +503,7 @@ window.SITE_DATA = {
       history_share: "記事ごとにリンクを共有できます。",
       history_dock: "レンズをドラッグしてページを切り替え。",
       history_light: "指に合わせてガラスの光が動きます。",
+      history_compact: "長いページでは下部バーが小さくなります。",
       journal_copy: "記事のリンクをコピー",
       journal_copied: "コピーしました",
       journal_manual: "下のリンクをコピーしてください",
@@ -649,6 +653,7 @@ window.SITE_DATA = {
       history_share: "각 글의 링크를 따로 공유할 수 있어요.",
       history_dock: "렌즈를 끌어 원하는 곳으로 이동해요.",
       history_light: "손끝을 따라 유리 위의 빛이 움직여요.",
+      history_compact: "긴 페이지에서 하단 바가 작아져요.",
       journal_copy: "글 링크 복사",
       journal_copied: "링크를 복사했어요",
       journal_manual: "아래 링크를 직접 복사하세요",
@@ -798,6 +803,7 @@ window.SITE_DATA = {
       history_share: "Un lien de partage pour chaque article.",
       history_dock: "Faites glisser la lentille pour changer de rubrique.",
       history_light: "La lumière suit le mouvement du doigt.",
+      history_compact: "Sur mobile, la barre se réduit pendant la lecture.",
       journal_copy: "Copier le lien de l’article",
       journal_copied: "Lien copié",
       journal_manual: "Copiez le lien ci-dessous",
