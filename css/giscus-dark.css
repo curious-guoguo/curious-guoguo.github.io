@@ -1,0 +1,281 @@
+/* curious-guoguo · giscus · 深海  |  5.0.2
+   单文件主题。可从下方调整正文、点缀色与玻璃透明度。 */
+:root {
+  --gg-scheme: dark;
+  --gg-radius: 24px;
+  --gg-ink: #f6faff;
+  --gg-muted: #d1e2fb;
+  --gg-quiet: #bacfeb;
+  --gg-accent: #a5deff;
+  --gg-link: #9ad9ff;
+  --gg-solid: #12254a;
+  --gg-overlay: #13274bf5;
+  --gg-sheet: #091d426b;
+  --gg-inset: #06163248;
+  --gg-control: #d8ecff16;
+  --gg-hover: #dbf0ff29;
+  --gg-edge: #d9edff54;
+  --gg-line: #daeaff30;
+  --gg-gleam: #f1f9ff99;
+  --gg-tint: #e2f2ff15;
+  --gg-shadow: #020a262e;
+  --gg-pressed: #9dd8ff33;
+  --gg-brand: #0069df;
+  --gg-focus: #8edaff;
+  --gg-positive: #81f5c1;
+  --gg-danger: #ffacb9;
+  --gg-attention: #ffda9c;
+  --gg-code: #0a1c38;
+  --gg-purple: #d1b7ff;
+  --gg-rose: #ffa1c8;
+  --gg-orange: #ffbf8b;
+}
+
+/* giscus 内置组件和 Markdown 渲染器读取的颜色。 */
+main {
+  color-scheme: var(--gg-scheme);
+  --color-fg-default: var(--gg-ink);
+  --color-fg-muted: var(--gg-muted);
+  --color-fg-subtle: var(--gg-quiet);
+  --color-canvas-default: var(--gg-sheet);
+  --color-canvas-inset: var(--gg-inset);
+  --color-canvas-subtle: var(--gg-control);
+  --color-canvas-overlay: var(--gg-overlay);
+  --color-border-default: var(--gg-edge);
+  --color-border-muted: var(--gg-line);
+  --color-neutral-muted: var(--gg-inset);
+  --color-accent-fg: var(--gg-link);
+  --color-accent-emphasis: var(--gg-brand);
+  --color-accent-muted: var(--gg-pressed);
+  --color-accent-subtle: #398bff20;
+  --color-success-fg: var(--gg-positive);
+  --color-danger-fg: var(--gg-danger);
+  --color-danger-muted: #ff526c59;
+  --color-danger-subtle: #ff425c1c;
+  --color-attention-fg: var(--gg-attention);
+  --color-attention-muted: #fcaa3959;
+  --color-attention-subtle: #ffa4301c;
+  --color-social-reaction-bg-hover: var(--gg-hover);
+  --color-social-reaction-bg-reacted-hover: var(--gg-pressed);
+  --color-action-list-item-default-hover-bg: var(--gg-pressed);
+  --color-segmented-control-bg: var(--gg-inset);
+  --color-segmented-control-button-bg: var(--gg-control);
+  --color-segmented-control-button-selected-border: var(--gg-edge);
+  --color-scale-blue-8: var(--gg-link);
+  --color-scale-gray-7: var(--gg-muted);
+  --color-primer-shadow-inset: inset 0 1px 4px var(--gg-shadow);
+  --color-btn-text: var(--gg-ink);
+  --color-btn-bg: var(--gg-control);
+  --color-btn-border: var(--gg-edge);
+  --color-btn-shadow: 0 3px 10px var(--gg-shadow);
+  --color-btn-inset-shadow: inset 0 1px var(--gg-gleam);
+  --color-btn-hover-bg: var(--gg-hover);
+  --color-btn-hover-border: var(--gg-gleam);
+  --color-btn-active-bg: var(--gg-pressed);
+  --color-btn-active-border: var(--gg-accent);
+  --color-btn-selected-bg: var(--gg-pressed);
+  --color-btn-primary-text: #fff;
+  --color-btn-primary-bg: var(--gg-brand);
+  --color-btn-primary-border: #ffffff66;
+  --color-btn-primary-shadow: 0 4px 16px #006de434;
+  --color-btn-primary-inset-shadow: inset 0 1px 1px #ffffffad;
+  --color-btn-primary-hover-bg: #005bca;
+  --color-btn-primary-hover-border: #ffffffa3;
+  --color-btn-primary-selected-bg: #004da9;
+  --color-btn-primary-selected-shadow: inset 0 2px 6px #14326040;
+  --color-btn-primary-disabled-text: var(--gg-quiet);
+  --color-btn-primary-disabled-bg: var(--gg-inset);
+  --color-btn-primary-disabled-border: var(--gg-line);
+  --color-prettylights-syntax-comment: var(--gg-quiet);
+  --color-prettylights-syntax-constant: var(--gg-accent);
+  --color-prettylights-syntax-entity: var(--gg-purple);
+  --color-prettylights-syntax-storage-modifier-import: var(--gg-ink);
+  --color-prettylights-syntax-entity-tag: var(--gg-positive);
+  --color-prettylights-syntax-keyword: var(--gg-rose);
+  --color-prettylights-syntax-string: var(--gg-link);
+  --color-prettylights-syntax-variable: var(--gg-orange);
+  --color-prettylights-syntax-brackethighlighter-unmatched: var(--gg-danger);
+  --color-prettylights-syntax-invalid-illegal-text: #fff;
+  --color-prettylights-syntax-invalid-illegal-bg: #a51c3c;
+  --color-prettylights-syntax-carriage-return-text: #fff;
+  --color-prettylights-syntax-carriage-return-bg: #973343;
+  --color-prettylights-syntax-string-regexp: var(--gg-positive);
+  --color-prettylights-syntax-markup-list: var(--gg-orange);
+  --color-prettylights-syntax-markup-heading: var(--gg-accent);
+  --color-prettylights-syntax-markup-italic: var(--gg-ink);
+  --color-prettylights-syntax-markup-bold: var(--gg-ink);
+  --color-prettylights-syntax-markup-deleted-text: var(--gg-danger);
+  --color-prettylights-syntax-markup-deleted-bg: #f647661c;
+  --color-prettylights-syntax-markup-inserted-text: var(--gg-positive);
+  --color-prettylights-syntax-markup-inserted-bg: #28b49021;
+  --color-prettylights-syntax-markup-changed-text: var(--gg-orange);
+  --color-prettylights-syntax-markup-changed-bg: #ffa03426;
+  --color-prettylights-syntax-markup-ignored-text: var(--gg-muted);
+  --color-prettylights-syntax-markup-ignored-bg: var(--gg-inset);
+  --color-prettylights-syntax-meta-diff-range: var(--gg-purple);
+  --color-prettylights-syntax-brackethighlighter-angle: var(--gg-muted);
+  --color-prettylights-syntax-sublimelinter-gutter-mark: var(--gg-muted);
+  --color-prettylights-syntax-constant-other-reference-link: var(--gg-link);
+  --gg-inner: max(0px, calc(var(--gg-radius) - 1px));
+  --gg-film: linear-gradient(144deg, var(--gg-tint), transparent 58%, #bcdcff0a);
+  --gg-rim: inset 0 1px 1px var(--gg-gleam), inset 1px 0 1px #ffffff1a, inset 0 -1px 1px #d6edff21;
+  --gg-ease: cubic-bezier(.22,1.22,.36,1);
+}
+
+/* 顶层画布与嵌入页保持兼容，避免浏览器在透明框架下填充黑色。 */
+html { color-scheme: normal; }
+html, body, #__next, main, main .gsc-main { background: transparent !important; }
+main .gsc-main {
+  padding: 4px 8px 12px;
+  color: var(--gg-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main :is(a, button, summary, textarea):focus-visible {
+  outline: 2px solid var(--gg-focus); outline-offset: 3px;
+}
+main .gsc-comments-count a { text-underline-offset: .26em; text-decoration-color: var(--gg-line); }
+main :is(.gsc-reactions-count, .gsc-left-header) { letter-spacing: -.012em; }
+main .gsc-reactions { margin-bottom: 18px; }
+main .gsc-main .gsc-comments { margin-top: 10px; }
+main .gsc-header { gap: 12px; flex-wrap: wrap; }
+main .gsc-left-header { flex-wrap: wrap; min-width: 0; row-gap: 4px; }
+main .gsc-right-header.BtnGroup {
+  background: var(--gg-inset); border-radius: 50px; border: 1px solid var(--gg-line);
+  padding: 3px; box-shadow: inset 0 1px 3px var(--gg-shadow);
+}
+main .gsc-right-header.BtnGroup .BtnGroup-item {
+  border: 0; background: none; padding: 0; margin: 0;
+}
+main .gsc-right-header.BtnGroup .BtnGroup-item .btn {
+  background: transparent; color: var(--gg-muted); padding: 6px 15px;
+  border-radius: 50px; border: 0; box-shadow: none; line-height: 1.4;
+}
+main .gsc-right-header.BtnGroup .BtnGroup-item--selected .btn {
+  color: var(--gg-ink); background: var(--gg-film), var(--gg-control);
+  box-shadow: var(--gg-rim), inset 0 0 0 1px var(--gg-edge), 0 2px 6px var(--gg-shadow);
+}
+
+/* 玻璃边缘留在卡片上，表情菜单可以伸出卡片。 */
+main .gsc-comment > .color-bg-primary, main .gsc-comments .gsc-comment-box {
+  border-radius: var(--gg-radius) !important; border: 1px solid var(--gg-edge);
+  background: var(--gg-film), var(--gg-sheet);
+  box-shadow: var(--gg-rim), 0 7px 18px -8px var(--gg-shadow);
+}
+main .gsc-comment-header { padding: 16px 18px 0; }
+main .gsc-comment-author img, main .gsc-reply-author img, main .gsc-reply-author-avatar img {
+  border-radius: 50%; box-shadow: 0 0 0 1.5px var(--gg-edge), 0 3px 7px var(--gg-shadow);
+}
+main :is(.gsc-comment-author, .gsc-reply-author) .color-box-border-info {
+  color: var(--gg-accent); background: var(--gg-inset); border-color: var(--gg-line);
+}
+main :is(.gsc-comment-author, .gsc-reply-author) time { color: var(--gg-quiet); }
+main .gsc-comment-content { padding: 13px 18px; }
+main .gsc-comment-footer { padding: 0 18px 14px; margin-bottom: 0; }
+main .gsc-comment-footer .gsc-comment-reactions { margin: 0; }
+main .markdown { color: var(--gg-ink); line-height: 1.7; overflow-wrap: anywhere; }
+main .markdown :is(pre, code) { background-color: var(--gg-code); }
+main .markdown pre { border-radius: 14px; border: 1px solid var(--gg-line); }
+main .markdown pre code { background: transparent; }
+main .markdown a { color: var(--gg-link); text-underline-offset: .18em; }
+main .markdown blockquote { border-inline-start-color: var(--gg-accent); color: var(--gg-muted); }
+main .gsc-comment .gsc-replies {
+  background: var(--gg-inset); border-color: var(--gg-line); border-radius: 0 0 var(--gg-inner) var(--gg-inner) !important;
+}
+main .gsc-reply .gsc-tl-line { background: var(--gg-line); }
+main .gsc-reply-content { font-size: .94rem; line-height: 1.68; }
+main .gsc-reactions-menu .gsc-reactions-popover {
+  color: var(--gg-muted); background: var(--gg-overlay); border-color: var(--gg-edge);
+  border-radius: 18px; box-shadow: var(--gg-rim), 0 10px 26px var(--gg-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(134%); backdrop-filter: blur(14px) saturate(134%);
+}
+main .gsc-main .gsc-social-reaction-summary-item {
+  border-radius: 50px; border: 1px solid var(--gg-edge); color: var(--gg-muted);
+  background: var(--gg-film), var(--gg-control);
+  box-shadow: var(--gg-rim), 0 2px 6px -2px var(--gg-shadow);
+}
+main .gsc-main .gsc-social-reaction-summary-item:is([aria-pressed="true"], .has-reacted) {
+  background: var(--gg-pressed); color: var(--gg-accent); border-color: var(--gg-accent);
+}
+main .gsc-comment-box .gsc-comment-box-tabs {
+  border-radius: var(--gg-inner) var(--gg-inner) 0 0; border-color: var(--gg-line); background: transparent;
+  min-height: 48px; align-items: center; row-gap: 6px;
+}
+main .gsc-comment-box-tabs > div:first-child { margin-block: 6px; }
+main .gsc-comment-box-tabs > div:first-child button {
+  border-radius: 50px !important; padding: 6px 15px; border: 0 !important; background: transparent;
+}
+main .gsc-comment-box-tabs > div:first-child button.color-text-primary {
+  color: var(--gg-ink); background: var(--gg-film), var(--gg-control);
+  box-shadow: var(--gg-rim), inset 0 0 0 1px var(--gg-edge);
+}
+main .gsc-comment-box .gsc-toolbar-item { border-radius: 9px; color: var(--gg-muted); }
+main .gsc-comment-box .gsc-comment-box-write {
+  background-color: var(--gg-inset); border: 1px solid var(--gg-line);
+  border-radius: 16px; box-shadow: inset 0 1px 4px var(--gg-shadow);
+}
+main .gsc-comment-box .gsc-comment-box-write:focus-within {
+  border-color: var(--gg-focus); box-shadow: 0 0 0 3px var(--gg-pressed);
+}
+main .gsc-comment-box-write .form-control, main .gsc-comment-box-write .form-control:focus {
+  background: transparent; color: var(--gg-ink); border: none; box-shadow: none;
+}
+main .gsc-comment-box textarea.gsc-comment-box-textarea {
+  font: inherit; font-size: 16px; line-height: 1.65; border-radius: 16px 16px 0 0;
+  outline-offset: -2px; padding: 13px 14px;
+}
+main .gsc-comment-box-textarea::placeholder { color: var(--gg-quiet); opacity: 1; }
+main .gsc-comment-box .gsc-comment-box-textarea-extras { border-radius: 0 0 16px 16px; }
+main .gsc-comment-box-buttons .btn, main .gsc-comment-box .btn-primary {
+  border-radius: 99px !important; min-height: 38px; padding: 8px 16px; font-weight: 600;
+}
+main .gsc-main .btn-primary:not(:disabled):not([aria-disabled="true"]) {
+  border: 1px solid #ffffff70; background: linear-gradient(165deg, #329bff, var(--gg-brand) 46%, #004db3);
+  box-shadow: inset 0 1px 1px #ffffffad, inset 0 -2px 2px #00285d3b, 0 5px 16px #006bd735;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--gg-brand), white 25%), var(--gg-brand) 46%, color-mix(in srgb, var(--gg-brand), #001c48 30%));
+  color: #fff; text-shadow: 0 1px 2px #003c8499;
+}
+@media (hover: hover) {
+  main .gsc-main :is(.gsc-social-reaction-summary-item, .gsc-toolbar-item, .gsc-emoji-button):not(:disabled):hover {
+    background-color: var(--gg-hover); color: var(--gg-ink); border-color: var(--gg-gleam);
+  }
+  main .gsc-main .btn-primary:enabled:hover, main .gsc-main a.btn-primary:hover { filter: brightness(1.06); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main .gsc-main :is(.btn, .gsc-social-reaction-summary-item, .gsc-toolbar-item, .gsc-emoji-button, .gsc-comment-box-tabs button) {
+    transition: scale .32s var(--gg-ease), background-color .2s, box-shadow .2s, color .2s;
+  }
+  main .gsc-main :is(.btn, .gsc-social-reaction-summary-item, .gsc-toolbar-item, .gsc-emoji-button, .gsc-comment-box-tabs button):not(:disabled):active {
+    scale: .956; transition-duration: .08s;
+  }
+  main .gsc-comment-box-write { transition: border-color .18s, box-shadow .18s; }
+  main .gsc-reactions-menu[open] .gsc-reactions-popover { animation: gg-popup .23s var(--gg-ease); }
+}
+@keyframes gg-popup { from { opacity: 0; scale: .95; } }
+@media (max-width: 550px) {
+  main .gsc-main { padding: 3px 2px 8px; }
+  main .gsc-reactions > div { flex-wrap: wrap; gap: 4px !important; }
+  main .gsc-reactions .gsc-direct-reaction-buttons { display: contents; }
+  main .gsc-reactions .gsc-social-reaction-summary-item { padding-inline: 4px !important; min-width: 28px; height: 30px; }
+  main .gsc-comment-header { padding: 13px 12px 0; }
+  main .gsc-comment-content { padding: 10px 12px; }
+  main .gsc-comment-footer { padding: 0 12px 12px; }
+  main .gsc-comment-box-buttons .btn { white-space: normal; min-height: 44px; }
+  main .gsc-header { gap: 8px; }
+  main .gsc-right-header.BtnGroup .BtnGroup-item .btn { min-height: 34px; padding-inline: 14px; }
+  main .gsc-reactions-count, main .gsc-left-header { font-size: .94rem; }
+}
+@media (max-width: 290px) {
+  main .gsc-reactions > div { max-width: 214px; margin-inline: auto; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root { --gg-sheet: var(--gg-solid); --gg-overlay: var(--gg-solid); }
+  main .gsc-reactions-menu .gsc-reactions-popover { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  main { --gg-film: linear-gradient(transparent, transparent); --gg-rim: inset 0 0 transparent; }
+}
+@media (prefers-contrast: more) {
+  :root { --gg-edge: var(--gg-ink); --gg-line: var(--gg-muted); --gg-quiet: var(--gg-ink); }
+}
+@media (forced-colors: active) {
+  main .gsc-main .btn-primary, main .gsc-main .btn { border: 1px solid ButtonText; }
+}

@@ -4,7 +4,9 @@
 
 [线上主页](https://curious-guoguo.github.io/)
 
-**5.0.1** 滚动和切页流畅时，站点卡片、文章目录、搜索结果和更新日志都会启用完整液态玻璃。持续掉帧时会自动减轻模糊和折射，流畅后再恢复。深浅两套主题都有流动的光带，透过卡片能看到背景的颜色。切换栏目时，导航高光会滑向选中的一项。按下按钮再松开，按钮会轻轻回弹。
+**5.0.2** 留言板采用独立的 giscus 主题。浅色「晨光」和深色「深海」会随主页外观切换，访客不需要重新打开留言板。
+
+滚动和切页流畅时，站点卡片、文章目录、搜索结果和更新日志都会启用完整液态玻璃。持续掉帧时会自动减轻模糊和折射，流畅后再恢复。深浅两套主题都有流动的光带，透过卡片能看到背景的颜色。切换栏目时，导航高光会滑向选中的一项。按下按钮再松开，按钮会轻轻回弹。
 
 首页底部和「关于我」的小站历程旁都能打开「更新日志」。每条更新都有六种语言的说明。
 
@@ -93,6 +95,7 @@ python -m http.server 8080 --bind 127.0.0.1
 | [js/background.js](js/background.js)、[js/festivals.js](js/festivals.js) | 玻璃边缘折射、指针高光、背景亮度联动、节日和隐藏关 |
 | [assets/little-g.webp](assets/little-g.webp)、[assets/stars.svg](assets/stars.svg) | 小 G 探测器、可切换的 [像素表情](assets/probe-face.svg) 和星空纹理 |
 | [js/quality.js](js/quality.js)、[css/quality.css](css/quality.css) | 根据实际帧率调节列表、面板和控件的玻璃效果 |
+| [css/giscus-dark.css](css/giscus-dark.css)、[css/giscus-light.css](css/giscus-light.css) | 留言板内部的深浅玻璃主题，包含按钮、回复、表情和 Markdown 配色 |
 | [css/material.css](css/material.css) | 深浅主题的颜色、玻璃质感、阴影和光带背景 |
 | [css/motion.css](css/motion.css)、[assets/tide.svg](assets/tide.svg) | 按压回弹、弹窗过渡、玻璃高光和光带插画 |
 | [css/home.css](css/home.css) | 首页、导航栏、插画动效与手机布局 |
@@ -100,6 +103,14 @@ python -m http.server 8080 --bind 127.0.0.1
 | [css/site.css](css/site.css)、[css/panels.css](css/panels.css) | 页面、卡片、手机底栏、搜索和快捷键面板 |
 
 页面先按地址选中栏目。留言板可以独立加载，无需等待收藏和文章数据。`index.html` 用 `data-site-script` 标记并行预加载的脚本，按标记顺序执行，最后调用 `app.js` 的 `init()`。下载失败会单独重试，执行出错时提示重新载入。搜索和随机跳转直接读取站点数据。卡片、投票和留言板在首次进入对应板块时加载。所有文件可直接由浏览器读取，无需打包。
+
+## giscus 自定义主题
+
+[在线编辑器](https://curious-guoguo.github.io/giscus-theme-editor.html) 支持分别调整、预览和下载深浅主题，使用示例内容。编辑器里的操作仅在当前页面生效，不会修改正式留言或网站配置。
+
+两套样式都是独立 CSS 文件。先修改各文件顶部的颜色和圆角变量即可调整外观。留言和回复由 giscus 在独立的 iframe 内显示。主页通过 index.html 的 giscusTheme() 提供完整 HTTPS 地址，切换时由 js/core.js 调用 giscus 的 setConfig，同一讨论的地址、分类与授权方式均保留。
+
+CSS 需要以 text/css 返回，并允许 giscus.app 跨域读取。直接打开本地文件或使用 HTTP 预览时，留言板使用相应的 giscus 内置主题。CSS 更新后同步修改 giscusTheme() 中的版本参数。浏览器偏好减少动效、降低透明度和高对比度时会自动调整显示。
 
 ## 自动调整液态玻璃
 
@@ -193,6 +204,7 @@ node tests/liquid.cjs
 | 4.5.1 | 连点五下小 G 触发彩蛋。触屏提供玩法提示，搜索与文章支持纯触摸操作。 |
 | 5.0.0 | 全站采用液态玻璃风格，深浅主题配有流动光带。导航高光随栏目滑动，按钮和切页加入回弹动效。手机底栏支持横向拖动。搜索、文章阅读器、设置和 404 页同步更新。首页和关于页新增六语更新日志。 |
 | 5.0.1 | 根据帧率自动调节全站液态玻璃，新增站点卡片折射与触点高光。搜索、目录、更新日志和手机菜单同步调整。 |
+| 5.0.2 | 增加 giscus 深海和晨光两套独立主题。评论、回复、表情和编辑区随主页切换外观。 |
 
 更早的 3.4.x 及以前日志见仓库提交历史。
 

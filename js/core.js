@@ -220,7 +220,7 @@ function syncGiscusTheme(theme) {
     const frame = document.querySelector('iframe.giscus-frame');
     if (frame && frame.contentWindow) {
       frame.contentWindow.postMessage(
-        { giscus: { setConfig: { theme: theme === 'light' ? 'light' : 'dark' } } },
+        { giscus: { setConfig: { theme: giscusTheme(theme) } } },
         'https://giscus.app'
       );
     }

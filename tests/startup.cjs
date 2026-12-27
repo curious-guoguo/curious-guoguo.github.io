@@ -114,10 +114,56 @@ async function guestbookRetry(browser) {
   await page.close();
 }
 
+async function guestbookTheme(browser) {
+  let firstTheme;
+  const { page, ready } = await fixture(browser, async (source, route) => {
+    if (source === 'https://giscus.app/client.js') {
+      await route.fulfill({
+        contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' },
+        body: `const frame = document.createElement('iframe');
+          frame.className = 'giscus-frame';
+          frame.dataset.initialTheme = document.currentScript.dataset.theme;
+          frame.src = 'https://giscus.app/zh-CN/widget';
+          document.currentScript.replaceWith(frame);`
+      });
+      return true;
+    }
+    if (source === 'https://giscus.app/zh-CN/widget') {
+      await route.fulfill({ contentType: 'text/html', body: `<body><script>
+        window.addEventListener('message', e => {
+          const name = e.data?.giscus?.setConfig?.theme;
+          if (name) document.body.dataset.theme = name;
+        });
+      </script></body>` });
+      return true;
+    }
+  });
+  await page.goto(origin + '/#guestbook');
+  await ready();
+  firstTheme = await page.locator(frame).getAttribute('data-initial-theme');
+  const version = await page.evaluate(() => window.SITE_DATA.version);
+  assert.equal(firstTheme, origin + '/css/giscus-light.css?v=' + version);
+  const child = await (await page.waitForSelector(frame)).contentFrame();
+  for (const mode of ['dark', 'light']) {
+    await page.click('#themeSwitch');
+    const url = origin + '/css/giscus-' + mode + '.css?v=' + version;
+    await child.waitForFunction(u => document.body.dataset.theme === u, url);
+    const css = await page.evaluate(u => fetch(u).then(r => r.text()), url);
+    for (const name of ['.gsc-comment', '.gsc-reply', '.gsc-comment-box', '.gsc-reactions', 'prefers-reduced-motion']) {
+      assert.ok(css.includes(name), name);
+    }
+    assert.ok(css.includes('--gg-scheme: ' + mode + ';'));
+    assert.doesNotMatch(css, /@import|url\(/i);
+    await page.waitForSelector('html:not(.changing-theme)');
+  }
+  assert.equal(await page.locator(frame).count(), 1);
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
-    for (const run of [delayedData, interrupted, offlineThenRetry, guestbookRetry]) {
+    for (const run of [delayedData, interrupted, offlineThenRetry, guestbookRetry, guestbookTheme]) {
       await run(browser);
       console.log('通过', run.name);
     }

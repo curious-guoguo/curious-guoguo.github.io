@@ -1,6 +1,29 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    version: '5.0.2', date: '2026-12-27',
+    text: {
+      zh: { title: '留言板换上两套玻璃主题', items: [
+        '切换主页外观时，留言、回复、表情和输入框也会在浅色「晨光」与深色「深海」之间切换。'
+      ] },
+      'zh-TW': { title: '留言板換上兩套玻璃主題', items: [
+        '切換首頁外觀時，留言、回覆、表情和輸入框也會在淺色「晨光」與深色「深海」之間切換。'
+      ] },
+      en: { title: 'Two glass themes for the guestbook', items: [
+        'Comments, replies, reactions and the editor now follow the site theme, from the light Morning Glow to the dark Deep Sea.'
+      ] },
+      ja: { title: '掲示板に2種類のガラステーマを追加', items: [
+        'サイトの外観に合わせて、コメント、返信、リアクション、入力欄が明るい「朝の光」と暗い「深海」に切り替わります。'
+      ] },
+      ko: { title: '방명록에 두 가지 글래스 테마가 생겼어요', items: [
+        '홈페이지의 테마에 따라 댓글, 답글, 반응과 입력창이 밝은 ‘아침 햇살’과 어두운 ‘심해’로 바뀌어요.'
+      ] },
+      fr: { title: 'Deux thèmes en verre pour le livre d’or', items: [
+        'Les commentaires, les réponses, les réactions et la zone de saisie suivent le thème du site, entre la clarté de l’aurore et le bleu des profondeurs.'
+      ] }
+    }
+  },
+  {
     version: '5.0.1', date: '2026-12-27',
     text: {
       zh: {
