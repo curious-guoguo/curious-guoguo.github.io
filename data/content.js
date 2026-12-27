@@ -9,7 +9,7 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '5.2.0',
+  version: '5.3.0',
   updated: '2026-12-27',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
@@ -50,6 +50,7 @@ window.SITE_DATA = {
       history_glass: "全站换上液态玻璃，切换栏目时高光会跟着滑动。",
       history_lens: "玻璃边缘会折射背景光带，设置里可以调节效果。",
       history_share: "每篇神秘文章都可以单独分享。",
+      history_dock: "拖动导航镜片，松手切换栏目。",
       journal_copy: "复制文章链接",
       journal_copied: "链接已复制",
       journal_manual: "请手动复制下方链接",
@@ -192,6 +193,7 @@ window.SITE_DATA = {
       history_glass: "全站換上液態玻璃，切換專區時亮光會跟著滑動。",
       history_lens: "玻璃邊緣會折射背景光帶，可在設定中調整效果。",
       history_share: "每篇神秘文章都能單獨分享。",
+      history_dock: "拖曳導覽列上的鏡片，放開切換區域。",
       journal_copy: "複製文章連結",
       journal_copied: "已複製連結",
       journal_manual: "請手動複製下方連結",
@@ -334,6 +336,7 @@ window.SITE_DATA = {
       history_glass: "The site gets a Liquid Glass look. The highlight glides between tabs.",
       history_lens: "Glass bends the light behind it. Choose the effect in Settings.",
       history_share: "Share a direct link to any article.",
+      history_dock: "Drag the lens to switch sections.",
       journal_copy: "Copy article link",
       journal_copied: "Link copied",
       journal_manual: "Copy the link below",
@@ -477,6 +480,7 @@ window.SITE_DATA = {
       history_glass: "サイト全体を Liquid Glass 風に。選んだタブに光が滑るように移ります。",
       history_lens: "ガラスの縁で背景の光が屈折します。設定で効果を選べます。",
       history_share: "記事ごとにリンクを共有できます。",
+      history_dock: "レンズをドラッグしてページを切り替え。",
       journal_copy: "記事のリンクをコピー",
       journal_copied: "コピーしました",
       journal_manual: "下のリンクをコピーしてください",
@@ -619,6 +623,7 @@ window.SITE_DATA = {
       history_glass: "사이트 전체에 리퀴드 글래스 스타일을 입혔어요. 선택한 탭으로 빛이 부드럽게 이동해요.",
       history_lens: "유리 가장자리가 배경의 빛을 굴절시켜요. 설정에서 효과를 선택할 수 있어요.",
       history_share: "각 글의 링크를 따로 공유할 수 있어요.",
+      history_dock: "렌즈를 끌어 원하는 곳으로 이동해요.",
       journal_copy: "글 링크 복사",
       journal_copied: "링크를 복사했어요",
       journal_manual: "아래 링크를 직접 복사하세요",
@@ -761,6 +766,7 @@ window.SITE_DATA = {
       history_glass: "Le site adopte le style Liquid Glass. Le reflet glisse d’un onglet à l’autre.",
       history_lens: "Les bords du verre réfractent la lumière. Réglez les effets dans les paramètres.",
       history_share: "Un lien de partage pour chaque article.",
+      history_dock: "Faites glisser la lentille pour changer de rubrique.",
       journal_copy: "Copier le lien de l’article",
       journal_copied: "Lien copié",
       journal_manual: "Copiez le lien ci-dessous",

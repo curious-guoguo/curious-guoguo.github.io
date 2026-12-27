@@ -57,9 +57,10 @@ function makeLens(bar) {
   const lens = element('span', 'nav-lens');
   lens.setAttribute('aria-hidden', 'true');
   bar.append(lens);
-  if (bar.matches('.nav-shortcuts')) enableDockSlide(bar, lens);
+  enableDockSlide(bar, lens, align);
   let movement;
   function align(animate = false) {
+    if (bar.classList.contains('sliding')) return;
     const active = bar.querySelector('.active');
     if (!active?.offsetWidth) return;
     const nextX = active.offsetLeft;
@@ -89,74 +90,117 @@ function makeLens(bar) {
   motionQuery.addEventListener('change', () => movement?.cancel());
   return align;
 }
-// 手机底栏可横向拖动高光。轻触仍交给原链接，手指纵向滑走或系统取消时不换页。
-function enableDockSlide(bar, lens) {
+// 在真实按钮的中心之间连续插值。宽度不同的栏目和窄屏不需要按等分格估算。
+function enableDockSlide(bar, lens, align) {
+  const items = [...bar.querySelectorAll('[data-slide], #mobileMoreBtn')];
   let drag = null;
-  let handled = false;
-  const items = [...bar.querySelectorAll('.nav-item')];
-  bar.addEventListener('pointerdown', e => {
-    if (!e.isPrimary || e.button !== 0) return;
-    handled = false;
-    if (e.pointerType !== 'touch') return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  });
-  bar.addEventListener('pointermove', e => {
-    if (e.pointerId !== drag?.id) return;
-    const dx = Math.abs(e.clientX - drag.x), dy = Math.abs(e.clientY - drag.y);
-    if (!drag.sliding) {
-      if (dy > dx && dy > 8) { drag = null; return; }
-      if (dx < 9) return;
-      drag.sliding = true;
-      bar.setPointerCapture(e.pointerId);
+  let suppressClick = false;
+  function start(event) {
+    if (!drag) suppressClick = false;
+    if (!event.isPrimary || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.altKey || event.shiftKey || drag || !bar.classList.contains('has-lens')) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+
+  function measure() {
+    const box = bar.getBoundingClientRect();
+    const cells = items.map(item => {
+      const width = item.offsetWidth, left = item.offsetLeft;
+      return { item, width, center: left + width / 2, right: left + width };
+    });
+    return { cells, box, offset: box.left + bar.clientLeft };
+  }
+
+  function follow(clientX) {
+    const { cells, offset } = drag.geometry;
+    const last = cells[cells.length - 1];
+    const x = clientX - offset;
+    const selected = cells.find(cell => x < cell.right) || last;
+    if (drag.item !== selected.item) {
+      drag.item?.classList.remove('preview');
+      drag.item = selected.item;
+      drag.item.classList.add('preview');
+    }
+    const center = Math.min(last.center, Math.max(cells[0].center, x));
+    const i = Math.max(1, cells.findIndex(cell => center <= cell.center));
+    const a = cells[i - 1], b = cells[i];
+    const t = (center - a.center) / (b.center - a.center || 1);
+    const width = a.width + (b.width - a.width) * t;
+    const left = center - width / 2;
+    // 字形单独放大，保留抗锯齿。镜片只折射下方的光影，避免嵌套滤镜产生重影。
+    if (!prefersReduced) {
+      for (const cell of cells) {
+        const distance = Math.abs(center - cell.center) / ((cell.width + width) * .42);
+        const amount = Math.max(0, 1 - distance * distance);
+        if (amount) cell.item.style.setProperty('--magnify', (1 + .115 * amount * amount).toFixed(3));
+        else cell.item.style.removeProperty('--magnify');
+      }
+    }
+    lens.style.width = width + 'px';
+    lens.style.left = left + 'px';
+    bar.style.setProperty('--contact-x', x + 'px');
+    lens.style.setProperty('--gx', (x - left) + 'px');
+  }
+
+  function move(event) {
+    if (event.pointerId !== drag?.id) return;
+    const dx = Math.abs(event.clientX - drag.x), dy = Math.abs(event.clientY - drag.y);
+    if (!drag.geometry) {
+      if (dy > dx && dy > 8) { cancel(); return; }
+      if (dx < (event.pointerType === 'mouse' ? 5 : 9)) return;
+      drag.geometry = measure();
+      bar.setPointerCapture(event.pointerId);
       bar.classList.add('sliding');
       lens.getAnimations().forEach(a => a.cancel());
     }
-    const { left, width } = bar.getBoundingClientRect();
-    if (!width) return;
-    const x = Math.max(0, Math.min(e.clientX - left, width));
-    bar.style.setProperty('--contact-x', x + 'px');
-    const item = items[Math.min(items.length - 1, Math.floor(x / width * items.length))];
-    if (drag.item !== item) {
-      drag.item?.classList.remove('preview');
-      item.classList.add('preview');
-      drag.item = item;
-    }
-    const center = item.offsetLeft + item.offsetWidth / 2;
-    const delta = prefersReduced ? 0 : .4 * (x - center);
-    lens.style.translate = (item.offsetLeft - lens.offsetLeft + delta) + 'px 0';
-  });
-  // 横拖已交由底栏处理。阻止浏览器在松手后延续滚动并吞掉下一次轻触。
-  bar.addEventListener('touchmove', event => {
-    if (drag?.sliding && event.touches.length === 1 && event.cancelable) event.preventDefault();
-  }, { passive: false });
-  function end(e) {
-    if (e.pointerId !== drag?.id) return;
-    const { item, sliding } = drag;
-    drag = null;
-    if (!sliding) return;
-    bar.classList.remove('sliding');
-    if (!item) return;
-    handled = true;
-    const box = bar.getBoundingClientRect();
-    const commit = e.type === 'pointerup' && e.clientY >= box.top && e.clientY <= box.bottom &&
-      e.clientX >= box.left && e.clientX <= box.right;
-    if (commit) item.click();
-    item.classList.remove('preview');
-    lens.style.removeProperty('translate');
+    follow(event.clientX);
   }
-  bar.addEventListener('pointerup', end);
-  bar.addEventListener('pointercancel', end);
-  bar.addEventListener('lostpointercapture', e => {
-    // 把触点从图标移交给底栏时，图标自己的失去捕获事件也会冒泡。
-    if (e.target === bar) end(e);
+
+  function finish(event) {
+    if (!drag || (event && event.pointerId !== drag.id)) return;
+    const { geometry, id } = drag;
+    if (!geometry) { drag = null; return; }
+    const { box } = geometry;
+    const commit = event?.type === 'pointerup' && event.clientX >= box.left && event.clientX <= box.right &&
+      event.clientY >= box.top && event.clientY <= box.bottom;
+    if (commit) follow(event.clientX);
+    const item = drag.item;
+    drag = null;
+    suppressClick = true;
+    item.classList.remove('preview');
+    bar.classList.remove('sliding');
+    lens.style.removeProperty('--gx');
+    for (const el of items) el.style.removeProperty('--magnify');
+    if (bar.hasPointerCapture(id)) bar.releasePointerCapture(id);
+    // 原链接仍负责导航和历史记录。取消和选中当前项也必须让镜片归位。
+    if (commit) item.click();
+    align(true);
+  }
+
+  function cancel() { finish(); }
+  bar.addEventListener('pointerdown', start);
+  bar.addEventListener('dragstart', event => { if (drag) event.preventDefault(); });
+  bar.addEventListener('pointermove', move);
+  bar.addEventListener('pointerleave', event => {
+    if (event.pointerId === drag?.id && !drag.geometry) cancel();
   });
-  bar.addEventListener('click', e => {
-    if (e.detail && handled && e.pointerType !== 'mouse') {
-      e.preventDefault();
-      e.stopPropagation();
-      handled = false;
-    }
+  bar.addEventListener('pointerup', finish);
+  bar.addEventListener('pointercancel', finish);
+  bar.addEventListener('lostpointercapture', event => { if (event.target === bar) finish(event); });
+  bar.addEventListener('touchmove', event => {
+    if (drag?.geometry && event.touches.length === 1 && event.cancelable) event.preventDefault();
+  }, { passive: false });
+  bar.addEventListener('click', event => {
+    if (!event.detail || !suppressClick) return;
+    event.preventDefault();
+    event.stopPropagation();
+    suppressClick = false;
   }, true);
+  window.addEventListener('blur', cancel);
+  window.addEventListener('resize', cancel);
+  document.addEventListener('keydown', event => {
+    if (drag && event.key === 'Escape') cancel();
+  });
 }
 
 const alignNavigation = [document.getElementById('siteNav'), document.querySelector('.nav-shortcuts')].map(makeLens);

@@ -247,3 +247,33 @@ html[data-glass="lite"] .hero-actions button { -webkit-backdrop-filter: none; ba
     backdrop-filter: none !important;
   }
 }
+
+/* 跟手镜片。让文字独立于下方的弧面折射，松手时恢复原字号。 */
+:is(.main-nav, .nav-shortcuts).sliding,
+:is(.main-nav, .nav-shortcuts).sliding :is(a, .nav-item) { cursor: grabbing; }
+.main-nav.sliding a:is(:hover,:active) { background: transparent; }
+.main-nav.sliding a.preview { color: var(--ink); }
+:is(.main-nav, .nav-shortcuts).sliding .nav-lens { transition: none; }
+html[data-theme="light"] .nav-shortcuts .active { color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.main-nav, .nav-shortcuts).sliding :is(a, .nav-item) {
+    scale: var(--magnify, 1);
+    transition: color .15s;
+  }
+  html[data-glass="full"] :is(.main-nav, .nav-shortcuts).sliding::after { opacity: .4; }
+  html[data-glass="full"] :is(.main-nav, .nav-shortcuts).sliding .nav-lens {
+    -webkit-backdrop-filter: saturate(125%);
+    backdrop-filter: var(--pill-refract, saturate(125%));
+    background: radial-gradient(ellipse 85% 66% at var(--gx,50%) -25%, #f2fcff61, transparent),
+      linear-gradient(165deg,#bce5ff26, #bae7ff12 65%, #f2fcff33);
+    box-shadow: inset 0 1px 1px white, inset 0 -1px 2px #c8faffeb, inset 3px 0 5px -3px #fff,
+      inset -3px 0 5px -3px #e8feffca, inset 0 0 0 3px #28488544, inset 0 0 8px #defaff60,
+      0 3px 7px #0b174764, 0 7px 14px -3px #000c2335;
+    border-color: #e5f8ff66;
+    scale: 1.075 1.065;
+  }
+  html[data-glass="full"] :is(.main-nav, .nav-shortcuts).sliding .nav-lens::before {
+    background: conic-gradient(from 244deg, transparent 0deg, white 53deg, transparent 96deg,
+      #e1fdff88 162deg, white 191deg, transparent 236deg, #c5eaff39 306deg, transparent 350deg);
+  }
+}

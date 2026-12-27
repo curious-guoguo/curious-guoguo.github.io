@@ -41,6 +41,21 @@ async function check(browser) {
       return lens.width && Math.abs(lens.left - item.left) < 1 && Math.abs(lens.width - item.width) < 1;
     }, selector);
   }
+
+  // 交界处来回微调时，镜片不能越过手指直接跳到下一格。
+  const first = await point(0), second = await point(1);
+  const middle = (first.x + second.x) / 2;
+  await send('touchStart', first);
+  for (const delta of [-12, -5, -1, 1, 4, 12]) {
+    const x = middle + delta;
+    await send('touchMove', { x, y: first.y });
+    await page.waitForFunction(x => {
+      const box = document.querySelector('.nav-shortcuts.sliding .nav-lens')?.getBoundingClientRect();
+      return box && Math.abs(box.left + box.width / 2 - x) < 1.5;
+    }, x);
+  }
+  await send('touchCancel');
+  await aligned('.nav-shortcuts');
   await drag(0, 2, true);
   assert.equal(page.url(), url + '#home');
   await aligned('.nav-shortcuts');
@@ -68,8 +83,59 @@ async function check(browser) {
   await page.waitForURL(url + '#home');
   await page.waitForFunction(() => !document.getAnimations().some(
     a => a.playState === 'running' && a.effect.getTiming().duration > 1));
+
+  // 用鼠标拖动不同宽度的栏目。只在松开时提交一次，并保留普通链接行为。
+  const link = i => page.locator('#siteNav a').nth(i);
+  async function pointAt(i) {
+    const box = await link(i).boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 5 });
+  }
+  async function begin(to) {
+    await pointAt(0);
+    await page.mouse.down();
+    await pointAt(to);
+    await page.waitForSelector('#siteNav.sliding a.preview');
+    assert.equal(page.url(), url + '#home');
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await begin(3);
+  await page.mouse.move(480, 300);
+  await page.mouse.up();
+  assert.equal(page.url(), url + '#home');
+  await aligned('#siteNav');
+  await begin(2);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await aligned('#siteNav');
+  assert.equal(page.url(), url + '#home');
+  for (const lang of ['fr', 'zh-TW', 'ja', 'ko', 'en', 'zh']) {
+    await page.evaluate(l => applyLanguage(l), lang);
+    await aligned('#siteNav');
+    await begin(6);
+    const target = await page.locator('#siteNav a.preview').getAttribute('href');
+    assert.equal(target, '#links');
+    const distance = await page.evaluate(() => {
+      const lens = document.querySelector('#siteNav .nav-lens').getBoundingClientRect();
+      const item = document.querySelector('#siteNav a.preview').getBoundingClientRect();
+      return Math.abs(lens.left + lens.width / 2 - (item.left + item.width / 2));
+    });
+    assert.ok(distance < 1.5, lang + ' 镜片对齐');
+    await page.mouse.up();
+    await page.waitForURL(url + '#links');
+    await aligned('#siteNav');
+    assert.equal(await page.locator('#siteNav .preview').count(), 0);
+    await page.goBack();
+    await page.waitForURL(url + '#home');
+    await aligned('#siteNav');
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await begin(2);
+  assert.equal(await page.locator('#siteNav a.preview').evaluate(a => a.style.getPropertyValue('--magnify')), '');
+  await page.mouse.up();
+  await page.waitForURL(url + '#vote');
+  await aligned('#siteNav');
   assert.deepEqual(errors, []);
-  console.log('玻璃底栏拖动与取消、外观切换、快速换页、大小调整和减少动态效果检查通过');
+  console.log('手机底栏连续跟手、桌面六语导航、取消、快速切页与减少动态效果检查通过');
 }
 
 (async () => {

@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.3.0",
+    "date": "2026-12-27",
+    "text": {
+      "zh": {
+        "title": "拖动玻璃导航",
+        "items": [
+          "按住电脑顶栏或手机底栏横向拖动，镜片跟随指针，松开时吸附到选中的栏目。",
+          "修复了拖动经过栏目交界处时高光突然跳动的问题。移到导航外松开可取消切换。"
+        ]
+      },
+      "zh-TW": {
+        "title": "拖曳玻璃導覽列",
+        "items": [
+          "按住電腦頂端或手機底部的導覽列左右拖曳，鏡片會跟著移動，放開時切換到選取的區域。",
+          "修正經過按鈕交界時高光突然跳動的問題。移到導覽列外放開可取消。"
+        ]
+      },
+      "en": {
+        "title": "Slide across the glass navigation bar",
+        "items": [
+          "Drag across the top bar on desktop or the bottom bar on mobile. Release to open the highlighted section.",
+          "The lens now moves continuously across buttons. Release outside the bar to cancel."
+        ]
+      },
+      "ja": {
+        "title": "ナビゲーションをドラッグ",
+        "items": [
+          "パソコンの上部バーやスマホの下部バーを左右にドラッグ。指やポインタを離すと、選んだページに切り替わります。",
+          "ボタンの境界でもレンズが滑らかに動きます。バーの外で離すと移動をキャンセルできます。"
+        ]
+      },
+      "ko": {
+        "title": "유리 내비게이션 바를 드래그하세요",
+        "items": [
+          "컴퓨터 상단 바나 휴대폰 하단 바를 좌우로 끌어 보세요. 손을 떼면 선택한 곳으로 이동해요.",
+          "버튼 사이에서 렌즈가 갑자기 튀는 문제를 고쳤어요. 바 밖에서 놓으면 취소돼요."
+        ]
+      },
+      "fr": {
+        "title": "Faites glisser la lentille",
+        "items": [
+          "Sur ordinateur, faites glisser la lentille en haut de l’écran. Sur mobile, utilisez la barre du bas. Relâchez pour ouvrir la rubrique choisie.",
+          "La lentille passe désormais d’un bouton à l’autre sans à-coup. Relâchez hors de la barre pour annuler."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.2.0",
     "date": "2026-12-27",
     "text": {

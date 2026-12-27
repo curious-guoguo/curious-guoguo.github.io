@@ -72,14 +72,13 @@
 }
 
 /* iOS 风格的手指跟随。纵向滚动和双指缩放继续由浏览器处理。 */
-.nav-shortcuts { touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
+.main-nav, .nav-shortcuts { touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
 .nav-shortcuts.sliding .nav-item:not(.preview) { color: var(--ink-2); opacity: .82; }
 .nav-shortcuts.sliding .preview { color: var(--ink); }
 @media (prefers-reduced-motion: no-preference) {
   .nav-shortcuts .nav-lens { transition: scale .38s var(--bounce); }
   .nav-shortcuts.sliding .nav-lens { scale: 1.08 1.035; }
-  .nav-shortcuts.sliding .preview svg { transform: scale(1.14); }
-  .nav-shortcuts.sliding .nav-item:active { transform: none; scale: 1; }
+  .nav-shortcuts.sliding .nav-item:active { transform: none; }
 }
 
 .changing-theme .bg-base::before, .changing-theme .bg-base::after { transition: none; }
