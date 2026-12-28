@@ -66,6 +66,51 @@ async function delayedData(browser) {
   await page.close();
 }
 
+async function withoutJavaScript(browser) {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    const file = path.resolve(root, url.pathname.slice(1) || 'index.html');
+    assert.ok(file.startsWith(root + path.sep));
+    return route.fulfill({ path: file });
+  });
+  await page.goto(origin + '/');
+  const link = page.locator('noscript .bug-report');
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 680 });
+    assert.ok(await link.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return r.left >= 0 && r.right <= innerWidth &&
+        el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    }), '禁用脚本时也能点击反馈入口 ' + width);
+  }
+  await page.close();
+}
+
+async function delayedTranslation(browser) {
+  let unblock;
+  const hold = new Promise(resolve => { unblock = resolve; });
+  const { page, ready } = await fixture(browser, async source => {
+    if (source === 'data/content.js') await hold;
+  }, true);
+  await page.addInitScript(() => { localStorage.site_lang = 'en'; });
+  try {
+    await page.goto(origin + '/#home', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('html.starting .hero-sub', { state: 'visible', timeout: 3000 });
+    assert.ok(await page.locator('.footer-links .bug-report span').isVisible());
+    await page.click('.nav-shortcuts [href="#guestbook"]');
+    await page.waitForSelector('.slide.active:not(.home)');
+    await page.click('.nav-shortcuts [href="#home"]');
+    await page.waitForSelector('.home.active .hero-title');
+    assert.equal(await page.locator('.home.active').evaluate(el => getComputedStyle(el).opacity), '1');
+  } finally { unblock(); }
+  await ready();
+  assert.equal(await page.textContent('.footer-links .bug-report span'), 'Report a bug');
+  assert.ok(await page.locator('.home.active').isVisible());
+  await page.close();
+}
+
 async function interrupted(browser) {
   const { page, requests, ready } = await fixture(browser, (source, route, url) => {
     if (['data/content.js', 'js/app.js'].includes(source) && !url.searchParams.has('retry')) {
@@ -89,6 +134,9 @@ async function offlineThenRetry(browser) {
   }, true);
   await page.goto(origin + '/#home');
   await page.waitForSelector('#startupStatus button');
+  const report = page.locator('#startupStatus .bug-report');
+  assert.ok(await report.isVisible());
+  assert.equal(new URL(await report.getAttribute('href')).searchParams.get('template'), 'bug_report.yml');
   await page.click('#mobileBottomNav .nav-shortcuts [href="#guestbook"]');
   await page.waitForSelector('.active ' + frame);
   offline = false;
@@ -262,7 +310,7 @@ async function firstSurface(browser) {
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
-    for (const run of [delayedData, interrupted, offlineThenRetry, guestbookRetry, guestbookTheme, guestbookReading, firstSurface]) {
+    for (const run of [delayedData, withoutJavaScript, delayedTranslation, interrupted, offlineThenRetry, guestbookRetry, guestbookTheme, guestbookReading, firstSurface]) {
       await run(browser);
       console.log('通过', run.name);
     }

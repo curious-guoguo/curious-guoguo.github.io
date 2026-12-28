@@ -310,7 +310,7 @@ const glassProjection = (() => {
   ];
   if (local) {
     observe('.icon-button', 'icon-rim', 32, 1.3);
-    observe('.page-copy', 'share-rim', 35, 1.8);
+    observe('.page-copy, .page-share .bug-report', 'share-rim', 35, 1.8);
     window.addEventListener('resize', settle, { passive: true });
     document.addEventListener('scroll', align, { capture: true, passive: true });
     document.addEventListener('transitionend', event => {
@@ -368,7 +368,7 @@ const glassProjection = (() => {
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const selector = '.destination, .hero-actions button, .icon-button, .main-nav, .nav-shortcuts, ' +
-    '.link-card, .vote-card, .note-link, .cat-chip, .guest-actions, .page-copy, .illustration .probe, .recovery, .recovery nav a, .recovery .zero';
+    '.link-card, .vote-card, .note-link, .cat-chip, .guest-actions, .page-copy, .page-share .bug-report, .illustration .probe, .recovery, .recovery nav a, .recovery .zero';
   const light = document.createElement('div');
   light.className = 'contact-light';
   const reflection = document.createElement('span');

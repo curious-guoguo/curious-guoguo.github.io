@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.13.0",
+    "date": "2026-12-29",
+    "text": {
+      "zh": {
+        "title": "切回首页，内容立即可见",
+        "items": [
+          "修复从其他栏目切回首页时可能短暂空白的问题，保留小 G 和卡片的回弹。",
+          "在首页底部、设置或加载失败提示中点「BUG 反馈」，可打开带有主页版本的 GitHub 表单。"
+        ]
+      },
+      "zh-TW": {
+        "title": "切回首頁，內容立即可見",
+        "items": [
+          "修正從其他區塊切回首頁時可能短暫空白的問題，保留小 G 和卡片的回彈。",
+          "在首頁底部、設定或載入失敗提示中點「BUG 回報」，可開啟已填入首頁版本的 GitHub 表單。"
+        ]
+      },
+      "en": {
+        "title": "A faster return home",
+        "items": [
+          "Fixed a brief blank screen when switching back to Home. Little G and the cards still bounce into place.",
+          "Choose “Report a bug” in the footer, in Settings or in a loading error message. The GitHub form includes the site version."
+        ]
+      },
+      "ja": {
+        "title": "ホームに戻った瞬間から読めます",
+        "items": [
+          "別のページからホームに戻ると一瞬空白になる問題を修正しました。小さな G とカードの動きはそのままです。",
+          "ホーム下部、設定、読み込みエラーの「バグ報告」から、サイトのバージョンが入力された GitHub のフォームを開けます。"
+        ]
+      },
+      "ko": {
+        "title": "홈으로 돌아오면 바로 보여요",
+        "items": [
+          "다른 메뉴에서 홈으로 돌아올 때 화면이 잠시 비는 문제를 고쳤어요. 꼬마 G와 카드가 통통 튀는 효과는 그대로예요.",
+          "홈 하단, 설정 또는 로딩 오류 안내에서 ‘버그 신고’를 누르면 사이트 버전이 입력된 GitHub 양식이 열려요."
+        ]
+      },
+      "fr": {
+        "title": "Retour immédiat à l’accueil",
+        "items": [
+          "L’écran ne reste plus vide un instant au retour à l’accueil. Les cartes et le petit G gardent leur rebond.",
+          "Le lien « Signaler un bug » se trouve en bas de l’accueil, dans les réglages et dans les messages d’erreur de chargement. La version du site est préremplie dans le formulaire GitHub."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.12.0",
     "date": "2026-12-27",
     "text": {

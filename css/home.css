@@ -309,7 +309,7 @@ html[data-theme="light"] .orbit { border-color: #6f6edc52; }
 .corner { color: var(--ink-2); margin-left: auto; transition: transform .25s, color .25s; }
 :where(html[data-input="mouse"]) .destination:hover .corner { color: var(--ink); transform: translate(2px,-2px); }
 /* 页脚 */
-.home-footer, .footer-links, .footer-links > button, .credits summary, .visit:not([hidden]) {
+.home-footer, .footer-links, .footer-links > :is(button, .bug-report), .credits summary, .visit:not([hidden]) {
   display: flex; align-items: center; gap: 7px;
 }
 .home-footer {
@@ -319,10 +319,11 @@ html[data-theme="light"] .orbit { border-color: #6f6edc52; }
   color: var(--ink-3); font-size: .82em;
 }
 .footer-links { gap: 24px; }
-.footer-links > button, .credits summary {
+.footer-links > .bug-report { text-decoration: none; min-height: 28px; }
+.footer-links > :is(button, .bug-report), .credits summary {
   border: 0; color: inherit; background: none; font: inherit; line-height: 1.5; cursor: pointer;
 }
-:where(html[data-input="mouse"]) .footer-links > button:hover, :where(html[data-input="mouse"]) .credits summary:hover { color: var(--ink); }
+:where(html[data-input="mouse"]) .footer-links > :is(button, .bug-report):hover, :where(html[data-input="mouse"]) .credits summary:hover { color: var(--ink); }
 .home-footer .icon { width: 1.3em; height: 1.3em; }
 html:not([data-input="touch"]) #showKeys .for-touch,
 html[data-input="touch"] #showKeys :not(.for-touch):is(svg, span, kbd),
@@ -380,8 +381,9 @@ html[data-theme="light"] .visit img { filter: invert(1); mix-blend-mode: multipl
   .collection-heading { margin-bottom: 9px; }
   .collection-heading h2 { font-size: 1rem; }
   .collection-heading h2 .icon { width: 17px; height: 17px; }
-  .home-footer { font-size: .74rem; min-height: 38px; padding: 8px 0; }
-  .footer-links { gap: 16px; position: relative; }
+  .home-footer { font-size: .74rem; min-height: 38px; padding: 6px 0; }
+  .footer-links { gap: 16px; position: relative; flex-wrap: wrap; justify-content: flex-end; }
+  .footer-links .bug-report .icon { display: none; }
   .credits { position: static; }
   .visit { order: 3; width: 100%; }
   .footer-links kbd { display: none; }
@@ -416,10 +418,12 @@ html[data-theme="light"] .visit img { filter: invert(1); mix-blend-mode: multipl
   .hero { padding: 10px 0 14px; }
   .hero-actions { margin-top: 14px; }
 }
+@media (max-width: 480px) {
+  .footer-links .icon { display: none; }
+}
 @media (max-width: 360px) {
   .top-actions { gap: 4px; }
   .site-logo { font-size: 4.38vw; gap: 5px; }
   .hero-actions button { font-size: .78rem; }
   .footer-links { gap: 12px; }
-  .footer-links .icon { display: none; }
 }

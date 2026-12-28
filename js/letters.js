@@ -77,6 +77,8 @@ const ReaderMail = (() => {
         typeof raw.user?.login !== 'string' || !raw.user.login ||
         !Number.isFinite(Date.parse(raw.created_at))) return null;
     if (raw.html_url && raw.html_url !== issues+'/'+raw.number) return null;
+    // 即使报告者修改了标题，带 bug 标签的问题也不属于读者来稿。
+    if (Array.isArray(raw.labels) && raw.labels.some(label => (label?.name ?? label) === 'bug')) return null;
     const title = raw.title.slice(prefix.trim().length).trim();
     const text = cleanText(raw.body);
     if (!title || !text) return null;

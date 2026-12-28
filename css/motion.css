@@ -61,7 +61,7 @@
 @keyframes turn-light { from { opacity: .25; transform: rotate(-80deg) scale(.65); } }
 @keyframes select-chip { from { transform: scale(.94); } 58% { transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) {
-  .slide, .slide.active, .nav-shortcuts, .nav-expanded, .mobile-bottom-nav { transition: none; }
+  .nav-shortcuts, .nav-expanded, .mobile-bottom-nav { transition: none; }
   :is(.destination, .vote-card, .link-card, .site-logo img, .boardgames-item, .poki-game):not(#card-april_fool) {
     transform: none !important;
   }

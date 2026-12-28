@@ -1,0 +1,35 @@
+name: "BUG 反馈"
+description: "报告主页显示、切换栏目、留言板或其他功能遇到的问题。"
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢你帮忙改进主页！提交后内容将公开，请勿填写密码、登录链接或其他隐私信息，截图前请遮住个人信息。
+        若要发表文章，请到 [读者来稿](https://curious-guoguo.github.io/#write)。
+  - type: textarea
+    id: problem
+    attributes:
+      label: "遇到了什么问题？"
+      description: "说说实际看到的情况和你期望的结果。可以附上截图。"
+      placeholder: "例如，点首页后只有背景，看不到标题和文章。"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "出现问题前做了什么？"
+      description: "从哪个栏目进入、点了哪里、出现频率和刷新后是否恢复，都很有帮助。偶发问题也欢迎反馈。"
+      placeholder: "例如，从友情链接点回首页，十次中出现两次，刷新后恢复。"
+  - type: input
+    id: environment
+    attributes:
+      label: "设备和浏览器"
+      placeholder: "例如，iPhone 上的 Safari，或 Windows 上的 Chrome"
+  - type: input
+    id: version
+    attributes:
+      label: "主页版本"
+      description: "可在「关于我」里查看，不清楚可以留空。"
+      placeholder: "例如，5.13.0"

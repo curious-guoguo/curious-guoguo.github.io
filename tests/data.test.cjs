@@ -159,3 +159,19 @@ test('小站历程的各个版本都有独立的六语说明', () => {
     assert.equal(new Set(keys.map(key=>i18n[lang][key])).size, keys.length,lang);
   }
 });
+
+test('BUG 反馈与站点版本一致，禁用脚本时仍有入口', () => {
+  const form = read('.github/ISSUE_TEMPLATE/bug_report.yml');
+  assert.match(form, /^name: "BUG 反馈"/m);
+  assert.match(form, /^title: "\[BUG\] "/m);
+  assert.match(form, /^labels: \["bug"\]/m);
+  assert.match(form, /^\s+id: version$/m);
+  const links = [...html.matchAll(/<a class="bug-report"[^>]*href="([^"]+)"[^>]*>/g)];
+  assert.equal(links.length, 4);
+  assert.match(html, /<noscript>[\s\S]*?class="bug-report"[\s\S]*?<\/noscript>/);
+  for (const [tag, href] of links) {
+    const expected = 'https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=';
+    assert.equal(href, expected + context.window.SITE_DATA.version);
+    assert.ok(tag.includes('rel="noopener noreferrer"'));
+  }
+});

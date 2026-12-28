@@ -9,8 +9,8 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '5.12.0',
-  updated: '2026-12-27',
+  version: '5.13.0',
+  updated: '2026-12-29',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
     tools: ["image","text","dev","file","net","utility"]
@@ -30,6 +30,8 @@ window.SITE_DATA = {
       journal_more: "换一组",
       journal_notes: "创作手记",
       history_letters: "读者可以写文章，经 GitHub 公开后显示在来稿区。",
+      history_feedback: "切回首页时立即显示内容，可用 GitHub 反馈问题。",
+      bug_report: "BUG 反馈",
       letters: {
         title: "读者来稿",
         short: "来稿",
@@ -248,6 +250,8 @@ window.SITE_DATA = {
       journal_more: "換一組",
       journal_notes: "創作手記",
       history_letters: "讀者可以寫文章，在 GitHub 公開後顯示於來稿區。",
+      history_feedback: "切回首頁時立即顯示內容，可用 GitHub 回報問題。",
+      bug_report: "BUG 回報",
       letters: {
         title: "讀者來稿",
         short: "來稿",
@@ -466,6 +470,8 @@ window.SITE_DATA = {
       journal_more: "Show another set",
       journal_notes: "Behind the scenes",
       history_letters: "Readers can write here and publish via GitHub.",
+      history_feedback: "Home appears immediately. Report bugs on GitHub.",
+      bug_report: "Report a bug",
       letters: {
         title: "Reader posts",
         short: "Posts",
@@ -685,6 +691,8 @@ window.SITE_DATA = {
       journal_more: "別の3つを表示",
       journal_notes: "制作ノート",
       history_letters: "読者も記事を書いて GitHub から投稿できます。",
+      history_feedback: "ホームに戻るとすぐに表示。GitHub で不具合を報告できます。",
+      bug_report: "バグ報告",
       letters: {
         title: "みんなの投稿",
         short: "投稿",
@@ -903,6 +911,8 @@ window.SITE_DATA = {
       journal_more: "다른 글 보기",
       journal_notes: "제작 노트",
       history_letters: "독자도 글을 쓰고 GitHub에서 공개할 수 있어요.",
+      history_feedback: "홈으로 돌아오면 바로 표시되고 GitHub에 버그를 신고할 수 있어요.",
+      bug_report: "버그 신고",
       letters: {
         title: "독자 글",
         short: "독자 글",
@@ -1121,6 +1131,8 @@ window.SITE_DATA = {
       journal_more: "Changer de sélection",
       journal_notes: "En coulisses",
       history_letters: "Les lecteurs peuvent écrire sur le site et publier via GitHub.",
+      history_feedback: "L’accueil s’affiche immédiatement. Un formulaire GitHub permet de signaler les bugs.",
+      bug_report: "Signaler un bug",
       letters: {
         title: "Contributions",
         short: "Envois",

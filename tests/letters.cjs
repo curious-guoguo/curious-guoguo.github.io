@@ -139,7 +139,9 @@ async function verify(b,engine) {
   const raw='<img src="https://outside.invalid/pic"> & <strong>文本</strong>';
   feed=[sample(110,'<b>原文</b>',raw),{...sample(109),pull_request:{}},sample(108,article,body),
     {...sample(107),state:'closed'},{...sample(106),title:'其他问题'},sample(105,'空',' '),sample(104,''),
-    {...sample(103),html_url:'https://outside.invalid/103'},null];
+    {...sample(103),html_url:'https://outside.invalid/103'},
+    {...sample(102),title:'[BUG] 切回首页时空白'},
+    {...sample(101),labels:[{name:'bug'}]},null];
   await again();
   assert.equal(await count('.mail-list .mail-row'),2);
   await tap('.mail-row[data-number="110"]');

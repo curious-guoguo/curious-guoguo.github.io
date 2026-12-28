@@ -360,15 +360,16 @@ html.first-surface .illustration .probe { filter: none; animation: none; }
   .starfield, .illustration .orbit, .halo::before, .halo::after { transition: opacity .48s var(--decelerate); }
 }
 
-/* 在两处设置中复用同一条分享操作。手动复制时保留完整、可选择的地址。 */
+/* 桌面和手机设置复用反馈与分享操作。长文案可换行，手动复制框始终独占一行。 */
 .page-share {
   margin-top: 14px;
+  display: flex; flex-wrap: wrap; gap: 8px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
 .mobile-settings-panel .page-share { margin-top: 2px; }
-.page-copy {
-  width: 100%; min-height: 44px; display: flex; align-items: center;
+.page-share > :is(.page-copy, .bug-report) {
+  flex: 1 0 auto; min-height: 44px; display: flex; align-items: center; text-decoration: none;
   justify-content: center; gap: .55em; padding: 9px 12px;
   color: var(--ink); line-height: 1.4;
   font-family: inherit; font-size: .86rem; font-weight: 600;
@@ -376,9 +377,9 @@ html.first-surface .illustration .probe { filter: none; animation: none; }
   background: var(--mini, var(--surface)); box-shadow: var(--mini-edge, var(--control-shadow));
   cursor: pointer;
 }
-.page-copy .icon { color: var(--accent); }
-.page-copy:focus-visible, :where(html[data-input="mouse"]) .page-copy:hover { background-color: var(--surface-hover); }
-.page-manual { font-size: .82rem; line-height: 1.5; margin-top: 8px; }
+.page-share .icon { color: var(--accent); }
+.page-share > :focus-visible, :where(html[data-input="mouse"]) .page-share > :is(.page-copy, .bug-report):hover { background-color: var(--surface-hover); }
+.page-manual { width: 100%; min-width: 0; font-size: .82rem; line-height: 1.5; }
 .page-manual input {
   display: block; width: 100%; min-width: 0; padding: 8px; margin-top: 5px; font-size: 16px;
   border: 1px solid var(--edge); border-radius: 10px; background: var(--surface);
@@ -387,7 +388,7 @@ html.first-surface .illustration .probe { filter: none; animation: none; }
 
 /* 兼容路径只弯折与当前控件等大的图层。留出波纹晃动的空间，裁剪不影响文字和焦点框。 */
 .glass-sample { display: none; }
-html[data-refraction="wallpaper"] :is(.guest-actions, #noteList, .page-copy) { position: relative; }
+html[data-refraction="wallpaper"] :is(.guest-actions, #noteList, .page-copy, .page-share .bug-report) { position: relative; }
 html[data-refraction="wallpaper"][data-glass="full"]:not(.first-surface) :not(.expanded) > .glass-sample:not(.sheet-sample),
 html[data-refraction="wallpaper"][data-glass="full"] .mobile-bottom-nav.expanded:not(.resizing) > .sheet-sample {
   display: block;
@@ -397,7 +398,7 @@ html[data-refraction="wallpaper"][data-glass="full"] .mobile-bottom-nav.expanded
     linear-gradient(to right, #000, transparent min(15%, 36px), transparent max(85%, 100% - 36px), #000);
   -webkit-mask-image: var(--rim-mask); mask-image: var(--rim-mask);
 }
-html[data-refraction="wallpaper"] :is(.page-copy, .guest-actions, #noteList, .destination, .link-card,
+html[data-refraction="wallpaper"] :is(.page-copy, .page-share .bug-report, .guest-actions, #noteList, .destination, .link-card,
     .vote-card, .cat-chip, .hero-actions button, .icon-button) { isolation: isolate; }
 .glass-sample::before {
   content: ""; position: absolute; inset: -6vmax;

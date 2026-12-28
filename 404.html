@@ -14,7 +14,7 @@
   // 深层错误地址从站点根目录解析。双击预览时，页面和栏目都指向同级的首页。
   if (location.protocol === 'file:') document.querySelector('base').href = new URL('index.html', location.href).href;
   document.getElementById('material').href = 'css/material.css?v=5.10.0';
-  document.getElementById('quality').href = 'css/quality.css?v=5.10.1';
+  document.getElementById('quality').href = 'css/quality.css?v=5.13.0';
   function safeGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
   const system = matchMedia('(prefers-color-scheme: light)');
   const paper = safeGet('site_wallpaper');
@@ -188,6 +188,6 @@
   })();
 </script>
 <script defer src="js/quality.js?v=5.8.1"></script>
-<script defer src="js/background.js?v=5.10.0"></script>
+<script defer src="js/background.js?v=5.13.0"></script>
 </body>
 </html>

@@ -37,12 +37,13 @@ function playSprings(i, filterOnly = false) {
     const { top, bottom, left, height } = el.getBoundingClientRect();
     if (height && top < innerHeight && bottom > 0) visible.push({ el, top, left });
   }
-  // 按屏幕位置依次显现，同一行轻微错开，最晚一组也能马上操作。
+  // 切回首页时标题和卡片从第一帧就能读，只保留位移和回弹。
+  const opacity = i === 0 ? 1 : .16;
   visible.sort((a, b) => a.top - b.top || a.left - b.left);
   const start = document.timeline.currentTime;
   visible.forEach(({ el }, index) => {
     const motion = el.animate([
-      { opacity: .16, translate: '0 16px', scale: '.975', easing: 'cubic-bezier(.19,.76,.22,1)' },
+      { opacity, translate: '0 16px', scale: '.975', easing: 'cubic-bezier(.19,.76,.22,1)' },
       { opacity: 1, translate: '0 -1px', scale: '1.003', offset: .71, easing: 'ease-out' },
       { opacity: 1, translate: '0 0', scale: '1' }
     ], { duration: filterOnly ? 325 : 455, delay: Math.min(index * (i ? 13 : 30), 140), fill: 'backwards' });
@@ -283,7 +284,6 @@ function activateSlide(target) {
   const now = performance.now();
   const rapid = now - lastSwitch < 180;
   lastSwitch = now;
-  document.getElementById('deck').classList.toggle('rapid', rapid);
   idx = target;
   safeSet('site_slide', String(idx));
   displaySlide(idx);
@@ -310,7 +310,7 @@ function go(target, fromHistory = false) {
   closeMobileDrawer();
   Cards.closePreview();
   const changed = idx !== target;
-  if (changed) activateSlide(target);
+  if (changed || slides[target].inert || !slides[target].classList.contains('active')) activateSlide(target);
   const article = Journal.route();
   if (article && fromHistory) return;
   syncHash(changed && !fromHistory && !article);
@@ -777,6 +777,16 @@ function initNavigation() {
     if (!trigger) return;
     if (trigger.dataset.copy) copyLink(trigger.dataset.copy);
     else Collections.open(trigger);
+  });
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    cancelSprings();
+    displaySlide(idx);
+  });
+  // WebKit 的 hashchange 可能晚一帧。历史导航先同步栏目，阅读器由下面的路由统一处理。
+  window.addEventListener('popstate', () => {
+    const target = slideFromHash(location.hash);
+    if (target >= 0 && target !== idx && !Journal.route()) go(target, true);
   });
   window.addEventListener('hashchange', () => {
     // 页面切换后不能让原来的弹窗继续挡住内容。

@@ -35,8 +35,6 @@ body {
 html.lang-pending [data-i18n],
 html.lang-pending [data-i18n-html] { visibility: hidden; }
 
-/* 脚本仍在下载时就显示地址所指的版块，避免先闪过首页。 */
-html.starting .slide, .deck.rapid .slide { transition: none; }
 html.starting .clock-dot, html.starting #allNotes { visibility: hidden; }
 html.starting .hero-actions button { opacity: .65; pointer-events: none; }
 .pending-notes { grid-column: 1 / -1; color: var(--ink-2); font-size: .9rem; }
@@ -47,6 +45,10 @@ html.starting .hero-actions button { opacity: .65; pointer-events: none; }
 .load-status button {
   min-height: 40px; padding: 7px 14px; color: var(--accent); font: inherit; font-weight: 600;
   border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer;
+}
+.load-status .bug-report {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 4px 6px;
+  color: var(--accent); text-underline-offset: .2em; font-weight: 600;
 }
 /* 轻触也会合成鼠标事件。悬停样式只在 core.js 检测到鼠标指针时生效。 */
 :where(html[data-input="mouse"]) .load-status button:hover { background: var(--surface-hover); }
@@ -96,16 +98,15 @@ html:not([data-theme="light"]) img.invert-dark { filter: invert(1); }
   overflow: hidden; isolation: isolate;
 }
 
+/* 切页立即显示目标栏目。只给内部元素做动效，后台冻结动画也不会隐藏整页。 */
 .slide {
   position: absolute; inset: 0; display: flex; flex-direction: column;
   padding: var(--slide-pad-top) var(--page-gutter) 0;
   opacity: 0; visibility: hidden; pointer-events: none;
-  transition: opacity .16s ease-out, visibility 0s .16s;
   overflow: hidden; z-index: 1;
 }
 .slide.active {
   opacity: 1; visibility: visible; pointer-events: auto;
-  transition: opacity .24s var(--decelerate), visibility 0s;
   z-index: 2;
 }
 
