@@ -26,7 +26,7 @@ async function verify(browser, mobile) {
       return {
         active: document.querySelectorAll('.slide.active').length === 1 && home.matches('.active'),
         interactive: !home.inert && !home.closest('[inert]') && home.contains(hit),
-        hidden: hidden.map(el => el.className + ' ' + getComputedStyle(el).opacity),
+        hidden: hidden.map(el => [el.className, getComputedStyle(el).visibility, getComputedStyle(el).opacity]),
         nav: document.querySelector('#siteNav [aria-current="page"]')?.hash,
         hash: location.hash
       };
@@ -38,6 +38,8 @@ async function verify(browser, mobile) {
     assert.deepEqual(got, want, label + ' ' + JSON.stringify(got));
   };
   await check('首次打开');
+  assert.equal(await p.evaluate(() => [...document.querySelectorAll('.home .rise')].some(el =>
+    el.getAnimations().some(m => m.effect?.getKeyframes().some(frame => 'opacity' in frame)))), false);
   const firstFrame = await p.evaluate(async mobile => {
     const jump = n => document.querySelector('#siteNav a[data-slide="' + n + '"]').click();
     const results = [];

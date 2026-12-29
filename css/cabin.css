@@ -158,3 +158,14 @@ html[data-glass="full"] .cabin-panel {
   .cabin-switch i, #cabin button, #islandKey { border: 1px solid ButtonText; }
   .cabin-switch i::after { background: ButtonText; }
 }
+
+/* 桌面将常用入口排成三列，小屏保持两列。 */
+@media (min-width:710px) {
+  #cabin[data-page=""] { --cap-width:638px; }
+  #cabin[data-page=""] .cabin-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #cabin[data-page=""] .cabin-tile { padding:12px 13px; }
+}
+@media (max-width:709px) {
+  .cabin-tile:last-child:nth-child(odd) { grid-column:1/-1; }
+  .cabin-tile:last-child:nth-child(odd) .cabin-graphic { float:left; margin:2px 13px 0 0; }
+}

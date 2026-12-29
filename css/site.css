@@ -110,6 +110,9 @@ html:not([data-theme="light"]) img.invert-dark { filter: invert(1); }
   z-index: 2;
 }
 
+/* 后退时让可见首页的标题与卡片当帧恢复，不依赖离场页面的继承样式。 */
+.slide.home.active :is(.rise, .illustration) { visibility:visible; }
+
 .slide-body {
   flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
   -webkit-overflow-scrolling: touch;

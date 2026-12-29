@@ -8,7 +8,7 @@
 .machine-head { justify-content:space-between; margin-bottom:10px; }
 .machine-tabs { padding:4px; border-radius:99px; background:var(--surface); gap:0; }
 .machine-tabs .cabin-action { min-height:34px; box-shadow:none; background:none; padding:6px 15px; }
-.machine-tabs button[aria-pressed="true"] { background:var(--blue,#1667d9); color:white; box-shadow:var(--control-shadow); }
+#cabin .machine-tabs button[aria-pressed="true"] { background:var(--blue,#1667d9); color:white; box-shadow:var(--control-shadow); }
 .machine-count { color:var(--ink-2); font-size:.82rem; font-variant-numeric:tabular-nums; text-align:right; }
 .machine-tools { justify-content:center; margin-bottom:10px; }
 .machine-tools select {

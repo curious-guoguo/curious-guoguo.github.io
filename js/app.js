@@ -38,14 +38,14 @@ function playSprings(i, filterOnly = false) {
     if (height && top < innerHeight && bottom > 0) visible.push({ el, top, left });
   }
   // 切回首页时标题和卡片从第一帧就能读，只保留位移和回弹。
-  const opacity = i === 0 ? 1 : .16;
+  const fade = value => i === 0 ? {} : {opacity:value};
   visible.sort((a, b) => a.top - b.top || a.left - b.left);
   const start = document.timeline.currentTime;
   visible.forEach(({ el }, index) => {
     const motion = el.animate([
-      { opacity, translate: '0 16px', scale: '.975', easing: 'cubic-bezier(.19,.76,.22,1)' },
-      { opacity: 1, translate: '0 -1px', scale: '1.003', offset: .71, easing: 'ease-out' },
-      { opacity: 1, translate: '0 0', scale: '1' }
+      { ...fade(.16), translate: '0 16px', scale: '.975', easing: 'cubic-bezier(.19,.76,.22,1)' },
+      { ...fade(1), translate: '0 -1px', scale: '1.003', offset: .71, easing: 'ease-out' },
+      { ...fade(1), translate: '0 0', scale: '1' }
     ], { duration: filterOnly ? 325 : 455, delay: Math.min(index * (i ? 13 : 30), 140), fill: 'backwards' });
     if (start != null) motion.startTime = start;
     springs.add(motion);

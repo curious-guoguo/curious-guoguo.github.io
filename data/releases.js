@@ -1,6 +1,60 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.17.0",
+    "date": "2026-12-30",
+    "text": {
+      "zh": {
+        "title": "星际成就与天气壁纸",
+        "items": [
+          "陪小 G 解锁六枚徽章，随时暂停或清空。",
+          "可手动选雨雪、跟随本地昼夜，或选城市同步天气。默认关闭，无需设备定位。",
+          "从其他栏目返回首页时，文字和卡片只做位移动画，不会淡出。"
+        ]
+      },
+      "zh-TW": {
+        "title": "星際成就與天氣桌布",
+        "items": [
+          "陪小 G 解鎖六枚徽章，隨時暫停或清空。",
+          "手動選雨雪、跟隨當地晝夜，或選城市同步天氣。預設關閉，無需裝置定位。",
+          "從其他欄目回到首頁時，文字和卡片只移動，不會淡出。"
+        ]
+      },
+      "en": {
+        "title": "Space badges and weather",
+        "items": [
+          "Collect six local badges with G. Pause or clear them at any time.",
+          "Pick a sky, follow local daylight or select a city for live weather. Off by default, with no device location request.",
+          "Home text and cards now move without fading when you navigate back."
+        ]
+      },
+      "ja": {
+        "title": "星のバッジと天気の壁紙",
+        "items": [
+          "G と一緒に 6 つのバッジを集めよう。いつでも一時停止や消去ができます。",
+          "手動で空を選ぶか、時刻や都市の天気に合わせます。初期設定はオフ。位置情報は求めません。",
+          "ホームに戻るとき、文字やカードをフェードせずに移動させます。"
+        ]
+      },
+      "ko": {
+        "title": "우주 배지와 날씨 배경",
+        "items": [
+          "꼬마 G와 배지 6개를 모아 보세요. 언제든 중지하거나 지울 수 있어요.",
+          "날씨를 직접 고르거나 시간대 또는 도시 날씨에 맞추세요. 기본은 꺼져 있으며 기기 위치가 필요 없어요.",
+          "홈으로 돌아갈 때 글자와 카드는 사라지지 않고 이동만 해요."
+        ]
+      },
+      "fr": {
+        "title": "Badges et fond météo",
+        "items": [
+          "Collectionnez six badges avec G. Vous pouvez suspendre ou effacer la collection.",
+          "Choisissez un ciel, suivez l’heure locale ou la météo d’une ville. Cette option est désactivée au départ et ne demande pas votre position.",
+          "Au retour à l’accueil, les textes et les cartes se déplacent sans fondu."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.16.0",
     "date": "2026-12-29",
     "text": {

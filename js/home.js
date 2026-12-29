@@ -26,6 +26,7 @@ const Home = (() => {
       taps = 0;
       resetTimer = setTimeout(resetTaps, 750);
       Festivals.celebrate(t('probe_reward'));
+      document.dispatchEvent(new Event('probecelebration'));
     } else {
       resetTimer = setTimeout(resetTaps, 2000);
     }
