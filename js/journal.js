@@ -129,6 +129,7 @@ const Journal = (() => {
   }
 
   function openMail(path='letters', options) {
+    window.Library?.end();
     if (!ReaderMail.matches(path)) return;
     clearStatus();
     directory.hidden = body.hidden = footer.hidden = indexButton.hidden = copy.hidden = write.hidden = true;
@@ -149,6 +150,7 @@ const Journal = (() => {
   }
 
   function openDirectory() {
+    window.Library?.end();
     const inReader = reader.open;
     setDirectory(true);
     address('#notes', t('journal_title'));
@@ -168,6 +170,7 @@ const Journal = (() => {
 
   let pageTurn;
   function show(index) {
+    window.Library?.end();
     if (reader.open && directory.hidden && index !== current && !prefersReduced && body.animate) {
       pageTurn?.cancel();
       pageTurn = body.animate([
@@ -197,15 +200,20 @@ const Journal = (() => {
       close.focus({ preventScroll: true });
     }
     body.scrollTop = 0;
+    window.Library?.start(note.id);
   }
 
   const shuffleNotes = document.getElementById('shuffleNotes');
   let featured = [];
+  let resume = -1;
 
   // 只打乱索引。目录、翻页、搜索和直达链接始终沿用原始顺序。
   function pickArticles() {
     const count = Math.min(3, notes.length);
-    const pool = notes.map((_, i) => i).filter(i => !featured.includes(i));
+    // 在一次访问中固定续读位，点「换一组」只换另外两篇。
+    if (!featured.length) resume = notes.findIndex(n => n.id === window.Library?.recent());
+    const candidates = notes.map((_,i) => i).filter(i => i !== resume);
+    const pool = candidates.filter(i => !featured.includes(i));
     function draw(options, n) {
       const picked = [];
       while (picked.length < n && options.length) {
@@ -214,14 +222,22 @@ const Journal = (() => {
       }
       return picked;
     }
-    const next = draw(pool, count);
-    if (next.length < count) next.push(...draw(featured.slice(), count - next.length));
-    // 同一标签页刷新时，避免碰巧再次显示完全相同的三篇。不记录阅读行为。
+    const next = resume < 0 ? [] : [resume];
+    function fill(options) {
+      const unread = options.filter(i => !window.Library?.started(notes[i].id));
+      next.push(...draw(unread, count - next.length));
+      next.push(...draw(options.filter(i => !next.includes(i)), count - next.length));
+    }
+    fill(pool);
+    fill(featured.filter(i => i !== resume));
+    // 刷新时尽量避免重复，但不替换续读位，也不用已读挤掉未读。
     try {
       const before = JSON.parse(sessionStorage.getItem('site_note_picks') || '[]');
       if (!featured.length && pool.length && Array.isArray(before) &&
           before.length === count && next.every(i => before.includes(notes[i].id))) {
-        next[0] = pool[0];
+        const slot = next.length - 1;
+        const other = pool.find(i => !next.includes(i) && (!window.Library?.started(notes[i].id) || window.Library?.started(notes[next[slot]]?.id)));
+        if (next[slot] !== resume && other != null) next[slot] = other;
       }
       sessionStorage.setItem('site_note_picks', JSON.stringify(next.map(i => notes[i].id)));
     } catch { /* 禁用存储时仍可换一组 */ }
@@ -250,6 +266,7 @@ const Journal = (() => {
       button.addEventListener('click', () => show(index));
       return button;
     }));
+    window.Library?.decorate();
     // 只更新字和插图，不移动按钮和玻璃采样层。
     if (animate && !prefersReduced && list.animate) {
       list.querySelectorAll('.note-link').forEach((button, i) => {
@@ -290,6 +307,7 @@ const Journal = (() => {
       entries.push(button);
     });
     directory.replaceChildren(...entries);
+    window.Library?.decorate();
     document.querySelector('.project').hidden = !flight;
     if (flight) {
       document.getElementById('projectName').textContent = tx(flight.card.title);
@@ -361,5 +379,5 @@ const Journal = (() => {
     exit();
   });
 
-  return { refresh, route, openDirectory, openMail, openNote: show };
+  return { refresh, route, openDirectory, openMail, openNote: show, resetPicks() { featured = []; renderPicks(); } };
 })();

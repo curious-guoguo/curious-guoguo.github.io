@@ -1,0 +1,21 @@
+name: "功能建议"
+description: "说说希望在个人主页上使用的新功能。"
+title: "[建议] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交后内容公开，请勿包含隐私信息。已有类似建议时，可以在原帖点 👍 支持它。
+  - type: textarea
+    id: idea
+    attributes:
+      label: "希望增加什么功能？"
+      placeholder: "用一句话说说你的想法。"
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: "会在什么情况下用到？"
+      placeholder: "举个例子，描述你希望怎样使用它。"

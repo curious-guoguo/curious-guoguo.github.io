@@ -1,0 +1,64 @@
+/* 阅读器与首页共用同一份进度。角标不挤占文章的文字空间。 */
+.reading-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
+.reader .reading-actions button {
+  font:inherit; font-size:.84rem; color:var(--ink-2); min-height:38px; cursor:pointer;
+}
+.reader .reading-actions [aria-pressed="true"] { color:var(--accent); background:var(--surface-hover); }
+:is(.note-link,.directory-entry)[data-mark] { position:relative; }
+:is(.note-link,.directory-entry)[data-mark]::after {
+  content:attr(data-mark); position:absolute; left:5px; top:3px;
+  padding:1px 5px; border-radius:15px; color:white; background:#113c84ed;
+  font-size:10px; line-height:1.45; font-weight:650; pointer-events:none;
+  box-shadow:0 0 0 1px #b9e3ff69;
+}
+.shelf-summary { display:flex; gap:15px; align-items:center; margin-bottom:13px; line-height:1.4; }
+.shelf-ring {
+  flex:none; display:grid; place-items:center; width:61px; height:61px;
+  border-radius:50%; background:var(--mini); font-size:.94rem; position:relative; font-variant-numeric:tabular-nums;
+}
+.shelf-ring::after {
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  background:conic-gradient(var(--accent) var(--read),var(--line) 0);
+  -webkit-mask:radial-gradient(closest-side, transparent calc(100% - 5px),black calc(100% - 4px));
+  mask:radial-gradient(closest-side, transparent calc(100% - 5px),black calc(100% - 4px));
+}
+.shelf-filters { display:flex; flex-wrap:wrap; gap:4px; padding:4px; background:var(--surface); border-radius:21px; }
+#cabin .shelf-filter { flex:1 0 auto; padding:7px 10px; background:none; border:0; border-radius:21px; font-size:.83rem; }
+#cabin .shelf-filter[aria-pressed="true"] { background:var(--blue); color:white; box-shadow:var(--blue-shadow); }
+.shelf-list { margin:10px 0; }
+.shelf-row { display:flex; align-items:center; border-bottom:1px solid var(--line); gap:10px; }
+.shelf-open {
+  flex:1; display:flex; align-items:center; min-width:0; gap:12px; border:0; padding:10px 0;
+  text-align:start; background:none; overflow-wrap:anywhere;
+}
+.shelf-open small { display:block; color:var(--ink-2); font-size:.79rem; margin-top:3px; }
+.shelf-open .thumb { flex:none; position:relative; width:52px; height:41px; border-radius:12px; overflow:hidden; }
+.shelf-star[aria-pressed="true"] svg { fill:#ffbc42; stroke:#b66a06; }
+.shelf-empty { text-align:center; padding:34px 0; color:var(--ink-2); font-size:.9rem; }
+.shelf-erase,.plan-ideas { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin-top:15px; }
+.shelf-erase>span { width:100%; }
+.route-plan { list-style:none; margin:0 0 14px; }
+.plan-step { display:flex; gap:12px; align-items:center; padding:7px 0 10px 25px; position:relative; }
+.plan-step:not(:last-child)::after { content:''; position:absolute; left:6px; top:50%; width:2px; height:100%; background:var(--line); }
+.plan-step::before {
+  content:''; position:absolute; left:2px; width:10px; height:10px; border-radius:50%; background:#97a8c5;
+  box-shadow:0 0 0 4px #87a9dd23; z-index:1;
+}
+.plan-step[data-state="0"]::before { background:#43d79f; }
+.plan-step[data-state="1"]::before { background:#53c6ff; box-shadow:0 0 0 5px #52c9ff35,0 0 14px #66dcff85; }
+.plan-step div { flex:1; min-width:0; }
+.plan-step strong { font-size:.94rem; line-height:1.35; overflow-wrap:anywhere; }
+.plan-step small { font-size:.74rem; display:block; color:var(--ink-2); margin-bottom:3px; }
+.plan-flag { font-size:.76rem; border-radius:25px; padding:4px 9px; background:var(--surface); color:var(--ink-2); }
+.plan-step[data-state="0"] .plan-flag { background:#1ac78a2b; color:var(--ink); }
+.plan-step[data-state="1"] .plan-flag { background:var(--blue); color:white; }
+.plan-ideas { padding:12px 0; margin:0; border-top:1px solid var(--line); }
+.plan-ideas a { display:flex; flex:1 0 auto; align-items:center; justify-content:center; text-decoration:none; color:inherit; font-size:.85rem; }
+@media (max-width:370px) {
+  .shelf-open .thumb { width:42px; height:37px; }
+  .shelf-open { gap:8px; }
+  .shelf-row,.plan-step { gap:6px; }
+  #cabin .shelf-filter { padding-inline:7px; }
+}
+
+#cabin .shelf-jump { display:block; border:none; color:var(--accent); text-align:start; background:none; margin-top:4px; padding:4px 0; }

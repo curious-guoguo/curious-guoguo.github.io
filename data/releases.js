@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.15.0",
+    "date": "2026-12-29",
+    "text": {
+      "zh": {
+        "title": "阅读中心和开发路线图",
+        "items": [
+          "再来时给最近没读完的文章留一个位置，另外两篇优先抽没读过的。支持稍后读、续读和清除进度。",
+          "从小 G 的太空舱查看开发计划，去 GitHub 提建议、投票。"
+        ]
+      },
+      "zh-TW": {
+        "title": "閱讀中心和開發路線圖",
+        "items": [
+          "下次造訪時，首頁會保留一篇未讀完的文章，另外兩篇優先選未讀文章。支援收藏、續讀和清除進度。",
+          "在小 G 的太空艙查看開發計畫，透過 GitHub 提建議、投票。"
+        ]
+      },
+      "en": {
+        "title": "Reading room and roadmap",
+        "items": [
+          "Resume one unfinished article on Home and discover two more, prioritizing unread ones. Save articles or clear your progress.",
+          "Open G’s capsule for the roadmap. Suggest features or vote on GitHub."
+        ]
+      },
+      "ja": {
+        "title": "読書室と開発ロードマップ",
+        "items": [
+          "ホームに読みかけの一篇を残し、他の二篇は未読を優先。記事を保存したり進捗を消したりできます。",
+          "G の宇宙船から計画を確認し、GitHub で提案や投票ができます。"
+        ]
+      },
+      "ko": {
+        "title": "독서실과 개발 로드맵",
+        "items": [
+          "읽던 글 하나와 아직 읽지 않은 글 두 개를 먼저 추천해요. 저장하고 이어 읽거나 기록을 지워 보세요.",
+          "G의 우주선에서 로드맵을 보고 GitHub에서 제안하거나 투표해 보세요."
+        ]
+      },
+      "fr": {
+        "title": "Espace lecture et feuille de route",
+        "items": [
+          "À votre retour, reprenez une lecture et découvrez deux autres articles, en priorité inédits. Enregistrez vos favoris ou effacez votre progression.",
+          "La capsule de G présente les projets. Proposez des idées et votez sur GitHub."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.14.0",
     "date": "2026-12-29",
     "text": {
