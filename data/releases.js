@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.14.0",
+    "date": "2026-12-29",
+    "text": {
+      "zh": {
+        "title": "小 G 的灵动岛",
+        "items": [
+          "点首页的时间胶囊，打开小 G 的太空舱。复制链接和发现彩蛋时，屏幕上方会弹出提示。",
+          "再次来访时，小 G 会汇报没看过的更新。可以在太空舱里关闭回访提醒。"
+        ]
+      },
+      "zh-TW": {
+        "title": "小 G 的動態島",
+        "items": [
+          "點首頁的時間膠囊，開啟小 G 的太空艙。複製連結和發現彩蛋時，螢幕上方會顯示提示。",
+          "再次造訪時，小 G 會通知你還沒看過的更新。可在太空艙關閉提醒。"
+        ]
+      },
+      "en": {
+        "title": "G’s Dynamic Island",
+        "items": [
+          "Tap the clock on Home to open G’s capsule. A pill at the top confirms copied links and discoveries.",
+          "G counts new releases when you return. Turn off reminders in the capsule at any time."
+        ]
+      },
+      "ja": {
+        "title": "G のダイナミックアイランド",
+        "items": [
+          "ホームの時計から宇宙船を開けます。リンクをコピーすると画面上部に通知が出ます。",
+          "再訪時には G が未読の更新を案内します。通知は宇宙船でオフにできます。"
+        ]
+      },
+      "ko": {
+        "title": "꼬마 G의 다이내믹 아일랜드",
+        "items": [
+          "홈의 시계를 누르면 우주선이 열려요. 링크 복사와 숨은 기능 발견 알림은 화면 상단에 떠요.",
+          "돌아오면 G가 새 소식을 알려 줘요. 우주선에서 알림을 끌 수 있어요."
+        ]
+      },
+      "fr": {
+        "title": "L’îlot dynamique de G",
+        "items": [
+          "Touchez l’horloge pour ouvrir la capsule. Un bandeau en haut confirme la copie des liens et les découvertes.",
+          "À votre retour, G compte les nouveautés. Vous pouvez désactiver ces rappels dans la capsule."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.13.0",
     "date": "2026-12-29",
     "text": {

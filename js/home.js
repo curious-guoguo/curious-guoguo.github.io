@@ -127,6 +127,7 @@ const ReleaseNotes = (() => {
   function open() {
     render();
     panel.showModal();
+    window.Cabin?.seen();
     list.scrollTop = 0;
   }
   for (const button of triggers) button.addEventListener('click', open);

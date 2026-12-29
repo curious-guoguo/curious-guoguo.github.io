@@ -4,9 +4,11 @@
 
 [线上主页](https://curious-guoguo.github.io/)
 
-**5.13.0** 切回首页时立即显示内容，新增 GitHub BUG 反馈表单。
+**5.14.0** 首页时钟变成灵动岛，小 G 会在回访时告诉你有哪些更新。
 
-首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=5.13.0)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
+点击首页问候语或搜索「灵动岛」，可查看小 G 的太空舱。浏览器在第一次打开时记住当前版本。下次有更新时，每版最多提示一次，打开更新日志后清除未读标记。关闭提醒不会影响复制提示。
+
+首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=5.14.0)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
 
 「读者来稿」支持写作、草稿、预览、导出和 GitHub 公开投稿。只有标题以 `[读者来稿]` 开头的有效投稿才会进入来稿区。
 
@@ -168,6 +170,7 @@ CSS 需要以 text/css 返回，并允许 giscus.app 跨域读取。直接打开
 node --test tests/data.test.cjs tests/quality.test.cjs
 node tests/browser.cjs
 node tests/startup.cjs
+node tests/cabin.cjs
 node tests/return.cjs
 node tests/input.cjs
 node tests/liquid.cjs
@@ -285,6 +288,7 @@ node tests/writing.cjs
 | 5.11.0 | 首页随机推荐三篇神秘文章，点「换一组」看另外三篇。 |
 | 5.12.0 | 神秘文章新增独立的读者来稿区，支持写作、草稿、预览、导出和 GitHub 公开投稿。 |
 | 5.13.0 | 切回首页时立即显示内容，新增 GitHub BUG 反馈表单。 |
+| 5.14.0 | 首页时钟变成灵动岛，小 G 会在回访时告诉你有哪些更新。 |
 
 更早的 3.4.x 及以前日志见仓库提交历史。
 

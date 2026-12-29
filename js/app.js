@@ -327,6 +327,7 @@ function applyLanguage(lang) {
   updateDocumentTitle();
   prepareSection();
   Home.refresh();
+  window.Cabin?.refresh();
   Journal.refresh();
   Search.refresh();
   Festivals.refresh();
@@ -679,6 +680,7 @@ function updateToastPosition() {
 }
 let toastTimer;
 function toast(message) {
+  if (window.Cabin) return Cabin.notice(message);
   let el = document.querySelector('.toast');
   if (!el) {
     el = element('div', 'toast');
@@ -819,5 +821,6 @@ function init() {
   // 登录回调可能只带查询参数，此时也要让留言板处理授权结果。
   if (new URLSearchParams(location.search).has('giscus')) mountGiscus();
   document.fonts.ready.then(updateReadingBar);
+  window.Cabin?.start();
 }
 

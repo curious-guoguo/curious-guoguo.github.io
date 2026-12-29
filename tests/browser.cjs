@@ -215,8 +215,9 @@ async function run(browser) {
   await click('.ps-open');
   assert.equal(await count('.ps-input:focus'), 1);
   const articles = await page.evaluate(() => SITE_DATA.notes.length);
-  const searchTotal = totals[0] + 11 + articles;
-  assert.deepEqual((await page.locator('.ps-count').allTextContents()).map(Number), [searchTotal, 11, articles, ...totals.slice(1)]);
+  const localPages = 12; // 11 个原有入口和小 G 的太空舱
+  const searchTotal = totals[0] + localPages + articles;
+  assert.deepEqual((await page.locator('.ps-count').allTextContents()).map(Number), [searchTotal, localPages, articles, ...totals.slice(1)]);
   assert.equal(await count('.ps-item'), 8);
   const totalPages = Math.ceil(searchTotal / 8);
   assert.equal(await text('.ps-page'), '1 / ' + totalPages);

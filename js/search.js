@@ -62,6 +62,7 @@ const Search = (() => {
       '#mobileSettingsPanel [data-target="mobileSubWallpaper"] svg', () => revealAppearance('wallpaper'),
       ['background', '背景', ...Object.values(i18n).flatMap(dict =>
         [dict.settings_wallpaper, dict.paper_tide, dict.paper_aurora, dict.paper_sunset])]);
+    window.Cabin?.search(page);
     SITE_DATA.notes.forEach((note, index) => {
       const { title, caption, paragraphs } = tx(note.text);
       result.push({
