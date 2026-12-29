@@ -11,7 +11,7 @@ const active = '#siteNav [aria-current=page]';
 async function fixture(browser, intercept, narrow = false) {
   const page = await browser.newPage({
     viewport: narrow ? { width: 390, height: 844 } : { width: 1920, height: 945 },
-    reducedMotion: 'reduce', colorScheme: 'light'
+    reducedMotion: 'reduce', colorScheme: 'light', serviceWorkers: 'block'
   });
   page.setDefaultTimeout(5000);
   const errors = [];
@@ -97,6 +97,7 @@ async function delayedTranslation(browser) {
   await page.addInitScript(() => { localStorage.site_lang = 'en'; });
   try {
     await page.goto(origin + '/#home', { waitUntil: 'domcontentloaded' });
+    assert.ok(await page.locator('.footer-links .bug-report span').isVisible());
     await page.waitForSelector('html.starting .hero-sub', { state: 'visible', timeout: 3000 });
     assert.ok(await page.locator('.footer-links .bug-report span').isVisible());
     await page.click('.nav-shortcuts [href="#guestbook"]');

@@ -34,6 +34,8 @@ body {
 
 html.lang-pending [data-i18n],
 html.lang-pending [data-i18n-html] { visibility: hidden; }
+/* 语言文件仍在下载时，保留可点击的反馈文字。 */
+html.lang-pending .bug-report [data-i18n] { visibility: visible; }
 
 html.starting .clock-dot, html.starting #allNotes { visibility: hidden; }
 html.starting .hero-actions button { opacity: .65; pointer-events: none; }
@@ -111,7 +113,7 @@ html:not([data-theme="light"]) img.invert-dark { filter: invert(1); }
 }
 
 /* 后退时让可见首页的标题与卡片当帧恢复，不依赖离场页面的继承样式。 */
-.slide.home.active :is(.rise, .illustration) { visibility:visible; }
+:where(.slide.home.active) :is(.rise, .illustration) { visibility:visible; }
 
 .slide-body {
   flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;

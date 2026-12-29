@@ -1,0 +1,16 @@
+#cabin .app-install[hidden], #cabin #tiltSwitch[hidden] { display:none; }
+.app-heading { display:flex; gap:14px; align-items:center; padding:14px; background:var(--mini,var(--surface)); box-shadow:var(--mini-edge); border-radius:22px; }
+.app-heading img { display:block; flex:none; }
+.app-heading strong { overflow-wrap:anywhere; }
+.app-heading p { margin-top:4px; }
+.app-install { width:100%; margin-top:15px; }
+.app-help, .app-note { margin:10px 0; }
+.app-motion { border-top:1px solid var(--line); margin-top:15px; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-depth] .starfield { inset:-10px; transition:translate .56s ease-out; }
+  html[data-depth] .illustration .orbit { transition:translate .38s ease-out; }
+  html[data-depth] .illustration .probe { transition:translate .25s ease-out; }
+}
+@media(display-mode:standalone) {
+  body { -webkit-tap-highlight-color:transparent; }
+}

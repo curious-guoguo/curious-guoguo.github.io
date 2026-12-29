@@ -4,7 +4,9 @@
 
 [线上主页](https://curious-guoguo.github.io/)
 
-**5.18.0** 控制中心可调玻璃色调、折射和模糊，指针靠近时相邻按钮会柔和连接。
+**5.19.0** 支持安装到桌面和离线浏览，另可开启首页空间视差。
+
+时钟 → 桌面应用与视差。离线内容就绪后，可断网打开主页、搜索和内置文章。来稿、留言、天气接口及外站需联网。只缓存当前版本的公开静态文件，网络优先打开首页，带查询参数的页面不进入缓存。发布新版本时请同步修改 sw.js 中的 VERSION。视差默认关闭，设备倾斜需手动开启，仅本次访问生效。
 
 打开时钟 → 控制中心，或用电脑右上方设置入口。玻璃的折射、模糊、五种色调和环境动画偏好保存在当前浏览器。还原玻璃设置会保留已选主题和壁纸。轻量模式与减少动态偏好会暂停融合。
 
@@ -18,7 +20,7 @@
 
 点击首页问候语或搜索「灵动岛」，可查看小 G 的太空舱。浏览器在第一次打开时记住当前版本。下次有更新时，每版最多提示一次，打开更新日志后清除未读标记。关闭提醒不会影响复制提示。
 
-首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=5.18.0)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
+首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=5.19.0)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
 
 「读者来稿」支持写作、草稿、预览、导出和 GitHub 公开投稿。只有标题以 `[读者来稿]` 开头的有效投稿才会进入来稿区。
 
@@ -180,6 +182,7 @@ CSS 需要以 text/css 返回，并允许 giscus.app 跨域读取。直接打开
 node --test tests/data.test.cjs tests/quality.test.cjs
 node tests/browser.cjs
 node tests/startup.cjs
+node tests/space.cjs
 node tests/control.cjs
 node tests/sky.cjs
 node tests/machine.cjs
@@ -309,6 +312,7 @@ node tests/writing.cjs
 | 5.16.0 | 小站时光机收录 50 版首页，支持按时间浏览和任意两版拖动对比。 |
 | 5.17.0 | 加入星际成就和天气壁纸，支持手动选天气、跟随昼夜或指定城市。 |
 | 5.18.0 | 控制中心可调玻璃色调、折射和模糊，指针靠近时相邻按钮会柔和连接。 |
+| 5.19.0 | 支持安装到桌面和离线浏览，另可开启首页空间视差。 |
 
 更早的 3.4.x 及以前日志见仓库提交历史。
 

@@ -1,6 +1,60 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.19.0",
+    "date": "2026-12-30",
+    "text": {
+      "zh": {
+        "title": "桌面应用与空间视差",
+        "items": [
+          "将小站添加到桌面。离线内容准备好后，断网也能搜索和读内置文章。",
+          "可让小 G、轨道和星空跟随指针错位移动。设备倾斜需要单独开启。",
+          "语言文件下载较慢时，页脚的 BUG 反馈也能直接使用。"
+        ]
+      },
+      "zh-TW": {
+        "title": "桌面應用程式與空間視差",
+        "items": [
+          "可將小站加入主畫面。離線內容就緒後，斷網也能搜尋與閱讀內建文章。",
+          "小 G、軌道與星空可隨指標錯位移動。裝置傾斜需另行開啟。",
+          "語言檔下載較慢時，也能直接點選頁尾的 BUG 回報。"
+        ]
+      },
+      "en": {
+        "title": "App installation and parallax",
+        "items": [
+          "Add the site to your home screen. Once offline files are ready, search and built-in articles work without a connection.",
+          "Optional parallax shifts G, the orbit and stars. Device tilt is a separate choice for this visit.",
+          "The footer bug report link stays visible while translations load."
+        ]
+      },
+      "ja": {
+        "title": "ホーム画面への追加と視差",
+        "items": [
+          "ホーム画面に追加できます。保存が終われば、オフラインで検索や記事の閲覧ができます。",
+          "G と軌道、星空がポインターに反応します。端末の傾きはその都度オンにできます。",
+          "翻訳の読み込み中もフッターから不具合を報告できます。"
+        ]
+      },
+      "ko": {
+        "title": "앱 설치와 시차 효과",
+        "items": [
+          "홈 화면에 추가하세요. 오프라인 준비가 끝나면 인터넷 없이 검색하고 기본 글을 읽을 수 있어요.",
+          "꼬마 G와 궤도, 별들이 포인터를 따라 움직여요. 기울기는 방문할 때 따로 켜 주세요.",
+          "번역이 로드되는 동안에도 하단의 버그 신고 링크를 사용할 수 있어요."
+        ]
+      },
+      "fr": {
+        "title": "Installation et parallaxe",
+        "items": [
+          "Ajoutez le site à l’écran d’accueil. Une fois le contenu prêt, recherchez et lisez les articles intégrés hors ligne.",
+          "Activez la parallaxe de G, de son orbite et des étoiles. L’inclinaison se règle séparément pour chaque visite.",
+          "Le lien de signalement reste visible pendant le chargement des traductions."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.18.0",
     "date": "2026-12-30",
     "text": {
