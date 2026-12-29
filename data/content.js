@@ -9,7 +9,7 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '5.17.0',
+  version: '5.18.0',
   updated: '2026-12-30',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
@@ -31,6 +31,7 @@ window.SITE_DATA = {
       journal_notes: "创作手记",
       history_letters: "读者可以写文章，经 GitHub 公开后显示在来稿区。",
       history_feedback: "切回首页时立即显示内容，可用 GitHub 反馈问题。",
+      history_controls: "控制中心与玻璃融合",
       history_sky: "星际成就与天气壁纸",
       history_machine: "小站时光机",
       history_library: "阅读中心和开发路线图",
@@ -255,6 +256,7 @@ window.SITE_DATA = {
       journal_notes: "創作手記",
       history_letters: "讀者可以寫文章，在 GitHub 公開後顯示於來稿區。",
       history_feedback: "切回首頁時立即顯示內容，可用 GitHub 回報問題。",
+      history_controls: "控制中心與玻璃融合",
       history_sky: "星際成就與天氣桌布",
       history_machine: "小站時光機",
       history_library: "閱讀中心和開發路線圖",
@@ -479,6 +481,7 @@ window.SITE_DATA = {
       journal_notes: "Behind the scenes",
       history_letters: "Readers can write here and publish via GitHub.",
       history_feedback: "Home appears immediately. Report bugs on GitHub.",
+      history_controls: "Control Center and glass merging",
       history_sky: "Space badges and weather",
       history_machine: "Time machine",
       history_library: "Reading room and roadmap",
@@ -704,6 +707,7 @@ window.SITE_DATA = {
       journal_notes: "制作ノート",
       history_letters: "読者も記事を書いて GitHub から投稿できます。",
       history_feedback: "ホームに戻るとすぐに表示。GitHub で不具合を報告できます。",
+      history_controls: "コントロールセンターとガラスの融合",
       history_sky: "星のバッジと天気の壁紙",
       history_machine: "タイムマシン",
       history_library: "読書室と開発ロードマップ",
@@ -928,6 +932,7 @@ window.SITE_DATA = {
       journal_notes: "제작 노트",
       history_letters: "독자도 글을 쓰고 GitHub에서 공개할 수 있어요.",
       history_feedback: "홈으로 돌아오면 바로 표시되고 GitHub에 버그를 신고할 수 있어요.",
+      history_controls: "제어 센터와 유리 효과",
       history_sky: "우주 배지와 날씨 배경",
       history_machine: "타임머신",
       history_library: "독서실과 개발 로드맵",
@@ -1152,6 +1157,7 @@ window.SITE_DATA = {
       journal_notes: "En coulisses",
       history_letters: "Les lecteurs peuvent écrire sur le site et publier via GitHub.",
       history_feedback: "L’accueil s’affiche immédiatement. Un formulaire GitHub permet de signaler les bugs.",
+      history_controls: "Centre de contrôle et fusion du verre",
       history_sky: "Badges et fond météo",
       history_machine: "Machine à remonter le temps",
       history_library: "Espace lecture et feuille de route",

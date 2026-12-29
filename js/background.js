@@ -7,7 +7,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const selector = '.destination, .hero-actions button, .icon-button, .main-nav, .illustration, .recovery, .recovery nav a, .recovery .zero';
   const extras = '.link-card, .vote-card, .note-link, .all-notes, .release, .directory-entry, .ps-item, .boardgames-item, .poki-game, .grid-item, .split-item, .cat-chip, .ps-filter, .settings-sub button, .mobile-settings-sub button, .project-actions button, .history-meta button';
-  const detailed = () => document.documentElement.dataset.glass === 'full';
+  const detailed = () => document.documentElement.dataset.glass === 'full' && !document.documentElement.hasAttribute('data-still');
   let frame, current;
   function clear() {
     cancelAnimationFrame(frame);
@@ -50,7 +50,7 @@
     surface.style.setProperty('--contact-y', (e.clientY - bounds.top) + 'px');
   }, { passive: true });
   reduce.addEventListener('change', clear);
-  new MutationObserver(clear).observe(document.documentElement, { attributes: true, attributeFilter: ['data-glass'] });
+  new MutationObserver(clear).observe(document.documentElement, { attributes: true, attributeFilter: ['data-glass','data-still'] });
   window.addEventListener('blur', clear);
 })();
 
@@ -114,6 +114,16 @@ const glassProjection = (() => {
   }
 
   const fields = new Map();
+  let factor = 1;
+  // 调节位移比例无需重画任何位移图。新出现的卡片和弹层会沿用相同比例。
+  window.setLensStrength = value => {
+    if (!Number.isFinite(value) || factor === value) return;
+    factor = Math.max(0, Math.min(1.5, value));
+    for (const field of fields.values()) {
+      const bend = field.nextElementSibling;
+      bend.setAttribute('scale', Number(bend.getAttribute('data-normal')) * factor);
+    }
+  };
   function createField(id, strength) {
     const filter = document.createElementNS(ns, 'filter');
     filter.id = id;
@@ -125,7 +135,8 @@ const glassProjection = (() => {
     const bend = document.createElementNS(ns, 'feDisplacementMap');
     bend.setAttribute('in', 'SourceGraphic');
     bend.setAttribute('in2', 'field');
-    bend.setAttribute('scale', strength);
+    bend.setAttribute('data-normal', strength);
+    bend.setAttribute('scale', strength * factor);
     bend.setAttribute('xChannelSelector', 'R');
     bend.setAttribute('yChannelSelector', 'G');
     filter.append(field, bend);
@@ -143,7 +154,7 @@ const glassProjection = (() => {
       field.setAttribute('href', map);
       field.dataset.size = key;
     }
-    return 'blur(' + blur + 'px) saturate(145%) url("#' + id + '")';
+    return 'blur(calc(' + blur + 'px * var(--glass-blur, 1))) saturate(145%) url("#' + id + '")';
   }
 
   const backdrop = document.querySelector('.bg-base');
@@ -336,7 +347,7 @@ const glassProjection = (() => {
       settle();
     }
   }
-  new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['data-glass'] });
+  new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['data-glass','data-still'] });
   requestAnimationFrame(apply);
   if (!local) return;
 
@@ -389,7 +400,7 @@ const glassProjection = (() => {
     glassProjection?.(null);
   }
   function point(event) {
-    if (!event.isPrimary || reduced.matches || root.dataset.glass !== 'full' || !(event.target instanceof Element)) return;
+    if (!event.isPrimary || reduced.matches || root.hasAttribute('data-still') || root.dataset.glass !== 'full' || !(event.target instanceof Element)) return;
     const surface = event.target.closest(selector);
     if (!surface) return hide();
     clearTimeout(fade);
@@ -434,5 +445,5 @@ const glassProjection = (() => {
   window.addEventListener('blur', hide);
   window.addEventListener('resize', hide);
   reduced.addEventListener('change', hide);
-  new MutationObserver(hide).observe(root, { attributes: true, attributeFilter: ['data-glass'] });
+  new MutationObserver(hide).observe(root, { attributes: true, attributeFilter: ['data-glass','data-still'] });
 })();

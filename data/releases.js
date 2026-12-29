@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.18.0",
+    "date": "2026-12-30",
+    "text": {
+      "zh": {
+        "title": "控制中心与玻璃融合",
+        "items": [
+          "从首页时钟进入控制中心，任选五种玻璃色调，调节折射、模糊或暂停环境动画。",
+          "指针靠近或轻触相邻按钮边缘时，两块玻璃会连起来，松开后分离。"
+        ]
+      },
+      "zh-TW": {
+        "title": "控制中心與玻璃融合",
+        "items": [
+          "從首頁時鐘開啟控制中心，選擇五種色調，調整折射、模糊或暫停背景動態。",
+          "靠近或輕觸相鄰按鈕邊緣時，玻璃會連在一起，離開後分離。"
+        ]
+      },
+      "en": {
+        "title": "Control Center and glass merging",
+        "items": [
+          "Use the home clock to pick a glass tint, adjust refraction and blur, or pause ambient motion.",
+          "Hover or touch between nearby buttons to see the glass join and separate."
+        ]
+      },
+      "ja": {
+        "title": "コントロールセンターとガラスの融合",
+        "items": [
+          "ホームの時計からガラスの色や屈折、ぼかし、背景の動きを調整できます。",
+          "隣り合うボタンの縁に触れるとガラスがつながり、離すと元に戻ります。"
+        ]
+      },
+      "ko": {
+        "title": "제어 센터와 유리 효과",
+        "items": [
+          "홈의 시계에서 다섯 가지 색상과 굴절, 흐림, 배경 모션을 조절해 보세요.",
+          "가까운 버튼 가장자리를 누르거나 가리키면 연결되고 떼면 분리돼요."
+        ]
+      },
+      "fr": {
+        "title": "Centre de contrôle et fusion du verre",
+        "items": [
+          "Depuis l’horloge, choisissez une des cinq teintes, réglez réfraction et flou ou suspendez les animations de fond.",
+          "Effleurez deux boutons voisins pour voir le verre se rejoindre puis se séparer."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.17.0",
     "date": "2026-12-30",
     "text": {
