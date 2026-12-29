@@ -102,7 +102,8 @@
   }
 
   function check() {
-    if (root.classList.contains('first-surface')) return;
+    // 延迟加载脚本和初始化期间的长帧不能代表交互帧率。首屏就绪时会重新请求采样。
+    if (root.classList.contains('first-surface') || root.classList.contains('starting')) return;
     if (preference !== 'auto' || opaque.matches || document.hidden || performance.now() < retryAt) return;
     remaining = 4;
     if (frame !== null) return;

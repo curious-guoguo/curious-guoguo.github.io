@@ -356,7 +356,7 @@ html[data-theme="light"] .theme-scene { background: linear-gradient(#ffffff65,#f
   .journal-tools { grid-area: 1 / 2; margin: -9px 0; }
   .journal-tools .all-notes { margin: 0; }
   .journal-tools .journal-shuffle:not([hidden]) { width: 40px; }
-  html[data-glass="full"] .journal-shuffle::before { inset: 5px; }
+  html[data-glass] .journal-shuffle::before { inset: 5px; }
 }
 @media (min-width: 769px) and (max-width: 930px) {
   .journal { gap: .55em; }
@@ -512,7 +512,7 @@ html[data-theme="light"] .letter-paper { background: #ffffff6b; }
   .journal h2 .icon { flex: none; }
   .journal-tools .journal-letters small:lang(en), .journal-tools .journal-letters small:lang(fr) { display: none; }
   .journal-tools .journal-letters:lang(en), .journal-tools .journal-letters:lang(fr) { width: 40px; justify-content: center; }
-  html[data-glass="full"] .journal-letters:is(:lang(en),:lang(fr))::before { inset: 5px; }
+  html[data-glass] .journal-letters:is(:lang(en),:lang(fr))::before { inset: 5px; }
   .mail-intro { flex-wrap: wrap; }
   .mail-intro .mail-button { margin-left: auto; }
 }

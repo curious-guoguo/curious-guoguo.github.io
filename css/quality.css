@@ -1,12 +1,12 @@
-/* 在帧率稳定时扩展到内容区域。只改绘制，不改变卡片的盒模型和滚动位置。 */
-html[data-glass="full"] {
+/* 两档共用玻璃底色、圆角与边缘。只让需要持续重绘的折射和模糊随帧率切换。 */
+html[data-glass] {
   --sheet: #071c404d;
   --mini: linear-gradient(150deg, #effaff19, transparent 75%, #eaffff10), #cedfff12;
   --mini-edge: inset 0 0 0 1px #daedff31, inset 0 1px 1px #fff3, 0 3px 8px #061e4a10;
   --blue: linear-gradient(165deg, #64c8ffda, #0477f7e8 45%, #004fc4f0);
   --dense: var(--shine), #102346ae;
 }
-html[data-glass="full"][data-theme="light"] {
+html[data-glass][data-theme="light"] {
   --sheet: #f8fdff60;
   --mini: linear-gradient(145deg, #ffffff62, transparent 72%, #ffffff3b), #f5fbff54;
   --mini-edge: inset 0 0 0 1px #ffffff80, inset 0 1px 1px #fff, 0 3px 8px #31598910;
@@ -34,9 +34,9 @@ html[data-glass="full"] :is(.mini-site, .project, .project-actions button) {
   -webkit-backdrop-filter: blur(13px) saturate(140%);
   backdrop-filter: blur(13px) saturate(140%);
 }
-html[data-glass="full"] #noteList { border-radius: 20px; }
-html[data-glass="full"] .note-link { border-radius: inherit; }
-html[data-glass="full"] .note-link:first-child::before { display: none; }
+html[data-glass] #noteList { border-radius: 20px; }
+html[data-glass] .note-link { border-radius: inherit; }
+html[data-glass] .note-link:first-child::before { display: none; }
 html[data-glass="full"] .project {
   background-color: #20285ace;
 }
@@ -47,54 +47,59 @@ html[data-glass="full"] .project::before {
 html[data-glass="full"] #readFlight {
   background: linear-gradient(135deg, #ffffff30, #b7d8ff18); box-shadow: var(--control-shadow);
 }
-html[data-glass="full"] :is(.footer-links, .timeline, .all-notes) { position: relative; z-index: 0; }
+html[data-glass] :is(.footer-links, .timeline, .all-notes) { position: relative; z-index: 0; }
 .footer-links { position: relative; right: 10px; }
-html[data-glass="full"] :is(.footer-links, .timeline, .all-notes)::before {
+html[data-glass] :is(.footer-links, .timeline, .all-notes)::before {
   content: ""; pointer-events: none; position: absolute; z-index: -1;
   inset: -7px -10px; border-radius: 99px; background: var(--mini); box-shadow: var(--mini-edge);
+}
+html[data-glass="full"] :is(.footer-links, .timeline, .all-notes)::before {
   -webkit-backdrop-filter: blur(12px) saturate(132%); backdrop-filter: blur(12px) saturate(132%);
 }
-html[data-glass="full"] .all-notes::before { inset: 0; backdrop-filter: var(--pill-refract, blur(4px) saturate(136%)); }
-html[data-glass="full"] .all-notes { border-radius: 99px; }
-html[data-glass="full"] .timeline::before { inset: -8px -12px -12px; border-radius: 22px; }
+html[data-glass] .all-notes::before { inset: 0; }
+html[data-glass="full"] .all-notes::before { backdrop-filter: var(--pill-refract, blur(4px) saturate(136%)); }
+html[data-glass] .all-notes { border-radius: 99px; }
+html[data-glass] .timeline::before { inset: -8px -12px -12px; border-radius: 22px; }
 @media (max-width: 768px) {
-  html[data-glass="full"] #noteList { border-radius: 0; }
-  html[data-glass="full"] .note-link {
+  html[data-glass] #noteList { border-radius: 0; }
+  html[data-glass] .note-link {
     border-radius: 14px; background: var(--mini); box-shadow: var(--mini-edge);
+  }
+  html[data-glass="full"] .note-link {
     -webkit-backdrop-filter: blur(6px) saturate(135%); backdrop-filter: var(--list-refract, blur(6px) saturate(135%));
   }
-  html[data-glass="full"] .all-notes::before { inset: 5px 0; }
+  html[data-glass] .all-notes::before { inset: 5px 0; }
   .footer-links { right: 6px; }
-  html[data-glass="full"] .footer-links::before { inset: -5px -6px; }
+  html[data-glass] .footer-links::before { inset: -5px -6px; }
 }
 
 /* 面板已经折射了背景。内部按钮和列表行使用同色的薄玻璃，避免嵌套多层大面积模糊。 */
-html[data-glass="full"] :is(.split-item, .boardgames-item, .poki-game, .grid-item:not(.active),
+html[data-glass] :is(.split-item, .boardgames-item, .poki-game, .grid-item:not(.active),
     .mobile-settings-group, .mobile-settings-back, .mobile-settings-sub button:not([aria-pressed="true"]),
     .settings-sub button:not([aria-pressed="true"]), .guide-controls button:not([aria-pressed="true"]),
     .guide-controls select, .reader-bar button, .ps-filter:not(.on), .ps-pages button, .xk-k,
     .ps-close, .xk-close, .boardgames-close, .release-close) {
   background: var(--mini); border-color: var(--edge); box-shadow: var(--mini-edge);
 }
-html[data-glass="full"] :is(.mobile-settings-sub button[aria-pressed="true"], .grid-item.active) {
+html[data-glass] :is(.mobile-settings-sub button[aria-pressed="true"], .grid-item.active) {
   box-shadow: var(--control-shadow);
 }
-html[data-glass="full"] :is(.ps-item, .directory-entry, .release)::before {
+html[data-glass] :is(.ps-item, .directory-entry, .release)::before {
   content: ""; position: absolute; inset: 2px 0; border-radius: inherit; z-index: -1; pointer-events: none;
   background: var(--mini); box-shadow: var(--mini-edge);
 }
-html[data-glass="full"] :is(.ps-item, .directory-entry, .release) { position: relative; z-index: 0; }
-html[data-glass="full"] .ps-item.on { background: transparent; box-shadow: none; }
-html[data-glass="full"] .ps-item.on::before, html[data-glass="full"] .directory-entry:is(:focus-visible, .lit)::before {
+html[data-glass] :is(.ps-item, .directory-entry, .release) { position: relative; z-index: 0; }
+html[data-glass] .ps-item.on { background: transparent; box-shadow: none; }
+html[data-glass] .ps-item.on::before, html[data-glass] .directory-entry:is(:focus-visible, .lit)::before {
   background: var(--lens); box-shadow: var(--control-shadow), inset 0 0 0 1px var(--edge);
 }
-html[data-glass="full"] .ps-item.on::before {
+html[data-glass] .ps-item.on::before {
   background: linear-gradient(105deg, rgb(var(--tone) / .22), transparent 70%), var(--lens);
   box-shadow: var(--control-shadow), inset 0 0 0 1.5px var(--specular);
 }
-html[data-glass="full"] .release { border-radius: 18px; border-color: transparent; }
-html[data-glass="full"] .release::before { inset: 5px -10px; }
-html[data-glass="full"] .poki-game-desc { color: var(--ink-2); }
+html[data-glass] .release { border-radius: 18px; border-color: transparent; }
+html[data-glass] .release::before { inset: 5px -10px; }
+html[data-glass] .poki-game-desc { color: var(--ink-2); }
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-glass="full"] :is(.boardgames-item,
@@ -244,8 +249,10 @@ html[data-refraction="wallpaper"][data-glass="full"][data-theme="light"] dialog 
   }
 }
 @media(min-width:769px) {
-  html[data-glass="full"] #noteList {
+  html[data-glass] #noteList {
     background: var(--pane-shine), var(--pane-face); box-shadow: var(--pane-rim), var(--pane-shade);
+  }
+  html[data-glass="full"] #noteList {
     -webkit-backdrop-filter: blur(5px) saturate(138%);
     backdrop-filter: var(--refract, blur(5px) saturate(138%));
   }
@@ -574,7 +581,7 @@ html[data-wallpaper]:not([data-theme="light"])[data-glass] {
 html[data-wallpaper]:not([data-theme="light"]) :is(.greeting, .settings-group h3, .settings-sub button:not([aria-pressed="true"])) {
   color: var(--ink);
 }
-html[data-wallpaper]:not([data-theme="light"])[data-glass="full"] .all-notes::before {
+html[data-wallpaper]:not([data-theme="light"])[data-glass] .all-notes::before {
   background-color: #0615374a;
 }
 @media (max-aspect-ratio: 1/1) {

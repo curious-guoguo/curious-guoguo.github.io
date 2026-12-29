@@ -13,11 +13,13 @@
   color: white; background: #136ce7; padding: 2px 6px;
   font-size: .78em; min-width: 1.7em; border-radius: 999px; text-align: center;
 }
-html[data-glass="full"] #islandKey {
+html[data-glass] #islandKey {
   background: var(--pane-shine), var(--mini);
+  box-shadow: var(--pane-rim), 0 4px 12px #02133a1a;
+}
+html[data-glass="full"] #islandKey {
   -webkit-backdrop-filter: blur(7px) saturate(150%);
   backdrop-filter: var(--pill-refract, blur(7px) saturate(150%));
-  box-shadow: var(--pane-rim), 0 4px 12px #02133a1a;
 }
 @media (max-width:768px) {
   #islandKey { min-height: 32px; padding: 4px 11px; gap: 8px; }

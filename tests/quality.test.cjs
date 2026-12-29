@@ -246,3 +246,17 @@ test('在同一控件中持续移动也能检测卡顿，手动模式和停手�
   p.advance(5200);
   assert.equal(p.waiting(), 0);
 });
+
+test('启动阶段不把脚本和字体加载耗时计入帧率，启动后仍能响应持续慢帧', () => {
+  const p = simulate();
+  let starting = true;
+  p.document.documentElement.classList.contains = name => starting && name === 'starting';
+  p.fire('pointerover');
+  p.advance(4000, 20);
+  assert.equal(p.level(), 'full');
+  assert.equal(p.document.documentElement.dataset.ambient, undefined);
+  p.activate(); // init 中的 activateSlide
+  starting = false;
+  p.advance(2400, 20);
+  assert.equal(p.level(), 'lite');
+});

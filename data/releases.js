@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.15.1",
+    "date": "2026-12-29",
+    "text": {
+      "zh": {
+        "title": "玻璃底不再消失",
+        "items": [
+          "修复首页加载后文章栏、页脚和时钟变平的问题。",
+          "自动模式会跳过启动阶段的慢帧。切到轻量时仍保留半透明底色和边缘高光。"
+        ]
+      },
+      "zh-TW": {
+        "title": "玻璃底不再消失",
+        "items": [
+          "修正首頁載入後文章列、頁尾與時鐘變平的問題。",
+          "自動模式會略過啟動時的延遲，輕量模式仍保留半透明底色與邊緣高光。"
+        ]
+      },
+      "en": {
+        "title": "Glass that stays in view",
+        "items": [
+          "The article strip, footer and clock keep their glass surfaces after the home page loads.",
+          "Auto mode skips startup delays. Lite mode keeps the translucent tint and rim highlights."
+        ]
+      },
+      "ja": {
+        "title": "読み込み後もガラスを維持",
+        "items": [
+          "記事欄、フッター、時計のガラスが読み込み後に消える問題を修正しました。",
+          "自動モードでは起動時の遅延を除外し、軽量モードでも半透明の背景と縁の光を保ちます。"
+        ]
+      },
+      "ko": {
+        "title": "로딩 후에도 유지되는 유리 효과",
+        "items": [
+          "홈 화면을 불러온 뒤 글 목록, 하단 메뉴, 시계의 유리 배경이 사라지던 문제를 해결했어요.",
+          "자동 모드는 시작 지연을 제외하고, 가벼운 모드에서도 반투명 배경과 테두리의 빛을 유지해요."
+        ]
+      },
+      "fr": {
+        "title": "Un effet de verre stable",
+        "items": [
+          "Le bandeau des articles, le pied de page et l’horloge conservent leur fond vitré après le chargement.",
+          "Le mode automatique ignore les délais de démarrage. Le mode léger garde la transparence et les reflets sur les bords."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.15.0",
     "date": "2026-12-29",
     "text": {
