@@ -1,0 +1,81 @@
+/* 小站时光机。两张照片始终铺满相同的画幅，只移动裁剪边界。 */
+#cabin[data-page="machine"] { --cap-width: clamp(490px, 140dvh - 440px, 862px); }
+#cabin[data-page="machine"] [hidden] { display:none; }
+#cabin[data-page="machine"] #cabinBody { padding-top:12px; }
+.machine-head, .machine-tabs, .machine-tools, .machine-marks, .machine-error {
+  display:flex; align-items:center; gap:8px;
+}
+.machine-head { justify-content:space-between; margin-bottom:10px; }
+.machine-tabs { padding:4px; border-radius:99px; background:var(--surface); gap:0; }
+.machine-tabs .cabin-action { min-height:34px; box-shadow:none; background:none; padding:6px 15px; }
+.machine-tabs button[aria-pressed="true"] { background:var(--blue,#1667d9); color:white; box-shadow:var(--control-shadow); }
+.machine-count { color:var(--ink-2); font-size:.82rem; font-variant-numeric:tabular-nums; text-align:right; }
+.machine-tools { justify-content:center; margin-bottom:10px; }
+.machine-tools select {
+  border:0; min-width:0; max-width:50%; font:inherit; font-size:.95rem; font-weight:620;
+  text-align:center; flex:1; color:var(--ink); background:var(--mini,var(--panel)); box-shadow:var(--mini-edge,var(--control-shadow));
+  padding:7px 12px; border-radius:999px; height:38px; font-variant-numeric:tabular-nums; cursor:pointer;
+}
+.machine-tools option { background-color:var(--panel); color:var(--ink); }
+.machine-tools a { text-decoration:none; }
+.machine-tools button:disabled { cursor:default; opacity:.45; }
+.machine-view {
+  position:relative; isolation:isolate; aspect-ratio:8/5; width:100%; overflow:hidden;
+  background:var(--surface); border-radius:17px; box-shadow:var(--mini-edge,var(--control-shadow));
+}
+.machine-view img { display:block; position:absolute; inset:0; width:100%; height:100%; pointer-events:none; user-select:none; }
+.machine-view.pending img { opacity:.35; }
+.machine-view.comparing .machine-left { clip-path:inset(0 calc(100% - var(--split)) 0 0); }
+.machine-split {
+  display:block; position:absolute; inset:0; margin:0; width:100%; height:100%; opacity:0;
+  cursor:ew-resize; touch-action:pan-y; appearance:none; -webkit-appearance:none;
+}
+.machine-split::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:1px; height:100%; }
+.machine-split::-moz-range-thumb { width:1px; height:100%; border:0; }
+.machine-view:has(.machine-split:focus-visible) { outline:3px solid var(--accent); outline-offset:3px; }
+.machine-divider {
+  pointer-events:none; position:absolute; left:var(--split); width:2px; top:0; bottom:0;
+  transform:translateX(-1px); box-shadow:0 0 5px #08183774; background:white;
+}
+.machine-divider .cabin-icon {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  background:#f1f9ffed; color:#182848; box-shadow:0 2px 12px #08183758, inset 0 0 0 1px white;
+  padding:8px; width:38px; height:38px; border-radius:100%;
+}
+.machine-error { position:absolute; inset:0; background:var(--panel); justify-content:center; flex-wrap:wrap; }
+.machine-desc { display:flex; gap:20px; overflow-wrap:anywhere; font-size:.88rem; line-height:1.45; margin-top:12px; }
+.machine-desc p { margin:0; flex:1; }
+.machine-desc strong { margin-right:.6em; white-space:nowrap; color:var(--accent); }
+.machine-desc.comparing p:last-child { text-align:right; }
+.machine-strip { margin:4px 0; }
+.machine-position { height:32px; width:100%; margin:0; accent-color:var(--accent); cursor:pointer; }
+.machine-marks { justify-content:space-between; gap:3px; }
+.machine-mark {
+  font-weight:650; font-size:.82rem; color:var(--ink-2); padding:7px; border:0; cursor:pointer;
+  border-radius:999px; background:transparent; min-height:34px;
+}
+.machine-mark:is(:hover,[aria-pressed="true"]) { background:var(--mini,var(--surface-hover)); color:var(--ink); box-shadow:var(--mini-edge); }
+.machine-credit { font-size:.74rem; color:var(--ink-2); line-height:1.45; text-align:center; margin:10px 0 0; }
+#cabin[data-page="machine"] .cabin-hint { text-align:center; margin:9px 0 0; }
+@media(max-width:600px) {
+  #cabin[data-page="machine"] #cabinBody { padding-inline:13px; }
+  .machine-head { flex-wrap:wrap; }
+  .machine-tabs .cabin-action { padding-inline:11px; }
+  .machine-count { font-size:.75rem; }
+  .machine-view { border-radius:12px; }
+  .machine-mark { padding:4px; font-size:.76rem; min-height:38px; }
+  .machine-tools { gap:6px; }
+  .machine-tools select { padding-inline:5px; }
+  .machine-tools .cabin-action { padding:10px; }
+  .machine-tools .cabin-action span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+  .machine-desc.comparing { gap:10px; font-size:.82rem; }
+  .machine-desc.comparing strong { display:block; margin-right:0; }
+  .machine-divider .cabin-icon { width:29px; height:29px; padding:5px; }
+}
+@media(max-width:365px) {
+  .machine-marks { flex-wrap:wrap; }
+}
+@media(forced-colors:active) {
+  .machine-divider { background:Highlight; }
+  .machine-tabs button[aria-pressed="true"] { outline:2px solid Highlight; }
+}

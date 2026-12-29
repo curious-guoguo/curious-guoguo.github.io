@@ -4,7 +4,9 @@
 
 [线上主页](https://curious-guoguo.github.io/)
 
-**5.15.1** 修复首页加载后「神秘文章」、页脚和时钟突然失去玻璃底的问题。
+**5.16.0** 小站时光机收录 50 版首页，支持按时间浏览和任意两版拖动对比。
+
+首页点时钟，或从关于我 → 小站历程进入时光机。时间轴有版本选择、方向键和原图入口。对比时可交换左右，在图上横向拖动或用方向键。公开静态快照统一署名 curious-guoguo，旧文件保持原样。截图只在打开时加载，画面相同的版本共用文件。
 
 自动模式会等页面初始化结束再采样。轻量与完整模式共用圆角、透色和边缘高光，持续掉帧时暂停实时折射，稳定后按原策略重试。高对比度和减少透明度偏好仍然优先。
 
@@ -12,7 +14,7 @@
 
 点击首页问候语或搜索「灵动岛」，可查看小 G 的太空舱。浏览器在第一次打开时记住当前版本。下次有更新时，每版最多提示一次，打开更新日志后清除未读标记。关闭提醒不会影响复制提示。
 
-首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=5.15.1)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
+首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=5.16.0)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
 
 「读者来稿」支持写作、草稿、预览、导出和 GitHub 公开投稿。只有标题以 `[读者来稿]` 开头的有效投稿才会进入来稿区。
 
@@ -174,6 +176,7 @@ CSS 需要以 text/css 返回，并允许 giscus.app 跨域读取。直接打开
 node --test tests/data.test.cjs tests/quality.test.cjs
 node tests/browser.cjs
 node tests/startup.cjs
+node tests/machine.cjs
 node tests/continuity.cjs
 node tests/library.cjs
 node tests/cabin.cjs
@@ -297,6 +300,7 @@ node tests/writing.cjs
 | 5.14.0 | 首页时钟变成灵动岛，小 G 会在回访时告诉你有哪些更新。 |
 | 5.15.0 | 新增阅读中心和开发路线图，首页优先推荐一篇续读和两篇未读文章。 |
 | 5.15.1 | 修复首页加载后「神秘文章」、页脚和时钟突然失去玻璃底的问题。 |
+| 5.16.0 | 小站时光机收录 50 版首页，支持按时间浏览和任意两版拖动对比。 |
 
 更早的 3.4.x 及以前日志见仓库提交历史。
 

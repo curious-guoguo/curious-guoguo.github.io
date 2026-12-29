@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "5.16.0",
+    "date": "2026-12-29",
+    "text": {
+      "zh": {
+        "title": "小站时光机",
+        "items": [
+          "从首页时钟或「关于我」打开，沿时间轴翻看 50 版首页。",
+          "选任意两个版本，左右拖动对比。可交换位置，也可用方向键微调。"
+        ]
+      },
+      "zh-TW": {
+        "title": "小站時光機",
+        "items": [
+          "從首頁時鐘或「關於我」開啟，沿時間軸翻看 50 版首頁。",
+          "任選兩版，左右拖動對照，交換位置或用方向鍵微調。"
+        ]
+      },
+      "en": {
+        "title": "Time machine",
+        "items": [
+          "Open the clock or About to browse 50 archived home screens.",
+          "Compare any two versions by dragging the divider. Swap sides or move it with the arrow keys."
+        ]
+      },
+      "ja": {
+        "title": "タイムマシン",
+        "items": [
+          "ホームの時計か「自己紹介」から、50 版のホーム画面をたどれます。",
+          "好きな 2 版を選び、境界をドラッグして比較。左右の入れ替えや矢印キーでの微調整もできます。"
+        ]
+      },
+      "ko": {
+        "title": "타임머신",
+        "items": [
+          "홈의 시계나 소개 화면에서 50개 버전의 홈 화면을 만나 보세요.",
+          "원하는 두 버전을 골라 경계선을 드래그하거나 방향키로 비교하세요. 좌우도 바꿀 수 있어요."
+        ]
+      },
+      "fr": {
+        "title": "Machine à remonter le temps",
+        "items": [
+          "Retrouvez 50 versions de la page d’accueil depuis l’horloge ou la rubrique À propos.",
+          "Choisissez deux versions et faites glisser la ligne. Vous pouvez inverser les côtés ou utiliser les flèches."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.15.1",
     "date": "2026-12-29",
     "text": {

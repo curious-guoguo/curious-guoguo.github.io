@@ -215,7 +215,7 @@ async function run(browser) {
   await click('.ps-open');
   assert.equal(await count('.ps-input:focus'), 1);
   const articles = await page.evaluate(() => SITE_DATA.notes.length);
-  const localPages = 14; // 包含太空舱和可搜索的独立面板
+  const localPages = 15; // 包含太空舱和可搜索的独立面板
   const searchTotal = totals[0] + localPages + articles;
   assert.deepEqual((await page.locator('.ps-count').allTextContents()).map(Number), [searchTotal, localPages, articles, ...totals.slice(1)]);
   assert.equal(await count('.ps-item'), 8);
