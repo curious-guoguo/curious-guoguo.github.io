@@ -210,6 +210,7 @@ window.Cabin = (() => {
   }
   function refresh() {
     badge();
+    for (const page of pages.values()) page.refresh?.();
     if (panel.open) render();
     if (onOpen) dismiss();
   }
@@ -251,5 +252,7 @@ window.Cabin = (() => {
     }
   }
   return { tr, button, toggle, icon, panel, show, notice, seen, start, refresh, search,
+    titleOf(id) { return pages.get(id)?.title(); },
+    detailOf(id) { return pages.get(id)?.detail(); },
     add(id,page) { pages.set(id,page); } };
 })();

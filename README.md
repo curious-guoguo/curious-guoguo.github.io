@@ -4,7 +4,9 @@
 
 [线上主页](https://curious-guoguo.github.io/)
 
-**5.19.0** 支持安装到桌面和离线浏览，另可开启首页空间视差。
+**6.0.0** 小 G 成了站内向导，可以帮你找站点、挑文章、接着读和调整外观。
+
+首页点机器人旁的「问小 G」，也可从时钟或全站搜索进入。小 G 在浏览器里识别常用问法，借用站内搜索索引和阅读记录回答。对话不发送到服务器，离开向导即清空。点击选项才会切换主题、打开页面或前往 GitHub。点机器人换表情和连点五下的彩蛋依然保留。
 
 时钟 → 桌面应用与视差。离线内容就绪后，可断网打开主页、搜索和内置文章。来稿、留言、天气接口及外站需联网。只缓存当前版本的公开静态文件，网络优先打开首页，带查询参数的页面不进入缓存。发布新版本时请同步修改 sw.js 中的 VERSION。视差默认关闭，设备倾斜需手动开启，仅本次访问生效。
 
@@ -20,7 +22,7 @@
 
 点击首页问候语或搜索「灵动岛」，可查看小 G 的太空舱。浏览器在第一次打开时记住当前版本。下次有更新时，每版最多提示一次，打开更新日志后清除未读标记。关闭提醒不会影响复制提示。
 
-首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=5.19.0)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
+首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=6.0.0)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
 
 「读者来稿」支持写作、草稿、预览、导出和 GitHub 公开投稿。只有标题以 `[读者来稿]` 开头的有效投稿才会进入来稿区。
 
@@ -146,6 +148,13 @@ python -m http.server 8080 --bind 127.0.0.1
 | [js/cards.js](js/cards.js) | 卡片渲染、分类、瀑布排列、展开、图标回退、投票布局和跳转 |
 | [js/collections.js](js/collections.js) | 桌游、poki、bloxd.io 共用的合集弹窗 |
 | [js/home.js](js/home.js) | 时钟、问候、站点统计和随机按钮 |
+| [js/cabin.js](js/cabin.js)、[css/cabin.css](css/cabin.css) | 首页时钟、回访提示和面板导航 |
+| [js/guide.js](js/guide.js)、[css/guide.css](css/guide.css) | 小 G 的六语站内问答、文章推荐和外观按钮 |
+| [js/library.js](js/library.js)、[css/library.css](css/library.css) | 阅读进度、稍后读和开发路线图 |
+| [js/machine.js](js/machine.js)、[assets/archive](assets/archive) | 时光机时间轴、截图和任意两版对比 |
+| [js/sky.js](js/sky.js)、[js/badges.js](js/badges.js) | 天气壁纸和浏览器本地成就 |
+| [js/control.js](js/control.js)、[css/control.css](css/control.css) | 玻璃材质调节和控件之间的融合效果 |
+| [js/space.js](js/space.js)、[manifest.webmanifest](manifest.webmanifest)、[sw.js](sw.js) | 可选视差、添加到桌面和离线静态资源 |
 | [js/search.js](js/search.js) | 搜索、筛选、命中数、最近打开和键盘选择 |
 | [js/shortcuts.js](js/shortcuts.js) | 全站快捷键、方向键、帮助和键盘彩蛋 |
 | [js/background.js](js/background.js)、[js/festivals.js](js/festivals.js) | 玻璃边缘折射、指针高光、背景亮度联动、节日和隐藏关 |
@@ -170,7 +179,7 @@ CSS 需要以 text/css 返回，并允许 giscus.app 跨域读取。直接打开
 
 ## 自动调整液态玻璃
 
-打开页面、切换栏目、滚动或操作时，浏览器通过 `requestAnimationFrame` 的回调间隔估算流畅度。每段采样约 0.6 秒。连续两段达到 54 帧/秒且超过 27 毫秒的间隔不多于 8% 时开启完整材质。连续两段低于 45 帧/秒或长间隔占比达到 22% 时暂停壁纸流动，减少模糊和折射。在临界帧率附近保留当前效果，避免闪动。
+支持玻璃效果时，自动模式先显示完整材质。首页就绪后，浏览器用相邻画帧的时间间隔估计流畅度，每段约 0.6 秒。低于 45 帧每秒或超过 27 毫秒的间隔占到 22% 时，先暂停循环动画。连续两段不流畅才切换到轻量材质。轻量和完整都保留圆角、透色和边缘高光。帧率达到 54，且长间隔不超过 8%，才计入恢复所需的流畅时段。
 
 首次降档后等待约 6 秒再测，连续三段流畅才恢复。若再次掉帧，会延长等待时间，在下次操作时复测。页面空闲后结束本轮采样，切到后台时立即暂停。帧率数据只用于当前页面的判断。系统开启降低透明度或高对比度时跳过增强效果，开启减少动态效果时保留静态材质。不支持 SVG 背景折射的浏览器使用普通背景模糊。
 
@@ -182,6 +191,7 @@ CSS 需要以 text/css 返回，并允许 giscus.app 跨域读取。直接打开
 node --test tests/data.test.cjs tests/quality.test.cjs
 node tests/browser.cjs
 node tests/startup.cjs
+node tests/guide.cjs
 node tests/space.cjs
 node tests/control.cjs
 node tests/sky.cjs
@@ -208,6 +218,8 @@ node tests/picks.cjs
 node tests/letters.cjs
 node tests/writing.cjs
 ```
+
+离线测试在本机临时端口模拟安装、断网刷新、更新中断和恢复。小 G 测试拦截外部请求，检查本地问答、未读推荐、对话清除和小屏布局。
 
 数据检查会核对版本号、更新日期、分类和分享摘要。帧率测试模拟 60、90、120 帧、短时波动、持续掉帧、恢复和切换到后台。浏览器测试会检查宽屏布局、手机导航、分类、搜索、快捷键、语言和主题切换、合集与浏览器前进后退。启动测试模拟站点数据延迟、下载失败、手机重试和留言服务中断。首页回归测试检查切换第一帧、前进后退、连续切换、动画中断与反馈地址。可用 `node tests/return.cjs chromium webkit firefox` 覆盖三种引擎。输入测试覆盖触屏点按、滑动、鼠标悬停和键盘导航。测试拦截外部网络请求并模拟剪贴板，外部服务可用性需要单独验证。分享测试检查两种尺寸下的正式栏目地址、手动复制与键盘焦点。壁纸测试比较同一组斜纹在玻璃边缘、中心和圆角外的像素。默认用 Chrome 模拟兼容路径，装好 Playwright 的 WebKit 和 Firefox 后可以运行 `node tests/wallpaper.cjs webkit firefox` 直接验证这两种引擎。面板测试检查开合中的高度、底边位置、中途反向点按和横屏滚动。找回页测试模拟真实的 404 状态码，检查六种语言、深层路径、文章跳转、无脚本和本地预览。全站搜索测试还会检查分类、文章片段、历史记录跨语言切换和手机直接打开设置。弹窗折射测试会比较开启和关闭位移时的边缘与中心，并检查缩放和档位切换。跨浏览器可运行 `node tests/panels.cjs chromium webkit firefox`。壁纸测试检查图片解码、桌面和手机面板、换语言、横竖屏切换和设置恢复。也可以运行 `node tests/scenes.cjs chromium webkit firefox`。小屏测试会检查横屏复制按钮和手动复制框是否被底栏遮挡，逐个确认六种语言的致谢链接，并在旋转后点按桌面导航。推荐测试逐篇核对随机卡片、目录和直达链接，覆盖切换语言、按键换组和禁用临时存储。来稿测试拦截 GitHub 请求，用模拟数据检查发稿前的链接内容、直达、过滤、断网和限流。写作测试覆盖多语言排版、同时编辑和浏览器禁用存储，也可指定 `webkit firefox` 测试。液态玻璃检查覆盖手机底栏跨边界拖动、桌面六种语言下镜片对齐、撤销和浏览器历史、外观切换、连续切页及动态偏好。
 
@@ -243,7 +255,9 @@ node tests/writing.cjs
 - **次版本**用于成规模的功能新增，如接入六语或增加新板块。
 - **补丁版本**用于问题修复、局部样式和文案调整。
 
-更新版本时，在 [data/content.js](data/content.js) 修改 `version` 和 `updated`。关于页自动读取这两个字段。在 [data/releases.js](data/releases.js) 开头补上这一版的六语更新说明。同步更新版本目录名、本页开头和更新日志、[站点地图](sitemap.xml) 的 `lastmod` 与发布包名称。发布时在 `index.html` 里给有改动的脚本和样式更新 `?v=版本号`，避免浏览器继续使用旧文件。
+更新版本时，在 [data/content.js](data/content.js) 修改 `version` 和 `updated`。关于页自动读取这两个字段。在 [data/releases.js](data/releases.js) 开头补上这一版的六语更新说明。同步更新版本目录名、本页开头和更新日志、[站点地图](sitemap.xml) 的 `lastmod` 与发布包名称。发布时在 `index.html` 里给有改动的脚本和样式更新 `?v=版本号`，避免浏览器继续使用旧文件。同步更新 [sw.js](sw.js) 的 VERSION，再运行离线测试。新版文件全部保存后才替换上一版。
+
+追加时光机版本时，用已统一署名的公开首页截图更新 [js/machine.js](js/machine.js) 中的 shots 列表。若画面相同，可直接引用已有 WebP。原始历史文件保留在本地。
 
 ## 更新日志
 
@@ -313,6 +327,7 @@ node tests/writing.cjs
 | 5.17.0 | 加入星际成就和天气壁纸，支持手动选天气、跟随昼夜或指定城市。 |
 | 5.18.0 | 控制中心可调玻璃色调、折射和模糊，指针靠近时相邻按钮会柔和连接。 |
 | 5.19.0 | 支持安装到桌面和离线浏览，另可开启首页空间视差。 |
+| 6.0.0 | 小 G 成了站内向导，可以帮你找站点、挑文章、接着读和调整外观。 |
 
 更早的 3.4.x 及以前日志见仓库提交历史。
 

@@ -159,11 +159,17 @@ html[data-glass="full"] .cabin-panel {
   .cabin-switch i::after { background: ButtonText; }
 }
 
-/* 桌面将常用入口排成三列，小屏保持两列。 */
+/* 完整的八个入口在桌面排成两行，缺少可选模块时保留三列。 */
 @media (min-width:710px) {
   #cabin[data-page=""] { --cap-width:638px; }
   #cabin[data-page=""] .cabin-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  #cabin[data-page=""] .cabin-tile { padding:12px 13px; }
+  #cabin[data-page=""] .cabin-tile { display:flex; flex-direction:column; align-items:flex-start; padding:12px 13px; }
+}
+@media (min-width:710px) {
+  #cabin[data-page=""]:has(.cabin-tile:nth-child(8):last-child) { --cap-width:780px; }
+  #cabin[data-page=""] .cabin-grid:has(.cabin-tile:nth-child(8):last-child) {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
 }
 @media (max-width:709px) {
   .cabin-tile:last-child:nth-child(odd) { grid-column:1/-1; }

@@ -169,7 +169,7 @@ const Search = (() => {
     return -1;
   }
 
-  function match(key) {
+  function match(key, section = scope) {
     const counts = { all: 0 };
     const hits = [];
     for (const item of catalog) {
@@ -177,9 +177,9 @@ const Search = (() => {
       if (rank < 0) continue;
       counts.all++;
       counts[item.section] = (counts[item.section] || 0) + 1;
-      if (scope === 'all' || scope === item.section) hits.push({ item, rank });
+      if (section === 'all' || section === item.section) hits.push({ item, rank });
     }
-    const history = new Set(key ? [] : recent().filter(it => scope === 'all' || scope === it.section));
+    const history = new Set(key ? [] : recent().filter(it => section === 'all' || section === it.section));
     if (key) hits.sort((a, b) => a.rank - b.rank || a.item.title.length - b.item.title.length);
     const ordered = [...history, ...hits.map(h => h.item).filter(it => !history.has(it))];
     return { counts, history, results: ordered };
@@ -414,5 +414,15 @@ const Search = (() => {
     buttons.forEach(button => button.setAttribute('aria-expanded', String(dialog.open)));
   });
 
-  return { refresh, toggle, open };
+  // 小 G 和全站搜索复用同一组标题、别名和正文。预览命中项不会保存问题或修改筛选。
+  function suggest(term) {
+    const key = term.trim().toLowerCase();
+    if (!key) return [];
+    return match(key, 'all').results.filter(item => item.local !== 'cabin/guide')
+      .slice(0, 3).map(item => ({
+        title: item.title, section: sectionLabel(item.section),
+        visit: item.visit || (() => Cards.reveal(item))
+      }));
+  }
+  return { refresh, toggle, open, suggest };
 })();

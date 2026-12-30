@@ -24,7 +24,7 @@ async function verify(browser, width, height, theme) {
   await page.waitForSelector('html:not(.starting):not(.first-surface)', {state:'attached'});
   await page.evaluate(() => document.fonts.ready.then(() => true));
   const collect = () => page.evaluate(mobile => {
-    const selectors = [mobile ? '#noteList .note-link' : '#noteList', '.footer-links', '.all-notes', '.destination', '#islandKey'];
+    const selectors = [mobile ? '#noteList .note-link' : '#noteList', '.footer-links', '.all-notes', '.destination', '#islandKey', '#askG'];
     return selectors.flatMap(sel => [...document.querySelectorAll(sel)].map(e => {
       const layer = e.matches('.footer-links,.all-notes') ? '::before' : null;
       const c = getComputedStyle(e, layer);
@@ -34,6 +34,7 @@ async function verify(browser, width, height, theme) {
   }, mobile);
   const visual = state => state.map(({filter,...style}) => style);
   const expected = await collect();
+  assert.ok(expected.some(s=>s.sel==='#askG'));
   assert.ok(expected.length >= (mobile ? 9 : 7));
   for (const item of expected) {
     assert.notEqual(item.radius, '0px', item.sel);

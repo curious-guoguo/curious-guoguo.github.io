@@ -1,33 +1,52 @@
-// 新页面只读本地静态图片；不运行旧站代码。
+// 用测试域名响应本地文件，确保各浏览器都会报告请求。旧页面的代码不会被执行。
 const assert=require('node:assert/strict');
 const path=require('node:path');
-const {pathToFileURL}=require('node:url');
+const root=path.resolve(__dirname,'..');
 const engines=require('playwright');
-const url=pathToFileURL(path.resolve(__dirname,'../index.html')).href;
+const url='https://homepage.test/';
 async function check(name) {
   const browser=await engines[name].launch(name==='chromium'?{channel:'chrome'}:{});
   try {
-    const page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'});
+    const page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce',serviceWorkers:'block'});
     const errors=[], requests=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('request',r=>{if(r.url().includes('assets/archive/'))requests.push(r.url())});
-    await page.route(/^https?:/,r=>r.abort());
+    let missing='';
+    await page.route('**/*',route=>{
+      const request=new URL(route.request().url());
+      if(request.origin!==new URL(url).origin||route.request().method()!=='GET')return route.abort();
+      const local=path.resolve(root,request.pathname.slice(1)||'index.html');
+      assert.ok(local.startsWith(root+path.sep));
+      if(missing&&request.pathname===missing)return route.fulfill({status:503,body:''});
+      return route.fulfill({path:local});
+    });
     page.setDefaultTimeout(12000);
     await page.goto(url+'#home');
     await page.waitForSelector('#islandKey:enabled');
     assert.equal(requests.length,0);
     await page.click('#islandKey');
     await page.click('[data-cabin="machine"]');
-    const ready=()=>page.waitForFunction(()=>[...document.querySelectorAll('.machine-view img:not([hidden])')].every(i=>i.complete&&i.naturalWidth===1280&&i.naturalHeight===800));
+    const ready=()=>page.waitForFunction(()=>{
+      const active=[...document.querySelectorAll('.machine-view img:not([hidden])')];
+      const expected=document.querySelector('.machine-split')?.hidden?1:2;
+      return active.length===expected&&active.every(i=>i.complete&&i.currentSrc===i.src&&i.naturalWidth===1280&&i.naturalHeight===800);
+    });
     await ready();
     assert.equal(requests.length,2);
+    assert.equal(new Set(requests).size,2);
     const first=page.locator('.machine-tools select').first(), second=page.locator('.machine-tools select').last();
     const versions=await first.locator('option').allTextContents();
     assert.ok(versions.length>=50);
     assert.equal(versions[0],'v1.0.0');
     assert.equal(new Set(versions).size,versions.length);
     assert.deepEqual(versions,versions.slice().sort((a,b)=>a.localeCompare(b,'en',{numeric:true})));
+    missing='/assets/archive/1.0.0.webp';
     await first.selectOption({index:0});
+    await page.waitForSelector('.machine-error:not([hidden])');
+    missing='';
+    await page.click('.machine-error button');
+    await ready();
+    assert.ok(await page.isHidden('.machine-error'));
     await second.selectOption({index:7});
     await ready();
     await page.click('.machine-tools button:visible');
@@ -51,15 +70,13 @@ async function check(name) {
     assert.equal(await page.locator('.machine-tools button').first().isDisabled(),true);
     await page.locator('.machine-position').press('End');
     assert.equal(await first.inputValue(),String(versions.length-1));
-    if(name==='chromium') {
-      for(let i=0;i<versions.length;i++){
-        await first.selectOption({index:i});
-        await ready();
-        const img=page.locator('.machine-left');
-        assert.ok((await img.getAttribute('alt')).startsWith(versions[i]+' · '));
-        assert.equal(await page.locator('.machine-tools a').getAttribute('href'),await img.getAttribute('src'));
-        assert.match(await img.getAttribute('src'),/^assets\/archive\/\d+\.\d+\.\d+\.webp$/);
-      }
+    for(let i=0;i<versions.length;i++){
+      await first.selectOption({index:i});
+      await ready();
+      const img=page.locator('.machine-left');
+      assert.ok((await img.getAttribute('alt')).startsWith(versions[i]+' · '));
+      assert.equal(await page.locator('.machine-tools a').getAttribute('href'),await img.getAttribute('src'));
+      assert.match(await img.getAttribute('src'),/^assets\/archive\/\d+\.\d+\.\d+\.webp$/);
     }
     for(const [width,height] of [[320,590],[390,844],[844,390],[1280,800]]) {
       await page.setViewportSize({width,height});

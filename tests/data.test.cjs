@@ -175,3 +175,36 @@ test('BUG 反馈与站点版本一致，禁用脚本时仍有入口', () => {
     assert.ok(tag.includes('rel="noopener noreferrer"'));
   }
 });
+
+test('离线版本、资源入口、启动页和安装图标保持一致', () => {
+  const {version}=context.window.SITE_DATA;
+  const worker=read('sw.js');
+  new vm.Script(worker);
+  assert.equal(/^const VERSION='([^']+)'/m.exec(worker)?.[1],version);
+  assert.ok(html.includes('data/content.js?v='+version+'"'));
+  assert.ok(html.includes('rel="manifest" href="manifest.webmanifest"'));
+  const manifest=JSON.parse(read('manifest.webmanifest'));
+  assert.equal(manifest.start_url,'./#home');
+  assert.equal(manifest.scope,'./');
+  assert.equal(manifest.display,'standalone');
+  const assets=manifest.icons.map(({src,sizes})=>{
+    assert.match(src,/^assets\/icon-\d+\.png$/);
+    const bytes=fs.readFileSync(path.join(__dirname,'..',src));
+    assert.equal(bytes.readUInt32BE(0),0x89504e47);
+    assert.equal(sizes,bytes.readUInt32BE(16)+'x'+bytes.readUInt32BE(20));
+    return sizes;
+  });
+  assert.deepEqual(assets,['192x192','512x512']);
+});
+test('时光机的时间轴有序、版号唯一，每一版都能找到对应的图片', () => {
+  const rows=JSON.parse(/const shots = (\[[\s\S]*?\]);/.exec(read('js/machine.js'))[1]);
+  const versions=rows.map(([v])=>v);
+  assert.equal(versions[0],'1.0.0');
+  assert.equal(new Set(versions).size,versions.length);
+  assert.deepEqual(versions,[...versions].sort((a,b)=>a.localeCompare(b,'en',{numeric:true})));
+  for (const [v,file] of rows) {
+    assert.match(v,/^\d+\.\d+\.\d+$/);
+    assert.ok(versions.includes(file));
+    assert.ok(fs.statSync(path.join(__dirname,'../assets/archive',file+'.webp')).isFile());
+  }
+});

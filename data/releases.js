@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "6.0.0",
+    "date": "2026-12-30",
+    "text": {
+      "zh": {
+        "title": "小 G 智能助手",
+        "items": [
+          "点机器人旁的「问小 G」，输入站名、问问玻璃怎么调，或让它从未读文章里挑一篇。",
+          "小 G 用站内内容回答，离线就绪后也能用。问题留在本页，退出向导就清空。"
+        ]
+      },
+      "zh-TW": {
+        "title": "小 G 智慧助理",
+        "items": [
+          "點機器人旁的「問小 G」，輸入網站名稱、詢問玻璃設定，或讓它推薦未讀文章。",
+          "小 G 用站內內容回答，離線就緒後也能用。問題只在本頁處理，離開導覽就會清除。"
+        ]
+      },
+      "en": {
+        "title": "G, your site guide",
+        "items": [
+          "Select Ask G beside the robot to find a site, adjust Liquid Glass or pick an unread article.",
+          "G uses this site’s content and works offline once ready. Questions stay on the page and disappear when you leave the guide."
+        ]
+      },
+      "ja": {
+        "title": "G の案内機能",
+        "items": [
+          "ロボットの横の「G に聞く」から、サイトの検索やガラスの調整、未読記事のおすすめができます。",
+          "回答にはサイト内のデータを使用します。保存後はオフラインでも使えます。質問は案内を閉じたときに消去されます。"
+        ]
+      },
+      "ko": {
+        "title": "꼬마 G 도우미",
+        "items": [
+          "로봇 옆의 ‘G에게 묻기’로 사이트를 찾고 유리 효과를 조절하거나 안 읽은 글을 추천받으세요.",
+          "사이트 안의 정보만 사용하며 오프라인 준비 후에도 이용할 수 있어요. 질문은 이 페이지에서만 처리하고 도우미를 닫으면 지워요."
+        ]
+      },
+      "fr": {
+        "title": "G, votre guide",
+        "items": [
+          "Choisissez « Parler à G » pour trouver un site, ajuster le verre ou découvrir un article inédit.",
+          "G utilise le contenu du site, même hors ligne une fois le chargement terminé. Les questions restent sur la page et s’effacent à la fermeture du guide."
+        ]
+      }
+    }
+  },
+  {
     "version": "5.19.0",
     "date": "2026-12-30",
     "text": {
