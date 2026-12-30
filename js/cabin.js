@@ -113,13 +113,13 @@ window.Cabin = (() => {
     clearTimeout(timer);
     timer = setTimeout(dismiss, onOpen ? 6800 : 2350);
   }
-  function notice(text, open) {
+  function notice(text, open, label) {
     if (document.querySelector('dialog[open]')) return;
     clearTimeout(vanish);
     onOpen = open;
     island.hidden = false;
     message.textContent = text;
-    action.textContent = say('open');
+    action.textContent = label || say('open');
     action.hidden = hide.hidden = !open;
     hide.setAttribute('aria-label', t('modal_close'));
     updateToastPosition();

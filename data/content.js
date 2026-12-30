@@ -9,7 +9,7 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '6.0.0',
+  version: '6.1.0',
   updated: '2026-12-30',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
@@ -31,6 +31,7 @@ window.SITE_DATA = {
       journal_notes: "创作手记",
       history_letters: "读者可以写文章，经 GitHub 公开后显示在来稿区。",
       history_feedback: "切回首页时立即显示内容，可用 GitHub 反馈问题。",
+      history_personal: "收藏夹、首页布局与拼音搜索",
       history_guide: "小 G 智能助手",
       history_space: "桌面应用与空间视差",
       history_controls: "控制中心与玻璃融合",
@@ -258,6 +259,7 @@ window.SITE_DATA = {
       journal_notes: "創作手記",
       history_letters: "讀者可以寫文章，在 GitHub 公開後顯示於來稿區。",
       history_feedback: "切回首頁時立即顯示內容，可用 GitHub 回報問題。",
+      history_personal: "收藏夾、首頁佈局與拼音搜尋",
       history_guide: "小 G 智慧助理",
       history_space: "桌面應用程式與空間視差",
       history_controls: "控制中心與玻璃融合",
@@ -485,6 +487,7 @@ window.SITE_DATA = {
       journal_notes: "Behind the scenes",
       history_letters: "Readers can write here and publish via GitHub.",
       history_feedback: "Home appears immediately. Report bugs on GitHub.",
+      history_personal: "Favorites, home layout and Pinyin",
       history_guide: "G, your site guide",
       history_space: "App installation and parallax",
       history_controls: "Control Center and glass merging",
@@ -713,6 +716,7 @@ window.SITE_DATA = {
       journal_notes: "制作ノート",
       history_letters: "読者も記事を書いて GitHub から投稿できます。",
       history_feedback: "ホームに戻るとすぐに表示。GitHub で不具合を報告できます。",
+      history_personal: "お気に入り、ホーム編集、ピンイン検索",
       history_guide: "G の案内機能",
       history_space: "ホーム画面への追加と視差",
       history_controls: "コントロールセンターとガラスの融合",
@@ -940,6 +944,7 @@ window.SITE_DATA = {
       journal_notes: "제작 노트",
       history_letters: "독자도 글을 쓰고 GitHub에서 공개할 수 있어요.",
       history_feedback: "홈으로 돌아오면 바로 표시되고 GitHub에 버그를 신고할 수 있어요.",
+      history_personal: "즐겨찾기, 홈 편집, 병음 검색",
       history_guide: "꼬마 G 도우미",
       history_space: "앱 설치와 시차 효과",
       history_controls: "제어 센터와 유리 효과",
@@ -1167,6 +1172,7 @@ window.SITE_DATA = {
       journal_notes: "En coulisses",
       history_letters: "Les lecteurs peuvent écrire sur le site et publier via GitHub.",
       history_feedback: "L’accueil s’affiche immédiatement. Un formulaire GitHub permet de signaler les bugs.",
+      history_personal: "Favoris, accueil et pinyin",
       history_guide: "G, votre guide",
       history_space: "Installation et parallaxe",
       history_controls: "Centre de contrôle et fusion du verre",

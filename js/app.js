@@ -32,7 +32,8 @@ function playSprings(i, filterOnly = false) {
   const items = slides[i].querySelectorAll(filterOnly ? '[data-cards] .link-card' :
     '.slide-title, .cat-bar, .rise, .illustration, .link-card, .vote-card, .project, .profile-bio, #guestbookStatus');
   const visible = [];
-  for (const el of items) {
+  for (const item of items) {
+    const el = item.parentElement.classList.contains('saved-slot') ? item.parentElement : item;
     if (el.id === 'card-april_fool' || el.id === 'trapCard') continue;
     const { top, bottom, left, height } = el.getBoundingClientRect();
     if (height && top < innerHeight && bottom > 0) visible.push({ el, top, left });

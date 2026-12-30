@@ -1,0 +1,378 @@
+// 固定站点标识与显示语言分开。仅保存目录中已有的站点，收藏数据不能注入外部链接。
+window.Personal = (() => {
+  if (!window.Cabin) return;
+  const {button, icon, toggle, tr, panel} = Cabin;
+  const labels = {
+    favorites:['个人收藏夹','個人收藏夾','My favorites','お気に入り','내 즐겨찾기','Mes favoris'],
+    layout:['自定义首页','自訂首頁','Customize home','ホームを編集','홈 편집','Personnaliser l’accueil'],
+    detail:['排序、显示与置顶','排序、顯示與置頂','Arrange, hide and pin','並べ替え・表示・固定','정렬, 표시 및 고정','Ordre, affichage et épinglage'],
+    folders:['文件夹','資料夾','Folders','フォルダー','폴더','Dossiers'],
+    folder:['文件夹名称','資料夾名稱','Folder name','フォルダー名','폴더 이름','Nom du dossier'],
+    add:['新建文件夹','新增資料夾','New folder','新規作成','새 폴더','Nouveau dossier'],
+    save:['收藏','收藏','Save','追加','저장','Ajouter'],
+    remove:['取消收藏','取消收藏','Remove favorite','お気に入りから外す','즐겨찾기 해제','Retirer des favoris'],
+    done:['已收藏','已收藏','Saved','追加しました','저장됨','Ajouté'],
+    removed:['已取消收藏','已取消收藏','Removed','削除しました','삭제됨','Retiré'],
+    undo:['撤销','復原','Undo','戻す','실행 취소','Annuler'],
+    move:['移动到','移動至','Move to','移動先','이동','Déplacer vers'],
+    delete:['删除空文件夹','刪除空資料夾','Delete empty folder','空のフォルダーを削除','빈 폴더 삭제','Supprimer le dossier vide'],
+    rename:['重命名','重新命名','Rename','名前を変更','이름 변경','Renommer'],
+    cancel:['取消','取消','Cancel','キャンセル','취소','Annuler'],
+    all:['全部','全部','All','すべて','전체','Tous'],
+    inbox:['未分类','未分類','Unfiled','未分類','미분류','Sans dossier'],
+    pin:['置顶到首页','釘選至首頁','Pin to home','ホームに固定','홈에 고정','Épingler à l’accueil'],
+    unpin:['取消置顶','取消釘選','Unpin','固定を解除','고정 해제','Détacher'],
+    pins:['我的置顶','我的釘選','Pinned','固定済み','고정 항목','Mes épingles'],
+    up:['上移','上移','Move up','上へ','위로','Monter'],
+    down:['下移','下移','Move down','下へ','아래로','Descendre'],
+    sort:['拖动排序，或使用上下箭头。','拖曳排序，或使用上下箭頭。','Drag to arrange or use the arrow buttons.','ドラッグまたは上下ボタンで並べ替えます。','드래그하거나 위아래 버튼으로 정렬하세요.','Faites glisser ou utilisez les flèches.'],
+    none:['去站点卡片点星星，收藏就会出现在这里。','在站點卡片點星星，收藏就會出現在這裡。','Tap the star on a site card to save it here.','サイトの星を押すと、ここに追加されます。','사이트 카드의 별을 눌러 저장하세요.','Touchez l’étoile d’un site pour le retrouver ici.'],
+    empty:['在「全部」中选一项，移入这个文件夹。','在「全部」中選一項，移入這個資料夾。','Choose an item in All and move it here.','「すべて」から項目をここへ移動できます。','전체에서 항목을 선택해 여기로 옮기세요.','Déplacez un favori ici depuis « Tous ».'],
+    local:['只保存在当前浏览器。','只儲存在目前瀏覽器。','Saved only in this browser.','このブラウザ内だけに保存します。','이 브라우저에만 저장돼요.','Stocké uniquement dans ce navigateur.'],
+    temporary:['存储不可用，这次更改只在当前页面有效。','儲存無法使用，此變更僅在本頁有效。','Storage unavailable. Changes last until reload.','保存できません。再読み込みで元に戻ります。','저장할 수 없어요. 새로고침하면 사라집니다.','Stockage indisponible. Modifications temporaires.'],
+    invalid:['换个没用过的名字，最多 32 个字。','換個未用過的名稱，最多 32 個字。','Use a unique name up to 32 characters.','別の名前を32文字以内で入力してください。','32자 이내의 새 이름을 입력하세요.','Choisissez un nom unique de 32 caractères maximum.'],
+    hero:['问候与小 G','問候與小 G','Welcome and G','挨拶と G','인사와 G','Accueil et G'],
+    reset:['恢复默认布局','還原預設佈局','Reset layout','初期配置に戻す','기본 배치 복원','Rétablir la disposition'],
+    hint:['在收藏夹点图钉，就会出现在首页。','在收藏夾點圖釘，就會出現在首頁。','Use a pin in Favorites to show a site on your home page.','お気に入りのピンを押すとホームに表示されます。','즐겨찾기에서 핀을 누르면 홈에 표시됩니다.','Épinglez un favori pour le retrouver sur l’accueil.']
+  };
+  const say = id => tr(labels[id]);
+  const paths = {
+    star:'M12 2.6l3 6 6.6 1-4.8 4.7 1.2 6.6-6-3.1-6 3.1 1.2-6.6-4.8-4.7 6.6-1Z',
+    pin:'M15 3l6 6m-1-1-6 6v4L6 10h4l6-6M3 21l7-7',
+    up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',remove:'M6 6l12 12M6 18 18 6',
+    grip:'M5 8h14M5 13h14M5 18h14',
+    grid:'M3 4h18v6H3zM3 14h7v6H3zM14 14h7v6h-7z'
+  };
+  const catalog = new Map(SITE_ENTRIES.map(it=>[it.id,it]));
+  const byCard = new Map(SITE_ENTRIES.map(it=>[it.card,it]));
+  const key='site_personal_v1', blocks=['hero','pins','collection','journal'];
+  const empty=()=>({folders:[],items:[],order:blocks.slice(),hide:[]});
+  const validName = name => typeof name==='string' && name===name.trim() && name.length>0 &&
+    name.length<=32 && !/[\u0000-\u001f\u007f]/.test(name);
+  const unique = a => Array.isArray(a) && a.length===new Set(a).size;
+  function valid(value) {
+    return !!value && unique(value.folders) && value.folders.length<=164 && value.folders.every(validName) &&
+      unique(value.order) && value.order.length===blocks.length && value.order.every(id=>blocks.includes(id)) &&
+      unique(value.hide) && value.hide.every(id=>blocks.includes(id)) &&
+      Array.isArray(value.items) && value.items.length<=catalog.size &&
+      unique(value.items.map(it=>it?.id)) && value.items.every(it=>it && catalog.has(it.id) &&
+        (it.folder===''||value.folders.includes(it.folder)) && typeof it.pin==='boolean');
+  }
+  function read() {
+    try {
+      const data=JSON.parse(safeGet(key));
+      if (Array.isArray(data?.items)) data.items=data.items.filter(it=>catalog.has(it?.id));
+      if (valid(data)) return data;
+    } catch {}
+    return empty();
+  }
+  let state=read(), stored=true;
+  const find = id=>state.items.find(item=>item.id===id);
+  const title = id=>tx(catalog.get(id).card.title);
+  const home = document.querySelector('.home-content');
+  const nodes = Object.fromEntries(blocks.map(id=>[id,home.querySelector('.'+id)]));
+  const footer = home.querySelector('.home-footer');
+  nodes.pins=element('section','personal-pins');
+  nodes.pins.hidden=true;
+  nodes.collection.before(nodes.pins);
+  const mini=element('div','personal-quick');
+  mini.hidden=true;
+  home.prepend(mini);
+  const openFavorites=()=>Cabin.show('favorites');
+  const homeStar=button('',openFavorites,'home-star');
+  homeStar.append(icon(paths.star),element('span'));
+  const total=home.querySelector('.collection-total');
+  const shortcuts=element('div','personal-tools');
+  total.before(shortcuts);
+  shortcuts.append(total,homeStar);
+  function command(label,fn,art,style='personal-icon') {
+    const b=button('',fn,style);
+    b.setAttribute('aria-label',label); b.title=label; b.append(icon(paths[art]));
+    return b;
+  }
+  function launch(id,style) {
+    const entry=catalog.get(id);
+    const direct=entry.card.url;
+    const link=direct ? externalLink(style,direct) : button('',()=>{
+      if (panel.open) panel.close();
+      Cards.reveal(entry);
+    },style);
+    link.dataset.siteId=id;
+    link.append(element('span','',title(id)),icon(direct?'M6 18 18 6M7 6h11v11':'M9 5l7 7-7 7'));
+    return link;
+  }
+  function renderHome() {
+    const pinned=state.items.filter(it=>it.pin);
+    const pinList=element('div','personal-pins-list');
+    pinned.forEach(({id})=>pinList.append(launch(id,'personal-pin')));
+    const head=button(say('pins'),openFavorites,'pin-heading');
+    head.prepend(icon(paths.pin));
+    nodes.pins.replaceChildren(head,pinList);
+    nodes.pins.setAttribute('aria-label',say('pins'));
+    let next=footer;
+    for (const id of state.order.slice().reverse()) {
+      const node=nodes[id];
+      node.hidden=state.hide.includes(id) || (id==='pins'&&!pinned.length);
+      if (node.nextElementSibling!==next) home.insertBefore(node,next);
+      next=node;
+    }
+    mini.hidden=!nodes.hero.hidden;
+    mini.replaceChildren(button(say('layout'),()=>Cabin.show('layout')),
+      button(Cabin.titleOf('guide')||'G',()=>Cabin.show('guide')),button(t('search').input,()=>Search.open()));
+    homeStar.title=say('favorites');
+    homeStar.setAttribute('aria-label',say('favorites')+' · '+state.items.length);
+    homeStar.classList.toggle('has-items',!!state.items.length);
+    homeStar.lastChild.textContent=state.items.length||'';
+    for (const b of document.querySelectorAll('[data-save-site]')) mark(b);
+  }
+  function commit() {
+    try {localStorage.setItem(key,JSON.stringify(state));stored=true;} catch {stored=false;}
+    renderHome();
+  }
+  function mark(b) {
+    const id=b.dataset.saveSite, saved=!!find(id);
+    const label=say(saved?'remove':'save')+' · '+title(id);
+    b.title=label; b.setAttribute('aria-label',label); b.setAttribute('aria-pressed',saved);
+  }
+  function makeStar(id) {
+    const b=command('',()=>{
+      const old=find(id);
+      const at=state.items.indexOf(old);
+      if (old) state.items.splice(at,1);
+      else state.items.push({id,pin:false,folder:''});
+      commit(); mark(b);
+      if (panel.open) return;
+      if (!stored) return Cabin.notice(say('temporary'));
+      if (!old) return Cabin.notice(say('done')+' · '+title(id),openFavorites);
+      Cabin.notice(say('removed')+' · '+title(id),()=>{
+        if (!find(id)) {
+          if(!state.folders.includes(old.folder)) old.folder='';
+          state.items.splice(at,0,old); commit(); mark(b);
+        }
+      },say('undo'));
+    },'star','save-site');
+    b.dataset.saveSite=id;
+    mark(b); return b;
+  }
+  function wrap(card,node) {
+    const item=byCard.get(card);
+    if(!item) return node;
+    const box=element('div','saved-slot');
+    node.dataset.siteId=item.id;
+    box.append(node,makeStar(item.id));
+    return box;
+  }
+  // 手柄直接支持触摸和鼠标。上移、下移按钮提供等价的键盘入口。
+  function sorter(list,items,move) {
+    const rows=[...list.children];
+    rows.forEach((row,index)=>{
+      const grip=element('span','sort-handle');
+      grip.setAttribute('aria-hidden','true'); grip.append(icon(paths.grip));
+      row.prepend(grip);
+      const group=element('div','sort-buttons');
+      for (const dir of [-1,1]) {
+        const action=dir===1?'down':'up';
+        const b=command(say(action)+' · '+row.dataset.name,()=>move(index,index+dir,action),action);
+        b.dataset.step=action;
+        b.disabled=!items[index+dir]; group.append(b);
+      }
+      row.append(group);
+      grip.onpointerdown=e=>{
+        if (!e.isPrimary || e.button!==0 || items.length<2) return;
+        e.preventDefault(); grip.setPointerCapture(e.pointerId); row.classList.add('is-moving');
+        let dest=index;
+        const clear=()=>rows.forEach(item=>item.classList.remove('sort-before','sort-after'));
+        grip.onpointermove=ev=>{
+          const bound=panel.querySelector('#cabinBody').getBoundingClientRect();
+          if(ev.clientY<bound.top+25) panel.querySelector('#cabinBody').scrollTop-=12;
+          if(ev.clientY>bound.bottom-25) panel.querySelector('#cabinBody').scrollTop+=12;
+          const y=ev.clientY;
+          const target=rows.findIndex(el=>{const r=el.getBoundingClientRect(); return y>=r.top && y<=r.bottom;});
+          if(target<0 || target===dest) return;
+          dest=target; clear();
+          if(dest!==index) rows[dest].classList.add(dest>index?'sort-after':'sort-before');
+        };
+        const finish=ev=>{
+          row.classList.remove('is-moving'); clear();
+          grip.onpointermove=grip.onpointerup=grip.onlostpointercapture=null;
+          if(ev.type==='pointerup' && index!==dest) move(index,dest);
+        };
+        grip.onpointerup=grip.onlostpointercapture=finish;
+      };
+    });
+  }
+  function finishSort(list,index,action) {
+    const row=list.children[index];
+    const b=row.querySelector('[data-step="'+action+'"]:enabled') || row.querySelector('button:enabled,a');
+    b?.focus({preventScroll:true}); row.scrollIntoView({block:'nearest'});
+  }
+
+  function buildFavorites(box) {
+    let filter=null, pending, undo;
+    const strip=element('div','personal-filters');
+    const actions=element('div','folder-tools');
+    const editor=element('form','folder-edit');
+    const flash=element('div','personal-flash'); flash.setAttribute('role','status');
+    const intro=element('div','personal-note');
+    const list=element('div','personal-list');
+    const privacy=element('p','cabin-hint');
+    const editHome=button(say('layout'),()=>Cabin.show('layout'),'personal-link');
+    box.append(strip,actions,editor,flash,intro,list,privacy,editHome);
+    const options=()=>['',...state.folders];
+    function drawTabs() {
+      strip.replaceChildren();
+      for(const name of [null,...options()]) {
+        const n=name===null ? state.items.length : state.items.filter(it=>it.folder===name).length;
+        const tab=button(name===null?say('all'):name||say('inbox'),()=>{
+          filter=name; editor.replaceChildren(); draw();
+          strip.querySelector('[aria-pressed=true]')?.focus();
+        },'folder-tab');
+        tab.append(element('small','',n));
+        tab.setAttribute('aria-pressed',name===filter); strip.append(tab);
+      }
+      actions.replaceChildren();
+      if(state.folders.length<164) actions.append(button('+ '+say('add'),()=>edit(false),'personal-link'));
+      if(filter) {
+        actions.append(button(say('rename'),()=>edit(true),'personal-link'));
+        if(!state.items.some(it=>it.folder===filter)) {
+          actions.append(button(say('delete'),()=>{
+            state.folders=state.folders.filter(f=>f!==filter);filter=null;
+            editor.replaceChildren();commit();draw();strip.firstChild.focus();
+          },'personal-link'));
+        }
+      }
+    }
+    function edit(rename) {
+      const input=element('input','folder-name');
+      input.maxLength=32; input.required=true; input.placeholder=say('folder');
+      input.setAttribute('aria-label',input.placeholder);
+      input.value=rename?filter:'';
+      const submit=element('button','cabin-action cabin-primary',say(rename?'rename':'add'));
+      const cancel=button(say('cancel'),()=>{editor.replaceChildren();actions.firstChild?.focus();},'personal-link');
+      input.oninput=()=>input.setCustomValidity('');
+      editor.replaceChildren(input,submit,cancel);
+      input.focus(); input.select();
+      editor.onsubmit=e=>{
+        e.preventDefault();
+        const name=input.value.trim();
+        if (!validName(name) || [say('all'),say('inbox'),...state.folders].includes(name)) {
+          input.setCustomValidity(say('invalid'));input.reportValidity();return;
+        }
+        if(rename){
+          state.folders[state.folders.indexOf(filter)]=name;
+          for(const item of state.items) if(item.folder===filter) item.folder=name;
+        } else state.folders.push(name);
+        filter=name; commit();editor.replaceChildren();draw();
+        strip.querySelector('[aria-pressed=true]')?.focus();
+      };
+    }
+    function draw(focus,act) {
+      const scroll=box.scrollTop;
+      drawTabs();
+      const shown=state.items.filter(it=>filter===null || it.folder===filter);
+      intro.textContent=shown.length>1?say('sort'):'';
+      list.replaceChildren();
+      if(!shown.length){
+        const message=element('div','favorites-empty');
+        message.append(icon(paths.star),element('p','',say(!state.items.length?'none':'empty')));
+        if(!state.items.length) {
+          for (const id of SITE_SECTIONS) message.append(button(t('nav_'+id),()=>{
+            panel.close();go(SLIDE_KEYS.indexOf(id));
+          },'cabin-action'));
+        } else message.append(button(say('all'),()=>strip.firstChild.click()));
+        list.append(message);
+      }
+      for (const it of shown) {
+        const row=element('div','personal-row favorite-row');
+        const info=element('div','favorite-copy');
+        row.dataset.name=title(it.id);
+        const destination=launch(it.id,'favorite-open');
+        const category=element('small','',t('nav_'+catalog.get(it.id).section));
+        info.append(destination,category);
+        if(state.folders.length) {
+          const picker=element('select','move-favorite');
+          picker.setAttribute('aria-label',say('move')+' · '+row.dataset.name);
+          for(const name of options()) picker.append(new Option(name||say('inbox'),name,false,name===it.folder));
+          picker.onchange=()=>{
+            it.folder=picker.value;commit();editor.replaceChildren();draw();
+            const index=Math.min(shown.indexOf(it),list.children.length-1);
+            (list.children[index].querySelector('select')||strip.querySelector('[aria-pressed=true]'))?.focus();
+          };
+          info.append(picker);
+        }
+        const pin=command(say(it.pin?'unpin':'pin')+' · '+row.dataset.name,()=>{
+          it.pin=!it.pin;
+          if(it.pin) state.hide=state.hide.filter(id=>id!=='pins');
+          commit();draw(shown.indexOf(it),'pin');
+        },'pin');
+        pin.dataset.act='pin';pin.setAttribute('aria-pressed',it.pin);
+        const del=command(say('remove')+' · '+row.dataset.name,()=>{
+          const index=state.items.indexOf(it);
+          pending=state.items.splice(index,1)[0];
+          undo=button(say('undo'),()=>{
+            if(pending&&!find(pending.id)) {
+              if(!state.folders.includes(pending.folder)) pending.folder='';
+              state.items.splice(index,0,pending);
+              pending=null; commit();flash.replaceChildren();draw();strip.firstChild.focus();
+            }
+          },'personal-link');
+          flash.replaceChildren(element('span','',say('removed')+' · '+title(it.id)),undo);
+          commit();draw();undo.focus();
+        },'remove');
+        del.dataset.act='remove';
+        row.append(info,pin,del);
+        list.append(row);
+      }
+      if(shown.length) sorter(list,shown,(from,to,step)=>{
+        const ids=state.items.map((it,i)=>shown.includes(it)?i:-1).filter(i=>i>=0);
+        shown.splice(to,0,shown.splice(from,1)[0]);
+        ids.forEach((pos,i)=>state.items[pos]=shown[i]);
+        commit();draw();finishSort(list,to,step);
+      });
+      privacy.textContent=say(stored?'local':'temporary');
+      box.scrollTop=scroll;
+      if(act)list.children[focus]?.querySelector('[data-act="'+act+'"]')?.focus({preventScroll:true});
+    }
+    draw();
+  }
+  function buildLayout(box) {
+    const hint=element('p','personal-note',say('sort'));
+    const list=element('div','personal-list layout-list');
+    const privacy=element('p','cabin-hint');
+    const manage=button(say('favorites'),openFavorites,'cabin-action cabin-primary');
+    const reset=button(say('reset'),()=>{state.order=blocks.slice();state.hide=[];commit();draw();});
+    const actions=element('div','layout-tools');
+    actions.append(manage,reset);
+    box.append(hint,list,element('p','personal-note',say('hint')),actions,privacy);
+    const names={hero:say('hero'),pins:say('pins'),collection:home.querySelector('[data-collection-label]').textContent,journal:t('journal_title')};
+    function draw(){
+      list.replaceChildren();
+      state.order.forEach(id=>{
+        const row=element('div','personal-row');
+        row.dataset.module=id; row.dataset.name=names[id];
+        const control=toggle(names[id],!state.hide.includes(id),value=>{
+          state.hide=state.hide.filter(v=>v!==id);
+          if(!value) state.hide.push(id);
+          commit();privacy.textContent=say(stored?'local':'temporary');
+        });
+        row.append(control); list.append(row);
+      });
+      sorter(list,state.order,(from,to,step)=>{
+        const [id]=state.order.splice(from,1); state.order.splice(to,0,id);
+        commit();draw();finishSort(list,to,step);
+      });
+      privacy.textContent=say(stored?'local':'temporary');
+    }
+    draw();
+  }
+  window.addEventListener('storage',e=>{
+    if(e.key!==key&&e.key!==null) return;
+    state=read();renderHome();
+    if(panel.open && ['favorites','layout'].includes(panel.dataset.page)) Cabin.show(panel.dataset.page);
+  });
+  Cabin.add('favorites',{title:()=>say('favorites'),detail:()=>say('done')+' '+state.items.length+' · '+say('folders')+' '+state.folders.length,
+    icon:paths.star,color:'#b56010',aliases:['收藏夹','收藏站点','文件夹','置顶','favorites','favourites'],build:buildFavorites,refresh:renderHome});
+  Cabin.add('layout',{title:()=>say('layout'),detail:()=>say('detail'),icon:paths.grid,color:'#126abb',
+    aliases:['自定义首页','首页布局','排序','隐藏模块','customize','layout'],build:buildLayout});
+  return {key,valid,wrap,makeStar,catalog,launch,refresh:renderHome};
+})();

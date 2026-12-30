@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "6.1.0",
+    "date": "2026-12-30",
+    "text": {
+      "zh": {
+        "title": "收藏夹、首页布局与拼音搜索",
+        "items": [
+          "给站点点星，建文件夹、拖动排序，把常用站点置顶到首页。",
+          "在太空舱调整首页模块。全站搜索可输入 lyb 或 liuyanban 找留言板。"
+        ]
+      },
+      "zh-TW": {
+        "title": "收藏夾、首頁佈局與拼音搜尋",
+        "items": [
+          "點星收藏、建立資料夾、拖曳排序，將常用站點釘選到首頁。",
+          "在太空艙調整首頁模組。搜尋可輸入 lyb 或 liuyanban 找留言板。"
+        ]
+      },
+      "en": {
+        "title": "Favorites, home layout and Pinyin",
+        "items": [
+          "Star sites, organize them in folders, drag to sort and pin favorites to home.",
+          "Reorder or hide home sections from the capsule. Search for lyb or liuyanban to open the guestbook."
+        ]
+      },
+      "ja": {
+        "title": "お気に入り、ホーム編集、ピンイン検索",
+        "items": [
+          "星でお気に入りに追加し、フォルダー分け、並べ替え、ホームに固定できます。",
+          "宇宙船でホームの表示を変更できます。lyb や liuyanban で掲示板が見つかります。"
+        ]
+      },
+      "ko": {
+        "title": "즐겨찾기, 홈 편집, 병음 검색",
+        "items": [
+          "별을 눌러 저장하고 폴더에 정리하거나 드래그해서 홈에 고정하세요.",
+          "우주선에서 홈의 항목을 배치하고 숨길 수 있어요. lyb 또는 liuyanban으로 방명록을 검색하세요."
+        ]
+      },
+      "fr": {
+        "title": "Favoris, accueil et pinyin",
+        "items": [
+          "Ajoutez des favoris, classez-les par dossier, déplacez-les et épinglez-les à l’accueil.",
+          "Réorganisez les rubriques depuis la capsule. Tapez lyb ou liuyanban pour trouver le livre d’or."
+        ]
+      }
+    }
+  },
+  {
     "version": "6.0.0",
     "date": "2026-12-30",
     "text": {

@@ -44,7 +44,7 @@ async function run(browser,engine) {
   await p.tap('.cabin-switch');
   assert.equal(await p.evaluate(()=>localStorage.site_reading_auto),'off');
   await p.tap('#cabinBack'); await p.tap('[data-cabin=roadmap]');
-  assert.equal(await p.locator('.plan-step').count(),7);
+  assert.equal(await p.locator('.plan-step').count(),11);
   assert.ok(await p.locator('.plan-step[data-state="0"]').count()>=2);
   const hrefs=await p.locator('.plan-ideas a').evaluateAll(a=>a.map(x=>decodeURIComponent(x.href)));
   assert.ok(hrefs[0].endsWith('?template=feature.yml')&&hrefs[1].includes('label:enhancement'));

@@ -225,7 +225,11 @@ if (window.Cabin) (() => {
     ['5.17.0','成就系统与天气壁纸','成就系統與天氣桌布','Achievements & weather','実績と天気の壁紙','업적과 날씨 배경','Badges et météo'],
     ['5.18.0','控制中心与玻璃融合','控制中心與玻璃融合','Control Center & glass merging','コントロールセンターとガラスの融合','제어 센터와 유리 효과','Centre de contrôle et fusion du verre'],
     ['5.19.0','空间视差与桌面安装','空間視差與桌面安裝','Parallax & app installation','視差とアプリのインストール','시차 효과와 앱 설치','Parallaxe et installation'],
-    ['6.0.0','小 G 智能助手','小 G 智慧助理','G, your site guide','G の案内機能','꼬마 G 도우미','G, votre guide']
+    ['6.0.0','小 G 智能助手','小 G 智慧助理','G, your site guide','G の案内機能','꼬마 G 도우미','G, votre guide'],
+    ['6.1.0','收藏夹、首页布局与拼音搜索','收藏夾、首頁佈局與拼音搜尋','Favorites, layout & Pinyin','お気に入り・配置・ピンイン','즐겨찾기·홈 편집·병음','Favoris, accueil et pinyin'],
+    ['6.2.0','探索星图与小 G 养成','探索星圖與小 G 養成','Star map & growing with G','星図と G の成長','별 지도와 G 키우기','Carte du ciel et évolution de G'],
+    ['6.3.0','主题分享、未来信箱、批注与备份','主題分享、未來信箱、註記與備份','Theme links, future mail, notes & backup','テーマ共有・未来への手紙・メモ・バックアップ','테마 공유·미래 편지·메모·백업','Thèmes, courrier du futur, notes et sauvegarde'],
+    ['6.4.0','小 G 连续对话与本地 AI','小 G 連續對話與本機 AI','Follow-ups & local AI','G との会話とローカル AI','연속 대화와 로컬 AI','Conversation suivie et IA locale']
   ];
   const released = new Set((SITE_DATA.releases||[]).map(r=>r.version));
   released.add(SITE_DATA.version);

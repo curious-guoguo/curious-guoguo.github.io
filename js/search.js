@@ -58,6 +58,8 @@ const Search = (() => {
     section('home', t('hero_sub'));
     section('links', SITE_DATA.cards.links.map(card => tx(card.title)).join(' · '));
     section('vote', t('title_vote'));
+    section('arcade', t('nav_arcade') + ' · ' + SITES.arcade.length);
+    section('tools', t('nav_tools') + ' · ' + SITES.tools.length);
     page('wallpaper', t('settings_wallpaper'), ['paper_tide', 'paper_aurora', 'paper_sunset'].map(t).join(' · '),
       '#mobileSettingsPanel [data-target="mobileSubWallpaper"] svg', () => revealAppearance('wallpaper'),
       ['background', '背景', ...Object.values(i18n).flatMap(dict =>
@@ -99,7 +101,7 @@ const Search = (() => {
       button.title = words.input;
     }
     dialog.setAttribute('aria-label', words.dialog);
-    input.placeholder = words.ph;
+    input.placeholder = words.ph + (window.Pinyin && currentLang.startsWith('zh') ? ' · 拼音 lyb' : '');
     input.setAttribute('aria-label', words.input);
     list.setAttribute('aria-label', words.input);
     filters.setAttribute('aria-label', words.dialog);
@@ -158,22 +160,26 @@ const Search = (() => {
     }))));
   }
 
-  function score(item, key) {
+  function score(item, key, pinyin) {
     if (!key || item.name === key) return 0;
     if (item.aliases?.includes(key)) return 1;
     if (item.name.startsWith(key)) return 1;
     if (item.name.includes(key)) return 2;
     if (item.caption?.includes(key)) return 2;
+    const rank = pinyin && window.Pinyin?.score(item, pinyin);
+    if (rank && rank < 3) return rank;
     if (item.address.includes(key)) return 3;
     if (item.desc.includes(key)) return item.section === 'articles' ? 5 : 4;
+    if (rank) return rank;
     return -1;
   }
 
   function match(key, section = scope) {
     const counts = { all: 0 };
     const hits = [];
+    const pinyin = window.Pinyin?.query(key);
     for (const item of catalog) {
-      const rank = score(item, key);
+      const rank = score(item, key, pinyin);
       if (rank < 0) continue;
       counts.all++;
       counts[item.section] = (counts[item.section] || 0) + 1;

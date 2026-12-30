@@ -4,7 +4,9 @@
 
 [线上主页](https://curious-guoguo.github.io/)
 
-**6.0.0** 小 G 成了站内向导，可以帮你找站点、挑文章、接着读和调整外观。
+**6.1.0** 收藏夹、首页布局与拼音搜索。
+
+点卡片右上角的星标收藏，点「站内收藏」旁的星标打开收藏夹。可分文件夹、拖动排序或用方向按钮、置顶到首页。小 G 太空舱内的「自定义首页」能排序、隐藏和恢复模块。全站搜索支持 lyb、sgj、ytbl 等缩写和全拼。拼音只在本地匹配，字表按本站内容裁剪自 [pinyin-data 0.16.2](https://github.com/mozillazg/pinyin-data)，许可见 js/pinyin.js。
 
 首页点机器人旁的「问小 G」，也可从时钟或全站搜索进入。小 G 在浏览器里识别常用问法，借用站内搜索索引和阅读记录回答。对话不发送到服务器，离开向导即清空。点击选项才会切换主题、打开页面或前往 GitHub。点机器人换表情和连点五下的彩蛋依然保留。
 
@@ -22,7 +24,7 @@
 
 点击首页问候语或搜索「灵动岛」，可查看小 G 的太空舱。浏览器在第一次打开时记住当前版本。下次有更新时，每版最多提示一次，打开更新日志后清除未读标记。关闭提醒不会影响复制提示。
 
-首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=6.0.0)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
+首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=6.1.0)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
 
 「读者来稿」支持写作、草稿、预览、导出和 GitHub 公开投稿。只有标题以 `[读者来稿]` 开头的有效投稿才会进入来稿区。
 
@@ -191,6 +193,7 @@ CSS 需要以 text/css 返回，并允许 giscus.app 跨域读取。直接打开
 node --test tests/data.test.cjs tests/quality.test.cjs
 node tests/browser.cjs
 node tests/startup.cjs
+node tests/personal.cjs
 node tests/guide.cjs
 node tests/space.cjs
 node tests/control.cjs
@@ -328,6 +331,7 @@ node tests/writing.cjs
 | 5.18.0 | 控制中心可调玻璃色调、折射和模糊，指针靠近时相邻按钮会柔和连接。 |
 | 5.19.0 | 支持安装到桌面和离线浏览，另可开启首页空间视差。 |
 | 6.0.0 | 小 G 成了站内向导，可以帮你找站点、挑文章、接着读和调整外观。 |
+| 6.1.0 | 收藏夹、首页布局与拼音搜索。 |
 
 更早的 3.4.x 及以前日志见仓库提交历史。
 

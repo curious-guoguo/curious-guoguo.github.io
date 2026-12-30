@@ -1,7 +1,7 @@
 // 数组顺序是唯一的展示顺序。搜索和随机跳转保留卡片引用，不依赖翻译或 DOM 文本。
 const SITE_SECTIONS = Object.keys(SITES);
 const SITE_ENTRIES = SITE_SECTIONS.flatMap(section =>
-  SITES[section].map(card => ({ section, card }))
+  SITES[section].map(card => ({ section, card, id: section + '/' + (card.title.zh || card.title) }))
 );
 
 const Cards = (() => {
@@ -197,7 +197,7 @@ const Cards = (() => {
         const node = createCard(card);
         node.dataset.cgI = i;
         if (card.category) node.dataset.cat = card.category;
-        this.nodes.set(card, node);
+        this.nodes.set(card, window.Personal?.wrap(card, node) || node);
       });
       if (this.bar) this.renderFilters();
       this.layout();
@@ -297,7 +297,8 @@ const Cards = (() => {
     const grid = grids.get(section);
     go(SLIDE_KEYS.indexOf(section));
     if (grid.filter !== 'all' && grid.filter !== card.category) grid.select('all');
-    const node = grid.nodes.get(card);
+    const slot = grid.nodes.get(card);
+    const node = slot.querySelector('.link-card') || slot;
     // 弹窗关闭后把焦点交给命中卡片，连续按快捷键时不会再落到隐藏的输入框。
     node.focus({ preventScroll: true });
     node.scrollIntoView({ block: 'center', behavior: prefersReduced ? 'auto' : 'smooth' });

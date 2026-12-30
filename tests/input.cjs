@@ -157,6 +157,9 @@ async function desktop(browser) {
   await page.mouse.move(1, 1);
   assert.equal(await preview(), false);
   await page.keyboard.press('Tab');
+  // 卡片之后是独立的收藏按钮，继续按 Tab 才进入下一张。
+  assert.equal(await page.locator('.saved-slot .save-site:focus').count(), 1);
+  await page.keyboard.press('Tab');
   assert.equal(await page.locator('.link-card.is-desc-open:focus').count(), 1);
 }
 
