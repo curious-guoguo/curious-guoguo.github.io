@@ -67,6 +67,22 @@ async function run(engine) {
     await show('layout');
     await click('[data-module=journal] [data-step=up]');
     assert.equal((await data()).order[2],'journal');
+    const blocks=()=>page.evaluate(()=>{
+      const box=name=>document.querySelector('.home-content .'+name).getBoundingClientRect();
+      const {left,top,right,bottom}=box('journal'), c=box('collection'), p=box('personal-pins');
+      return {
+        reversed: top===c.top&&right<c.left&&Math.abs(c.bottom-bottom)<1,
+        separate: bottom<p.top&&p.bottom<c.top&&left===c.left,
+        single: !c.width&&Math.abs(right-box('home-footer').right)<1
+      };
+    });
+    assert.ok((await blocks()).reversed,'文章在收藏左侧，两栏上下对齐');
+    await click('[data-module=journal] [data-step=up]');
+    assert.ok((await blocks()).separate,'两栏之间有置顶时，按设定顺序分行排列');
+    await click('[data-module=journal] [data-step=down]');
+    await click('[data-module=collection] .cabin-switch');
+    assert.ok((await blocks()).single,'隐藏收藏后，文章占满一行');
+    await click('[data-module=collection] .cabin-switch');
     for(const id of ['hero','journal','collection'])await click('[data-module='+id+'] .cabin-switch');
     await close();
     await page.reload();await page.waitForSelector('html:not(.starting):not(.first-surface) .personal-quick');

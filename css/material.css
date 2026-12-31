@@ -1,3 +1,26 @@
+/* 与壁纸共存的底色。字和图标始终位于同一浅色或深色表面。 */
+:root {
+  --panel-fill: linear-gradient(124deg, #ffffff0b, transparent 64%), #172b50a8;
+  --panel-stroke: #c5ddfc2b;
+  --panel-shadow: 0 5px 22px -11px #000c282e, inset 0 1px 0 #ffffff08;
+  --page-light: linear-gradient(98deg,#07132782 4%,#0b18363d 50%,transparent 92%),
+    linear-gradient(180deg,#0b183223 0%,#0717304d 28%,#0b172bbb 72%,#0a162ae6 100%);
+}
+html[data-theme=light] {
+  --panel-fill: linear-gradient(120deg, #ffffff7d, transparent 64%), #f9fbffb8;
+  --panel-stroke: #7192c63d;
+  --panel-shadow: 0 5px 22px -11px #2a57a323, inset 0 1px 0 #fffe;
+  --page-light: linear-gradient(105deg,#f7faffb3 5%,transparent 90%),
+    linear-gradient(180deg,#f5f8ff34,#edf4ffd6 69%,#f6f9fff5 100%);
+}
+body::before {
+  content: ""; position: fixed; z-index: -2; inset: 0; pointer-events: none;
+  background: var(--page-light);
+}
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  html:root { --panel-fill: var(--panel); --panel-stroke: currentColor; }
+}
+
 /* 玻璃、图层和壁纸。404 也能单独加载此文件。 */
 :root {
   color-scheme: dark;

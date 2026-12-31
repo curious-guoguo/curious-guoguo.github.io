@@ -31,6 +31,14 @@ async function check(b, engine) {
         });
     });
     assert.ok(clear,'更新提醒不能遮住导航、问小 G 或时钟 '+width);
+    if(width<=390) {
+      await p.setViewportSize({width,height:844});
+      assert.ok(await p.evaluate(()=>{
+        const clock=document.getElementById('islandKey').getBoundingClientRect();
+        const update=document.querySelector('.cabin-island').getBoundingClientRect();
+        return update.left>clock.right && update.top<clock.bottom;
+      }),'回访提醒与时钟同行 '+width);
+    }
   }
   await p.setViewportSize({width:1360,height:840});
   await p.click('.island-hide');

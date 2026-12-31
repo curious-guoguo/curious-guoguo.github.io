@@ -1,11 +1,11 @@
-/* 对话入口悬在轨道上，保持机器人的触控区域与原有布局。 */
+/* 对话按钮与机器人是独立的触控目标。 */
 .guide-launch {
-  position:absolute; pointer-events:auto; top:12%; right:max(2%, 50% - 22vh - 42px);
+  position:absolute; pointer-events:auto; bottom:4%; right:0;
   display:inline-flex; gap:8px; width:max-content; align-items:center; justify-content:center;
   color:var(--ink); background:var(--dense); box-shadow:var(--glass-shadow);
-  border:0; padding:9px 16px; min-height:42px; max-width:49%; cursor:pointer;
+  border:0; padding:9px 12px; min-height:42px; max-width: var(--guide-width); cursor:pointer;
   line-height:1.25; font-family:inherit; font-size:.94rem; font-weight:600;
-  border-radius:26px 26px 26px 9px;
+  border-radius:9px 22px 22px 22px;
 }
 html.starting .guide-launch { visibility:hidden; }
 .guide-launch .cabin-icon { flex:none; width:20px; height:20px; }
@@ -17,24 +17,20 @@ html[data-glass="full"] .guide-launch {
   -webkit-backdrop-filter:blur(9px) saturate(150%);
   backdrop-filter:var(--pill-refract, blur(9px) saturate(150%));
 }
-@media (min-width:621px) and (max-width:1040px) {
-  .guide-launch { top:2%; right:0; font-size:.84rem; gap:5px; padding:8px 11px; }
+.guide-launch:lang(fr) .cabin-icon, .guide-launch:lang(ko) .cabin-icon, .guide-launch:lang(ja) .cabin-icon { display: none; }
+@container page (max-width: 870px) {
+  .guide-launch { right: 0; min-height: 38px; font-size: .8rem; gap: 5px; padding: 7px 8px; }
 }
-@media (max-width:620px) {
-  .guide-launch { top:5%; right:auto; left:calc(50% + min(34%,20vw)); justify-self:start; font-size:.83rem; gap:5px; min-height:38px; padding:7px 11px; max-width:calc(47vw - min(34%,20vw)); }
-  .guide-launch .cabin-icon { width:17px; height:17px; }
-  .guide-launch:lang(fr) .cabin-icon, .guide-launch:lang(ko) .cabin-icon { display:none; }
-}
-@media (max-width:375px) {
-  .guide-launch:lang(fr), .guide-launch:lang(ko) { font-size:.76rem; }
-  .guide-launch { padding-inline:9px; }
-  .guide-launch .cabin-icon { display:none; }
-}
-@media (max-width:620px) and (max-height:790px) {
+@container page (max-width: 595px) {
   .illustration .guide-launch {
-    top:calc(100% - 5px); left:50%; translate:-50% 0; max-width:110%;
-    font-size:.75rem; min-height:36px; padding:5px 9px; border-radius:12px 19px 19px;
+    bottom: -43px; right: auto; max-width: 100%; min-height: 40px;
+    font-size: .8rem; padding: 6px 10px; gap: 5px; border-radius: 20px;
   }
+  .guide-launch .cabin-icon { width: 17px; height: 17px; }
+}
+@container page (max-width: 335px) {
+  .guide-launch .cabin-icon { display: none; }
+  .illustration .guide-launch { font-size: .755rem; padding-inline: 7px; }
 }
 
 /* 用实际可见高度限制面板，键盘弹起后仍保留输入框和发送按钮。 */

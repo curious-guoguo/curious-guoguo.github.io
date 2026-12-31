@@ -79,7 +79,8 @@ const glassProjection = (() => {
     const canvas = document.createElement('canvas');
     const w = canvas.width = Math.max(1, Math.round(width * factor));
     const h = canvas.height = Math.max(1, Math.round(height * factor));
-    const r = Math.min(radius * factor, w / 2, h / 2);
+    // 贴边侧栏是直角。位移场保留边缘过渡，实际裁切仍用控件的圆角。
+    const r = Math.min((radius || 28) * factor, w / 2, h / 2);
     const rim = Math.max(1, Math.min(r * .86, 34 * factor));
     // 位移图只写入一次、立即读回编码。避免在冷启动时同步等待 GPU。
     const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
@@ -380,7 +381,7 @@ const glassProjection = (() => {
   let offset;
   light.setAttribute('aria-hidden', 'true');
   document.querySelector('.bg-base').after(light);
-  let target, frame, fade;
+  let target, frame, fade, tracksMouse;
   function hide() {
     clearTimeout(fade);
     cancelAnimationFrame(frame);
@@ -395,6 +396,7 @@ const glassProjection = (() => {
     if (!event.isPrimary || reduced.matches || root.hasAttribute('data-still') || root.dataset.glass !== 'full' || !(event.target instanceof Element)) return;
     const surface = event.target.closest(selector);
     if (!surface) return hide();
+    tracksMouse = event.pointerType === 'mouse';
     clearTimeout(fade);
     cancelAnimationFrame(frame);
     if (surface !== target) {
@@ -431,7 +433,11 @@ const glassProjection = (() => {
   document.addEventListener('pointerup', event => {
     if (event.pointerType !== 'mouse' && target) fade = setTimeout(hide, 140);
   }, { passive: true });
-  for (const type of ['pointercancel', 'keydown', 'scroll']) {
+  // 浏览器可能在指针定位之后才发送滚动事件。仍悬停在原卡片上时保留高光。
+  document.addEventListener('scroll', () => {
+    if (!tracksMouse || !target?.matches(':hover')) hide();
+  }, { passive: true, capture: true });
+  for (const type of ['pointercancel', 'keydown']) {
     document.addEventListener(type, hide, { passive: true, capture: true });
   }
   window.addEventListener('blur', hide);

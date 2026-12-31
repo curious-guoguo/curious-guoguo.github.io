@@ -102,6 +102,7 @@ async function check(browser,engine) {
         const launch=document.getElementById('askG'),robot=document.getElementById('littleG');
         const b=launch.getBoundingClientRect(),r=robot.getBoundingClientRect();
         return [b.x>=0&&b.right<=innerWidth+1,b.height<54,launch.scrollWidth<=launch.clientWidth+1,
+          b.top >= r.bottom - 1 || b.left >= r.right - 1,
           robot.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height*.45)),
           launch.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))];
       });

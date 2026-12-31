@@ -134,7 +134,7 @@ const Collections = (() => {
     dialog.showModal();
     grid.scrollTop = 0;
     dialog.classList.add('show');
-    if (prefersReduced || !panel.animate) return;
+    if (motionQuery.matches || !panel.animate) return;
     const to = panel.getBoundingClientRect();
     const start = `translate(${from.left - to.left}px, ${from.top - to.top}px) `
       + `scale(${from.width / to.width}, ${from.height / to.height})`;
@@ -145,7 +145,7 @@ const Collections = (() => {
   }
 
   function dismiss() {
-    if (!animation || prefersReduced) return dialog.close();
+    if (!animation || motionQuery.matches) return dialog.close();
     if (animation.playbackRate < 0) return;
     dialog.classList.remove('show');
     animation.reverse();

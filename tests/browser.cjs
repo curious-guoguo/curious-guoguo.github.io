@@ -54,6 +54,9 @@ async function run(browser) {
       const body = document.querySelector('.hero-body');
       return {
         gutter: rect('#sidebar').left,
+        gapBetween: rect('.journal').left - rect('.collection').right,
+        bottom: Math.abs(rect('.destinations').bottom - rect('#noteList').bottom),
+        top: Math.abs(rect('.collection-heading').top - rect('#journalTitle').top),
         left: rect('.destinations').left - rect('#sidebar').right,
         right: innerWidth - rect('.home-footer').right,
         gap: rect('.illustration img').left - rect('.grad').right,
@@ -61,9 +64,11 @@ async function run(browser) {
         articles: rect('#noteList').bottom
       };
     });
-    assert.ok(layout.gutter > 0 && layout.gutter < width * .06, '宽屏留白 ' + width);
+    assert.equal(layout.gutter, 0, '侧栏紧贴左侧 ' + width);
+    assert.ok(layout.gapBetween >= 22 && layout.bottom < 1 && layout.top < 1,
+      '收藏与文章上下对齐 ' + width + ' ' + JSON.stringify(layout));
     assert.ok(layout.left > 0 && Math.abs(layout.left - layout.right) < 1, '侧栏右侧正文两边留白相等');
-    assert.ok(layout.gap > 0 && layout.overflow <= 1 && layout.articles <= height + 1, '首页六篇文章布局 ' + width);
+    assert.ok(layout.gap > 0 && layout.overflow <= 1 && layout.articles <= height + 1, '首页六篇文章布局 ' + width + ' ' + JSON.stringify(layout));
     assert.equal(await count('.home-footer .directory-link'),15);
   }
   assert.match(await text('.collection-total'), new RegExp(totals[0]));
@@ -406,7 +411,10 @@ async function run(browser) {
   const bar = await page.locator('.topbar').boundingBox();
   assert.ok(logo.x + logo.width < actions.x && actions.x + actions.width <= bar.x + bar.width + 1);
   await page.setViewportSize({ width: 390, height: 844 });
-  assert.equal(await count('[data-cards="tools"] > .cg-col'), 1);
+  assert.ok(await page.locator('[data-cards="tools"]').evaluate(grid => {
+    const rects = Array.from(grid.children, node => node.getBoundingClientRect());
+    return rects.length > 1 && rects.every((r, i) => r.left === rects[0].left && (!i || r.top > rects[i-1].bottom));
+  }), '手机上的工具列表为单列，不使用分栏占位');
   await key('g');
   await current('arcade');
   assert.equal(await count('[data-cards="arcade"] .card-highlight'), 1);

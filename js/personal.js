@@ -171,6 +171,11 @@ window.Personal = (() => {
       if (node.nextElementSibling!==next) home.insertBefore(node,next);
       next=node;
     }
+    // 只在相邻时并排，保留自定义顺序和键盘焦点的先后关系。
+    const visible=state.order.filter(id=>!nodes[id].hidden);
+    const left=visible.indexOf('collection'), right=visible.indexOf('journal');
+    home.dataset.pair=left>=0 && right>=0 && Math.abs(left-right)===1
+      ? visible[Math.min(left,right)] : '';
     mini.hidden=!nodes.hero.hidden;
     mini.replaceChildren(button(say('layout'),()=>Cabin.show('layout')),
       button(Cabin.titleOf('guide')||'G',()=>Cabin.show('guide')),button(t('search').input,()=>Search.open()));

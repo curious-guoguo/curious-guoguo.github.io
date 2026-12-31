@@ -61,7 +61,13 @@ async function pixels(page, host) {
   }, [actual, flat, underneath]);
   console.log(host, diff);
   assert.ok(diff.edge > 3 && diff.edge > diff.middle * 2, '折射应集中于边缘');
-  assert.ok(diff.corner < 2, '圆角外不应出现方形图层');
+  if (host === '#sidebar' && page.viewportSize().width > 960) {
+    assert.equal(x, 0, '桌面侧栏与左侧窗口边缘齐平');
+    assert.equal(await layer.evaluate(el => parseFloat(getComputedStyle(el).borderTopLeftRadius)), 0);
+    assert.ok(diff.corner > 2, '直角侧栏的纹理应延伸到边缘');
+  } else {
+    assert.ok(diff.corner < 2, '圆角外不应出现方形图层');
+  }
 }
 
 async function exercise(browser, engine) {

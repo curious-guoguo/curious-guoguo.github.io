@@ -273,6 +273,9 @@ window.SiteKnowledge=(()=>{
       if (/侧边栏|侧栏|側邊欄|側欄|快捷栏|導航欄|导航栏|切换页面|切換頁面|怎么换页|设置在哪|設定在哪|其他入口|\bsidebar\b|switch pages|サイドバー|사이드바|volet latéral/u.test(q)) {
         return exact(t('sidebar_help'),['settings','theme','other-actions'],t('sidebar_title'));
       }
+      if(/(?:首页|主頁|首頁|主页)(?:的)?(?:新)?(?:排版|布局|佈局|版面|怎么排|怎麼排|如何排列)|home(?:page)? (?:design|layout)|disposition de l.accueil|ホームの配置|홈 화면 배치/u.test(q)) {
+        return exact(t('home_layout_help'),['home','cabin/layout'],t('history_layout'));
+      }
       const need=needs.find(([re])=>re.test(q));
       if(/^(?:(?:关于|關於)?(?:本网站|本站|这个网站|這個網站|这个站|个人主页)|这是哪里|这里可以干嘛|这是干什么的|你的网站叫什么|你知道你所在的网站吗|我想知道你所在的网站)$/u.test(q)||
         /(?:哪个|什么)网[站页]|所在的网站|網站名稱|网站名|站名|(?:网站|本站|主[页頁])(?:的)?(?:叫|简介|介紹|介绍|基本信息|信息|都有|有什么|有啥|有多大)|这是.{0,10}网站|what (?:web)?site (?:are you|is this)/u.test(q)&&!topic&&!count&&!about&&

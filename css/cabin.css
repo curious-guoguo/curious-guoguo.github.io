@@ -80,7 +80,9 @@ html[data-glass="full"] #islandKey {
   .cabin-island .island-view { padding: 0 9px; }
 }
 /* 小屏回访时让未读数贴在时钟边缘，提示出现和收起不挤动下方卡片。 */
-@media (max-width:440px) and (max-height:790px) {
+@container page (max-width: 595px) {
+  .greeting-line:has(.cabin-island:not([hidden])) { gap: 6px; }
+  .greeting-line:has(.cabin-island:not([hidden])) :is(.pc-greet,.clock-dot) { display: none; }
   .greeting-line:has(.cabin-island:not([hidden])) #islandKey { gap:3px; padding-inline:6px; }
   .greeting-line:has(.cabin-island:not([hidden])) .status-light { display:none; }
   .greeting-line:has(.cabin-island:not([hidden])) .island-count { position:absolute; left:-6px; top:-5px; }
@@ -229,46 +231,39 @@ html[data-glass="full"] #islandKey {
 .settings-shortcuts .feature-link:nth-child(odd):last-child { grid-column:1/-1; }
 .sites-heading {
   display:flex; flex:none; align-items:center; gap:12px; justify-content:space-between;
-  padding-right:10px; margin-bottom:1.35rem;
+  margin-bottom:var(--title-gap);
 }
 .sites-heading .slide-title { margin:0; }
 .section-favorites { min-width:0; max-width:49%; }
-/* 每个栏目末尾的文字导航。整行可点击，分组之间用留白分隔。 */
+/* 所有栏目共用一份页尾导航，分组内始终展示完整入口。 */
 .section-directory {
-  position: relative; isolation: isolate;
-  flex: 1 0 100%; min-width: 0; width: 100%; display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1.5rem;
-  font-size: clamp(.91rem,1vw,1.16rem); color: var(--ink); text-align: start;
-  padding: clamp(24px,2.3vw,44px) clamp(22px,2.25vw,42px) 1.35em;
+  flex: 1 0 100%; min-width: 0; width: 100%;
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: clamp(18px,2.5vw,48px); border-top: 1px solid var(--panel-stroke);
+  padding-block: clamp(22px,2.1vw,34px) 6px;
+  font-size: clamp(.9rem,1vw,1.02rem); color: var(--ink); text-align: start;
 }
-.slide-body > .section-directory { padding-top: clamp(38px,4vw,70px); }
-.section-directory::before {
-  content: ""; position: absolute; pointer-events: none; z-index: -1; inset: 0;
-  border-radius: 25px; background: linear-gradient(110deg,#06113865,#14154848);
-}
-.slide-body > .section-directory::before { top: clamp(22px,2.2vw,44px); }
-html[data-theme=light] .section-directory::before { background: linear-gradient(110deg,#ffffff67,#edf4ff52); }
+.slide-body > .section-directory { margin-top: clamp(34px,4vw,64px); }
 .directory-group { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .directory-group h3 {
-  margin: 0 0 .52em; font-size: 1.08em; line-height: 1.35;
+  margin: 0 0 .52em; font-size: 1.05em; line-height: 1.35;
   letter-spacing: .01em; font-weight: 650; color: var(--ink);
 }
 .directory-link {
   display: inline-flex; align-items: center; gap: .72em;
   max-width: 100%; min-height: 2.65em; padding: .45em .7em; margin-inline-start: -.7em;
   text-align: left; line-height: 1.35; font-family: inherit; font-size: inherit;
-  font-weight: 500; color: var(--ink); cursor: pointer; background: none; border: 0;
+  font-weight: 500; color: var(--ink-2); cursor: pointer; background: none; border: 0;
   border-radius: 13px; overflow-wrap: anywhere;
 }
 .directory-link :is(.cabin-icon,.icon) {
-  width: 1.22em; height: 1.22em; flex: none; color: color-mix(in srgb,var(--tile) 26%,var(--ink));
+  width: 1.22em; height: 1.22em; flex: none; color: color-mix(in srgb,var(--tile) 58%,var(--ink));
 }
 :where(html[data-input="mouse"]) .directory-link:hover, .directory-link:focus-visible {
   background: var(--surface-hover); color: var(--ink);
 }
 @media (max-width:768px) {
-  .section-directory { grid-template-columns: repeat(2,minmax(0,1fr)); font-size: .875rem; gap: 18px 14px; padding-inline: 16px; }
-  .section-directory::before { inset-inline: 0; }
+  .section-directory { grid-template-columns: repeat(2,minmax(0,1fr)); font-size: .875rem; gap: 18px 12px; }
   .directory-group h3 { margin-bottom: 4px; }
   .directory-link { min-height: 44px; gap: .5em; padding-inline: .35em; margin-inline-start: -.35em; }
 }

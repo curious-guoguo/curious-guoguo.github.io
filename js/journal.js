@@ -272,7 +272,7 @@ const Journal = (() => {
     }));
     window.Library?.decorate();
     // 只更新字和插图，不移动按钮和玻璃采样层。
-    if (animate && !prefersReduced && list.animate) {
+    if (animate && !motionQuery.matches && list.animate) {
       list.querySelectorAll('.note-link').forEach((button, i) => {
         for (const el of button.querySelectorAll('.thumb, .note-label')) {
           if (button.dataset.id !== notes[resume]?.id) Motion.reveal(el,0,i*36);

@@ -139,7 +139,8 @@ window.Cabin = (() => {
     island.classList.toggle('can-open', !!open);
     island.classList.add('show');
     if (island.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      island.animate([{scale:'.74 .8',translate:'0 -8px',borderRadius:'44px'},
+      // 时钟旁只做原地回弹，窄屏起始帧也不会碰到顶部导航。
+      island.animate([{scale:'.74 .8',translate:inline ? '0 0' : '0 -8px',borderRadius:'44px'},
         {scale:'1.028 1.06',offset:.66},{scale:'1',translate:'0 0'}],
         {duration:410,easing:'cubic-bezier(.2,.75,.3,1)'});
     }

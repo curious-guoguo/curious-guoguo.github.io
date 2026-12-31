@@ -101,7 +101,7 @@ async function verify(browser) {
   await page.reload(); await ready();
   assert.equal(await page.locator('html[data-rail]').count(),0);
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.waitForFunction(()=>!motionQuery.matches && !prefersReduced);
+  await page.waitForFunction(()=>!motionQuery.matches);
   const spring = await page.evaluate(() => {
     const toggle = document.getElementById('sidebarToggle');
     const side = document.getElementById('sidebar');
@@ -134,7 +134,11 @@ async function verify(browser) {
     assert.ok(Math.abs(gap)<1 && Math.abs(end)<1, JSON.stringify(spring));
   }
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.waitForFunction(()=>!document.getElementById('deck').getAnimations().length);
+  await page.waitForFunction(()=>motionQuery.matches && !document.getElementById('deck').getAnimations().length);
+  assert.equal(await page.evaluate(()=>{
+    document.getElementById('sidebarToggle').click();
+    return document.getElementById('deck').getAnimations().length;
+  }),0,'切回减少动态效果后直接切换侧栏');
   assert.deepEqual(errors,[]);
   console.log('长页阅读、桌面连续收放与正文对齐、跨屏保持和八种尺寸的焦点安全区通过');
   await page.close();

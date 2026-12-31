@@ -29,9 +29,6 @@ html[data-glass="full"] :is(.mini-site, .project, .project-actions button) {
   -webkit-backdrop-filter: blur(13px) saturate(140%);
   backdrop-filter: blur(13px) saturate(140%);
 }
-html[data-glass] #noteList { border-radius: 20px; }
-html[data-glass] .note-link { border-radius: inherit; }
-html[data-glass] .note-link:first-child::before { display: none; }
 html[data-glass="full"] .project {
   background-color: #20285ace;
 }
@@ -51,20 +48,16 @@ html[data-glass] :is(.footer-links, .timeline, .all-notes)::before {
 html[data-glass="full"] :is(.footer-links, .timeline, .all-notes)::before {
   -webkit-backdrop-filter: blur(12px) saturate(132%); backdrop-filter: blur(12px) saturate(132%);
 }
-html[data-glass] .all-notes::before { inset: 0; }
+html[data-glass] .all-notes::before { inset: 0; border-radius: inherit; }
 html[data-glass="full"] .all-notes::before { backdrop-filter: var(--pill-refract, blur(4px) saturate(136%)); }
-html[data-glass] .all-notes { border-radius: 99px; }
+html[data-glass] .all-notes { border-radius: 13px; }
 html[data-glass] .timeline::before { inset: -8px -12px -12px; border-radius: 22px; }
 @media (max-width: 768px) {
-  html[data-glass] #noteList { border-radius: 0; }
-  html[data-glass] .note-link {
-    border-radius: 14px; background: var(--mini); box-shadow: var(--mini-edge);
-  }
   html[data-glass="full"] .note-link {
     -webkit-backdrop-filter: blur(6px) saturate(135%); backdrop-filter: var(--list-refract, blur(6px) saturate(135%));
   }
-  html[data-glass] .journal-tools .all-notes { border-radius: 16px; }
-  html[data-glass] .all-notes::before { inset: 0; border-radius: inherit; }
+}
+@media (max-width: 768px) {
   .footer-links { right: 6px; }
   html[data-glass] .footer-links::before { inset: -5px -6px; }
 }
@@ -150,7 +143,7 @@ html[data-glass="lite"] :is(.halo, .release-dialog, .reader, .search-dialog, .xk
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite: exclude;
-    opacity: .9;
+    opacity: .29;
   }
   :is(.link-card,.vote-card,.destination)::before { inset: 0; padding: 1.5px; }
   :is(.hero-actions button,.icon-button,.nav-lens,.cat-chip,.note-action,.vote-btn)::before {
@@ -181,9 +174,7 @@ html[data-theme="light"] .nav-lens {
 }
 /* 低开销模式仍有弧面和光影。完整模式在此基础上采样、位移背后经过的内容。 */
 html[data-glass] :is(.link-card,.vote-card):not(.is-desc-open,.is-split) {
-  background: var(--pane-shine), var(--sheet, var(--pane-face));
-  border-color: #ddf4ff38;
-  box-shadow: var(--pane-rim), var(--pane-shade);
+  background: var(--panel-fill); border-color: var(--panel-stroke); box-shadow: var(--panel-shadow);
 }
 html[data-glass="full"] :is(.destination,.sidebar,.hero-actions button) {
   -webkit-backdrop-filter: blur(5px) saturate(138%);
@@ -239,10 +230,7 @@ html[data-refraction="wallpaper"][data-glass="full"][data-theme="light"] dialog 
     mask-composite: exclude;
   }
 }
-@media(min-width:769px) {
-  html[data-glass] #noteList {
-    background: var(--pane-shine), var(--pane-face); box-shadow: var(--pane-rim), var(--pane-shade);
-  }
+@media (min-width: 769px) {
   html[data-glass="full"] #noteList {
     -webkit-backdrop-filter: blur(5px) saturate(138%);
     backdrop-filter: var(--refract, blur(5px) saturate(138%));
@@ -414,21 +402,6 @@ html:is([data-glass="lite"], [data-ambient="still"]) .illustration button.probe:
   }
 }
 
-/* 高光放在玻璃边缘。文字下方只加一层柔和底色，保持壁纸可见。 */
-html[data-glass] {
-  --blue: linear-gradient(165deg, #55bfffe0, #0662daf5 33%, #024eaff2);
-}
-html[data-glass] .ps-open kbd { background: #0026722e; }
-html[data-glass][data-theme="light"] .collection-total { color: var(--ink); }
-html[data-glass][data-theme="light"] .all-notes { color: #004482; }
-html[data-glass]:not([data-theme="light"]) :is(.hero-sub, .quantity, .note-label, .home-footer, .collection-total, .all-notes) {
-  color: #f6faff;
-}
-html[data-glass]:not([data-theme="light"]) .nav-lens { background-color: #00153858; }
-html[data-glass]:not([data-theme="light"]) .destination {
-  background: radial-gradient(ellipse 68% 110% at 36% 55%, #0010344d, transparent),
-    linear-gradient(110deg, rgb(var(--tone) / .12), transparent 85%), var(--glass);
-}
 html[data-glass]:not([data-theme="light"]) .ps-box {
   --lens: linear-gradient(145deg, #f6fbff27, #8ccaff1a 58%, #d6efff2e), #03245344;
 }
@@ -437,19 +410,6 @@ html[data-glass]:not([data-theme="light"]) .ps-hl { background: #0045aa87; color
 html[data-glass]:not([data-theme="light"]) .ps-sec:not(.is-recent) { color: var(--ink-2); }
 html[data-glass]:not([data-theme="light"]) :is(.ps-filter:not(.on), .directory-arrow) { color: var(--ink); }
 html[data-glass]:not([data-theme="light"]) .ps-item.on .ps-hl { text-decoration: underline; text-underline-offset: .13em; }
-@media (max-width: 768px) {
-  html[data-glass]:not([data-theme="light"]) .collection-total {
-    color: white;
-    background: radial-gradient(ellipse 60% 65% at center, #081a4357, transparent);
-  }
-  html[data-glass]:not([data-theme="light"]) .hero-sub {
-    background: radial-gradient(ellipse 47% 55% at center, #081a4360, transparent);
-  }
-  html[data-glass]:not([data-theme="light"]) .note-link { background-color: #0b20533a; }
-  html[data-glass]:not([data-theme="light"]) .destination {
-    background: linear-gradient(transparent 20%, #01184444 76%, transparent), var(--glass);
-  }
-}
 
 /* 壁纸入口和预览在手机与桌面共用。 */
 [data-group="wallpaper"] .settings-sub {
@@ -524,7 +484,6 @@ html[data-wallpaper]:not([data-theme="light"])[data-glass] .all-notes::before {
 }
 
 @media (max-width: 768px) {
-  .footer-links { margin-inline-start: auto; }
   .home-footer .footer-links { max-width: calc(100% - 12px); }
   .credit-notes {
     width: min(28em, calc(100vw - 52px));

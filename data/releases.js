@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "6.6.0",
+    "date": "2027-01-01",
+    "text": {
+      "zh": {
+        "title": "收藏和文章各有位置",
+        "items": [
+          "宽屏首页左侧是站点分类，右侧是全部文章。手机上先看三个分类，再往下读文章。点「设置」里的「自定义首页」可以调整顺序。",
+          "游乐场和百宝箱按行排列。合集里的每个链接都能直接点，切换分类后也按目录顺序显示。"
+        ]
+      },
+      "zh-TW": {
+        "title": "收藏和文章各有位置",
+        "items": [
+          "寬螢幕首頁左側是網站分類，右側是所有文章。手機上先看三個分類，再往下讀文章。在「設定」裡可自訂首頁順序。",
+          "遊樂場和百寶箱改為逐列排列。合輯裡的連結都能直接點選，切換分類後仍依目錄順序顯示。"
+        ]
+      },
+      "en": {
+        "title": "A new layout for collections and articles",
+        "items": [
+          "On wide screens, site categories sit on the left and all articles on the right. On phones, scroll past the three categories to read the articles. Reorder the sections in Settings.",
+          "Games and tools now appear in rows, in directory order. Every link in a collection is visible even after you filter the list."
+        ]
+      },
+      "ja": {
+        "title": "ホームのサイトと記事を整理",
+        "items": [
+          "広い画面では左にサイトの分類、右にすべての記事を表示します。スマホでは 3 つの分類の下に記事が並びます。設定で順番を変更できます。",
+          "ゲームとツールを左から右へ行ごとに配置しました。絞り込み後も一覧の順番が保たれ、コレクションの各リンクを直接開けます。"
+        ]
+      },
+      "ko": {
+        "title": "홈에서 사이트와 글을 한눈에",
+        "items": [
+          "넓은 화면에서는 왼쪽에 사이트 분류를, 오른쪽에 모든 글을 표시해요. 휴대폰에서는 세 분류 아래에 글이 이어져요. 설정에서 순서를 바꿀 수 있어요.",
+          "게임과 도구를 왼쪽부터 한 줄씩 배치했어요. 분류를 바꿔도 목록 순서가 유지되고 모음 안의 링크를 바로 열 수 있어요."
+        ]
+      },
+      "fr": {
+        "title": "Une nouvelle disposition pour l’accueil",
+        "items": [
+          "Sur grand écran, les catégories de sites sont à gauche et tous les articles à droite. Sur mobile, les articles suivent les trois catégories. Vous pouvez modifier cet ordre dans les paramètres.",
+          "Les jeux et les outils se lisent de gauche à droite. Les liens des collections restent accessibles et les filtres conservent l’ordre du répertoire."
+        ]
+      }
+    }
+  },
+  {
     "version": "6.5.0",
     "date": "2026-12-31",
     "text": {

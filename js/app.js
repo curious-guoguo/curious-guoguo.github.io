@@ -19,7 +19,7 @@ function syncHash(push) {
 }
 
 // 动画只控制视觉状态。中断切页、调整窗口或开启减少动态效果，都直接显示最终布局。
-let prefersReduced = motionQuery.matches;
+// 操作时读取当前系统偏好，避免恢复页面时沿用过期的动效状态。
 const springs = new Set();
 function cancelSprings() {
   for (const animation of springs) animation.cancel();
@@ -27,7 +27,7 @@ function cancelSprings() {
 }
 function playSprings(i, filterOnly = false) {
   cancelSprings();
-  if (prefersReduced || !Element.prototype.animate) return;
+  if (motionQuery.matches || !Element.prototype.animate) return;
   const items = slides[i].querySelectorAll(filterOnly ? '[data-cards] .link-card' :
     '.slide-title, .section-favorites, .cat-bar, .rise, .illustration, .link-card, .vote-card, .project, .profile-bio, .profile-subhead, .history-meta, .personal-pins, .personal-quick, #guestbookStatus, .guest-actions');
   const visible = [];
@@ -85,7 +85,7 @@ const alignNavigation = (() => {
     Motion.cancel(lens);
     place(y, height);
     nav.classList.add('has-lens');
-    if (!animate || !start.height || prefersReduced) return;
+    if (!animate || !start.height || motionQuery.matches) return;
     const dy = start.top + start.height / 2 - (bar.top + y + height / 2);
     const sign = Math.sign(dy);
     const stretch = Math.min(.44, Math.abs(dy) / 380);
@@ -189,8 +189,7 @@ const alignNavigation = (() => {
   return align;
 })();
 motionQuery.addEventListener('change', e => {
-  prefersReduced = e.matches;
-  if (prefersReduced) cancelSprings();
+  if (e.matches) cancelSprings();
 });
 
 
@@ -234,7 +233,7 @@ const Guestbook = (() => {
     if (target.getAttribute('aria-disabled') === 'true') return;
     follow = toEnd;
     measuredEnd = limit();
-    area.scrollTo({ top: toEnd ? measuredEnd : 0, behavior: prefersReduced ? 'instant' : 'smooth' });
+    area.scrollTo({ top: toEnd ? measuredEnd : 0, behavior: motionQuery.matches ? 'instant' : 'smooth' });
   }
   area.addEventListener('scroll', () => {
     if (!active()) return;
@@ -551,10 +550,10 @@ function initSidebarMotion() {
   let fromWidth;
   // 记录切换前的可见宽度，连续点击时从回弹途中的位置接着走。
   toggle.addEventListener('click', () => {
-    fromWidth = !drawer.contains(side) && !prefersReduced ? side.getBoundingClientRect().width : 0;
+    fromWidth = !drawer.contains(side) && !motionQuery.matches ? side.getBoundingClientRect().width : 0;
   }, true);
   toggle.addEventListener('click', () => {
-    if (!fromWidth || drawer.contains(side) || prefersReduced) return;
+    if (!fromWidth || drawer.contains(side) || motionQuery.matches) return;
     Motion.cancel(side);
     Motion.cancel(deck);
     const toWidth = side.getBoundingClientRect().width;
@@ -593,7 +592,7 @@ function initSidebarMotion() {
       Motion.cancel(side);
     }
     swipe.distance = Math.max(0, dx);
-    if (!prefersReduced) side.style.translate = -swipe.distance+'px 0';
+    if (!motionQuery.matches) side.style.translate = -swipe.distance+'px 0';
   });
   // 已接管的拖动不再启动浏览器的惯性滚动，收起后紧接着的轻点仍能生成 click。
   drawer.addEventListener('touchmove', e => {
@@ -622,7 +621,7 @@ function initNavigation() {
   function navigate(target) {
     if (idx === target) {
       const body = slides[target].querySelector('.slide-body');
-      const instant = prefersReduced || body.scrollTop > body.clientHeight * 3;
+      const instant = motionQuery.matches || body.scrollTop > body.clientHeight * 3;
       body.scrollTo({top:0, behavior:instant ? 'instant' : 'smooth'});
     }
     go(target);

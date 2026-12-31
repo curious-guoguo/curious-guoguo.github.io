@@ -4,7 +4,9 @@
 
 [线上主页](https://curious-guoguo.github.io/)
 
-**6.5.0** 从左侧栏切换八个页面
+**6.6.0** 首页分区与栏目排版
+
+宽屏下，左侧是三个站点分类，右侧列出全部文章。手机上分类和文章上下排列。打开「设置」→「自定义首页」可以调整区块顺序或隐藏某个区块。收藏和文章相邻时会在宽屏并排显示，两者之间插入其他区块时按你的顺序各占一行。
 
 电脑上点站名旁的按钮，可以把侧栏收成一列图标。手机点左上角展开。页面名称和顺序在两端一致，点当前页可回到页首。
 
@@ -56,7 +58,7 @@
 
 点击首页问候语或搜索「灵动岛」，可查看小 G 的太空舱。浏览器在第一次打开时记住当前版本。下次有更新时，每版最多提示一次，打开更新日志后清除未读标记。关闭提醒不会影响复制提示。
 
-首页底部、侧栏的「其他」和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=6.5.0)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
+首页底部、侧栏的「其他」和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=6.6.0)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
 
 「读者来稿」支持写作、草稿、预览、导出和 GitHub 公开投稿。只有标题以 `[读者来稿]` 开头的有效投稿才会进入来稿区。
 
@@ -179,7 +181,7 @@ python -m http.server 8080 --bind 127.0.0.1
 | [assets/draw.svg](assets/draw.svg)、[greeting.svg](assets/greeting.svg)、[theme.svg](assets/theme.svg) | 站内指南的三张封面 |
 | [js/app.js](js/app.js) | 初始化、路由、切页动画、导航高光、语言切换、侧栏手势、设置与外观 |
 | [js/core.js](js/core.js) | 翻译、主题、偏好存储、通用元素与留言板的语言和主题同步 |
-| [js/cards.js](js/cards.js) | 卡片渲染、分类、瀑布排列、展开、图标回退、投票布局和跳转 |
+| [js/cards.js](js/cards.js) | 卡片渲染、分类筛选、目录顺序、描述展开、图标回退、投票布局和跳转 |
 | [js/collections.js](js/collections.js) | 桌游、poki、bloxd.io 共用的合集弹窗 |
 | [js/home.js](js/home.js) | 时钟、问候、站点统计和随机按钮 |
 | [js/cabin.js](js/cabin.js)、[css/cabin.css](css/cabin.css) | 首页时钟、回访提示和面板导航 |
@@ -199,7 +201,7 @@ python -m http.server 8080 --bind 127.0.0.1
 | [css/giscus-dark.css](css/giscus-dark.css)、[css/giscus-light.css](css/giscus-light.css) | 留言板内部的深浅玻璃主题，包含按钮、回复、表情和 Markdown 配色 |
 | [css/material.css](css/material.css) | 深浅主题的颜色、玻璃质感、阴影和光带背景 |
 | [css/motion.css](css/motion.css)、[assets/tide.svg](assets/tide.svg) | 按压回弹、弹窗过渡、玻璃高光和光带插画 |
-| [css/home.css](css/home.css) | 首页、插画动效与手机布局 |
+| [css/home.css](css/home.css) | 首页分区、宽屏双栏、自定义顺序、插画动效与手机布局 |
 | [css/sidebar.css](css/sidebar.css) | 左侧导航、触屏抽屉、设置、外观和其他面板 |
 | [css/journal.css](css/journal.css)、[assets/flight.svg](assets/flight.svg) | 小记和关于页的布局、飞行插画 |
 | [css/site.css](css/site.css)、[css/panels.css](css/panels.css) | 页面、卡片、搜索和快捷键面板 |
@@ -267,7 +269,7 @@ node tests/writing.cjs
 
 功能入口测试逐项打开电脑和手机上的同级功能，并检查焦点、回弹和减少动态效果。离线测试在本机临时端口模拟安装、断网刷新、更新中断和恢复。小 G 测试拦截外部请求，检查本地问答、未读推荐、对话清除和小屏布局。
 
-数据检查会核对版本号、更新日期、分类和分享摘要。帧率测试模拟 60、90、120 帧、短时波动、持续掉帧、恢复和切换到后台。浏览器测试会检查宽屏布局、手机导航、分类、搜索、快捷键、语言和主题切换、合集与浏览器前进后退。启动测试模拟站点数据延迟、下载失败、手机重试和留言服务中断。首页回归测试检查切换第一帧、前进后退、连续切换、动画中断与反馈地址。可用 `node tests/return.cjs chromium webkit firefox` 覆盖三种引擎。输入测试覆盖触屏点按、滑动、鼠标悬停和键盘导航。测试拦截外部网络请求并模拟剪贴板，外部服务可用性需要单独验证。分享测试检查两种尺寸下的正式栏目地址、手动复制与键盘焦点。壁纸测试比较同一组斜纹在玻璃边缘、中心和圆角外的像素。默认用 Chrome 模拟兼容路径，装好 Playwright 的 WebKit 和 Firefox 后可以运行 `node tests/wallpaper.cjs webkit firefox` 直接验证这两种引擎。面板测试检查设置、外观和其他的分组、快速切换、横屏滚动和减少动态效果。找回页测试模拟真实的 404 状态码，检查六种语言、深层路径、文章跳转、无脚本和本地预览。全站搜索测试还会检查分类、文章片段、历史记录跨语言切换和手机直接打开设置。弹窗折射测试会比较开启和关闭位移时的边缘与中心，并检查缩放和档位切换。跨浏览器可运行 `node tests/panels.cjs chromium webkit firefox`。壁纸测试检查图片解码、桌面和手机面板、换语言、横竖屏切换和设置恢复。也可以运行 `node tests/scenes.cjs chromium webkit firefox`。小屏测试会检查横屏复制按钮和手动复制框的可见性，逐个确认六种语言的致谢链接，并在旋转后点按桌面导航。推荐测试逐篇核对随机卡片、目录和直达链接，覆盖切换语言、按键换组和禁用临时存储。来稿测试拦截 GitHub 请求，用模拟数据检查发稿前的链接内容、直达、过滤、断网和限流。写作测试覆盖多语言排版、同时编辑和浏览器禁用存储，也可指定 `webkit firefox` 测试。液态玻璃检查覆盖手机侧栏纵向拖动、桌面六种语言下镜片对齐、撤销和浏览器历史、外观切换、连续切页及动态偏好。
+数据检查会核对版本号、更新日期、分类和分享摘要。帧率测试模拟 60、90、120 帧、短时波动、持续掉帧、恢复和切换到后台。浏览器测试会检查首页双栏对齐、自定义排序与隐藏、栏目卡片的显示顺序、手机导航、分类、搜索、快捷键、语言和主题切换、合集与浏览器前进后退。启动测试模拟站点数据延迟、下载失败、手机重试和留言服务中断。首页回归测试检查切换第一帧、前进后退、连续切换、动画中断与反馈地址。可用 `node tests/return.cjs chromium webkit firefox` 覆盖三种引擎。输入测试覆盖触屏点按、滑动、鼠标悬停和键盘导航。测试拦截外部网络请求并模拟剪贴板，外部服务可用性需要单独验证。分享测试检查两种尺寸下的正式栏目地址、手动复制与键盘焦点。壁纸测试比较同一组斜纹在玻璃边缘、中心和圆角外的像素。默认用 Chrome 模拟兼容路径，装好 Playwright 的 WebKit 和 Firefox 后可以运行 `node tests/wallpaper.cjs webkit firefox` 直接验证这两种引擎。面板测试检查设置、外观和其他的分组、快速切换、横屏滚动和减少动态效果。找回页测试模拟真实的 404 状态码，检查六种语言、深层路径、文章跳转、无脚本和本地预览。全站搜索测试还会检查分类、文章片段、历史记录跨语言切换和手机直接打开设置。弹窗折射测试会比较开启和关闭位移时的边缘与中心，并检查缩放和档位切换。跨浏览器可运行 `node tests/panels.cjs chromium webkit firefox`。壁纸测试检查图片解码、桌面和手机面板、换语言、横竖屏切换和设置恢复。也可以运行 `node tests/scenes.cjs chromium webkit firefox`。小屏测试会检查横屏复制按钮和手动复制框的可见性，逐个确认六种语言的致谢链接，并在旋转后点按桌面导航。推荐测试逐篇核对随机卡片、目录和直达链接，覆盖切换语言、按键换组和禁用临时存储。来稿测试拦截 GitHub 请求，用模拟数据检查发稿前的链接内容、直达、过滤、断网和限流。写作测试覆盖多语言排版、同时编辑和浏览器禁用存储，也可指定 `webkit firefox` 测试。液态玻璃检查覆盖手机侧栏纵向拖动、桌面六种语言下镜片对齐、撤销和浏览器历史、外观切换、连续切页及动态偏好。
 
 本地 AI 测试默认拦截所有外部请求。若已取得上述 GGUF，可将环境变量 `GUIDE_GGUF` 设为文件的绝对路径，分别执行 `node tests/local-ai.cjs` 和 `node tests/site-knowledge.cjs`。测试会在临时浏览器中导入模型，断网验证多轮对话、本站资料、来源定位、停止、刷新后加载和删除。测试不会删除原文件。
 
@@ -388,6 +390,7 @@ node tests/writing.cjs
 | 6.4.1 | 本地 AI 接入主页的公开目录和内置文章，能回答本站问题、接着追问，并显示可点击的资料来源。 |
 | 6.4.2 | 扩写站点介绍时核对站名、站长、版本与数量，发现不符时显示本站原始资料。 |
 | 6.5.0 | 电脑和手机共用一个左侧栏，八个页面平级切换。设置和外观各有入口，低频功能收进其他。同步更新搜索、站内向导和本地 AI 的指引。 |
+| 6.6.0 | 重写首页与栏目布局，搜索、站点分类、文章和页尾目录依次呈现。网站卡片按行排列，键盘顺序与阅读顺序一致。 |
 
 更早的 3.4.x 及以前日志见仓库提交历史。
 

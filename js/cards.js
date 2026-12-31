@@ -9,7 +9,14 @@ const Cards = (() => {
     if (card.iconType === 'email') {
       return document.getElementById('emailIcon').content.cloneNode(true);
     }
-    if (!card.icon) return null;
+    if (!card.icon) {
+      if (!card.category) return null;
+      const letter = Array.from(tx(card.title).trim())[0] || '·';
+      const tile = element('span', 'card-fb', letter.toUpperCase());
+      tile.style.setProperty('--fb-h', (letter.codePointAt(0)*29)%360);
+      tile.setAttribute('aria-hidden', 'true');
+      return tile;
+    }
     const iconClass = card.type === 'split' ? 'split-header-icon' : card.iconClass || 'card-favicon';
     const img = element('img', iconClass);
     img.alt = '';
@@ -164,18 +171,6 @@ const Cards = (() => {
     return { close: () => show(null) };
   })();
 
-  // CSS 的自动网格决定最多能放几列。最后一行只有一张时，尽量避免孤卡。
-  function columnCount(container, count) {
-    container.classList.remove('card-cols');
-    const tracks = getComputedStyle(container).gridTemplateColumns.split(/\s+/);
-    container.classList.add('card-cols');
-    const max = tracks.length;
-    for (let n = max; n >= 2; n--) {
-      if (count % n !== 1 && container.clientWidth / n <= 340) return n;
-    }
-    return max;
-  }
-
   class CardGrid {
     constructor(container) {
       this.container = container;
@@ -195,6 +190,10 @@ const Cards = (() => {
       this.nodes.clear();
       this.cards.forEach((card, i) => {
         const node = createCard(card);
+        if (this.section === 'links' && card.url) {
+          const host = new URL(card.url).hostname.replace(/^www\./, '');
+          node.append(element('span', 'friend-domain', host));
+        }
         node.dataset.cgI = i;
         if (card.category) node.dataset.cat = card.category;
         this.nodes.set(card, window.Personal?.wrap(card, node) || node);
@@ -241,44 +240,16 @@ const Cards = (() => {
     }
 
     layout() {
-      const container = this.container;
-      // 个人资料和友情链接没有分类，直接交给 CSS 网格排列。
-      if (!this.bar) {
-        container.replaceChildren(...this.nodes.values());
-        return;
-      }
-      const cards = this.cards.filter(c => this.filter === 'all' || c.category === this.filter);
-      const nodes = cards.map(card => this.nodes.get(card));
-      const focused = container.contains(document.activeElement) ? document.activeElement : null;
-      const n = columnCount(container, nodes.length);
-      const cols = Array.from({ length: n }, () => element('div', 'cg-col'));
-      // 先统一列宽、一次读取所有高度，再批量写入。展开只影响同一列里的后续卡片。
-      container.replaceChildren(...cols);
-      cols[0].append(...nodes);
-      const heights = nodes.map(node => node.offsetHeight);
-      const gap = parseFloat(getComputedStyle(container).rowGap);
-      const totals = cols.map(() => 0);
-      nodes.forEach((node, i) => {
-        const shortest = totals.indexOf(Math.min(...totals));
-        if (shortest) cols[shortest].append(node);
-        totals[shortest] += heights[i] + gap;
-      });
-      this.width = container.clientWidth;
-      if (focused?.isConnected) focused.focus({ preventScroll: true });
+      // 行优先排列，筛选、缩放和键盘遍历共用同一个顺序。
+      const visible = this.cards.filter(card => this.filter === 'all' || card.category === this.filter);
+      this.container.replaceChildren(...visible.map(card => this.nodes.get(card)));
     }
   }
 
   const grids = new Map();
-  const observer = new ResizeObserver(entries => {
-    for (const { target } of entries) {
-      const grid = grids.get(target.dataset.cards);
-      if (grid.lang === currentLang && grid.width !== target.clientWidth && target.closest('.active')) grid.layout();
-    }
-  });
   for (const container of document.querySelectorAll('.card-container[data-cards]')) {
     const grid = new CardGrid(container);
     grids.set(grid.section, grid);
-    if (grid.bar) observer.observe(container);
   }
 
   // 搜索与随机跳转直接使用数据。只为当前板块创建卡片，已访问的板块复用现有节点。
@@ -288,8 +259,6 @@ const Cards = (() => {
     if (grid.lang !== currentLang) {
       preview.close();
       grid.render();
-    } else if (grid.bar && grid.width !== grid.container.clientWidth) {
-      grid.layout();
     }
   }
 
@@ -304,7 +273,7 @@ const Cards = (() => {
     const node = link || (game && Collections.linkFor(game)) || slot.querySelector('.link-card') || slot;
     // 弹窗关闭后把焦点交给命中卡片，连续按快捷键时不会再落到隐藏的输入框。
     node.focus({ preventScroll: true });
-    node.scrollIntoView({ block: 'center', behavior: prefersReduced || game || link ? 'instant' : 'smooth' });
+    node.scrollIntoView({ block: 'center', behavior: motionQuery.matches || game || link ? 'instant' : 'smooth' });
     highlighted?.classList.remove('card-highlight');
     highlighted = node;
     node.classList.add('card-highlight');

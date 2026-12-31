@@ -28,6 +28,29 @@ async function verify(browser,mobile) {
     await use(page.locator('#siteNav a[href="#'+name+'"]:visible'));
     await page.waitForURL(file+'#'+name);
   };
+  const checkOrder=async (key,filter='all')=>{
+    const issue=await page.evaluate(({key,filter})=>{
+      const grid=document.querySelector('.slide.active .card-container');
+      const slots=[...grid.children];
+      const expected=SITES[key].map((card,i)=>({card,i})).filter(({card})=>filter==='all'||card.category===filter);
+      if(slots.length!==expected.length) return ['缺少站点',slots.length,expected.length];
+      let before;
+      for(const [index,slot] of slots.entries()){
+        const card=slot.querySelector('.link-card');
+        if(+card.dataset.cgI!==expected[index].i)return ['目录顺序',index];
+        const box=slot.getBoundingClientRect();
+        if(!box.width||!box.height||box.left<-1||box.right>innerWidth+1) return ['卡片越界',index];
+        if(before){
+          const sameRow=Math.abs(before.top-box.top)<.5;
+          if(sameRow && (box.left<=before.right||Math.abs(before.bottom-box.bottom)>.5))return ['行未对齐',index];
+          if(!sameRow && box.top<before.bottom-1)return ['视觉顺序',index];
+        }
+        before=box;
+      }
+      return [];
+    },{key,filter});
+    assert.deepEqual(issue,[],key+' '+filter+' '+issue.join(' '));
+  };
   await page.goto(file+'#home');
   await ready();
   if(mobile) {
@@ -60,6 +83,15 @@ async function verify(browser,mobile) {
       assert.deepEqual((await siblings.allTextContents()).sort(),items);
       assert.ok(await siblings.evaluateAll(ns=>ns.every(n=>!n.closest('[inert]')&&
         getComputedStyle(n.closest('.split-items')).opacity==='1'&&n.tabIndex===0)));
+      await checkOrder(name);
+      const filters=page.locator('.slide.active .cat-chip');
+      if(await filters.count()){
+        const selected=filters.nth(1);
+        await use(selected);
+        await checkOrder(name,await selected.getAttribute('data-cat'));
+        await use(filters.first());
+        await checkOrder(name);
+      }
     }
   }
   // 直接从首页打开六篇文章，关闭时应回到点击的文章。
