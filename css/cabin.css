@@ -80,6 +80,15 @@ html[data-glass="full"] #islandKey {
   .toast.cabin-island { gap: 6px; font-size: .82rem; }
   .cabin-island .island-view { padding: 0 9px; }
 }
+/* 小屏回访时让未读数贴在时钟边缘，提示出现和收起不挤动下方卡片。 */
+@media (max-width:440px) and (max-height:790px) {
+  .greeting-line:has(.cabin-island:not([hidden])) #islandKey { gap:3px; padding-inline:6px; }
+  .greeting-line:has(.cabin-island:not([hidden])) .status-light { display:none; }
+  .greeting-line:has(.cabin-island:not([hidden])) .island-count { position:absolute; left:-6px; top:-5px; }
+  .greeting-line:has(.cabin-island:not([hidden])) .island-chevron { width:12px; }
+  .greeting-line .toast.cabin-island { padding-left:4px; gap:0; }
+  .greeting-line .cabin-island .island-view { font-size:.74rem; }
+}
 
 #cabin {
   --cap-width: 490px;

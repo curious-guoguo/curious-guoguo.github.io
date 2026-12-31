@@ -770,8 +770,10 @@ async function sharePage(button) {
 
 function initNavigation() {
   function navigate(target) {
-    if (idx === target && target === 0) {
-      slides[0].querySelector('.hero-body').scrollTo({ top: 0, behavior: prefersReduced ? 'instant' : 'smooth' });
+    if (idx === target) {
+      const body = slides[target].querySelector('.slide-body');
+      const instant = prefersReduced || body.scrollTop > body.clientHeight * 3;
+      body.scrollTo({top:0, behavior:instant ? 'instant' : 'smooth'});
     }
     go(target);
   }

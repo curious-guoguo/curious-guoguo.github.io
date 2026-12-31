@@ -1,6 +1,60 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "6.2.1",
+    "date": "2026-12-31",
+    "text": {
+      "zh": {
+        "title": "游乐场游戏直达，手机首页更紧凑",
+        "items": [
+          "游乐场按来源列出 38 个游戏，搜索游戏名可定位到对应链接。点当前栏目回到顶部。",
+          "手机竖屏调整首页插画和阅读区间距，长列表为底栏留出空间，普通站点直接显示完整说明。",
+          "电脑上从卡片移到星标时，卡片保持抬起，收藏和取消都更顺手。"
+        ]
+      },
+      "zh-TW": {
+        "title": "遊樂場遊戲直達，手機首頁更緊湊",
+        "items": [
+          "遊樂場依來源列出 38 個遊戲，搜尋名稱就能找到對應連結。再點一次目前的欄目即可回到頂端。",
+          "手機直向顯示時調整首頁插圖和閱讀區的間距，長清單為底部導覽列留出空間，一般網站直接顯示完整說明。",
+          "電腦上將游標從卡片移到星號時，卡片會保持抬起，方便加入或取消收藏。"
+        ]
+      },
+      "en": {
+        "title": "Game links and a more compact mobile home page",
+        "items": [
+          "Find 38 games by source in the Arcade or search for a title to jump to its link. Tap the current tab to return to the top.",
+          "The home page leaves more room for reading controls on phones. In portrait, lists stop above the navigation bar. Site descriptions are shown in full on touchscreens.",
+          "Cards stay raised as the pointer moves to the star, so you can add or remove a favorite without the card shifting."
+        ]
+      },
+      "ja": {
+        "title": "ゲーム一覧とスマートフォン向けのホーム画面",
+        "items": [
+          "ゲーム欄に 38 本のゲームをサイト別に掲載。名前で検索すると該当のリンクに移動します。選択中のタブをもう一度押すと先頭に戻れます。",
+          "スマートフォンではホームのイラストと記事欄の余白を調整。縦画面でリストが下部ナビゲーションに重ならないようにし、通常のサイトの説明を全文表示します。",
+          "カードから星にポインターを移してもカードの位置が変わらず、お気に入りの追加や解除がしやすくなりました。"
+        ]
+      },
+      "ko": {
+        "title": "게임 바로가기와 더 간결한 모바일 홈",
+        "items": [
+          "게임 페이지에 38개 게임을 사이트별로 모았습니다. 이름을 검색하면 해당 링크로 이동합니다. 현재 탭을 다시 누르면 맨 위로 돌아갑니다.",
+          "모바일 홈의 그림과 글 영역 간격을 조절했습니다. 세로 화면에서는 목록이 하단 메뉴를 가리지 않으며 일반 사이트 설명이 끝까지 표시됩니다.",
+          "카드에서 별표로 마우스를 옮겨도 카드가 움직이지 않아 즐겨찾기를 편하게 추가하거나 해제할 수 있습니다."
+        ]
+      },
+      "fr": {
+        "title": "Accès aux jeux et accueil mobile plus compact",
+        "items": [
+          "Retrouvez 38 jeux classés par site dans Arcade. Recherchez un titre pour accéder à son lien. Touchez à nouveau la rubrique active pour remonter en haut de la page.",
+          "Sur mobile, l’illustration laisse plus de place aux commandes de lecture. En mode portrait, les listes s’arrêtent au-dessus de la barre de navigation. Les descriptions des sites s’affichent en entier sur écran tactile.",
+          "La carte reste en place lorsque le pointeur passe sur l’étoile pour ajouter ou retirer un favori."
+        ]
+      }
+    }
+  },
+  {
     "version": "6.2.0",
     "date": "2026-12-31",
     "text": {

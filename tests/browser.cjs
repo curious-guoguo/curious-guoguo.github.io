@@ -218,8 +218,10 @@ async function run(browser) {
   assert.equal(await count('.ps-input:focus'), 1);
   const articles = await page.evaluate(() => SITE_DATA.notes.length);
   const localPages = 27; // 包含隐藏关、语言、外观、太空舱和可搜索的独立面板
-  const searchTotal = totals[0] + localPages + articles;
-  assert.deepEqual((await page.locator('.ps-count').allTextContents()).map(Number), [searchTotal, localPages, articles, ...totals.slice(1)]);
+  const games = await page.evaluate(() => SITE_DATA.bloxdGames.length + SITE_DATA.pokiGames.length + SITE_DATA.boardGames.length);
+  const searchTotal = totals[0] + games + localPages + articles;
+  assert.deepEqual((await page.locator('.ps-count').allTextContents()).map(Number),
+    [searchTotal, localPages, articles, totals[1] + games, ...totals.slice(2)]);
   assert.equal(await count('.ps-item'), 8);
   const totalPages = Math.ceil(searchTotal / 8);
   assert.equal(await text('.ps-page'), '1 / ' + totalPages);

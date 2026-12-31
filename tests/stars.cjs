@@ -28,6 +28,8 @@ async function run(browser,touch) {
   if(touch){
     await state(on);
     assert.ok((await star.evaluate(size)).every(n=>n>=44));
+    assert.ok(await page.locator('.slide.active .link-card[data-cat] .desc').evaluateAll(nodes=>
+      nodes.length>0 && nodes.every(n=>n.innerText===n.dataset.full && n.scrollWidth<=n.clientWidth+1 && n.scrollHeight<=n.clientHeight+1)));
     await star.tap();await state(saved);
     await other.tap();
     assert.deepEqual(await other.evaluate(visual),saved);
@@ -59,7 +61,14 @@ async function run(browser,touch) {
     assert.deepEqual(await second.evaluate(visual),saved);
     assert.ok(await group.locator('.split-item').first().isVisible());
     await page.emulateMedia({reducedMotion:'no-preference'});
-    await label.hover();await star.click();await moveOff();await page.waitForTimeout(450);await state(saved);
+    const positions=async()=>[Math.round((await label.boundingBox()).y),Math.round((await star.boundingBox()).y)];
+    const rest=await positions();
+    await label.hover();await page.waitForTimeout(550);
+    const lifted=await positions();
+    assert.equal(rest[0]-lifted[0],rest[1]-lifted[1]);
+    await star.hover();await page.waitForTimeout(550);
+    assert.deepEqual(await positions(),lifted);
+    await star.click();await moveOff();await page.waitForTimeout(450);await state(saved);
     await star.click();await moveOff();await page.waitForTimeout(450);await state(off);
   }
   assert.deepEqual(await label.locator('.link-title').evaluate(size),labelBefore);

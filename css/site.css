@@ -154,6 +154,8 @@ html:not([data-theme="light"]) img.invert-dark { filter: invert(1); }
 }
 .link-card { display: block; }
 :where(html[data-input="mouse"]) :is(.link-card, .vote-card):hover,
+:where(html[data-input="mouse"]) .saved-slot:hover > .link-card,
+.saved-slot:has(> .save-site:focus-visible) > .link-card,
 :is(.link-card, .vote-card):focus-visible, .link-card.is-split {
   transform: translateY(-3px); border-color: var(--specular);
   box-shadow: var(--control-shadow), 0 8px 20px #00164b21;
@@ -419,6 +421,13 @@ a.link-card .link-title::after {
   .slide:not(.home) .slide-body {
     --soft-edge: linear-gradient(#000 0, #000 calc(100% - 112px - env(safe-area-inset-bottom)), #0004 calc(100% - 48px - env(safe-area-inset-bottom)), transparent);
     mask-image: var(--soft-edge); -webkit-mask-image: var(--soft-edge);
+  }
+  /* 竖屏把滚动区收在底栏上方。横屏保留较大的可视高度和原有滚动留白。 */
+  @media (min-height:501px) {
+    .slide:not(.home) .slide-body {
+      margin-bottom:calc(69px + env(safe-area-inset-bottom)); padding-bottom:34px; scroll-padding-bottom:29px;
+      --soft-edge:linear-gradient(#000 calc(100% - 40px), transparent calc(100% - 5px));
+    }
   }
   .mobile-bottom-nav.expanded {
     background: var(--dense); border-radius: 30px;
@@ -856,7 +865,14 @@ html[data-theme="light"] .card-fb { color: hsl(var(--fb-h,215) 46% 26%);
   -webkit-line-clamp: 1;
   overflow: hidden;
 }
+.link-card:not(.is-desc-open) .desc-rest { display:none; }
 .link-card.is-desc-open .desc,.link-card.is-desc-open .split-sub { display: block; -webkit-line-clamp: unset; }
+/* 普通链接一次轻触就打开。没有悬停能力时直接排出说明全文。 */
+@media (hover:none), (pointer:coarse) {
+  .link-card[data-cat] .desc { display:block; -webkit-line-clamp:unset; overflow-wrap:anywhere; }
+  .link-card[data-cat] .desc .desc-rest { display:inline; }
+  .split-item { min-height:44px; }
+}
 
 /* 分类筛选 */
 .cat-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 1.05rem; padding: 0 0 2px; }
@@ -897,6 +913,56 @@ html[data-theme="light"] .card-fb { color: hsl(var(--fb-h,215) 46% 26%);
 }
 @media (prefers-reduced-motion: reduce) {
   .cat-chip { transition: none; }
+}
+
+/* 游乐场里同一页的游戏索引。窄屏让链接自动换行，保留完整名称。 */
+.game-jump, .game-back, .game-link {
+  display:inline-flex; justify-content:center; align-items:center; gap:.45em;
+  min-width:0; min-height:38px; padding:7px 13px; border-radius:22px; border:1px solid var(--edge);
+  font:inherit; font-size:.84rem; font-weight:600; line-height:1.35; background:var(--mini,var(--surface));
+  box-shadow:var(--mini-edge,var(--control-shadow)); color:var(--ink); cursor:pointer;
+  overflow-wrap:anywhere; text-decoration:none; text-align:center; touch-action:manipulation;
+}
+.game-jump { margin-left:auto; }
+.game-jump::after, .game-back::after {
+  content:""; width:.5em; height:.5em; flex:none; margin:0 .13em .22em .2em;
+  border:solid currentColor; border-width:0 1.6px 1.6px 0; transform:rotate(45deg);
+}
+.game-back::after { transform:rotate(225deg); margin:.24em .13em 0 .2em; }
+.game-jump[hidden],.game-group[hidden],.game-directory[hidden] { display:none; }
+.game-directory {
+  margin-top:clamp(20px,2.6vw,38px); scroll-margin-top:12px;
+  background:var(--content-fill); border:1px solid var(--edge); border-radius:24px;
+  box-shadow:var(--control-shadow); padding:clamp(16px,2vw,30px);
+}
+.games-heading,.game-group { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.games-heading h2 { font-size:1.25rem; line-height:1.2; }
+.game-group { align-items:baseline; padding-top:16px; margin-top:16px; border-top:1px solid var(--line); }
+.game-group h3 { display:flex; align-items:baseline; gap:8px; font-size:1rem; flex:0 0 15%; }
+.game-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,7.75rem),1fr)); flex:1; gap:7px; }
+.game-group[data-source=boardgames] .game-links { grid-template-columns:repeat(auto-fit,minmax(min(100%,6.25rem),1fr)); }
+.game-group[data-source=poki] .game-links { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.game-link { padding-inline:8px; border-radius:13px; min-height:41px; }
+:where(html[data-input=mouse]) :is(.game-link,.game-jump,.game-back):hover, .game-link:focus-visible {
+  background-color:var(--surface-hover); border-color:var(--accent);
+}
+@media (max-width:1000px) {
+  .game-group { flex-direction:column; align-items:stretch; }
+  .game-group h3 { flex:auto; }
+}
+@media (max-width:768px) {
+  .game-directory { padding:14px; }
+  .games-heading h2 { font-size:1.1rem; }
+  .game-group { gap:9px; padding-top:13px; margin-top:13px; }
+  .game-group h3 { font-size:.94rem; }
+  .game-link { min-height:44px; padding:7px 5px; font-size:.81rem; }
+  .game-jump, .game-back { font-size:.77rem; padding:7px 10px; }
+  .game-back { max-width:49%; min-height:42px; }
+  .game-links { grid-template-columns:repeat(auto-fit,minmax(min(100%,6.8rem),1fr)); }
+  .game-group[data-source=boardgames] .game-links { grid-template-columns:repeat(auto-fit,minmax(min(100%,5.55rem),1fr)); }
+}
+@media (hover:none), (pointer:coarse) {
+  .game-link,.game-jump,.game-back { min-height:44px; }
 }
 
 /* 留言板的定位按钮留在标题边，不覆盖评论或输入框。 */

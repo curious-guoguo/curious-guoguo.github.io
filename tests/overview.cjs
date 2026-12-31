@@ -28,6 +28,20 @@ async function verify(browser,mobile) {
   };
   await page.goto(file+'#home');
   await ready();
+  if(mobile) {
+    for(const [width,height] of [[320,568],[360,640],[375,667],[390,844]]) {
+      await page.setViewportSize({width,height});
+      const covered=await page.evaluate(()=>{
+        const bottom=document.getElementById('mobileBottomNav').getBoundingClientRect().top;
+        const selectors='.hero-actions button, .destination, #askG, #islandKey'+(innerHeight>=640?', .journal-tools button':'');
+        return [...document.querySelectorAll(selectors)].filter(el=>{
+          const r=el.getBoundingClientRect();
+          return !r.width || r.bottom>bottom || !el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        }).map(b=>b.innerText);
+      });
+      assert.deepEqual(covered,[],width+'px 首屏入口被挡住 '+covered.join(' '));
+    }
+  }
   const expected=await page.evaluate(()=>SITE_DATA.notes.map(x=>x.id).sort());
   const visibleIds=()=>page.locator('.home.active #noteList .note-link:visible').evaluateAll(ns=>ns.map(n=>n.dataset.id).sort());
   for(const name of [...pages,'home']) {

@@ -1,4 +1,4 @@
-// 三种合集共用一个对话框。只有链接和内容格式因来源而异。
+// 游乐场正文、搜索结果和精选弹窗共用游戏清单，语言切换时重新生成目标网址。
 const Collections = (() => {
   const dialog = document.querySelector('.boardgames-overlay');
   const panel = dialog.querySelector('.boardgames-panel');
@@ -26,24 +26,81 @@ const Collections = (() => {
   }
 
   const sources = {
-    boardgames: {
-      title: 'hullqin_modal_title',
-      render: () => SITE_DATA.boardGames.map(game => {
-        const link = externalLink('boardgames-item', 'https://game.hullqin.cn/' + game.path);
-        link.textContent = game.name;
-        return link;
-      })
-    },
-    poki: {
-      title: 'poki_modal_title',
-      render: () => SITE_DATA.pokiGames.map(game =>
-        gameLink(game, `https://poki.com/${LANG_META[currentLang].poki}/g/${game.slug}`, false))
-    },
-    bloxd: {
-      title: 'bloxd_modal_title',
-      render: () => SITE_DATA.bloxdGames.map(game => gameLink(game, 'https://bloxd.io/' + game.path, true))
-    }
+    bloxd: { title: 'bloxd_modal_title', games: SITE_DATA.bloxdGames, base: () => 'https://bloxd.io/' },
+    poki: { title: 'poki_modal_title', games: SITE_DATA.pokiGames,
+      base: () => `https://poki.com/${LANG_META[currentLang].poki}/g/` },
+    boardgames: { title: 'hullqin_modal_title', games: SITE_DATA.boardGames, base: () => 'https://game.hullqin.cn/' }
   };
+  function entries(key) {
+    const source = sources[key], base = source.base();
+    return source.games.map(game => {
+      const path = game.path || game.slug;
+      return { game, id:key + '/' + path, url:base + path };
+    });
+  }
+  function groups() {
+    return Object.keys(sources).map(key => {
+      const card = SITES.arcade.find(c => c.action === key || c.items?.some(item => item.action === key));
+      return { key, card, entries:entries(key) };
+    });
+  }
+
+  const directory = document.getElementById('gameDirectory');
+  const links = new Map();
+  function buildDirectory(bar) {
+    links.clear();
+    const jump = element('button', 'game-jump', t('game_jump'));
+    const count = element('span', 'cat-count');
+    jump.type = 'button';
+    jump.setAttribute('aria-controls', directory.id);
+    jump.append(count);
+    bar.append(jump);
+    const header = element('div','games-heading');
+    const title = element('h2','',t('game_jump'));
+    title.id = 'gameHeading';
+    title.tabIndex = -1;
+    const back = element('button','game-back',t('game_back'));
+    back.type = 'button';
+    header.append(title,back);
+    directory.replaceChildren(header);
+    // 长列表瞬间跳到目标，焦点也跟着移动，避免滚过几十张卡片。
+    jump.addEventListener('click', () => {
+      directory.scrollIntoView({block:'start',behavior:'instant'});
+      title.focus({preventScroll:true});
+      Motion.reveal(header);
+    });
+    back.addEventListener('click', () => {
+      bar.closest('.slide-body').scrollTop = 0;
+      jump.focus({preventScroll:true});
+      Motion.pop(count);
+    });
+    const rows = groups().map(({key,card,entries}) => {
+      const row = element('section','game-group');
+      row.dataset.source = key;
+      const heading = element('h3','',tx(card.title));
+      heading.append(element('span','cat-count',entries.length));
+      const list = element('div','game-links');
+      for (const { game, id, url } of entries) {
+        const link = externalLink('game-link',url);
+        link.textContent = game.name;
+        if (game.desc) link.title = tx(game.desc);
+        list.append(link);
+        links.set(id,link);
+      }
+      row.append(heading,list);
+      directory.append(row);
+      return { row, category:card.category, size:entries.length };
+    });
+    return filter => {
+      let n = 0;
+      for (const { row, category, size } of rows) {
+        row.hidden = filter !== 'all' && filter !== category;
+        if (!row.hidden) n += size;
+      }
+      count.textContent = n;
+      jump.hidden = directory.hidden = !n;
+    };
+  }
 
   function open(trigger) {
     const key = trigger.dataset.action;
@@ -54,7 +111,12 @@ const Collections = (() => {
     dialog.querySelector('h3').textContent = t(source.title);
     close.setAttribute('aria-label', t('modal_close'));
     grid.classList.toggle('poki-grid', key !== 'boardgames');
-    grid.replaceChildren(...source.render());
+    grid.replaceChildren(...entries(key).map(({game,url}) => {
+      if (key !== 'boardgames') return gameLink(game, url, key === 'bloxd');
+      const link = externalLink('boardgames-item', url);
+      link.textContent = game.name;
+      return link;
+    }));
     dialog.showModal();
     grid.scrollTop = 0;
     dialog.classList.add('show');
@@ -98,5 +160,5 @@ const Collections = (() => {
     opener = null;
   });
 
-  return { open };
+  return { open, groups, buildDirectory, linkFor: id => links.get(id) };
 })();

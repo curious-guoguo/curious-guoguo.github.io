@@ -65,14 +65,14 @@ dialog[data-closing] > * { pointer-events:none; }
   .machine-view img { transition:opacity .2s; }
   .sky-results:not(:empty), .shelf-empty, .mail-empty, .medals-actions:not(:empty) { animation:menu-in .36s var(--bounce-soft); }
   :is(button:not(.probe), .nav-item, .grid-item, .main-nav a, .icon-button, .link-card,
-    .vote-card, .destination, .split-item, .boardgames-item, .poki-game, .ps-item,
+    .vote-card, .destination, .split-item, .boardgames-item, .poki-game, .game-link, .ps-item,
     .personal-pin, .favorite-open, .guide-choice, a.cabin-action, .bug-report, .credits summary) {
     /* 独立缩放可与上浮、展开和定位动画同时使用。 */
     transition: scale .49s var(--bounce), transform .41s var(--bounce-soft), color .2s,
       border-color .24s, background-color .24s, box-shadow .24s, filter .24s;
   }
   :is(button:enabled, .main-nav a, .nav-item, .grid-item, .icon-button, .link-card:not(.is-split),
-    .vote-card, .destination, .split-item, .boardgames-item, .poki-game, .ps-item,
+    .vote-card, .destination, .split-item, .boardgames-item, .poki-game, .game-link, .ps-item,
     .personal-pin, .favorite-open, .guide-choice, a.cabin-action, .bug-report, .credits summary):active {
     scale: .943 .91; transition-duration: .075s; transition-timing-function: ease-out;
   }

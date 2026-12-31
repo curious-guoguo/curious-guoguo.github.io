@@ -16,8 +16,12 @@
   }
   @media (prefers-reduced-motion:no-preference) {
     .saved-slot > .save-site {
-      transition:opacity .13s, scale .38s var(--bounce), background-color .2s, color .2s;
+      transition:opacity .13s, scale .38s var(--bounce), transform .41s var(--bounce-soft), background-color .2s, color .2s;
     }
+    html[data-input="mouse"] .saved-slot:hover > .save-site,
+    .saved-slot:has(:focus-visible) > .save-site,
+    .saved-slot .is-split + .save-site { transform:translateY(-3px); }
+    html[data-glass="lite"] .saved-slot > .save-site { transition-duration:.13s,.38s,.28s,.2s,.2s; }
     html[data-input="mouse"] .saved-slot:hover > .save-site[aria-pressed="false"] svg {
       animation:star-arrive .33s var(--bounce);
     }

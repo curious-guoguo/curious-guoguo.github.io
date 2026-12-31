@@ -410,19 +410,24 @@ html[data-theme="light"] .visit img { filter: invert(1); mix-blend-mode: multipl
   .footer-links kbd { display: none; }
 }
 @media (max-width: 620px) {
-  .hero { display: flex; flex-direction: column-reverse; justify-content: center; gap: 14px; text-align: center; padding: 18px 0 4px; }
+  .home-content { gap:clamp(14px,2svh,21px); }
+  .hero { display:flex; flex-direction:column-reverse; justify-content:center; gap:10px; text-align:center; padding:12px 0 0; }
   .illustration { width: clamp(145px, 45vw, 220px); }
+  /* 插画随可用高度调整，为阅读工具栏保留一行。旧浏览器沿用上面的宽度。 */
+  .illustration { width:clamp(109px, min(44vw, 100svh - 701px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),195px); }
   .illustration .probe { width: 89%; }
   .illustration .orbit { width: 120%; max-width: none; }
-  .greeting-line { justify-content: center; margin-bottom: 10px; gap: 7px; }
+  .greeting-line { justify-content: center; margin-bottom: 6px; gap: 7px; }
   .greeting { justify-content: center; font-size: .82rem; }
   .hero-title { font-size: 1.35rem; }
   .grad { font-size: min(10.6vw, 3.5rem); }
   html:not([data-theme]) .grad { background-image: linear-gradient(107deg, #fff, #d7f6ff, #f4edff); }
-  .hero-sub { font-size: .92rem; letter-spacing: .02em; margin-top: 9px; }
-  .hero-actions { justify-content: center; margin-top: 18px; }
+  .hero-sub { font-size: .92rem; letter-spacing: .02em; margin-top:7px; line-height:1.45; }
+  .hero-actions { justify-content: center; margin-top:14px; }
   .hero-actions button { flex: 1; min-width: 0; padding: 0 8px; max-width: 176px; }
   .intro { width: 100%; }
+  .collection-heading { margin-bottom:8px; }
+  .destination { padding:10px 5px; gap:5px; }
   .destination-text strong { font-size: .88rem; overflow-wrap: anywhere; }
 }
 @media (max-width: 768px) and (max-height: 500px) {
@@ -464,10 +469,31 @@ html[data-theme="light"] .visit img { filter: invert(1); mix-blend-mode: multipl
   .hero-actions button { font-size: .78rem; }
   .footer-links { gap: 12px; }
 }
-@media (max-width: 620px) and (max-height: 675px) {
-  .hero { gap: 10px; padding-top: 12px; }
-  .illustration { width: clamp(110px, 21dvh, 138px); }
-  .greeting-line { margin-bottom: 6px; }
-  .hero-sub { margin-top: 7px; line-height: 1.45; }
-  .hero-actions { margin-top: 13px; }
+/* 在高度有限的设备上把小 G 放在简介旁边，让常用入口留在首屏。 */
+@media (max-width:620px) and (max-height:790px) {
+  .hero {
+    display:grid; grid-template-columns:minmax(0,1fr) 32%;
+    gap:5px 6px; text-align:left; padding-top:12px;
+  }
+  .hero .intro { display:contents; }
+  .greeting-line { grid-area:1/1; flex-wrap:wrap; gap:4px; justify-content:flex-start; margin:0; }
+  .greeting { font-size:.75rem; max-width:100%; }
+  .illustration { grid-area:1/2/4; justify-self:center; width:min(100%,118px); margin-bottom:31px; }
+  .hero-title { grid-area:2/1; font-size:1.15rem; }
+  .grad { font-size:min(7.6vw,2.4rem); }
+  .hero-sub { grid-area:3/1; margin-top:0; font-size:.80rem; }
+  .hero-actions { grid-column:1/-1; margin-top:11px; }
+  .home-content { gap:16px; }
+}
+@media (max-width:620px) and (max-height:700px) {
+  .destination { padding:9px 3px; }
+  .destination-icon { width:34px; height:34px; }
+  .home-content { gap:12px; }
+  .collection-heading { margin-bottom:6px; }
+  .hero-actions { margin-top:8px; }
+}
+@media (max-width:620px) and (max-height:500px) {
+  .hero { padding-top:6px; gap:3px 6px; }
+  .illustration { max-width:98px; }
+  .grad { font-size:min(7.4vw,2.1rem); }
 }

@@ -26,8 +26,16 @@ html[data-glass="full"] :is(.link-card.is-split, .link-card.is-desc-open) {
   background: var(--dense); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost);
 }
 @media (max-width: 768px) {
-  /* 蒙版会隔开卡片和背后的光带。保留底栏自身的模糊，让卡片从它下方滑过。 */
+  /* 蒙版会隔开卡片和背后的光带。只在滚动区域下沿单独做一小段渐变模糊。 */
   html[data-glass="full"] .slide:not(.home) .slide-body { -webkit-mask-image: none; mask-image: none; }
+  @media (min-height:501px) {
+    html[data-glass="full"] .slide.active:not(.home)::after {
+      content:""; pointer-events:none; position:absolute; z-index:5;
+      inset-inline:0; bottom:calc(57px + env(safe-area-inset-bottom)); height:48px;
+      -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+      -webkit-mask-image:linear-gradient(transparent, #000 72%); mask-image:linear-gradient(transparent, #000 72%);
+    }
+  }
 }
 
 html[data-glass="full"] :is(.mini-site, .project, .project-actions button) {

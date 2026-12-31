@@ -9,7 +9,7 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '6.2.0',
+  version: '6.2.1',
   updated: '2026-12-31',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
@@ -236,6 +236,7 @@ window.SITE_DATA = {
       vote_btn: '去投票 →',
       trap_hint: '长按 3 秒解锁隐藏彩蛋',
       card_trap: '千万别点',
+      game_jump: '游戏直达', game_back: '返回分类',
       hullqin_modal_title: '桌游合集',
       poki_modal_title: '精选 poki 游戏', bloxd_modal_title: 'bloxd 精选游戏', modal_close: '关闭',
       toast_eggs_unlocked: '发现全部隐藏彩蛋！',
@@ -465,6 +466,7 @@ window.SITE_DATA = {
       vote_btn: '去投票 →',
       trap_hint: '長按 3 秒解鎖隱藏彩蛋',
       card_trap: '千萬別點',
+      game_jump: '遊戲直達', game_back: '返回分類',
       hullqin_modal_title: '桌遊合集',
       poki_modal_title: '精選 poki 遊戲', bloxd_modal_title: 'bloxd 精選遊戲', modal_close: '關閉',
       toast_eggs_unlocked: '發現全部隱藏彩蛋！',
@@ -695,6 +697,7 @@ window.SITE_DATA = {
       vote_btn: 'Vote →',
       trap_hint: 'Press and hold for 3 seconds to unlock hidden eggs',
       card_trap: 'DO NOT CLICK',
+      game_jump: 'Game links', game_back: 'Back to categories',
       hullqin_modal_title: 'Board Games',
       poki_modal_title: 'Featured poki Games', bloxd_modal_title: 'Bloxd featured games', modal_close: 'Close',
       toast_eggs_unlocked: 'Hidden eggs unlocked!',
@@ -924,6 +927,7 @@ window.SITE_DATA = {
       vote_btn: '投票する →',
       trap_hint: '3 秒間長押しで隠し要素を解除',
       card_trap: '絶対にクリックしないで',
+      game_jump: 'ゲーム一覧', game_back: 'カテゴリに戻る',
       hullqin_modal_title: 'ボードゲーム集',
       poki_modal_title: '注目の poki ゲーム', bloxd_modal_title: 'bloxd おすすめゲーム', modal_close: '閉じる',
       toast_eggs_unlocked: '隠し要素をすべて解除しました！',
@@ -1153,6 +1157,7 @@ window.SITE_DATA = {
       vote_btn: '투표하기 →',
       trap_hint: '3초간 길게 눌러 숨겨진 요소 해제',
       card_trap: '절대 누르지 마세요',
+      game_jump: '게임 바로가기', game_back: '분류로 돌아가기',
       hullqin_modal_title: '보드게임 모음',
       poki_modal_title: '추천 poki 게임', bloxd_modal_title: 'bloxd 추천 게임', modal_close: '닫기',
       toast_eggs_unlocked: '모든 숨겨진 요소를 해제했습니다!',
@@ -1383,6 +1388,7 @@ window.SITE_DATA = {
       vote_btn: 'Voter →',
       trap_hint: 'Maintenez 3 secondes pour débloquer les œufs cachés',
       card_trap: 'NE PAS CLIQUER',
+      game_jump: 'Accès aux jeux', game_back: 'Retour aux catégories',
       hullqin_modal_title: 'Jeux de société',
       poki_modal_title: 'Jeux poki sélectionnés', bloxd_modal_title: 'Jeux bloxd sélectionnés', modal_close: 'Fermer',
       toast_eggs_unlocked: 'Tous les œufs cachés sont débloqués !',

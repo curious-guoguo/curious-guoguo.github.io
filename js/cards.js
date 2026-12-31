@@ -40,8 +40,9 @@ const Cards = (() => {
   function description(card) {
     const split = card.type === 'split';
     const full = tx(card.desc);
-    const desc = element(split ? 'span' : 'div', split ? 'split-sub' : 'desc',
-      card.category ? shortDescription(full) : full);
+    const intro = card.category ? shortDescription(full) : full;
+    const desc = element(split ? 'span' : 'div', split ? 'split-sub' : 'desc', intro);
+    if (intro.length < full.length) desc.append(element('span', 'desc-rest', full.slice(intro.length)));
     desc.dataset.full = full;
     return desc;
   }
@@ -109,10 +110,7 @@ const Cards = (() => {
         if (!desc) return;
         const previewText = open && (!InputMode.touch || card.classList.contains('split-card'));
         if (card.classList.contains('is-desc-open') === previewText) return;
-        Motion.resize(desc, () => {
-          desc.textContent = previewText ? desc.dataset.full : shortDescription(desc.dataset.full);
-          card.classList.toggle('is-desc-open', previewText);
-        });
+        Motion.resize(desc, () => card.classList.toggle('is-desc-open', previewText));
       }
     }
 
@@ -219,15 +217,17 @@ const Cards = (() => {
         button.setAttribute('aria-label', labels[key] + ' ' + (counts[key] || 0));
         this.bar.append(button);
       }
+      if (this.section === 'arcade') this.filterGames = Collections.buildDirectory(this.bar);
       this.updateButtons();
     }
 
     updateButtons() {
-      for (const button of this.bar.querySelectorAll('button')) {
+      for (const button of this.bar.querySelectorAll('.cat-chip')) {
         const on = button.dataset.cat === this.filter;
         button.classList.toggle('on', on);
         button.setAttribute('aria-pressed', String(on));
       }
+      this.filterGames?.(this.filter);
     }
 
     select(category) {
@@ -295,15 +295,15 @@ const Cards = (() => {
 
   let highlighted;
   let timer;
-  function reveal({ section, card }) {
+  function reveal({ section, card, game }) {
     const grid = grids.get(section);
     go(SLIDE_KEYS.indexOf(section));
     if (grid.filter !== 'all' && grid.filter !== card.category) grid.select('all');
     const slot = grid.nodes.get(card);
-    const node = slot.querySelector('.link-card') || slot;
+    const node = (game && Collections.linkFor(game)) || slot.querySelector('.link-card') || slot;
     // 弹窗关闭后把焦点交给命中卡片，连续按快捷键时不会再落到隐藏的输入框。
     node.focus({ preventScroll: true });
-    node.scrollIntoView({ block: 'center', behavior: prefersReduced ? 'auto' : 'smooth' });
+    node.scrollIntoView({ block: 'center', behavior: prefersReduced || game ? 'instant' : 'smooth' });
     highlighted?.classList.remove('card-highlight');
     highlighted = node;
     node.classList.add('card-highlight');

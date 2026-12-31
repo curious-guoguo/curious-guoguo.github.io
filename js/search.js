@@ -90,7 +90,7 @@ const Search = (() => {
     if (item.section === 'articles') {
       return element('span', 'thumb thumb-' + item.local.slice(5));
     }
-    if (!item.local) return icons.get(item.section).cloneNode(true);
+    if (!item.local || item.game) return icons.get(item.section).cloneNode(true);
     const holder = element('span', 'destination-icon');
     const svg = typeof item.icon === 'function' ? item.icon() : document.querySelector(item.icon).cloneNode(true);
     svg.classList.add('icon');
@@ -133,6 +133,17 @@ const Search = (() => {
         desc: summary.toLowerCase()
       };
     });
+    // 使用稳定的游戏编号恢复最近记录，不随语言或 poki 域名路径改变。
+    for (const {card,entries} of Collections.groups()) {
+      for (const {game,id,url} of entries) {
+        const summary = [tx(card.title), game.desc && tx(game.desc)].filter(Boolean).join(' · ');
+        catalog.push({
+          section:'arcade', game:id, local:'game/' + id, title:game.name, url, summary,
+          visit:() => Cards.reveal({section:'arcade', card, game:id}),
+          name:game.name.toLowerCase(), address:url.toLowerCase(), desc:summary.toLowerCase()
+        });
+      }
+    }
     const local = localEntries();
     catalog = [...local.slice(0, 4), ...catalog, ...local.slice(4)];
     filters.replaceChildren(...['all', 'pages', 'articles', ...SITE_SECTIONS].map(key => {
