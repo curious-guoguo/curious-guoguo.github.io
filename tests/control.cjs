@@ -29,7 +29,7 @@ async function run(name){
     await p.waitForFunction(()=>document.querySelector('[id^="card-rim"] feDisplacementMap'));
     assert.equal(await bend(),1);
     await bridge('.hero-actions');
-    await p.click('#settingsMenu summary');await p.click('.control-launch');
+    await p.click('#appearanceButton');await p.click('.control-launch');
     await p.waitForSelector('#cabin[data-page="controls"][open]');
     await tab('paper','sunset');assert.equal(await p.getAttribute('html','data-wallpaper'),'sunset');
     await tab('theme','light');assert.equal(await p.getAttribute('html','data-theme'),'light');

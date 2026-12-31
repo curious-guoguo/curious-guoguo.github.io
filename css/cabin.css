@@ -29,7 +29,7 @@ html[data-glass="full"] #islandKey {
 }
 
 /* 从上方展开，普通状态消息不挡住下方导航的点击。 */
-.toast.cabin-island, .toast.cabin-island.raised {
+.toast.cabin-island {
   display: flex; align-items: center; gap: 10px;
   top: var(--header-height); bottom: auto;
   max-width: min(530px, 100vw - 24px); padding: 7px 14px 7px 7px;
@@ -41,10 +41,9 @@ html[data-glass="full"] #islandKey {
 }
 .toast.cabin-island.show { transform: translate(-50%,0); }
 .toast.cabin-island.can-open.show { pointer-events: auto; padding-right: 7px; }
-/* 手机收藏提示避开栏目标题和顶栏，设置面板打开时从面板上方提示。 */
+/* 手机收藏提示避开栏目标题。 */
 @media (max-width:768px) {
-  body > .toast.cabin-island:not(.raised) { top:auto; bottom:calc(94px + env(safe-area-inset-bottom, 0px)); }
-  .toast.cabin-island.raised { top:calc(10px + env(safe-area-inset-top, 0px)); bottom:auto; }
+  body > .toast.cabin-island { top:auto; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); }
 }
 .cabin-island[hidden], .cabin-island [hidden], #cabin [hidden] { display: none !important; }
 .island-avatar { width: 36px; height: 36px; flex: none;
@@ -216,31 +215,6 @@ html[data-glass="full"] #islandKey {
 }
 
 
-/* 顶栏、手机菜单、站点标题和设置共用相同的图标与玻璃按键。 */
-#featureMenu { gap:.45em; }
-#featureMenu span { display:none; }
-@media (min-width:1260px) {
-  #featureMenu { width:auto; padding:0 1em; border-radius:99px; }
-  #featureMenu span { display:inline; white-space:nowrap; font-size:.87em; font-weight:600; }
-  html[data-glass="full"] #featureMenu { backdrop-filter:var(--pill-refract, blur(5px) saturate(140%)); }
-}
-@media (min-width:769px) and (max-width:1199px) {
-  .site-logo > span { display:none; }
-  .topbar { grid-template-columns:auto 1fr auto; }
-  .main-nav { justify-self:center; }
-}
-@media (min-width:769px) and (max-width:880px) {
-  .main-nav a { padding-inline:.66vw; font-size:.78rem; }
-  .top-actions { gap:4px; }
-}
-@media (max-width:409px) {
-  .top-actions { gap:4px; }
-  .topbar:has(.section-search:not([hidden])) .site-logo { font-size:3.85vw; gap:4px; }
-  .topbar:has(.section-search:not([hidden])) .site-logo img { width:27px; height:27px; }
-}
-@media (max-width:340px) {
-  .topbar:has(.section-search:not([hidden])) .site-logo span { display:none; }
-}
 .feature-link, .home-star {
   font:inherit; font-weight:600; font-size:.84rem; text-wrap:balance; overflow-wrap:anywhere;
   display:inline-flex; align-items:center; justify-content:center; gap:7px;
@@ -251,7 +225,6 @@ html[data-glass="full"] #islandKey {
   color:var(--accent); flex:none; width:18px; height:18px;
 }
 .settings-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin-top:14px; }
-.mobile-settings-panel .settings-shortcuts { margin-top:0; }
 .settings-shortcuts .feature-link { padding:8px 7px; border-radius:16px; font-size:.82rem; min-height:43px; line-height:1.32; }
 .settings-shortcuts .feature-link:nth-child(odd):last-child { grid-column:1/-1; }
 .sites-heading {
@@ -306,27 +279,10 @@ html[data-glass="full"] .section-favorites { backdrop-filter:var(--pill-refract,
 @media(max-width:768px) {
   .sites-heading { padding-right:0; }
   .section-favorites { font-size:.8rem; padding:8px 11px; }
-  .grid-menu.has-features { grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
-  .has-features .grid-item {
-    gap:5px; font-size:.76rem; line-height:1.28; padding:9px 2px;
-    min-height:59px; text-wrap:balance; border-radius:16px;
-  }
-  .has-features .feature-heading {
-    margin:5px 2px -1px; grid-column:1/-1; font-size:.76rem; font-weight:600;
-  }
-  .has-features .grid-item svg { width:21px; height:21px; flex:none; }
-  .has-features .grid-item.active { color:var(--ink); }
-  .has-features .feature-shortcut .cabin-icon { color:color-mix(in srgb, var(--tile) 32%, white); }
-  html[data-theme="light"] .has-features .feature-shortcut .cabin-icon { color:var(--tile); }
-  .has-features .grid-item:focus-visible { outline-offset:-2px; }
-}
-@media(max-width:370px) {
-  .grid-menu.has-features { gap:6px; }
-  .has-features .grid-item { font-size:.72rem; }
 }
 @media(prefers-contrast:more), (prefers-reduced-transparency:reduce), (forced-colors:active) {
-  #cabin .cabin-panel, .feature-link, .settings-shortcuts .feature-link, #featureMenu, .cabin-tile, .cabin-news {
+  #cabin .cabin-panel, .feature-link, .settings-shortcuts .feature-link, .cabin-tile, .cabin-news {
     background:var(--panel); border:1px solid currentColor;
   }
-  #cabin .cabin-graphic, .has-features .feature-shortcut .cabin-icon { color:var(--ink); background:none; }
+  #cabin .cabin-graphic { color:var(--ink); background:none; }
 }

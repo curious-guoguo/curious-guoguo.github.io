@@ -265,14 +265,9 @@ function applyLanguageText(lang) {
     el.alt = t(el.getAttribute('data-i18n-alt'));
   });
 
-  document.getElementById('siteLogo').setAttribute('aria-label', t('nav_home'));
+  for (const logo of document.querySelectorAll('.site-logo')) logo.setAttribute('aria-label', t('nav_home'));
   const trap = document.getElementById('trapCard');
   if (trap) trap.setAttribute('aria-label', t('trap_hint'));
-  const moreBtn = document.getElementById('mobileMoreBtn');
-  if (moreBtn) moreBtn.setAttribute('aria-label', t('nav_more'));
-  const settingsMenu = document.querySelector('#settingsMenu summary');
-  if (settingsMenu) settingsMenu.setAttribute('aria-label', t('settings_label'));
-
   updateThemeLabel();
   updateLangButtons(lang);
   syncGiscusLang();
@@ -295,7 +290,9 @@ function toggleTheme() {
     return;
   }
   const root = document.documentElement;
-  const box = document.getElementById('themeSwitch').getBoundingClientRect();
+  const trigger = document.getElementById('themeSwitch');
+  const anchor = [trigger,document.getElementById('appearanceButton'),document.getElementById('sidebarOpen')].find(el=>el.offsetWidth);
+  const box = anchor.getBoundingClientRect();
   root.style.setProperty('--theme-x', (box.left + box.width / 2) + 'px');
   root.style.setProperty('--theme-y', (box.top + box.height / 2) + 'px');
   root.classList.add('changing-theme');

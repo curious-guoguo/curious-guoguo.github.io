@@ -125,7 +125,7 @@ window.SITE_DATA.notes = [
         title: "主页怎么换配色？",
         caption: "切换主题",
         paragraphs: [
-          "右上角的小太阳是开灯键。点一下，星空变亮，正文换成深色字，小太阳也变成了月亮。再点月亮就能关灯。",
+          "从侧边栏打开「外观」，右上角的小太阳就是开灯键。点一下，星空变亮，正文换成深色字，小太阳也变成了月亮。再点月亮就能关灯。",
           "想让主页跟着手机一起入夜？选「跟随系统」。等设备切换到深色模式，连已经打开的这篇文章也会一起变暗。",
           "试试上面的三个选项。它们和主页共用一份设置，浏览器会记住你的选择。关掉文章，看看主页的配色是不是也跟着变了。"
         ]
@@ -134,7 +134,7 @@ window.SITE_DATA.notes = [
         title: "首頁怎麼換配色？",
         caption: "切換主題",
         paragraphs: [
-          "右上角的小太陽是開燈鍵。按一下，星空變亮，內文換成深色字，小太陽也變成了月亮。再按月亮就能關燈。",
+          "從側邊欄開啟「外觀」，右上角的小太陽就是開燈鍵。按一下，星空變亮，內文換成深色字，小太陽也變成了月亮。再按月亮就能關燈。",
           "想讓首頁跟著手機一起入夜？選「跟隨系統」。等裝置切換成深色模式，連已經開啟的這篇文章也會一起變暗。",
           "試試上面的三個選項。這裡和首頁共用同一份設定，瀏覽器會記住你的選擇。關閉文章，看看首頁的配色是不是也跟著變了。"
         ]
@@ -143,7 +143,7 @@ window.SITE_DATA.notes = [
         title: "How do I change the theme?",
         caption: "Themes",
         paragraphs: [
-          "The sun at the top right works like a light switch. Tap it and the sky brightens, the text turns dark and the sun becomes a moon. Tap the moon to dim the lights.",
+          "Open Appearance from the sidebar. The sun at the top right works like a light switch. Tap it and the sky brightens, the text turns dark and the sun becomes a moon. Tap the moon to dim the lights.",
           "Choose “System” to let your phone set the mood. When the device switches to dark mode, even this open article changes with it.",
           "Try the three buttons above. They change the whole site and your browser remembers your choice. Close the article to see the new colors on the homepage."
         ]
@@ -152,7 +152,7 @@ window.SITE_DATA.notes = [
         title: "テーマを変えるには？",
         caption: "テーマ",
         paragraphs: [
-          "右上の太陽は照明のスイッチです。押すと背景が明るくなり、文字が濃い色に変わります。太陽の代わりに現れた月を押せば元に戻ります。",
+          "サイドバーで「外観」を開くと、右上の太陽が照明のスイッチです。押すと背景が明るくなり、文字が濃い色に変わります。太陽の代わりに現れた月を押せば元に戻ります。",
           "スマホと同じタイミングで切り替えたいときは「システム」を選びます。端末がダークモードになると、読んでいる記事も暗くなります。",
           "上の 3 つのボタンはサイト全体の設定です。選択はブラウザーに保存されます。記事を閉じて、ホームの色も変わったか見てみましょう。"
         ]
@@ -161,7 +161,7 @@ window.SITE_DATA.notes = [
         title: "홈의 색을 바꾸려면?",
         caption: "테마 바꾸기",
         paragraphs: [
-          "오른쪽 위의 해는 조명 스위치예요. 누르면 밤하늘이 밝아지고 글자가 짙어지면서 해가 달로 바뀌어요. 달을 누르면 다시 어두워져요.",
+          "사이드바에서 ‘화면’을 열면 오른쪽 위에 해가 보여요. 조명 스위치예요. 누르면 밤하늘이 밝아지고 글자가 짙어지면서 해가 달로 바뀌어요. 달을 누르면 다시 어두워져요.",
           "휴대폰과 함께 바뀌게 하려면 ‘시스템’을 선택하세요. 기기가 다크 모드로 바뀌면 읽고 있는 이 글도 함께 어두워져요.",
           "위의 세 버튼은 사이트 전체의 테마를 바꿔요. 브라우저가 선택한 테마를 기억해요. 글을 닫고 홈 화면의 색도 바뀌었는지 확인해 보세요."
         ]
@@ -170,7 +170,7 @@ window.SITE_DATA.notes = [
         title: "Comment changer de thème ?",
         caption: "Thèmes",
         paragraphs: [
-          "Le soleil en haut à droite sert d’interrupteur. Un clic éclaircit le ciel, assombrit le texte et transforme le soleil en lune. Touchez la lune pour éteindre la lumière.",
+          "Ouvrez « Apparence » dans le volet latéral. Le soleil en haut à droite sert d’interrupteur. Un clic éclaircit le ciel, assombrit le texte et transforme le soleil en lune. Touchez la lune pour éteindre la lumière.",
           "Choisissez « Système » pour suivre les réglages du téléphone. Quand celui-ci passe en mode sombre, même l’article en cours de lecture s’assombrit.",
           "Les trois boutons ci-dessus changent le thème de tout le site. Votre navigateur mémorise votre choix. Fermez l’article pour voir les nouvelles couleurs sur la page d’accueil."
         ]

@@ -75,10 +75,11 @@ window.SiteKnowledge=(()=>{
     ['guestbook',/留言|访客簿|訪客簿|guestbook|livre d.or/u],
     ['vote',/打榜|投票|vote/u],
     ['secret',/隐藏关|隱藏關|彩蛋|节日卡|節日卡|easter egg/u],
-    ['lang',/换语言|換語言|切换语言|language settings/u],
+    ['lang',/换语言|換語言|切换语言|语言设置|語言設定|language settings/u],
     ['wallpaper',/壁纸|壁紙|桌布|wallpaper/u],
     ['glass',/液态玻璃|液態玻璃|liquid glass/u],
-    ['theme',/换配色|主题|主題|切换深色|切换浅色|夜间模式|暗色模式|theme|dark mode/u]
+    ['theme',/换配色|主题|主題|外观|外觀|切换深色|切换浅色|夜间模式|暗色模式|theme|dark mode|appearance/u],
+    ['other-actions',/复制本页|复制页面链接|複製本頁|意见反馈|问题反馈|分享页面|copy page link|share (?:this )?page/u]
   ];
   // 用双字词和完整英文词找说明里的关键句，避免把整份目录塞进小模型。
   function terms(text){
@@ -117,18 +118,18 @@ window.SiteKnowledge=(()=>{
     const how={
       'cabin/favorites':say('favorite'),
       'cabin/library':t('journal_title')+' · '+notes.length,
-      'cabin/layout':Cabin.detailOf('layout'),
+      'cabin/layout':join([t('settings_label'),Cabin.detailOf('layout')]),
       'cabin/controls':join([t('settings_theme'),t('settings_glass'),t('settings_wallpaper')]),
       'cabin/roadmap':Cabin.detailOf('roadmap'),
       'cabin/machine':Cabin.detailOf('machine'),
-      'cabin/space':join([t('nav_home'),t('search').input,t('journal_title')]),
-      'cabin/sky':t('settings_wallpaper'),
+      'cabin/space':join([t('settings_label'),t('nav_home'),t('search').input,t('journal_title')]),
+      'cabin/sky':join([t('settings_theme'),t('settings_wallpaper')]),
       'cabin/badges':Cabin.titleOf('badges'),
       'secret':join([touch[0],touch[3]]),
       'write':join([t('letters').private,t('letters').subline]),
       'vote':SITE_DATA.cards.vote.map(x=>tx(x.name)).join(' / '),
-      'theme':join([t('settings_label'),index.get('theme')?.summary,hotkeys.find(s=>s.startsWith('T '))]),
-      'wallpaper':join([t('settings_label'),index.get('wallpaper')?.summary]),
+      'theme':join([t('theme_label'),index.get('theme')?.summary,hotkeys.find(s=>s.startsWith('T '))]),
+      'wallpaper':join([t('settings_theme'),index.get('wallpaper')?.summary]),
       'lang':join([t('settings_label'),index.get('lang')?.summary])
     };
     const result=(headline,facts,links=[],cursor)=>({
@@ -269,6 +270,9 @@ window.SiteKnowledge=(()=>{
       const about=/站长|站長|作者|谁做|誰做|谁建|谁开发|谁搭建|谁创建|谁写|誰寫|谁的|创始人|维护者|主人|关于我|關於我|owner|creator|author|who (?:made|built|created)|誰が|누가|qui a créé/u.test(q);
       if(!local&&/^(?:请|请你|帮我|麻烦|能不能|能|请帮我|请给我|可以帮我|我想让你)?(?:写一|翻译(?:这|下|一下|成|为|[:： ])|把.+翻译|取一个|写个|写代码|讲个|编个|生成一|讲一个|write |translate |tell me a |écris |traduis )/u.test(q))return plain;
       if(/什么版本|什麼版本|当前版本|最新版本|版本号|版本號|上一版|上一个版本|更新日志|更新日誌|最近更新|这次更新|更新了|新功能|什么变化|changelog|site version|current version|latest (?:version|release|update)|what.s new|バージョン|버전|mise à jour/u.test(q)||local&&/更新|版本|version|\d+\.\d+\.\d+/u.test(q)||/^v?\d+\.\d+\.\d+$/u.test(q))return release(q);
+      if (/侧边栏|侧栏|側邊欄|側欄|快捷栏|導航欄|导航栏|切换页面|切換頁面|怎么换页|设置在哪|設定在哪|其他入口|\bsidebar\b|switch pages|サイドバー|사이드바|volet latéral/u.test(q)) {
+        return exact(t('sidebar_help'),['settings','theme','other-actions'],t('sidebar_title'));
+      }
       const need=needs.find(([re])=>re.test(q));
       if(/^(?:(?:关于|關於)?(?:本网站|本站|这个网站|這個網站|这个站|个人主页)|这是哪里|这里可以干嘛|这是干什么的|你的网站叫什么|你知道你所在的网站吗|我想知道你所在的网站)$/u.test(q)||
         /(?:哪个|什么)网[站页]|所在的网站|網站名稱|网站名|站名|(?:网站|本站|主[页頁])(?:的)?(?:叫|简介|介紹|介绍|基本信息|信息|都有|有什么|有啥|有多大)|这是.{0,10}网站|what (?:web)?site (?:are you|is this)/u.test(q)&&!topic&&!count&&!about&&

@@ -100,9 +100,11 @@ async function delayedTranslation(browser) {
     assert.ok(await page.locator('.footer-links .bug-report span').isVisible());
     await page.waitForSelector('html.starting .hero-sub', { state: 'visible', timeout: 3000 });
     assert.ok(await page.locator('.footer-links .bug-report span').isVisible());
-    await page.click('.nav-shortcuts [href="#guestbook"]');
+    await page.click('#sidebarOpen');
+    await page.click('#siteNav [href="#guestbook"]');
     await page.waitForSelector('.slide.active:not(.home)');
-    await page.click('.nav-shortcuts [href="#home"]');
+    await page.click('#sidebarOpen');
+    await page.click('#siteNav [href="#home"]');
     await page.waitForSelector('.home.active .hero-title');
     assert.equal(await page.locator('.home.active').evaluate(el => getComputedStyle(el).opacity), '1');
   } finally { unblock(); }
@@ -138,7 +140,8 @@ async function offlineThenRetry(browser) {
   const report = page.locator('#startupStatus .bug-report');
   assert.ok(await report.isVisible());
   assert.equal(new URL(await report.getAttribute('href')).searchParams.get('template'), 'bug_report.yml');
-  await page.click('#mobileBottomNav .nav-shortcuts [href="#guestbook"]');
+  await page.click('#sidebarOpen');
+  await page.click('#siteNav [href="#guestbook"]');
   await page.waitForSelector('.active ' + frame);
   offline = false;
   await page.click('#startupStatus button');
@@ -254,7 +257,9 @@ async function guestbookTheme(browser) {
   assert.equal(firstTheme, origin + '/css/giscus-light.css?v=' + version);
   const child = await (await page.waitForSelector(frame)).contentFrame();
   for (const mode of ['dark', 'light']) {
+    await page.click('#appearanceButton');
     await page.click('#themeSwitch');
+    await page.click('#settingsClose');
     const url = origin + '/css/giscus-' + mode + '.css?v=' + version;
     await child.waitForFunction(u => document.body.dataset.theme === u, url);
     for (const selector of ['.giscus', frame]) {

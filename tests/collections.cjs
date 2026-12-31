@@ -28,7 +28,7 @@ async function verify(browser,touch) {
   await use('.slide.active .section-favorites');
   assert.deepEqual(await address('.favorite-row .collection-link:visible'),desmos);
   await use('.favorite-row [data-act=pin]');
-  await use('#cabinClose');await use('#siteLogo');
+  await use('#cabinClose');await use('.site-logo:visible');
   await p.waitForURL(file+'#home');
   assert.deepEqual(await address('.pinned-group .collection-link:visible'),desmos);
   await use('.pin-jump');
@@ -42,12 +42,12 @@ async function verify(browser,touch) {
     assert.ok(await at('.pinned-group .collection-link:focus').evaluate(el=>{
       const rect=el.getBoundingClientRect();
       return rect.top>=document.querySelector('.hero-body').getBoundingClientRect().top &&
-        rect.bottom<=document.getElementById('mobileBottomNav').getBoundingClientRect().top;
+        rect.bottom<=innerHeight;
     }));
     await p.setViewportSize(viewport);
   }
   await use('.pin-origin');await p.waitForSelector(subject+'.card-highlight:focus');
-  await use('#siteLogo');
+  await use('.site-logo:visible');
 
   // 用浏览器现有数据格式还原全部合集，夹入一条不在站点清单里的记录。
   const ids=await p.evaluate(()=>{
@@ -110,7 +110,7 @@ async function verify(browser,touch) {
 
   // 命中子链接时聚焦具体目标，保留站内导航，不替用户打开外站。
   const search=async (query,expected)=>{
-    await use('.slide.home.active:visible .ps-open, .section-search:visible');
+  await use('.section-search:visible');
     await p.fill('.ps-input',query);
     assert.equal(await at('.ps-item.on .ps-title').innerText(),expected);
     if(touch)await use('.ps-item.on');else await p.keyboard.press('Enter');
@@ -127,12 +127,12 @@ async function verify(browser,touch) {
   assert.equal(await at('[data-cat-bar=tools] .cat-chip.on').getAttribute('data-cat'),'all');
   assert.deepEqual(await p.evaluate(()=>Search.suggest('GitHub Pages 官网').slice(0,2).map(x=>x.section).sort()),
     ['circlexhy的主页','kxyjs']);
-  await use('#siteLogo');
+  await use('.site-logo:visible');
   assert.equal(await search('kxyjs.github.io','GitHub Pages 官网'),'https://kxyjs.github.io');
-  await use('#siteLogo');
+  await use('.site-logo:visible');
   assert.equal(await search('poki 主站','poki 主站'),'https://poki.com/zh');
   await p.evaluate(()=>applyLanguage('fr'));
-  await use('.section-search');
+  await use('.section-search:visible');
   assert.equal(await at('.ps-item.on .ps-title').innerText(),'poki Accueil');
   await use('.ps-item.on');
   assert.equal(await at('.split-item:focus').getAttribute('href'),'https://poki.com/fr');

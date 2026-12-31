@@ -25,7 +25,7 @@ async function check(b, engine) {
       const r=s=>document.querySelector(s).getBoundingClientRect();
       const note=r('.cabin-island');
       return note.left>=0 && note.right<=innerWidth &&
-        ['.topbar','#askG','#islandKey','.hero-title'].every(s=>{
+        ['.topbar','#sidebar','#askG','#islandKey','.hero-title'].every(s=>{
           const b=r(s);
           return b.right<=note.left+1||b.bottom<=note.top+1||b.left>=note.right-1||b.top>=note.bottom-1;
         });

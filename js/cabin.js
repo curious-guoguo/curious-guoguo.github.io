@@ -136,7 +136,6 @@ window.Cabin = (() => {
     action.textContent = inline ? tx(SITE_DATA.releaseLabels) : label || say('open');
     action.hidden = hide.hidden = !open;
     hide.setAttribute('aria-label', t('modal_close'));
-    updateToastPosition();
     island.classList.toggle('can-open', !!open);
     island.classList.add('show');
     if (island.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -157,9 +156,11 @@ window.Cabin = (() => {
     if (e.key === 'Escape' && onOpen) dismiss();
   });
 
-  // 目录、手机菜单和页面上的快捷入口只引用功能编号。可选脚本没加载时不显示空按钮。
-  const menu = document.getElementById('featureMenu');
-  // 同一个目录随栏目移动。入口就是页面内容，手机抽屉和弹窗共用这份清单。
+  // 目录和侧边栏共享这份清单。未加载的可选功能不生成空入口。
+  const settings = document.getElementById('settingsMenu');
+  const sidebarTools = { settings:['layout','space'], appearance:['controls','sky'] };
+  const separate = new Set(['search', ...Object.values(sidebarTools).flat()]);
+  let mounted = false;
   const directory = element('nav', 'section-directory');
   const groups = [
     ['personal', ['guide', 'search', 'favorites', 'badges']],
@@ -191,7 +192,8 @@ window.Cabin = (() => {
   function visit(id) {
     if (pages.has(id)) return show(id);
     closePopovers();
-    closeMobileDrawer();
+    Sidebar.hide();
+    settings.close();
     if (panel.open) panel.close();
     entry(id)?.run();
   }
@@ -206,9 +208,12 @@ window.Cabin = (() => {
     return node;
   }
   function mountShortcuts() {
-    const settings = document.getElementById('mobileSettingsBtn');
-    const grid = document.getElementById('mobileGridMenu');
-    grid.classList.add('has-features');
+    mounted = true;
+    const other = settings.querySelector('.other-features');
+    for (const [pane, ids] of Object.entries(sidebarTools)) {
+      const row = settings.querySelector('[data-tools="' + pane + '"]');
+      for (const id of ids.filter(entry)) row.append(shortcut(id, 'feature-link' + (id === 'controls' ? ' control-launch' : '')));
+    }
     for (const [group, ids] of catalog()) {
       const column = element('section', 'directory-group');
       const label = element('h3');
@@ -226,18 +231,14 @@ window.Cabin = (() => {
         } else column.append(shortcut(id, 'directory-link'));
       }
       directory.append(column);
-      const heading = element('h3', 'feature-heading');
-      heading.dataset.featureGroup = group === 'history' ? 'settings' : group;
-      settings.before(heading);
-      for (const id of ids) settings.before(shortcut(id, 'grid-item feature-shortcut'));
-    }
-    const appearance = groups.find(([name]) => name === 'appearance')[1].filter(entry);
-    if (appearance.length) {
-      for (const share of document.querySelectorAll('.settings-scroll .page-share, #mobileSettingsPanel .page-share')) {
-        const row = element('div', 'settings-shortcuts');
-        for (const id of appearance) row.append(shortcut(id, 'cabin-action feature-link' + (id === 'controls' ? ' control-launch' : '')));
-        share.before(row);
-      }
+      const rest = ids.filter(id => !separate.has(id));
+      if (!rest.length) continue;
+      const section = element('section', 'other-group');
+      const heading = element('h3','feature-heading');
+      heading.dataset.featureGroup = group;
+      section.append(heading);
+      for (const id of rest) section.append(shortcut(id,'feature-link'));
+      other.append(section);
     }
     const log = document.querySelector('.history-meta .show-releases');
     for (const id of ['machine','roadmap']) if (entry(id)) log.before(shortcut(id, 'open-' + id));
@@ -255,7 +256,6 @@ window.Cabin = (() => {
       }
     }
     placeDirectory(document.querySelector('.slide.active') || document.querySelector('.slide.home'));
-    menu.hidden = false;
   }
   function placeDirectory(slide) {
     const slot = slide.querySelector('.home-footer') || slide.querySelector('.slide-body');
@@ -263,9 +263,13 @@ window.Cabin = (() => {
     else slot.append(directory);
   }
   function labelShortcuts() {
-    menu.title = menu.querySelector('span').textContent = say('all');
     directory.setAttribute('aria-label',say('all'));
-    menu.setAttribute('aria-label',menu.title);
+    if (releases.length) {
+      const control = reminder('settingsReminder');
+      const old = document.getElementById(control.id);
+      if (old) old.replaceWith(control);
+      else settings.querySelector('[data-pane=settings]').append(control);
+    }
     for (const heading of document.querySelectorAll('[data-feature-group]')) {
       heading.textContent = say(heading.dataset.featureGroup);
     }
@@ -321,12 +325,21 @@ window.Cabin = (() => {
       body.append(block);
     }
     if (!releases.length) return;
+    body.append(reminder('cabinReminder'),element('p','cabin-hint',say('local')));
+  }
+  function reminder(id) {
     const control = toggle(say('reminders'), remind, value => {
-      remind = value;
+      setReminder(value);
       safeSet('site_return_notice', value ? 'on':'off');
     });
-    control.id = 'cabinReminder';
-    body.append(control,element('p','cabin-hint',say('local')));
+    control.id = id;
+    return control;
+  }
+  function setReminder(value) {
+    remind = value;
+    for (const control of document.querySelectorAll('#settingsReminder, #cabinReminder')) {
+      control.setAttribute('aria-checked', String(value));
+    }
   }
   function render() {
     cleanup?.();
@@ -345,13 +358,11 @@ window.Cabin = (() => {
   function show(id = '') {
     dismiss();
     const last = panel.open ? active : '';
-    if (!panel.open && document.activeElement.closest?.('#settingsMenu')) {
-      document.querySelector('#settingsMenu summary').focus({preventScroll:true});
-    }
     if (!panel.open) homeScroll = 0;
     else if (!last) homeScroll = body.scrollTop;
     closePopovers();
-    closeMobileDrawer();
+    Sidebar.hide();
+    settings.close();
     active = pages.has(id) ? id : '';
     if (panel.open && last !== active) {
       Motion.changePanel(panel.firstElementChild, body, render, active ? 1 : -1);
@@ -370,7 +381,7 @@ window.Cabin = (() => {
   function refresh() {
     badge();
     for (const page of pages.values()) page.refresh?.();
-    if (menu.hidden) mountShortcuts();
+    if (!mounted) mountShortcuts();
     labelShortcuts();
     if (panel.open) render();
     if (onOpen) dismiss();
@@ -383,13 +394,12 @@ window.Cabin = (() => {
     if (!unread || !remind || safeGet('site_prompted_version') === version) return;
     setTimeout(() => {
       if (!unread || !remind || idx !== 0 || document.hidden || island.classList.contains('show') ||
-          document.querySelector('dialog[open],details[open],.mobile-bottom-nav.expanded')) return;
+          document.querySelector('dialog[open],details[open]')) return;
       if (safeGet('site_prompted_version') === version) return;
       safeSet('site_prompted_version', version);
       notice(greeting(), showChanges);
     }, 950);
   }
-  menu.addEventListener('click', () => show());
   key.addEventListener('click', () => show());
   Motion.bindDialog(panel,close);
   back.addEventListener('click', () => show());
@@ -399,7 +409,7 @@ window.Cabin = (() => {
     body.replaceChildren(); active = '';
   });
   window.addEventListener('storage', e => {
-    if (e.key === 'site_return_notice') remind = e.newValue !== 'off';
+    if (e.key === 'site_return_notice') setReminder(e.newValue !== 'off');
     else if (e.key === seenKey && e.newValue === version) { unread = 0; badge(); dismiss(); }
     else return;
     if (panel.open && !active) render();

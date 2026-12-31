@@ -60,7 +60,7 @@ async function verify(browser, touch) {
   // 从不相关的分类搜索，激活同页的确切链接，不误开弹窗或外站。
   await use('[data-cat-bar=arcade] [data-cat=action]');
   for (const name of ['Bedwars','卡坦岛','Drive Mad']) {
-    await use('.section-search');
+    await use('.section-search:visible');
     await page.fill('.ps-input',name);
     assert.equal(await at('.ps-item:first-child .ps-title').innerText(),name);
     if (touch) await use('.ps-item:first-child');
@@ -71,16 +71,17 @@ async function verify(browser, touch) {
     assert.equal(await at('dialog[open]').count(),0);
   }
   await page.evaluate(()=>applyLanguage('fr'));
-  await use('.section-search');
+  await use('.section-search:visible');
   assert.equal(await at('.ps-item:first-child .ps-title').innerText(),'Drive Mad');
   await use('.ps-item:first-child');
   await page.waitForSelector('.game-link.card-highlight:focus');
   assert.equal(await at('.game-link:focus').getAttribute('href'),await page.evaluate(()=>
     'https://poki.com/'+LANG_META[currentLang].poki+'/g/drive-mad'));
-  const active = touch ? '.nav-shortcuts a[href="#arcade"]' : '#siteNav a[href="#arcade"]';
+  if (touch) await use('#sidebarOpen');
+  const active = '#siteNav a[href="#arcade"]';
   await use(active);
   await page.waitForFunction(()=>document.querySelector('.slide.active .slide-body').scrollTop===0);
-  await use('#siteLogo');await page.waitForURL(url+'#home');
+  await use('.site-logo:visible');await page.waitForURL(url+'#home');
   await use('.ps-open');await page.fill('.ps-input','Level Devil');
   await use('.ps-item:first-child');
   await page.waitForSelector('.slide.active .game-link:focus');

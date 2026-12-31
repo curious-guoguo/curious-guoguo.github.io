@@ -59,7 +59,7 @@ html[data-still] .illustration button.probe::after { animation:none !important; 
   #cabin [data-tune="paper"] .tune-option { flex-direction:column; border-radius:17px; }
   .tune-scale { gap:8px; }
 }
-:is(.hero-actions,.journal-tools,.tune-choices,.top-actions) { position:relative; }
+:is(.hero-actions,.journal-tools,.tune-choices) { position:relative; }
 .lens-join {
   pointer-events:none; position:absolute; z-index:2; display:block; overflow:visible;
   transform:scaleY(.12); opacity:0; transition:transform .15s ease-out,opacity .14s;

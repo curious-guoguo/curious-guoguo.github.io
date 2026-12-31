@@ -55,7 +55,7 @@ async function main(browser, engine) {
     await p.fill('.ps-input', label);
     assert.equal(await p.getAttribute('.ps-item.on','data-local'),'wallpaper');
     await p.keyboard.press('Enter');
-    await p.waitForSelector((mobile?'#mobileSubWallpaper.open':'#settingsMenu[open]')+' [data-paper]:focus');
+    await p.waitForSelector('#settingsMenu[open][data-pane-name=appearance] [data-paper]:focus');
   }
   await p.goto(origin+'/#home');
   await ready();
@@ -66,24 +66,28 @@ async function main(browser, engine) {
   await paper('aurora');
   await lens('.settings-options','popover-rim-0','aurora');
   assert.equal(await p.evaluate(()=>localStorage.site_wallpaper),'aurora');
-  assert.equal(await p.locator('[data-paper=aurora][aria-pressed=true]').count(),2);
+  assert.equal(await p.locator('[data-paper=aurora][aria-pressed=true]').count(),1);
   await escape();
   await p.reload();
   await ready();
   await paper('aurora');
   await p.setViewportSize({width:390,height:844});
-  await lens('.mobile-bottom-nav','bottom-rim-0','aurora');
+  await p.tap('#sidebarOpen');
+  await lens('#sidebar','sidebar-rim-0','aurora');
+  await escape();
   await lens('.note-link','preview-rim-0','aurora');
   await settings(true,'Aurora');
-  await lens('.mobile-bottom-nav','sheet-rim','aurora');
-  await p.tap('#mobileSubWallpaper [data-paper=sunset]');
+  await lens('.settings-options','popover-rim-0','aurora');
+  await p.tap('#settingsMenu [data-paper=sunset]');
   await paper('sunset');
-  await lens('.mobile-bottom-nav','sheet-rim','sunset');
+  await lens('.settings-options','popover-rim-0','sunset');
   await escape();
-  await lens('.mobile-bottom-nav','bottom-rim-0','sunset');
+  await p.tap('#sidebarOpen');
+  await lens('#sidebar','sidebar-rim-0','sunset');
+  await escape();
   await lens('.note-link','preview-rim-0','sunset');
-  await p.waitForSelector('#mobileMoreBtn:focus');
-  assert.ok(await p.locator('#mobileMoreBtn').evaluate(el=>{
+  await p.waitForSelector('#sidebarOpen:focus');
+  assert.ok(await p.locator('#sidebarOpen').evaluate(el=>{
     const style=getComputedStyle(el);
     return parseFloat(style.outlineOffset)<0 && style.outlineStyle==='solid' && parseFloat(style.outlineWidth)>=2;
   }));
@@ -94,7 +98,7 @@ async function main(browser, engine) {
     assert.equal(await p.locator('filter[id^="preview-rim-"]').count(),6);
     if (engine!=='chromium') assert.equal(await p.locator('.note-link > .glass-sample:visible').count(),6);
     await settings(true,await p.evaluate(()=>t('settings_wallpaper')));
-    const cards = await p.locator('#mobileSubWallpaper [data-paper]').evaluateAll(nodes=>nodes.map(e=>{
+    const cards = await p.locator('#settingsMenu [data-paper]').evaluateAll(nodes=>nodes.map(e=>{
       const r=e.getBoundingClientRect();
       return [r.x,r.right,r.y,r.bottom,e.scrollWidth-e.clientWidth,e.innerText.trim().length];
     }));
@@ -121,7 +125,7 @@ async function main(browser, engine) {
   await p.goto(origin+'/#home');
   await ready();
   await paper('tide');
-  assert.equal(await p.locator('[data-paper=tide][aria-pressed=true]').count(),2);
+  assert.equal(await p.locator('[data-paper=tide][aria-pressed=true]').count(),1);
   assert.deepEqual(errors,[]);
   await p.close();
   console.log(engine,'三种壁纸、折射跟随、旋转、六种语言、焦点、错误地址和本机恢复通过');

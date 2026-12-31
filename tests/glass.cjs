@@ -15,18 +15,17 @@ async function verify(browser, mobile) {
   await page.route(/^https?:/, route => route.abort());
   page.setDefaultTimeout(8000);
   await page.goto(url+'#links');
-  const bar = mobile ? '.mobile-bottom-nav' : '.main-nav';
-  const prefix = mobile ? '#mobileSubGlass ' : '#settingsMenu ';
+  const bar = '#sidebar';
+  const prefix = '#settingsMenu ';
   const setting = mode => page.locator(prefix+'[data-glass-mode="'+mode+'"]');
   const fx = selector => page.locator(selector).first().evaluate(e => getComputedStyle(e).backdropFilter);
   const ready = () => page.waitForSelector('html:not(.starting)', {state: 'attached'});
   const tier = () => page.evaluate(() => document.documentElement.dataset.glass);
   const open = async () => {
     if (mobile) {
-      await page.tap('#mobileMoreBtn');
-      await page.tap('#mobileSettingsBtn');
-      await page.tap('[data-target="mobileSubGlass"]');
-    } else await page.click('#settingsMenu summary');
+      if (!await page.isVisible('#navDrawer')) await page.tap('#sidebarOpen');
+      await page.tap('#appearanceButton');
+    } else await page.click('#appearanceButton');
     await setting('auto').waitFor({state:'visible'});
   };
   await ready();
@@ -39,13 +38,15 @@ async function verify(browser, mobile) {
   await ready();
   assert.equal(await tier(),'lite');
   assert.doesNotMatch(await fx(bar), /url\(/);
+  if (mobile) await page.tap('#sidebarOpen');
   await open();
   assert.equal(await setting('lite').getAttribute('aria-pressed'),'true');
   await setting('full').click();
-  assert.equal(await page.locator('[data-glass-mode="full"][aria-pressed="true"]').count(),2);
+  assert.equal(await page.locator('[data-glass-mode="full"][aria-pressed="true"]').count(),1);
   await page.reload();
   await ready();
   assert.equal(await tier(),'full');
+  if (mobile) await page.tap('#sidebarOpen');
   await page.waitForFunction(sel => getComputedStyle(document.querySelector(sel)).backdropFilter.includes('url('),bar);
   assert.match(await fx('[data-cards="links"] .link-card'), /list-rim/);
   const saved = () => page.evaluate(() => localStorage.getItem('site_glass'));
@@ -136,7 +137,7 @@ async function compatibility(browser) {
       }
     }, state);
     await page.goto(url + '#home');
-    await page.click('#settingsMenu summary');
+    await page.click('#appearanceButton');
     const message = page.locator('#settingsMenu .glass-effective');
     await message.waitFor({state:'visible'});
     assert.equal(await message.getAttribute('data-state'), state);

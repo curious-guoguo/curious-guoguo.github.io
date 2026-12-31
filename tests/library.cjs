@@ -41,7 +41,7 @@ async function run(browser,engine) {
   assert.equal(await p.locator('.shelf-row').count(),0);
   await p.tap('[data-filter=later]');
   assert.equal(await p.locator('.shelf-row').count(),1);
-  await p.tap('.cabin-switch');
+  await p.tap('#cabinBody .cabin-switch');
   assert.equal(await p.evaluate(()=>localStorage.site_reading_auto),'off');
   await p.tap('#cabinBack'); await p.tap('[data-cabin=roadmap]');
   assert.equal(await p.locator('.plan-step').count(),12);

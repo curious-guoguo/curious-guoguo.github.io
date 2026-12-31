@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "6.5.0",
+    "date": "2026-12-31",
+    "text": {
+      "zh": {
+        "title": "八个页面都在侧边栏",
+        "items": [
+          "电脑上点左侧的页面名称切换，点站名旁的按钮可收起侧栏。手机点左上角展开，向左滑动即可收起。",
+          "「设置」管语言、首页布局和设备。「外观」管主题、壁纸和玻璃效果。阅读、更新记录、反馈和分享等入口在「其他」。"
+        ]
+      },
+      "zh-TW": {
+        "title": "八個頁面都在側邊欄",
+        "items": [
+          "電腦上點左側的頁面名稱即可切換，點站名旁的按鈕可收合側邊欄。手機點左上角開啟，往左滑即可收起。",
+          "「設定」可調整語言、首頁版面和裝置選項。「外觀」可調整主題、桌布和玻璃效果。閱讀、更新記錄、回報和分享等功能放在「其他」。"
+        ]
+      },
+      "en": {
+        "title": "All eight pages in one sidebar",
+        "items": [
+          "Choose a page on the left. Collapse the sidebar with the button next to the site name. On mobile, tap the top left button to open it and swipe left to close.",
+          "Settings covers language, home layout and device options. Appearance groups themes, wallpapers and glass effects. Find reading, updates, feedback and sharing under Other."
+        ]
+      },
+      "ja": {
+        "title": "8 つのページをサイドバーに集約",
+        "items": [
+          "左側の一覧でページを切り替えられます。パソコンではサイト名の横のボタンで折りたたみ、スマホでは左上のボタンで開き、左にスワイプして閉じます。",
+          "「設定」に言語、ホームの配置と端末の設定を、「外観」にテーマ、壁紙とガラス効果をまとめました。読書、更新履歴、報告や共有は「その他」から開けます。"
+        ]
+      },
+      "ko": {
+        "title": "사이드바에서 여덟 페이지를 한눈에",
+        "items": [
+          "왼쪽에서 페이지를 선택하세요. 컴퓨터에서는 사이트 이름 옆 버튼으로 접고, 휴대폰에서는 왼쪽 위 버튼으로 열고 왼쪽으로 밀어 닫을 수 있어요.",
+          "언어, 홈 배치, 기기 옵션은 ‘설정’에, 테마, 배경화면, 유리 효과는 ‘화면’에 모았어요. 읽기, 업데이트 내역, 의견 보내기와 공유는 ‘기타’에서 찾을 수 있어요."
+        ]
+      },
+      "fr": {
+        "title": "Les huit pages dans le volet latéral",
+        "items": [
+          "Choisissez une page à gauche. Le bouton à côté du nom du site réduit le volet. Sur mobile, touchez le bouton en haut à gauche pour ouvrir le volet et balayez vers la gauche pour le fermer.",
+          "Retrouvez la langue, la disposition et les options de l’appareil dans « Paramètres ». « Apparence » regroupe le thème, le fond et les effets de verre. « Autres » propose lecture, nouveautés, signalement et partage."
+        ]
+      }
+    }
+  },
+  {
     "version": "6.4.2",
     "date": "2026-12-31",
     "text": {

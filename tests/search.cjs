@@ -151,8 +151,8 @@ async function run(browser, engine) {
   await key('Escape');
   await open('液态玻璃');
   await page.tap('.ps-item.on');
-  await page.waitForSelector('#mobileSubGlass.open [data-glass-mode="full"]:focus');
-  const active = await page.locator('#mobileSubGlass [data-glass-mode="full"]').boundingBox();
+  await page.waitForSelector('#settingsMenu[open][data-pane-name=appearance] [data-glass-mode="full"]:focus');
+  const active = await page.locator('#settingsMenu [data-glass-mode="full"]').boundingBox();
   assert.ok(active.y >= 0 && active.y + active.height < 568);
   await key('Escape');
   await page.setViewportSize({width:568,height:320});

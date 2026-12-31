@@ -55,6 +55,18 @@
   .note-chevron { display: none; }
   .note-label { font-size: .91rem; }
 }
+/* 侧栏展开时，长标题与操作在中等宽度窗口分行。 */
+@media (min-width: 961px) and (max-width: 1220px) {
+  html:not([data-rail]):not(:lang(zh)) .journal {
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-areas: "name shuffle" "tools tools" "articles articles";
+    gap: 10px;
+  }
+  html:not([data-rail]):not(:lang(zh)) .journal-tools {
+    display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+  html:not([data-rail]):not(:lang(zh)) .journal-tools .all-notes { padding-inline: .5em; overflow-wrap: anywhere; }
+}
 @media (max-width: 899px) {
   .journal {
     grid-template-columns: minmax(0,1fr) auto;

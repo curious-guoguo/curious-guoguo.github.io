@@ -57,6 +57,7 @@
     bored:'M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3Z'};
   const compact = text => text.normalize('NFKC').trim().toLowerCase().replace(/[?？!！。.,，~～]+$/gu,'').trim();
   const topics = [
+    ['sidebar',/侧边栏|侧栏|側邊欄|側欄|快捷栏|导航栏|導航欄|切换页面|切換頁面|怎么换页|设置在哪|設定在哪|其他入口|\bsidebar\b|switch pages|サイドバー|사이드바|volet latéral/],
     ['sites',/(?:多少|几个|幾個).*(?:站点|站點|网站|網站)|(?:站点|站點|网站|網站).*(?:数量|數量|多少)|how many sites|サイト数|사이트 몇|combien de sites/],
     ['resume',/接着读|接著讀|读到哪|讀到哪|没读完|未读完|繼續看|繼續讀|继续(阅读|看|读)|续读|再開|続き|이어 읽|continue reading|resume reading|reprendre/],
     ['article',/推荐.*(篇|文|读)|推薦.*(篇|文|讀)|来一篇|看一篇|随机.*文章|換一篇|换一篇|想读|想看文章|おすすめの記事|글 추천|(?:pick|suggest|recommend|random).*article|another one|un article|autre article/],
@@ -204,6 +205,10 @@
       context?.reset();
       const key = follow?'article':intent(question);
       switch (key) {
+        case 'sidebar': return [t('sidebar_help'),
+          action('settings',t('settings_label'),leave(()=>openPane('settings'))),
+          action('appearance',t('settings_theme'),leave(()=>openPane('appearance'))),
+          action('other',t('nav_other'),leave(()=>openPane('other')))];
         case 'hello': return [say('welcome'), ...suggestions()];
         case 'night': return [say('night')];
         case 'bored':

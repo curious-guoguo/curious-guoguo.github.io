@@ -35,12 +35,12 @@ const Search = (() => {
       result.push({ section: 'pages', local: id, title, summary, icon, visit, aliases });
     }
     const section = (key, summary) => page(key, t('nav_' + key), summary,
-      '#mobileGridMenu [href="#' + key + '"] svg', () => go(SLIDE_KEYS.indexOf(key)),
+      '#siteNav [href="#' + key + '"] svg', () => go(SLIDE_KEYS.indexOf(key)),
       [key, ...HASH_ALIASES[key]]);
     section('guestbook', t('guest_read') + ' · ' + t('guest_write'));
     if (!document.querySelector('#settingsMenu [data-group="glass"]').hidden) {
-      page('glass', t('settings_glass'), ['settings_label', 'glass_auto', 'glass_full', 'glass_lite'].map(t).join(' · '),
-        '#mobileSettingsPanel [data-target="mobileSubGlass"] svg', () => revealAppearance('glass'),
+      page('glass', t('settings_glass'), ['settings_theme', 'glass_auto', 'glass_full', 'glass_lite'].map(t).join(' · '),
+        '#settingsMenu [data-group="glass"] h3 svg', () => revealAppearance('glass'),
         ['glass', 'liquid glass', '液态玻璃', '液態玻璃']);
     }
     if (SITE_DATA.releases?.length) {
@@ -62,15 +62,19 @@ const Search = (() => {
     section('tools', t('nav_tools') + ' · ' + SITES.tools.length);
     section('secret', t('nav_secret'));
     page('lang', t('settings_lang'), LANGS.map(lang=>lang.label).join(' · '),
-      '#mobileSettingsPanel [data-target="mobileSubLang"] svg', () => revealAppearance('lang'),
+      '#settingsMenu [data-group="lang"] h3 svg', () => revealAppearance('lang'),
       ['language', ...Object.values(i18n).map(dict=>dict.settings_lang)]);
     page('theme', t('settings_theme'), ['theme_auto', 'theme_light', 'theme_dark'].map(t).join(' · '),
-      '#mobileSettingsPanel [data-target="mobileSubTheme"] svg', () => revealAppearance('theme'),
+      '#settingsMenu [data-group="theme"] h3 svg', () => revealAppearance('theme'),
       ['theme', ...Object.values(i18n).map(dict=>dict.settings_theme)]);
     page('wallpaper', t('settings_wallpaper'), ['paper_tide', 'paper_aurora', 'paper_sunset'].map(t).join(' · '),
-      '#mobileSettingsPanel [data-target="mobileSubWallpaper"] svg', () => revealAppearance('wallpaper'),
+      '#settingsMenu [data-group="wallpaper"] h3 svg', () => revealAppearance('wallpaper'),
       ['background', '背景', ...Object.values(i18n).flatMap(dict =>
         [dict.settings_wallpaper, dict.paper_tide, dict.paper_aurora, dict.paper_sunset])]);
+    page('settings', t('settings_label'), t('settings_lang') + ' · ' + t('sidebar_title'),
+      '#settingsButton svg', () => openPane('settings'), ['设置','設定','settings', 'preferences']);
+    page('other-actions', t('nav_other'), t('share_page') + ' · ' + t('bug_report'),
+      '#featureMenu svg', () => openPane('other'), ['其他','分享','反馈','share','feedback',t('share_page'),t('bug_report')]);
     window.Cabin?.search(page);
     if(window.GuideAccess?.openAI){
       page('guide-ai',GuideAccess.aiTitle(),'Qwen2.5 · 0.5B','#askG svg',GuideAccess.openAI,

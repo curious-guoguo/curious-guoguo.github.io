@@ -5,8 +5,8 @@
     backdrop.style.filter = level === 1 ? '' : 'brightness(' + level + ')';
   };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const selector = '.destination, .hero-actions button, .icon-button, .main-nav, .illustration, .recovery, .recovery nav a, .recovery .zero';
-  const extras = '.link-card, .vote-card, .note-link, .all-notes, .release, .directory-entry, .ps-item, .boardgames-item, .poki-game, .grid-item, .split-item, .cat-chip, .ps-filter, .settings-sub button, .mobile-settings-sub button, .project-actions button, .history-meta button';
+  const selector = '.destination, .hero-actions button, .icon-button, .sidebar, .illustration, .recovery, .recovery nav a, .recovery .zero';
+  const extras = '.link-card, .vote-card, .note-link, .all-notes, .release, .directory-entry, .ps-item, .boardgames-item, .poki-game, .split-item, .cat-chip, .ps-filter, .settings-sub button, .project-actions button, .history-meta button';
   const detailed = () => document.documentElement.dataset.glass === 'full' && !document.documentElement.hasAttribute('data-still');
   let frame, current;
   function clear() {
@@ -39,10 +39,10 @@
   document.addEventListener('pointerout', e => {
     if (current && !current.contains(e.relatedTarget)) clear();
   }, { passive: true });
-  // 触点位于滑块内时，光照和底栏选中项一起跟随手指。
+  // 按下时，侧栏和卡片的高光落在实际触点。
   document.addEventListener('pointerdown', e => {
     if (reduce.matches || !e.isPrimary || e.button !== 0) return;
-    const surface = e.target.closest('.nav-shortcuts, .main-nav, .icon-button, .hero-actions button, .destination, .cat-chip, .recovery nav a')
+    const surface = e.target.closest('.sidebar, .icon-button, .hero-actions button, .destination, .cat-chip, .recovery nav a')
       || (detailed() ? e.target.closest(extras) : null);
     if (!surface) return;
     const bounds = surface.getBoundingClientRect();
@@ -226,7 +226,7 @@ const glassProjection = (() => {
     if (root.dataset.glass !== 'full') return;
     align();
     // 入场动画有不同的错开时间。对齐以实际动画结束为准，避免依赖固定延迟。
-    for (const host of document.querySelectorAll('.slide.active :is(.rise, .illustration), .mobile-bottom-nav, dialog[open] > *, details[open] > :is(.settings-options,.credit-notes)')) {
+    for (const host of document.querySelectorAll('.slide.active :is(.rise, .illustration), .sidebar, dialog[open] > *, details[open] > .credit-notes')) {
       for (const motion of host.getAnimations?.() || []) {
         if (watched.has(motion) || !Number.isFinite(motion.effect?.getComputedTiming().endTime)) continue;
         watched.add(motion);
@@ -239,19 +239,18 @@ const glassProjection = (() => {
   function refresh(node) {
     if (root.dataset.glass !== 'full') return;
     const w = node.offsetWidth, h = node.offsetHeight;
-    if (!w || !h || !targets.has(node) || node.classList.contains('resizing')) return;
+    if (!w || !h || !targets.has(node)) return;
     if (node.id === 'noteList' && narrow.matches) return;
-    const expanded = node.matches('.mobile-bottom-nav.expanded');
     const corner = getComputedStyle(node).borderTopLeftRadius;
     const radius = Math.min(corner.endsWith('%') ? h / 2 : parseFloat(corner), w / 2, h / 2);
-    const [id, strength, blur] = expanded ? ['sheet-rim', 82, 6] : targets.get(node);
+    const [id, strength, blur] = targets.get(node);
     const value = lens(id, w, h, radius, strength, blur);
     if (!value) return;
     if (local) {
-      sample(node, value, radius).classList.toggle('sheet-sample', expanded);
+      sample(node, value, radius);
       align();
     } else {
-      const panel = expanded || node.matches('.settings-options, .credit-notes');
+      const panel = node.matches('.settings-options, .credit-notes');
       node.style.setProperty(panel ? '--sheet-refract' : '--refract', value);
     }
   }
@@ -273,10 +272,9 @@ const glassProjection = (() => {
   observe('.ps-box, .release-panel, .reader-page, .xk-panel, .boardgames-panel', 'dialog-rim', 88, 6);
   observe('.cabin-panel', 'cabin-rim', 88, 6);
   observe('.settings-options, .credit-notes', 'popover-rim', 69, 8);
-  observe('.main-nav', 'top-rim', 52, 2);
+  observe('.sidebar', 'sidebar-rim', 68, 5);
   observe('.guest-actions', 'guest-rim', 40, 3);
   observe('.halo', 'orb-rim', 96, .75);
-  observe('.mobile-bottom-nav', 'bottom-rim', 56, 4);
   observe('.destination', 'card-rim', 60, 1.8);
   observe('.hero-actions button', 'action-rim', 39, 1.5);
   observe('#noteList', 'journal-rim', 38, 2);
@@ -305,12 +303,6 @@ const glassProjection = (() => {
     narrow.addEventListener('change', syncPreviews);
     syncPreviews();
   }
-  const dock = document.querySelector('.mobile-bottom-nav');
-  if (dock) {
-    new MutationObserver(() => {
-      if (!dock.classList.contains('resizing')) refresh(dock);
-    }).observe(dock, { attributes: true, attributeFilter: ['class'] });
-  }
   observe('.recovery', 'return-rim', 68, 5);
   observe('.recovery nav a', 'route-rim', 33, 1.65);
   observe('.recovery .zero', 'zero-rim', 48, 1.25);
@@ -330,7 +322,7 @@ const glassProjection = (() => {
     });
     const watchSlide = new MutationObserver(settle);
     document.querySelectorAll('dialog, details.popover').forEach(node => watchSlide.observe(node, { attributes: true, attributeFilter: ['open'] }));
-    document.querySelectorAll('.slide, .mobile-bottom-nav').forEach(node =>
+    document.querySelectorAll('.slide').forEach(node =>
       watchSlide.observe(node, { attributes: true, attributeFilter: ['class'] }));
     new MutationObserver(settle).observe(root, { attributes: true, attributeFilter: ['class', 'lang', 'data-theme', 'data-ambient', 'data-wallpaper'] });
   }
@@ -361,7 +353,6 @@ const glassProjection = (() => {
       transient = null;
     }
     if (!surface) return null;
-    if (surface.matches('.nav-shortcuts')) surface = surface.closest('.mobile-bottom-nav');
     if (surface.matches('.probe')) surface = surface.closest('.illustration').querySelector('.halo');
     if (surface.matches('.note-link') && !narrow.matches) surface = surface.closest('#noteList');
     if (samples.has(surface)) return samples.get(surface);
@@ -379,7 +370,7 @@ const glassProjection = (() => {
 (() => {
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const selector = '.destination, .hero-actions button, .icon-button, .main-nav, .nav-shortcuts, ' +
+  const selector = '.destination, .hero-actions button, .icon-button, .sidebar, ' +
     '.link-card, .vote-card, .note-link, .cat-chip, .guest-actions, .page-copy, .page-share .bug-report, .illustration .probe, .recovery, .recovery nav a, .recovery .zero';
   const light = document.createElement('div');
   light.className = 'contact-light';

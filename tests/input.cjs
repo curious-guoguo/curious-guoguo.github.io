@@ -52,19 +52,22 @@ async function touch(browser) {
   assert.equal(await page.locator('#festival-cards-holder .link-card').count(), 10);
   assert.match(await page.innerText('.toast'), /小 G/);
   assert.equal(new URL(page.url()).hash, '#home');
-  await page.tap('#mobileMoreBtn');
-  await page.tap('a.grid-item[href="#secret"]');
+  await page.tap('#sidebarOpen');
+  await page.tap('#siteNav a[href="#secret"]');
   await page.locator('.slide.active #trapCard').waitFor();
   assert.equal(await page.locator('.slide.active #festival-cards-holder .link-card').count(), 10);
-  await page.tap('#siteLogo');
+  await page.tap('#mobileLogo');
   assert.equal(await probe.getAttribute('data-charging'), null);
   await page.waitForTimeout(400);
-  assert.equal(await page.locator('#siteLogo img').evaluate(transform), 'none');
+  assert.equal(await page.locator('#mobileLogo img').evaluate(transform), 'none');
+  await page.tap('#sidebarOpen');
+  await page.tap('#appearanceButton');
   await page.tap('#themeSwitch');
   await page.waitForTimeout(450);
   const background = el => getComputedStyle(el).backgroundColor;
   assert.equal(await page.locator('#themeSwitch').evaluate(background),
-    await page.locator('#settingsMenu summary').evaluate(background));
+    await page.locator('#settingsClose').evaluate(background));
+  await page.tap('#settingsClose');
 
   await page.tap('[data-count=tools]');
   const link = page.locator('[data-cards=tools] a.link-card').first();
@@ -81,7 +84,8 @@ async function touch(browser) {
   assert.deepEqual(await page.evaluate(() => window.previews), [false]);
   assert.equal(await link.evaluate(transform), 'none');
 
-  await page.tap('#mobileBottomNav [href="#arcade"]');
+  await page.tap('#sidebarOpen');
+  await page.tap('#siteNav [href="#arcade"]');
   const split = page.locator('[data-cards=arcade] .split-card').first();
   const header = split.locator('.split-header');
   const expanded = () => split.getAttribute('aria-expanded');
@@ -115,7 +119,7 @@ async function touch(browser) {
   await page.waitForFunction(() => document.querySelector('.slide.active .slide-body').scrollTop > 0);
   assert.equal(await expanded(), 'false');
   await page.waitForFunction(() => window.slideSettled);
-  await page.tap('#siteLogo');
+  await page.tap('#mobileLogo');
   await page.tap('.ps-open');
   assert.equal(await page.locator('.ps-kbd').isVisible(), false);
   assert.equal(await page.locator('.ps-hint').isVisible(), false);

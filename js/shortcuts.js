@@ -5,6 +5,7 @@
   const closeHelp = help.querySelector('.xk-close');
   const dismissHelp = Motion.bindDialog(help,closeHelp);
 
+  window.showShortcutHelp = showHelp;
   document.getElementById('showKeys').addEventListener('click', showHelp);
   function showHelp() {
     const words = t(InputMode.touch ? 'touch_guide' : 'shortcuts');
@@ -74,6 +75,11 @@
       }
       return;
     }
+    if (modal?.id === 'navDrawer' && /^[1-8]$/.test(key) && !event.shiftKey) {
+      event.preventDefault();
+      if (!event.repeat) go(Number(key)-1);
+      return;
+    }
     if (modal) {
       if (modal === help && key === '?' && !event.repeat) dismissHelp();
       return;
@@ -97,7 +103,6 @@
     else if (key === 'b' && !keys.join('|').endsWith(sequence.slice(0, -1).join('|'))) Cards.random('tools');
     else if (key === 'c') sharePage();
     else if (key === 't') toggleTheme();
-    else if (key === 'escape') closeMobileDrawer();
     else return;
     event.preventDefault();
   });

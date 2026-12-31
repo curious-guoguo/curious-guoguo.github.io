@@ -31,16 +31,14 @@ async function check(browser, mobile) {
   });
   await page.goto(origin + '/?from=preview&temporary=1#friends');
   await page.waitForSelector('html:not(.starting)');
-  const panel = mobile ? '#mobileSettingsPanel' : '#settingsMenu';
+  const panel = '#settingsMenu';
   const click = sel => mobile ? page.tap(sel) : page.click(sel);
   const copy = panel + ' .page-copy';
   const field = panel + ' .page-manual input';
   const key = k => page.keyboard.press(k);
   const show = async () => {
-    if (mobile) {
-      await click('#mobileMoreBtn');
-      await click('#mobileSettingsBtn');
-    } else await click('#settingsMenu summary');
+    if (mobile) await click('#sidebarOpen');
+    await click('#featureMenu');
     await page.waitForSelector(copy);
   };
   const selected = async () => {
@@ -54,7 +52,7 @@ async function check(browser, mobile) {
     await page.waitForFunction(() => !!window.exampleCopy);
     assert.equal(await page.evaluate(() => window.exampleCopy), link);
     await page.evaluate(() => { window.exampleCopy = ''; });
-    await page.waitForSelector('.toast.show');
+    await page.waitForSelector(await page.isVisible(panel) ? '.share-result:not(:empty)' : '.toast.show');
   };
   await key('c');
   await copied();
@@ -62,22 +60,21 @@ async function check(browser, mobile) {
   assert.equal((await page.textContent(copy)).trim(), '复制本页链接');
   await click(copy);
   await copied();
-  if (mobile) {
-    const toast = await page.locator('.toast.raised').boundingBox();
-    const panelBox = await page.locator(panel).boundingBox();
-    assert.ok(toast.y + toast.height <= panelBox.y, '复制提示不应覆盖设置项');
-  }
+  const status = await page.locator('.share-result');
+  assert.equal(await status.innerText(),'链接已复制');
+  const result = await status.boundingBox(), copyBox = await page.locator(copy).boundingBox();
+  assert.ok(result.y >= copyBox.y + copyBox.height - 1, '复制提示不遮挡分享按钮');
   await page.evaluate(() => { window.refuseCopy = true; });
   await click(copy);
   await selected();
   if (mobile) {
     await key('Tab');
-    await page.waitForSelector('#drawerHandle:focus');
+    await page.waitForSelector('#settingsClose:focus');
     await key('Shift+Tab');
     await page.waitForSelector(field + ':focus');
   }
   await key('Escape');
-  await page.waitForSelector((mobile ? '#mobileMoreBtn' : '#settingsMenu summary') + ':focus');
+  await page.waitForSelector((mobile ? '#sidebarOpen' : '#featureMenu') + ':focus');
   await key('c');
   await selected();
   await key('Escape');

@@ -143,7 +143,7 @@
   const join=svgNode('svg',{'aria-hidden':true,class:'lens-join'});
   const fill=svgNode('path',{class:'join-body'}), rim=svgNode('path',{class:'join-edge'});
   join.append(fill,rim);
-  const groups='.hero-actions,.top-actions,.journal-tools,.tune-choices';
+  const groups='.hero-actions,.journal-tools,.tune-choices';
   let frame=0, release, target, lastX, lastY;
   const allow=()=>root.dataset.glass==='full'&&!root.hasAttribute('data-no-merge')&&!root.hasAttribute('data-still')&&!low.matches;
   function clear() {

@@ -29,13 +29,14 @@ async function check(browser, engine) {
   await p.waitForSelector('html:not(.starting):not(.first-surface)');
   for(const [w,h] of [[568,320],[640,360],[740,344],[320,568]]){
     await p.setViewportSize({width:w,height:h});
-    await p.tap('#settingsMenu summary');
+    await p.tap('#sidebarOpen');
+    await p.tap('#featureMenu');
     await p.locator('.settings-scroll').evaluate(el=>el.scrollTop=el.scrollHeight);
     const copy = '#settingsMenu .page-copy';
     assert.ok(await hit(copy),'复制入口被遮挡 '+w+' × '+h);
     await p.tap(copy);
     await p.waitForFunction(()=>window.testCopy==='https://curious-guoguo.github.io/#home');
-    assert.equal(await p.locator('#mobileMoreBtn').getAttribute('aria-expanded'),'false');
+    assert.equal(await p.locator('#sidebarOpen').getAttribute('aria-expanded'),'false');
     await p.evaluate(()=>{window.testCopy='';window.blockCopy=true;});
     await p.tap(copy);
     const manual = '#settingsMenu .page-manual input';
@@ -67,18 +68,20 @@ async function check(browser, engine) {
     }
   }
   // 有些浏览器在横竖屏切换后才发送媒体查询事件，等待页面完成布局再操作。
-  await p.tap('#mobileMoreBtn');
-  await p.tap('#mobileSettingsBtn');
-  await p.tap('[data-target=mobileSubWallpaper]');
-  assert.equal(await p.locator('#deck').evaluate(el=>el.inert),true);
+  await p.tap('#sidebarOpen');
+  await p.tap('#appearanceButton');
+  await p.waitForSelector('#settingsMenu[open] [data-paper]');
+  assert.ok(await p.locator('#settingsMenu').evaluate(d=>d.matches(':modal')));
   await p.setViewportSize({width:844,height:390});
-  await p.waitForFunction(()=>!document.querySelector('#deck').inert &&
-    !document.querySelector('.topbar').inert &&
-    !document.querySelector('#mobileBottomNav').classList.contains('expanded'));
+  await p.tap('#settingsClose');
+  await p.tap('#sidebarOpen');
+  assert.equal(await p.locator('#siteNav a:visible').count(),8);
+  await p.setViewportSize({width:1024,height:570});
+  await p.waitForFunction(()=>!document.querySelector('#navDrawer').open && document.querySelector('body > #sidebar'));
   await p.tap('#siteNav [href="#links"]');
   await p.waitForFunction(()=>location.hash==='#links');
   assert.deepEqual(errors,[]);
-  console.log(engine,'顶部设置里的复制和手动选择、窄屏换行和六种语言的致谢链接均能操作');
+  console.log(engine,'其他面板的复制和手动选择、窄屏换行和六种语言的致谢链接均能操作');
   await p.close();
 }
 

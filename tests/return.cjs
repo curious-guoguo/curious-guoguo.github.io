@@ -49,8 +49,8 @@ async function verify(browser, mobile) {
       body.scrollTop = body.scrollHeight;
       // 等上一页完成切换，覆盖正常回弹和快速切换两条路径。
       await new Promise(resolve => setTimeout(resolve, 255));
-      const home = mobile ? '.nav-shortcuts [href="#home"]' : '#siteNav [href="#home"]';
-      document.querySelector(i % 2 ? home : '#siteLogo').click();
+      const home = '#siteNav [href="#home"]';
+      document.querySelector(i % 2 ? home : mobile ? '#mobileLogo' : '#siteLogo').click();
       results.push(checkHome());
       for (const el of document.querySelectorAll('.home, .home .rise')) {
         for (const a of el.getAnimations()) a.pause();
@@ -63,7 +63,8 @@ async function verify(browser, mobile) {
     return results;
   }, mobile);
   firstFrame.forEach((got, i) => assert.deepEqual(got, want, '返回样本 ' + i + ' ' + JSON.stringify(got)));
-  const target = mobile ? '.nav-shortcuts [href="#guestbook"]' : '#siteNav [href="#about"]';
+  const target = mobile ? '#siteNav [href="#guestbook"]' : '#siteNav [href="#about"]';
+  if(mobile)await p.click('#sidebarOpen');
   await p.locator(target).click();
   await p.waitForSelector('.slide.active:not(.home)');
   await p.goBack();
@@ -71,11 +72,13 @@ async function verify(browser, mobile) {
   await check('后退');
   await p.goForward();
   await p.waitForSelector('.slide.active:not(.home)');
-  await p.locator('#siteLogo').click();
+  await p.locator(mobile ? '#mobileLogo' : '#siteLogo').click();
   await check('前进后点站标');
   await p.emulateMedia({ reducedMotion: 'reduce' });
+  if(mobile)await p.click('#sidebarOpen');
   await p.locator(target).click();
-  await p.locator(mobile ? '.nav-shortcuts [href="#home"]' : '#siteNav [href="#home"]').click();
+  if(mobile)await p.click('#sidebarOpen');
+  await p.locator('#siteNav [href="#home"]').click();
   await check('减少动画');
   // 模拟从页面缓存恢复时，旧的 DOM 与当前导航不一致。
   await p.evaluate(() => {
@@ -91,7 +94,7 @@ async function verify(browser, mobile) {
   });
   await check('重新点按当前栏目');
   const reports = await p.locator('a.bug-report').evaluateAll(nodes => nodes.map(n => n.href));
-  assert.equal(reports.length, 4);
+  assert.equal(reports.length, 3);
   const version = await p.evaluate(() => SITE_DATA.version);
   for (const href of reports) {
     assert.equal(href, 'https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=' + version);

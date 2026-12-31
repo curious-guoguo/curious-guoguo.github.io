@@ -1,4 +1,4 @@
-// 直接检查当前页面上的可见入口，不借助“更多”或“全部功能”查找。
+// 从每个页面的侧栏检查同级页面，并检查各页的功能目录。
 const {chromium}=require('playwright');
 const path=require('node:path'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
@@ -6,7 +6,7 @@ const file=pathToFileURL(path.resolve(__dirname,'../index.html')).href;
 const pages=['home','guestbook','vote','about','arcade','tools','links','secret'];
 const groups=[['guide','search','favorites','badges'],['library','notes','letters','write'],
   ['controls','layout','sky','space'],['machine','roadmap','releases']];
-const nav='#siteNav a:visible, .nav-shortcuts a:visible';
+const nav='#siteNav a:visible';
 const scope='.slide.active .section-directory';
 const slugs=nodes=>nodes.map(n=>n.hash.slice(1)).sort();
 
@@ -23,7 +23,9 @@ async function verify(browser,mobile) {
   const ready=()=>page.waitForSelector('html:not(.starting):not(.first-surface) .slide.active .directory-link');
   const use=async locator=> mobile?locator.tap():locator.click();
   const jump=async name=>{
-    await use(page.locator('#siteNav a[href="#'+name+'"]:visible, .nav-shortcuts a[href="#'+name+'"]:visible'));
+    if(mobile)await use(page.locator('#sidebarOpen'));
+    assert.deepEqual(await page.locator(nav).evaluateAll(slugs),pages.slice().sort(),name);
+    await use(page.locator('#siteNav a[href="#'+name+'"]:visible'));
     await page.waitForURL(file+'#'+name);
   };
   await page.goto(file+'#home');
@@ -32,7 +34,7 @@ async function verify(browser,mobile) {
     for(const [width,height] of [[320,568],[360,640],[375,667],[390,844]]) {
       await page.setViewportSize({width,height});
       const covered=await page.evaluate(()=>{
-        const bottom=document.getElementById('mobileBottomNav').getBoundingClientRect().top;
+        const bottom=innerHeight;
         const selectors='.hero-actions button, .destination, #askG, #islandKey'+(innerHeight>=640?', .journal-tools button':'');
         return [...document.querySelectorAll(selectors)].filter(el=>{
           const r=el.getBoundingClientRect();
@@ -46,11 +48,11 @@ async function verify(browser,mobile) {
   const visibleIds=()=>page.locator('.home.active #noteList .note-link:visible').evaluateAll(ns=>ns.map(n=>n.dataset.id).sort());
   for(const name of [...pages,'home']) {
     await jump(name);
-    assert.deepEqual(await page.locator(nav).evaluateAll(slugs),pages.slice().sort(),name);
-    assert.equal(await page.locator('#siteNav a[aria-current]:visible, .nav-shortcuts a[aria-current]:visible').count(),1);
+    assert.equal(await page.locator('#siteNav a[aria-current=page]').count(),1);
+    assert.equal(await page.getAttribute('#siteNav a[aria-current=page]','href'),'#'+name);
     assert.deepEqual(await page.locator(scope+' .directory-group:visible').evaluateAll(ns=>ns.map(n=>
       [...n.querySelectorAll('button')].filter(b=>b.offsetHeight&&b.innerText.trim()).map(b=>b.dataset.feature))),groups,name);
-    assert.equal(await page.locator('dialog[open], .mobile-bottom-nav.expanded').count(),0,name);
+    assert.equal(await page.locator('dialog[open]').count(),0,name);
     if(name==='home')assert.deepEqual(await visibleIds(),expected);
     if(['arcade','tools','links'].includes(name)){
       const items=await page.evaluate(k=>SITES[k].flatMap(c=>c.items||[]).map(x=>tx(x.label)).sort(),name);
@@ -86,7 +88,7 @@ async function verify(browser,mobile) {
       await page.setViewportSize({width,height});
       const issues=await page.evaluate(()=>{
         const issue=[];
-        const nodes=document.querySelectorAll('.directory-link,.journal-tools button,.note-link,.main-nav a,.nav-shortcuts a,.hero-body,.site-logo,.topbar,.home-footer,.hero-actions button');
+        const nodes=document.querySelectorAll('.directory-link,.journal-tools button,.note-link,.main-nav a,.side-actions button,.hero-body,.site-logo,.topbar,.home-footer,.hero-actions button');
         for(const n of nodes){
           if(!n.offsetWidth)continue;
           const r=n.getBoundingClientRect();

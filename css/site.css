@@ -6,8 +6,8 @@
 :root {
   /* 导航、标题、卡片和页脚共用两侧边距，宽屏上随窗口一起展开。 */
   --page-gutter: 4.5vw;
-  --header-height: clamp(78px, 10.5vh, 10rem);
-  --slide-pad-top: calc(var(--header-height) + clamp(16px, 3.6vh, 42px));
+  --header-height: max(18px, env(safe-area-inset-top));
+  --slide-pad-top: calc(var(--header-height) + clamp(12px, 2vh, 27px));
   --slide-title-size: clamp(1.8rem, 3.2vw, 2.7rem);
   --slide-title-line: 1.2;
 
@@ -61,9 +61,6 @@ html.starting .hero-actions button { opacity: .65; pointer-events: none; }
   background: var(--dense); border: 1px solid var(--edge);
   backdrop-filter: var(--frost); -webkit-backdrop-filter: var(--frost);
 }
-@media (max-width: 768px) {
-  #startupStatus { bottom: calc(96px + env(safe-area-inset-bottom)); }
-}
 
 .card-favicon { width: 20px; height: 20px; flex: 0 0 20px; object-fit: contain; }
 .card-logo-wide { height: 20px; width: auto; max-width: 60px; flex: 0 0 auto; object-fit: contain; }
@@ -87,8 +84,6 @@ html:not([data-theme="light"]) img.invert-dark { filter: invert(1); }
   line-height: 1;
   user-select: none;
 }
-
-.mobile-bottom-nav, .mobile-drawer-overlay { display: none; }
 
 /* =========================================================
    舞台 / 幻灯片
@@ -333,7 +328,7 @@ a.link-card .link-title::after {
    Toast
    ========================================================= */
 .toast {
-  position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   width: max-content; max-width: calc(100% - 2rem); overflow-wrap: anywhere; text-align: center;
   transform: translate(-50%, 18px);
   padding: .7rem 1.4rem; border-radius: 999px;
@@ -344,7 +339,6 @@ a.link-card .link-title::after {
   box-shadow: var(--glass-shadow);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-.toast.raised { bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
 
 /* =========================================================
    响应式
@@ -356,10 +350,7 @@ a.link-card .link-title::after {
 @media (max-width: 768px) {
   :root {
     --page-gutter: 20px;
-    --header-height: calc(68px + env(safe-area-inset-top, 0px));
   }
-  .slide-body { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
-  .slide:not(.home) .slide-body { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 
   /* ================================================
      投票卡（移动端）
@@ -374,219 +365,6 @@ a.link-card .link-title::after {
   .split-title { font-size: 1.02rem; }
   .split-sub { font-size: .84rem; }
   .split-item { padding: 9px 10px; font-size: .78rem; }
-
-  /* 移动端底部导航 */
-  .mobile-bottom-nav {
-    display: flex; flex-direction: column;
-    position: fixed;
-    bottom: calc(16px + env(safe-area-inset-bottom));
-    left: calc(16px + env(safe-area-inset-left, 0px));
-    right: calc(16px + env(safe-area-inset-right, 0px));
-    background: var(--glass);
-    backdrop-filter: var(--frost); -webkit-backdrop-filter: var(--frost);
-    border: 1px solid var(--edge); box-shadow: var(--glass-shadow);
-    border-radius: 36px;
-    z-index: 1000;
-    overflow: hidden;
-    max-height: 66px;
-    transition: max-height .45s var(--decelerate), border-radius .4s var(--bounce-soft), background-color .35s;
-  }
-  /* 轻触缩小后的图标仍可直接切换。保留原始文字作为辅助功能名称。 */
-  @media (prefers-reduced-motion: no-preference) {
-    .mobile-bottom-nav {
-      transition: left .37s var(--decelerate), right .37s var(--decelerate),
-        max-height .4s var(--decelerate), border-radius .4s var(--bounce-soft), background-color .35s;
-    }
-    .mobile-bottom-nav.compact:not(.expanded) {
-      left: max(38px + env(safe-area-inset-left, 0px), 50% - 143px);
-      right: max(38px + env(safe-area-inset-right, 0px), 50% - 143px);
-      max-height: 52px;
-    }
-    .mobile-bottom-nav:not(.expanded) .nav-item span {
-      height: 16px; line-height: 16px; white-space: nowrap;
-      transition: opacity .2s ease-out .1s, height .35s var(--decelerate);
-    }
-    .mobile-bottom-nav.compact:not(.expanded) .nav-shortcuts { height: 50px; }
-    .mobile-bottom-nav.compact:not(.expanded) .nav-item span {
-      opacity: 0; height: 0; transition: opacity .12s, height .32s var(--decelerate);
-    }
-    .mobile-bottom-nav.compact .nav-item { gap: 0; }
-    .mobile-bottom-nav.compact .nav-shortcuts .nav-lens { top: 4px; bottom: 4px; }
-  }
-  .mobile-bottom-nav.over-content:not(.expanded) {
-    box-shadow: var(--glass-shadow), 0 5px 20px #020e3747;
-    background-color: #13254a96;
-  }
-  html[data-theme="light"] .mobile-bottom-nav.over-content:not(.expanded) { background-color: #f9fcffc9; }
-  .slide:not(.home) .slide-body {
-    --soft-edge: linear-gradient(#000 0, #000 calc(100% - 112px - env(safe-area-inset-bottom)), #0004 calc(100% - 48px - env(safe-area-inset-bottom)), transparent);
-    mask-image: var(--soft-edge); -webkit-mask-image: var(--soft-edge);
-  }
-  /* 竖屏把滚动区收在底栏上方。横屏保留较大的可视高度和原有滚动留白。 */
-  @media (min-height:501px) {
-    .slide:not(.home) .slide-body {
-      margin-bottom:calc(69px + env(safe-area-inset-bottom)); padding-bottom:34px; scroll-padding-bottom:29px;
-      --soft-edge:linear-gradient(#000 calc(100% - 40px), transparent calc(100% - 5px));
-    }
-  }
-  .mobile-bottom-nav.expanded {
-    background: var(--dense); border-radius: 30px;
-    max-height: calc(100vh - 32px - env(safe-area-inset-bottom));
-    max-height: calc(100dvh - 32px - env(safe-area-inset-bottom));
-    overflow: hidden;
-  }
-  .nav-shortcuts {
-    display: flex; height: 64px;
-    justify-content: space-around; align-items: center;
-    padding: 0 5px; flex-shrink: 0; overflow: hidden;
-    transition: height .35s var(--bounce-soft), padding .35s var(--bounce-soft), opacity .25s;
-  }
-  .mobile-bottom-nav.expanded .nav-shortcuts {
-    height: 0; padding-top: 0; padding-bottom: 0;
-    opacity: 0; visibility: hidden; pointer-events: none;
-    transition: height .35s var(--bounce-soft), padding .35s var(--bounce-soft),
-                opacity .25s, visibility 0s linear .25s;
-  }
-  .nav-item {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    color: var(--ink-2); text-decoration: none; font-size: 0.75rem;
-    width: 25%; height: 100%; border-radius: 24px;
-    transition: color 0.3s, background 0.3s; cursor: pointer;
-  }
-  .nav-item svg { width: 22px; height: 22px; transition: transform 0.3s var(--bounce); }
-  .nav-item.active { color: #fff; font-weight: 600; }
-  .nav-item.active svg { color: var(--ink); }
-  .nav-item:active { color: var(--ink); }
-
-  .nav-expanded {
-    padding: 0 15px 15px; opacity: 0; visibility: hidden; pointer-events: none;
-    transition: opacity .3s, visibility 0s linear .3s;
-  }
-  .mobile-bottom-nav.expanded .nav-expanded {
-    opacity: 1; visibility: visible; pointer-events: auto;
-    transition: opacity .3s .1s, visibility 0s;
-  }
-  /* 44px 把手始终可达。只滚动其下方的宫格和设置列表。 */
-  .drawer-scroll {
-    max-height: calc(100vh - 93px - env(safe-area-inset-bottom));
-    max-height: calc(100dvh - 93px - env(safe-area-inset-bottom));
-    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
-    margin: -4px; padding: 4px;
-  }
-  .drawer-divider {
-    display: grid; place-items: center; margin: 0 auto;
-    width: min(100%, 132px); height: 44px; padding: 0; touch-action: none;
-    cursor: grab; background: none; border: 0; color: var(--ink-2); border-radius: 22px;
-  }
-  .drawer-divider::before {
-    content: ""; display: block; width: 40px; height: 5px;
-    background: currentColor; border-radius: 9px; opacity: .55; transition: transform .22s var(--bounce);
-  }
-  .drawer-divider:active { cursor: grabbing; }
-  .drawer-divider:active::before { transform: scaleX(1.18); opacity: .9; }
-  .drawer-divider:focus-visible { outline-offset: -3px; }
-
-  .grid-menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .grid-item {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-    padding: 14px 2px; border-radius: 19px; min-width: 0; overflow-wrap: anywhere;
-    background: var(--surface); color: var(--ink);
-    text-decoration: none; font-size: .8rem; font-weight: 600;
-    border: none; font-family: inherit; cursor: pointer;
-    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-    transition: background .2s, transform .1s;
-  }
-  .grid-item svg { width: 22px; height: 22px; color: var(--accent); }
-  :where(html[data-input="mouse"]) .grid-item:hover { background: rgba(255, 255, 255, .15); }
-  .grid-item:active { background: rgba(255, 255, 255, .15); }
-  .grid-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .grid-item-settings { grid-column: span 1; flex-direction: column; gap: 6px; font-size: .8rem; }
-
-  /* 移动端宫格 active 高亮 */
-  .mobile-bottom-nav .grid-item.active { background: var(--lens); box-shadow: var(--control-shadow); }
-
-  .is-hidden { display: none !important; }
-  .mobile-settings-panel { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
-  .mobile-settings-back {
-    display: flex; align-items: center; gap: 6px; align-self: flex-start;
-    padding: 8px 14px 8px 10px;
-    border: 1px solid rgba(255, 255, 255, .18);
-    background: rgba(255, 255, 255, .06); color: #fff;
-    font-family: inherit; font-size: .85rem;
-    border-radius: 99px; cursor: pointer;
-    -webkit-tap-highlight-color: transparent; transition: background .2s;
-  }
-  .mobile-settings-back:active { background: rgba(255, 255, 255, .16); }
-  .mobile-settings-group {
-    display: flex; flex-direction: column;
-    border-radius: 21px; background: rgba(255, 255, 255, .04); overflow: hidden;
-  }
-  .mobile-settings-trigger {
-    display: flex; align-items: center; gap: 10px;
-    padding: 14px 16px; border: none; background: none; color: #fff;
-    font-family: inherit; font-size: .9rem; font-weight: 600;
-    cursor: pointer; -webkit-tap-highlight-color: transparent;
-    transition: background .2s; text-align: left;
-  }
-  .mobile-settings-trigger:active { background: rgba(255, 255, 255, .08); }
-  .mobile-settings-trigger .chevron { margin-left: auto; transition: transform .3s var(--bounce-soft); }
-  .mobile-settings-trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
-  /* 开合以实际内容为准，禁止上一个分组的最大高度与下一个叠加。 */
-  .mobile-bottom-nav.resizing {
-    transition: left .33s var(--decelerate), right .33s var(--decelerate),
-      border-radius .33s var(--bounce-soft), background-color .3s;
-  }
-  .mobile-bottom-nav.resizing .nav-shortcuts { transition: opacity .16s; }
-  .mobile-bottom-nav.resizing:not(.expanded) .nav-shortcuts {
-    position: absolute; inset: auto 0 0; animation: restore-bar .3s var(--decelerate);
-  }
-  .mobile-bottom-nav.resizing:not(.expanded) .nav-expanded {
-    transition: opacity .11s, visibility 0s .11s;
-  }
-  @keyframes restore-bar {
-    from { opacity: 0; transform: translateY(5px); }
-    32% { opacity: 0; }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .mobile-settings-sub {
-    display: flex; flex-direction: column; gap: 4px;
-    max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; padding: 0 12px;
-    transition: opacity .14s, visibility 0s .18s;
-  }
-  .mobile-settings-sub.open {
-    max-height: none; opacity: 1; visibility: visible;
-    transition: opacity .22s, visibility 0s;
-  }
-  .mobile-settings-sub > * { flex: none; }
-  .mobile-settings-sub > :last-child { margin-bottom: 12px; }
-  .mobile-settings-sub button {
-    font-family: inherit; font-size: .88rem;
-    color: rgba(220, 232, 255, .8);
-    background: rgba(255, 255, 255, .05);
-    border: 1px solid transparent; padding: 10px 14px;
-    border-radius: 10px; cursor: pointer; text-align: left;
-    -webkit-tap-highlight-color: transparent;
-    transition: background .2s, color .2s, border-color .2s;
-  }
-  .mobile-settings-sub button:active { background: rgba(255, 255, 255, .14); }
-  .mobile-settings-sub button[aria-pressed="true"] {
-    background: rgba(156, 196, 255, .22);
-    border-color: rgba(156, 196, 255, .45);
-    color: #fff; font-weight: 600;
-  }
-
-  .mobile-drawer-overlay {
-    display: block; position: fixed; inset: 0; background: var(--backdrop);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    z-index: 900; opacity: 0; visibility: hidden; transition: all 0.3s ease;
-  }
-  .mobile-drawer-overlay.show { opacity: 1; visibility: visible; }
-}
-
-@media (max-width: 360px) {
-  .grid-menu { gap: 8px; }
-  .grid-item { padding: 12px 0; font-size: .75rem; }
-  .grid-item-settings { font-size: .75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -620,34 +398,6 @@ html[data-theme="light"]:where([data-input="mouse"]) .split-item:hover {
 }
 
 html[data-theme="light"] .vote-thumb img { filter: none; }
-html[data-theme="light"] .nav-item { color: rgba(40, 60, 90, .7); }
-html[data-theme="light"] .nav-item.active { color: #1a2332; }
-html[data-theme="light"] .nav-item.active svg { color: var(--accent); }
-html[data-theme="light"] .grid-item { background: rgba(0, 0, 0, .04); color: #1e3a6a; }
-html[data-theme="light"] .grid-item:active,
-html[data-theme="light"]:where([data-input="mouse"]) .grid-item:hover { background: rgba(0, 0, 0, .08); }
-html[data-theme="light"] .mobile-bottom-nav .grid-item.active {
-  background: rgba(90, 140, 220, .22);
-  color: #1a2332;
-}
-html[data-theme="light"] .mobile-settings-group { background: rgba(80, 110, 180, .06); }
-html[data-theme="light"] .mobile-settings-trigger { color: #1e3a6a; }
-html[data-theme="light"] .mobile-settings-trigger:active { background: rgba(80, 110, 180, .10); }
-html[data-theme="light"] .mobile-settings-back {
-  background: rgba(255, 255, 255, .7);
-  border-color: rgba(100, 140, 220, .2);
-  color: #1e3a6a;
-}
-html[data-theme="light"] .mobile-settings-sub button {
-  background: rgba(255, 255, 255, .72);
-  color: #1e3a6a;
-}
-html[data-theme="light"] .mobile-settings-sub button:active { background: rgba(80, 110, 180, .12); }
-html[data-theme="light"] .mobile-settings-sub button[aria-pressed="true"] {
-  background: rgba(90, 140, 220, .22);
-  border-color: rgba(90, 140, 220, .45);
-  color: #1a2332;
-}
 html[data-theme="light"] .slide-body::-webkit-scrollbar-thumb { background: rgba(90, 140, 220, .25); }
 html[data-theme="light"]:where([data-input="mouse"]) .slide-body::-webkit-scrollbar-thumb:hover { background: rgba(90, 140, 220, .42); }
 html[data-theme="light"] .fatal-error-overlay.screen-404 { background: #e9edf5; color: #1a2332; }
