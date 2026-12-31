@@ -50,6 +50,142 @@ function externalLink(className, url) {
   return link;
 }
 
+// 动效只负责画面。功能状态立即更新，重复操作按当前画面重算，系统减弱动态时清掉在途动画。
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+const Motion = (() => {
+  const running = new Map();
+  const enabled = () => !motionQuery.matches && !!Element.prototype.animate && !document.hidden;
+  function cancel(el) {
+    running.get(el)?.cancel();
+    running.delete(el);
+  }
+  function play(el, frames, duration = 380, delay = 0) {
+    if (!el || !enabled()) return;
+    cancel(el);
+    const animation = el.animate(frames, { duration, delay, fill:'backwards' });
+    running.set(el, animation);
+    const clear = () => { if (running.get(el) === animation) running.delete(el); };
+    animation.finished.then(clear, clear);
+    return animation;
+  }
+  function clear() {
+    for (const animation of running.values()) animation.cancel();
+    running.clear();
+  }
+  motionQuery.addEventListener('change', clear);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); });
+
+  // 小图标可以多弹一点。按键本身和文字留在原位，触控热区不会缩小。
+  function pop(el, twist = 0) {
+    play(el, [
+      {scale:'.74 .68',rotate:-twist+'deg',easing:'cubic-bezier(.18,.72,.34,1)'},
+      {scale:'1.17 1.22',rotate:twist+'deg',offset:.42,easing:'ease-in-out'},
+      {scale:'.96 .93',rotate:-twist*.28+'deg',offset:.69,easing:'ease-out'},
+      {scale:'1.025',rotate:'0deg',offset:.86,easing:'ease-in-out'},
+      {scale:'1',rotate:'0deg'}
+    ], 430);
+  }
+  function reveal(el, side = 0, delay = 0) {
+    const x = side * 23, y = side ? 0 : 10;
+    play(el, [
+      {opacity:.22,translate:x+'px '+y+'px',scale:'.98',easing:'cubic-bezier(.18,.74,.24,1)'},
+      {opacity:1,translate:-x*.12+'px '+(-y*.17)+'px',scale:'1.008',offset:.58,easing:'ease-in-out'},
+      {translate:x*.026+'px 0',scale:'.998',offset:.82,easing:'ease-out'},
+      {translate:'0 0',scale:'1',opacity:1}
+    ], 370, delay);
+  }
+
+  // 切换太空舱页时，让玻璃从旧边界收放到新边界。只读两次布局，不逐帧改宽高。
+  function changePanel(surface, body, render, side) {
+    if (!enabled()) return render();
+    const old = surface.getBoundingClientRect();
+    render();
+    const w = surface.offsetWidth, h = surface.offsetHeight;
+    if (!w || !h || !old.width || !old.height) return;
+    // 面板从原来边界开始，文字和按钮反向缩放，避免窄面板切换到宽目录时被拉扁。
+    const sx = old.width/w, sy = old.height/h;
+    const frames = [
+      [0, 1, 0, 20], [.12, .52, .32, 11], [.26, .19, .8, 3],
+      [.45, 0, 1, -2], [.59, -.045, 1, -1], [.81, .012, 1, .5], [1, 0, 1, 0]
+    ].map(([offset, remaining, opacity, dx]) => {
+      const axis = start => 1 + (start-1) * remaining;
+      return {offset, opacity, dx, x:axis(sx), y:axis(sy)};
+    });
+    play(surface, frames.map(({offset,x,y}) => ({offset, transform:'scale('+x+','+y+')'})), 390);
+    const content = frames.map(({offset,opacity,x,y,dx}) => ({
+      offset, opacity, scale:(1/x)+' '+(1/y), translate:(dx*side)+'px 0'
+    }));
+    play(body,content,390);
+    play(surface.querySelector('.cabin-bar'),content,390);
+  }
+
+  function resize(el, update) {
+    if (!enabled()) return update();
+    const from = el.offsetHeight;
+    cancel(el);
+    update();
+    const to = el.offsetHeight;
+    if (from === to) return;
+    play(el, [
+      {height:from+'px',easing:'cubic-bezier(.18,.75,.25,1)'},
+      {height:(to+Math.sign(to-from)*2)+'px',offset:.72,easing:'ease-in-out'},
+      {height:to+'px'}
+    ], 295);
+  }
+
+  // 拖放、按箭头排序或删除后，按稳定的站点/模块编号衔接新旧行。
+  function reorder(list, update) {
+    if (!enabled()) return update();
+    const key = row => row.dataset.module || row.dataset.siteId;
+    const before = new Map();
+    for (const row of list.children) if (key(row)) before.set(key(row),row.getBoundingClientRect().top);
+    update();
+    const moves = [];
+    for (const row of list.children) {
+      const rect = row.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > innerHeight) continue;
+      const dy = before.get(key(row)) - rect.top;
+      if (!Number.isFinite(dy) || Math.abs(dy) > .5) moves.push([row,dy]);
+    }
+    for (const [row,dy] of moves) {
+      if (!Number.isFinite(dy)) { reveal(row); continue; }
+      play(row, [
+        {translate:'0 '+dy+'px',easing:'cubic-bezier(.2,.76,.28,1)'},
+        {translate:'0 '+(-Math.sign(dy)*Math.min(4,Math.abs(dy)*.06))+'px',offset:.67,easing:'ease-in-out'},
+        {translate:'0 0'}
+      ], 355);
+    }
+  }
+
+  // 只有主动关窗走收起动画。跳转、替换面板和历史导航仍然同步交给原生 dialog。
+  function bindDialog(dialog, close, commit = () => dialog.close()) {
+    const surface = dialog.firstElementChild;
+    function dismiss() {
+      if (!dialog.open || dialog.hasAttribute('data-closing')) return;
+      if (!enabled()) return commit();
+      dialog.setAttribute('data-closing','');
+      const fade = play(dialog, [{opacity:1},{opacity:0}], 155);
+      play(surface, [
+        {scale:'1',translate:'0 0',easing:'ease-out'},
+        {scale:'1.012 1.008',translate:'0 -1px',offset:.23,easing:'ease-in'},
+        {scale:'.943 .91',translate:'0 12px'}
+      ], 155);
+      const finish = () => {
+        if (!dialog.hasAttribute('data-closing')) return;
+        dialog.removeAttribute('data-closing');
+        if (dialog.open) commit();
+      };
+      fade.finished.then(finish, finish);
+    }
+    dialog.addEventListener('close', () => { dialog.removeAttribute('data-closing'); });
+    close.addEventListener('click', dismiss);
+    dialog.addEventListener('click', e => { if (e.target === dialog) dismiss(); });
+    dialog.addEventListener('cancel', e => { e.preventDefault(); dismiss(); });
+    return dismiss;
+  }
+  return { play, cancel, pop, reveal, changePanel, resize, reorder, bindDialog };
+})();
+
 const i18n = window.SITE_DATA.i18n;
 
 const LANG_META = {

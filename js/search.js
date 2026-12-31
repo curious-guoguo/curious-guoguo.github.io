@@ -52,7 +52,7 @@ const Search = (() => {
       '#journalTitle svg', Journal.openDirectory, ['notes', 'articles']);
     page('letters', t('letters').title, t('letters').subline, '#readLetters svg',
       () => Journal.openMail('letters'), ['来稿', '讀者來稿', 'letters', 'reader posts']);
-    page('write', t('letters').write, t('letters').private, '#readLetters svg',
+    page('write', t('letters').write, t('letters').private, '#homeWrite svg',
       () => Journal.openMail('write'), ['新建文章', '写作', '投稿', '草稿', '寫文章', 'write', 'submit']);
     section('about', t('about_bio'));
     section('home', t('hero_sub'));
@@ -85,7 +85,7 @@ const Search = (() => {
     }
     if (!item.local) return icons.get(item.section).cloneNode(true);
     const holder = element('span', 'destination-icon');
-    const svg = document.querySelector(item.icon).cloneNode(true);
+    const svg = typeof item.icon === 'function' ? item.icon() : document.querySelector(item.icon).cloneNode(true);
     svg.classList.add('icon');
     holder.append(svg);
     return holder;
@@ -327,6 +327,7 @@ const Search = (() => {
     const start = (page + delta) * PAGE_SIZE;
     if (start < 0 || start >= items.length) return;
     select(start);
+    Motion.reveal(list, Math.sign(delta));
     input.focus({ preventScroll: true });
   }
 
@@ -373,6 +374,7 @@ const Search = (() => {
   function filterBy(btn) {
     scope = btn.dataset.sec;
     render();
+    Motion.reveal(list);
     btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     input.focus({ preventScroll: true });
   }
@@ -413,8 +415,7 @@ const Search = (() => {
     if (row) choose(items[Number(row.dataset.i)]);
   });
   buttons.forEach(button => button.addEventListener('click', toggle));
-  close.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  Motion.bindDialog(dialog,close);
   dialog.addEventListener('close', () => {
     if (!dialog.open) window.visualViewport?.removeEventListener('resize', fitViewport);
     buttons.forEach(button => button.setAttribute('aria-expanded', String(dialog.open)));

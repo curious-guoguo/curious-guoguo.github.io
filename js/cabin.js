@@ -2,6 +2,16 @@
 window.Cabin = (() => {
   const langs = ['zh', 'zh-TW', 'en', 'ja', 'ko', 'fr'];
   const words = {
+    all: ['全部功能','全部功能','All features','機能一覧','전체 기능','Fonctions'],
+    find: ['搜文章、站点或拼音','搜尋文章、站點或拼音','Articles, sites or Pinyin','記事・サイト・ピンイン','글, 사이트, 병음 검색','Articles, sites ou pinyin'],
+    settings: ['小站与设置','小站與設定','Site & settings','サイトと設定','사이트와 설정','Site et réglages'],
+    personal: ['我的空间','我的空間','My space','マイスペース','내 공간','Mon espace'],
+    reading: ['阅读与写作','閱讀與寫作','Read & write','読む・書く','읽기와 쓰기','Lire et écrire'],
+    appearance: ['外观与设备','外觀與裝置','Appearance & device','外観とデバイス','화면 및 기기','Apparence et appareil'],
+    history: ['小站动态','小站動態','Site updates','サイトの歩み','사이트 소식','Vie du site'],
+    other: ['其他功能','其他功能','More features','その他の機能','기타 기능','Autres fonctions'],
+    inbox: ['看看大家写了什么','看看大家寫了什麼','From readers','みんなの投稿','독자들이 쓴 글','Articles des lecteurs'],
+    drafts: ['新文章与草稿','新文章與草稿','New posts & drafts','新規作成と下書き','새 글과 초안','Articles et brouillons'],
     title: ['小 G 的太空舱','小 G 的太空艙','G’s space capsule','小さな G の宇宙船','꼬마 G의 우주선','La capsule de G'],
     welcome: ['你回来啦！我攒了 {n} 条新消息。','你回來啦！我攢了 {n} 則新消息。','Welcome back! I saved {n} updates for you.','おかえり！お知らせが {n} 件あるよ。','돌아왔구나! 새 소식이 {n}개 있어.','Te revoilà ! J’ai {n} nouveautés pour toi.'],
     one: ['你回来啦！我攒了 1 条新消息。','你回來啦！我攢了 1 則新消息。','Welcome back! One new update for you.','おかえり！新しいお知らせがあるよ。','돌아왔구나! 새 소식이 하나 있어.','Te revoilà ! J’ai une nouveauté pour toi.'],
@@ -31,7 +41,7 @@ window.Cabin = (() => {
   let previous = safeGet(seenKey);
   let unread = Math.max(0, releases.findIndex(row => row.version === previous));
   let remind = safeGet('site_return_notice') !== 'off';
-  let active = '', started = false, cleanup;
+  let active = '', started = false, cleanup, homeScroll = 0;
   const greeting = () => unread ? say(unread === 1 ? 'one' : 'welcome').replace('{n}', unread) : say('hello');
 
   function button(label, fn, style = 'cabin-action') {
@@ -143,38 +153,145 @@ window.Cabin = (() => {
     if (e.key === 'Escape' && onOpen) dismiss();
   });
 
-  function home() {
-    const hello = element('div', 'cabin-intro');
-    const image = mini.cloneNode();
-    const line = element('div');
-    line.append(element('strong','', greeting()),
-      element('p','',unread ? say('since').replace('{v}',previous) : say('current')));
-    hello.append(image, line);
-    body.append(hello);
-    if (pages.size) {
-      const list = element('div','cabin-grid');
-      for (const [id,page] of pages) {
-        if (page.visible && !page.visible()) continue;
-        const tile = button('', () => show(id), 'cabin-tile');
-        tile.dataset.cabin = id;
-        tile.style.setProperty('--tile',page.color);
-        const art = element('span','cabin-graphic');
-        art.append(icon(page.icon));
-        tile.append(art,element('strong','',page.title()),element('small','',page.detail()));
-        list.append(tile);
-      }
-      body.append(list);
+  // 目录、手机菜单和页面上的快捷入口只引用功能编号。可选脚本没加载时不显示空按钮。
+  const menu = document.getElementById('featureMenu');
+  const groups = [
+    ['personal', ['guide', 'search', 'favorites', 'badges']],
+    ['reading', ['library', 'notes', 'letters', 'write']],
+    ['appearance', ['controls', 'layout', 'sky', 'space']],
+    ['history', ['machine', 'roadmap', 'releases']]
+  ];
+  const shortcuts = {
+    search: { title: () => t('search').input, detail: () => say('find'),
+      icon: 'M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0', color: '#087bc0', run: () => Search.open() },
+    notes: { title: () => t('journal_title'), detail: () => t('journal_all').replace('{n}', SITE_DATA.notes.length),
+      icon: 'M9 5h11M9 12h11M9 19h11M4 5h.1M4 12h.1M4 19h.1', color: '#147b95', run: () => Journal.openDirectory() },
+    letters: { title: () => t('letters').title, detail: () => say('inbox'),
+      icon: 'M6 4h12q4 0 4 4v8q0 4-4 4H6q-4 0-4-4V8q0-4 4-4Zm-3 3 8 6q1 .8 2 0l8-6', color: '#bd4883', run: () => Journal.openMail('letters') },
+    write: { title: () => t('letters').write, detail: () => say('drafts'),
+      icon: 'M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M17.4 3a2.55 2.55 0 0 1 3.6 3.6L11.4 16 7 17l1-4.4zM16 4.5l3.5 3.5', color: '#2e8099', run: () => Journal.openMail('write') },
+    releases: { title: () => tx(SITE_DATA.releaseLabels), detail: () => version, visible: () => releases.length,
+      icon: 'M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6m-6 5h4', color: '#155dc0', run: showChanges }
+  };
+  function entry(id) {
+    const item = pages.get(id) || shortcuts[id];
+    return item && (!item.visible || item.visible()) ? item : null;
+  }
+  function catalog() {
+    const assigned = new Set(groups.flatMap(([, ids]) => ids));
+    const other = [...pages.keys()].filter(id => !assigned.has(id));
+    return [...groups, ['other', other]].map(([name, ids]) => [name, ids.filter(entry)]).filter(([,ids]) => ids.length);
+  }
+  function visit(id) {
+    if (pages.has(id)) return show(id);
+    closePopovers();
+    closeMobileDrawer();
+    if (panel.open) panel.close();
+    entry(id)?.run();
+  }
+  function shortcut(id, style) {
+    const item = entry(id);
+    const node = button('', () => visit(id), style);
+    node.setAttribute('aria-haspopup','dialog');
+    if (pages.has(id)) node.setAttribute('aria-controls', panel.id);
+    node.dataset.feature = id;
+    node.style.setProperty('--tile',item.color);
+    node.append(icon(item.icon), element('span','feature-label'));
+    return node;
+  }
+  function mountShortcuts() {
+    const settings = document.getElementById('mobileSettingsBtn');
+    const grid = document.getElementById('mobileGridMenu');
+    grid.classList.add('has-features');
+    for (const [group, ids] of catalog()) {
+      const heading = element('h3', 'feature-heading');
+      heading.dataset.featureGroup = group === 'history' ? 'settings' : group;
+      settings.before(heading);
+      for (const id of ids) settings.before(shortcut(id, 'grid-item feature-shortcut'));
     }
-    if (!releases.length) return;
+    const appearance = groups.find(([name]) => name === 'appearance')[1].filter(entry);
+    if (appearance.length) {
+      for (const share of document.querySelectorAll('.settings-scroll .page-share, #mobileSettingsPanel .page-share')) {
+        const row = element('div', 'settings-shortcuts');
+        for (const id of appearance) row.append(shortcut(id, 'cabin-action feature-link' + (id === 'controls' ? ' control-launch' : '')));
+        share.before(row);
+      }
+    }
+    const log = document.querySelector('.history-meta .show-releases');
+    for (const id of ['machine','roadmap']) if (entry(id)) log.before(shortcut(id, 'open-' + id));
+    if (entry('library')) {
+      const link = shortcut('library','all-notes journal-library');
+      link.id = 'homeLibrary';
+      document.querySelector('.journal-tools').prepend(link);
+    }
+    if (entry('favorites')) {
+      for (const section of SITE_SECTIONS) {
+        const title = document.querySelector('[data-cards="' + section + '"]').closest('.slide').querySelector('.slide-title');
+        const bar = element('div','sites-heading');
+        title.before(bar);
+        bar.append(title,shortcut('favorites','feature-link section-favorites'));
+      }
+    }
+    menu.hidden = false;
+  }
+  function labelShortcuts() {
+    menu.title = menu.querySelector('span').textContent = say('all');
+    menu.setAttribute('aria-label',menu.title);
+    for (const heading of document.querySelectorAll('[data-feature-group]')) {
+      heading.textContent = say(heading.dataset.featureGroup);
+    }
+    for (const node of document.querySelectorAll('[data-feature]')) {
+      const item = entry(node.dataset.feature);
+      if (!item) { node.hidden = true; continue; }
+      node.hidden = false;
+      node.title = item.title();
+      node.setAttribute('aria-label',node.title);
+      node.querySelector('.feature-label').textContent = node.title;
+    }
+  }
+  function tile(id) {
+    const item = entry(id);
+    const node = button('', () => visit(id), 'cabin-tile');
+    if (pages.has(id)) node.dataset.cabin = id;
+    else {
+      node.dataset.actionId = id;
+      node.setAttribute('aria-haspopup','dialog');
+    }
+    node.style.setProperty('--tile',item.color);
+    const art = element('span','cabin-graphic');
+    art.append(icon(item.icon));
+    const label = element('span','tile-text');
+    label.append(element('strong','',item.title()), element('small','',item.detail()));
+    node.append(art,label);
+    return node;
+  }
+  function news() {
     const notes = button('', showChanges, 'cabin-news');
-    const head = element('span','cabin-caption', say('latest') + ' · ' + version);
+    notes.dataset.actionId = 'releases';
+    notes.setAttribute('aria-haspopup','dialog');
+    const head = element('span','cabin-caption', tx(SITE_DATA.releaseLabels) + ' · ' + version);
     head.append(icon('M9 5l7 7-7 7'));
     notes.append(head);
     for (const row of releases.slice(0, Math.max(1,Math.min(3,unread)))) {
       notes.append(element('strong','',tx(row.text).title));
     }
-    notes.append(element('small','', tx(SITE_DATA.releaseLabels) + ' ↗'));
-    body.append(notes);
+    return notes;
+  }
+  function home() {
+    const hello = element('div','cabin-intro');
+    const line = element('div');
+    line.append(element('strong','',greeting()),
+      element('p','',unread ? say('since').replace('{v}',previous) : say('current')));
+    hello.append(mini.cloneNode(),line);
+    body.append(hello);
+    for (const [group, ids] of catalog()) {
+      const block = element('section','cabin-group');
+      const grid = element('div','cabin-grid');
+      for (const id of ids) grid.append(id === 'releases' ? news() : tile(id));
+      block.append(element('h3','feature-heading',say(group)),grid);
+      body.append(block);
+    }
+    if (!releases.length) return;
     const control = toggle(say('reminders'), remind, value => {
       remind = value;
       safeSet('site_return_notice', value ? 'on':'off');
@@ -198,19 +315,34 @@ window.Cabin = (() => {
   }
   function show(id = '') {
     dismiss();
+    const last = panel.open ? active : '';
+    if (!panel.open && document.activeElement.closest?.('#settingsMenu')) {
+      document.querySelector('#settingsMenu summary').focus({preventScroll:true});
+    }
+    if (!panel.open) homeScroll = 0;
+    else if (!last) homeScroll = body.scrollTop;
     closePopovers();
     closeMobileDrawer();
-    const last = active;
     active = pages.has(id) ? id : '';
-    render();
-    if (!panel.open) panel.showModal();
-    if (last && !active) body.querySelector('[data-cabin="' + last + '"]')?.focus();
-    else (active ? back : close).focus({preventScroll:true});
+    if (panel.open && last !== active) {
+      Motion.changePanel(panel.firstElementChild, body, render, active ? 1 : -1);
+    } else {
+      render();
+      if (!panel.open) panel.showModal();
+    }
+    if (last && !active) {
+      body.scrollTop = homeScroll;
+      const source = body.querySelector('[data-cabin="' + last + '"]') || close;
+      source.focus({preventScroll:true});
+      source.scrollIntoView({block:'nearest'});
+    } else (active ? back : close).focus({preventScroll:true});
     window.checkGlass?.();
   }
   function refresh() {
     badge();
     for (const page of pages.values()) page.refresh?.();
+    if (menu.hidden) mountShortcuts();
+    labelShortcuts();
     if (panel.open) render();
     if (onOpen) dismiss();
   }
@@ -228,10 +360,10 @@ window.Cabin = (() => {
       notice(greeting(), showChanges);
     }, 950);
   }
+  menu.addEventListener('click', () => show());
   key.addEventListener('click', () => show());
-  close.addEventListener('click', () => panel.close());
+  Motion.bindDialog(panel,close);
   back.addEventListener('click', () => show());
-  panel.addEventListener('click', e => { if (e.target === panel) panel.close(); });
   panel.addEventListener('close', () => {
     if (panel.open) return;
     cleanup?.(); cleanup = null;
@@ -244,11 +376,11 @@ window.Cabin = (() => {
     if (panel.open && !active) render();
   });
   function search(add) {
-    add('cabin',say('title'),say('island'), '.show-releases svg', () => show(),
-      ['小 G','灵动岛','太空舱','dynamic island','通知']);
+    add('cabin',say('title'),say('all'), '#featureMenu svg', () => show(),
+      [say('island'),'小 G','灵动岛','太空舱','dynamic island','通知','全部功能','all features']);
     for (const [id,page] of pages) {
       if (page.visible && !page.visible()) continue;
-      add('cabin/'+id,page.title(),page.detail(),'#settingsMenu summary svg',() => show(id),page.aliases || []);
+      add('cabin/'+id,page.title(),page.detail(),() => icon(page.icon),() => show(id),page.aliases || []);
     }
   }
   return { tr, button, toggle, icon, panel, show, notice, seen, start, refresh, search,

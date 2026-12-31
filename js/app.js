@@ -19,7 +19,6 @@ function syncHash(push) {
 }
 
 // 动画只控制视觉状态。中断切页、调整窗口或开启减少动态效果，都直接显示最终布局。
-const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 let prefersReduced = motionQuery.matches;
 const springs = new Set();
 function cancelSprings() {
@@ -30,7 +29,7 @@ function playSprings(i, filterOnly = false) {
   cancelSprings();
   if (prefersReduced || !Element.prototype.animate) return;
   const items = slides[i].querySelectorAll(filterOnly ? '[data-cards] .link-card' :
-    '.slide-title, .cat-bar, .rise, .illustration, .link-card, .vote-card, .project, .profile-bio, #guestbookStatus');
+    '.slide-title, .section-favorites, .cat-bar, .rise, .illustration, .link-card, .vote-card, .project, .profile-bio, .profile-subhead, .history-meta, .personal-pins, .personal-quick, #guestbookStatus, .guest-actions');
   const visible = [];
   for (const item of items) {
     const el = item.parentElement.classList.contains('saved-slot') ? item.parentElement : item;
@@ -44,10 +43,12 @@ function playSprings(i, filterOnly = false) {
   const start = document.timeline.currentTime;
   visible.forEach(({ el }, index) => {
     const motion = el.animate([
-      { ...fade(.16), translate: '0 16px', scale: '.975', easing: 'cubic-bezier(.19,.76,.22,1)' },
-      { ...fade(1), translate: '0 -1px', scale: '1.003', offset: .71, easing: 'ease-out' },
+      { ...fade(.28), translate: '0 19px', scale: '.974 .945', easing: 'cubic-bezier(.16,.72,.26,1)' },
+      { ...fade(1), translate: '0 -3.5px', scale: '1.008 1.018', offset: .53, easing: 'ease-in-out' },
+      { ...fade(1), translate: '0 1.2px', scale: '.998 .994', offset: .76, easing: 'ease-out' },
+      { ...fade(1), translate: '0 -.45px', scale: '1.001 1.002', offset: .90, easing: 'ease-in-out' },
       { ...fade(1), translate: '0 0', scale: '1' }
-    ], { duration: filterOnly ? 325 : 455, delay: Math.min(index * (i ? 13 : 30), 140), fill: 'backwards' });
+    ], { duration: filterOnly ? 410 : 520, delay: Math.min(index * (i ? 12 : 24), 108), fill: 'backwards' });
     if (start != null) motion.startTime = start;
     springs.add(motion);
     motion.onfinish = motion.oncancel = () => springs.delete(motion);
@@ -80,7 +81,8 @@ function makeLens(bar) {
     movement = lens.animate([
       { transform: `translateX(${dx}px) scaleX(${start.width / width})`, easing: 'cubic-bezier(.42,0,.75,.64)' },
       { transform: `translateX(${dx * .55}px) scale(${1 + stretch}, .91)`, offset: .31, easing: 'cubic-bezier(.17,.68,.24,1)' },
-      { transform: `translateX(${-Math.sign(dx) * 2}px) scale(.97, 1.02)`, offset: .74, easing: 'ease-out' },
+      { transform: `translateX(${-Math.sign(dx) * 4}px) scale(.944, 1.045)`, offset: .68, easing: 'ease-in-out' },
+      { transform: `translateX(${Math.sign(dx)}px) scale(1.017, .985)`, offset: .86, easing: 'ease-out' },
       { transform: 'none' }
     ], { duration: 440 });
     // 快速连续切换时，按当前帧计时，避免上一页的绘制让滑块排队。

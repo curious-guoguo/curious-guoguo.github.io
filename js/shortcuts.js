@@ -3,8 +3,7 @@
   const help = document.querySelector('.xk-help');
   const search = document.getElementById('polishSearchDialog');
   const closeHelp = help.querySelector('.xk-close');
-  closeHelp.addEventListener('click', () => help.close());
-  help.addEventListener('click', event => { if (event.target === help) help.close(); });
+  const dismissHelp = Motion.bindDialog(help,closeHelp);
 
   document.getElementById('showKeys').addEventListener('click', showHelp);
   function showHelp() {
@@ -76,7 +75,7 @@
       return;
     }
     if (modal) {
-      if (modal === help && key === '?' && !event.repeat) help.close();
+      if (modal === help && key === '?' && !event.repeat) dismissHelp();
       return;
     }
     const target = event.target;

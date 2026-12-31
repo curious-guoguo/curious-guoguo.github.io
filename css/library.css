@@ -37,6 +37,15 @@
 .shelf-empty { text-align:center; padding:34px 0; color:var(--ink-2); font-size:.9rem; }
 .shelf-erase,.plan-ideas { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin-top:15px; }
 .shelf-erase>span { width:100%; }
+@media (max-height:860px) and (min-width:821px), (max-height:780px) {
+  .shelf-open { padding-block:6px; }
+  .shelf-summary { margin-bottom:9px; }
+  .shelf-ring { width:50px; height:50px; font-size:.86rem; }
+  .shelf-list { margin:6px 0; }
+  .shelf-list + .cabin-switch { padding-top:5px; }
+  .shelf-erase { margin-top:9px; }
+  #cabin[data-page="library"] #cabinBody { padding-block:12px; }
+}
 .route-plan { list-style:none; margin:0 0 14px; }
 .plan-step { display:flex; gap:12px; align-items:center; padding:7px 0 10px 25px; position:relative; }
 .plan-step:not(:last-child)::after { content:''; position:absolute; left:6px; top:50%; width:2px; height:100%; background:var(--line); }

@@ -128,8 +128,8 @@ html[data-glass] .poki-game-desc { color: var(--ink-2); }
 /* 持续掉帧时保留易读的玻璃导航，暂停壁纸，暂停 SVG 折射和嵌套模糊。 */
 html[data-glass="lite"] { --frost: blur(9px) saturate(125%); }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-glass="lite"] :is(.destination, .destination-icon, .destination .corner, .link-card, .vote-card, .hero-actions button, .icon-button) {
-    transition: transform .12s ease-out, scale .1s ease-out;
+  html[data-glass="lite"] :is(.destination, .destination-icon, .destination .corner, .link-card, .vote-card, .hero-actions button, .icon-button):not(:active) {
+    transition: transform .28s var(--bounce-soft), scale .33s var(--bounce);
   }
 }
 html[data-glass="lite"] .bg-base::after { animation-play-state: paused; }
@@ -219,7 +219,7 @@ html[data-glass="full"] dialog[open] {
 html[data-glass="full"] dialog[open]::backdrop {
   -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
 }
-html[data-glass="full"] dialog > :is(.reader-page,.ps-box,.release-panel,.xk-panel,.boardgames-panel) {
+html[data-glass="full"] dialog > :is(.reader-page,.ps-box,.release-panel,.xk-panel,.boardgames-panel,.cabin-panel) {
   position: relative;
   border-color: #f0faff59;
   background: var(--pane-shine), var(--pane-deep);
@@ -227,7 +227,7 @@ html[data-glass="full"] dialog > :is(.reader-page,.ps-box,.release-panel,.xk-pan
   backdrop-filter: var(--refract, var(--panel-refract, blur(17px) saturate(142%)));
   box-shadow: var(--pane-rim), 0 20px 57px -10px #05184760;
 }
-html[data-refraction="wallpaper"] dialog > :is(.reader-page,.ps-box,.release-panel,.xk-panel,.boardgames-panel) {
+html[data-refraction="wallpaper"] dialog > :is(.reader-page,.ps-box,.release-panel,.xk-panel,.boardgames-panel,.cabin-panel) {
   isolation: isolate;
 }
 html[data-refraction="wallpaper"][data-glass="full"] dialog .glass-sample {
@@ -237,7 +237,7 @@ html[data-refraction="wallpaper"][data-glass="full"] dialog .glass-sample {
 html[data-refraction="wallpaper"][data-glass="full"] dialog .glass-sample::before { opacity: .62; }
 html[data-refraction="wallpaper"][data-glass="full"][data-theme="light"] dialog .glass-sample::before { opacity: .45; }
 @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
-  html[data-glass="full"] dialog > :is(.reader-page,.ps-box,.release-panel,.xk-panel,.boardgames-panel)::after {
+  html[data-glass="full"] dialog > :is(.reader-page,.ps-box,.release-panel,.xk-panel,.boardgames-panel,.cabin-panel)::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; box-sizing: border-box;
     padding: 1.5px; pointer-events: none;
     background: conic-gradient(from -50deg, #fcffff, #ecfaff33 20deg, transparent 85deg,

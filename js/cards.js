@@ -52,9 +52,7 @@ const Cards = (() => {
     root.setAttribute('aria-expanded', 'false');
     const header = element('div', 'split-header');
     const text = element('div', 'split-header-text');
-    const sep = element('span', 'split-sep', '·');
-    sep.setAttribute('aria-hidden', 'true');
-    text.append(element('span', 'split-title', tx(card.title)), sep, description(card));
+    text.append(element('span', 'split-title', tx(card.title)), description(card));
     if (icon) header.append(icon);
     header.append(text);
 
@@ -111,8 +109,11 @@ const Cards = (() => {
         const desc = card.querySelector('[data-full]');
         if (!desc) return;
         const previewText = open && !InputMode.touch;
-        desc.textContent = previewText ? desc.dataset.full : shortDescription(desc.dataset.full);
-        card.classList.toggle('is-desc-open', previewText);
+        if (card.classList.contains('is-desc-open') === previewText) return;
+        Motion.resize(desc, () => {
+          desc.textContent = previewText ? desc.dataset.full : shortDescription(desc.dataset.full);
+          card.classList.toggle('is-desc-open', previewText);
+        });
       }
     }
 

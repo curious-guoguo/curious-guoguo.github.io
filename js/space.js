@@ -35,7 +35,7 @@
   }
   const clamp=n=>Math.max(-1,Math.min(1,n));
   function move(x,y){
-    if(!active||document.querySelector('dialog[open]'))return;
+    if(!active||document.querySelector('dialog[open]:not([data-closing])'))return;
     cancelAnimationFrame(pending);
     pending=requestAnimationFrame(()=>{
       pending=0;

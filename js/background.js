@@ -271,6 +271,7 @@ const glassProjection = (() => {
   }
   // 对话框会随搜索词、字号和方向改变长宽。仅展开后为当前尺寸生成位移图。
   observe('.ps-box, .release-panel, .reader-page, .xk-panel, .boardgames-panel', 'dialog-rim', 88, 6);
+  observe('.cabin-panel', 'cabin-rim', 88, 6);
   observe('.settings-options, .credit-notes', 'popover-rim', 69, 8);
   observe('.main-nav', 'top-rim', 52, 2);
   observe('.guest-actions', 'guest-rim', 40, 3);

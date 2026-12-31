@@ -80,7 +80,7 @@ window.Personal = (() => {
   home.prepend(mini);
   const openFavorites=()=>Cabin.show('favorites');
   const homeStar=button('',openFavorites,'home-star');
-  homeStar.append(icon(paths.star),element('span'));
+  homeStar.append(icon(paths.star),element('span','home-star-name'),element('span','home-star-count'));
   const total=home.querySelector('.collection-total');
   const shortcuts=element('div','personal-tools');
   total.before(shortcuts);
@@ -120,6 +120,7 @@ window.Personal = (() => {
     mini.replaceChildren(button(say('layout'),()=>Cabin.show('layout')),
       button(Cabin.titleOf('guide')||'G',()=>Cabin.show('guide')),button(t('search').input,()=>Search.open()));
     homeStar.title=say('favorites');
+    homeStar.querySelector('.home-star-name').textContent=tr(['收藏夹','收藏夾','Favorites','お気に入り','즐겨찾기','Favoris']);
     homeStar.setAttribute('aria-label',say('favorites')+' · '+state.items.length);
     homeStar.classList.toggle('has-items',!!state.items.length);
     homeStar.lastChild.textContent=state.items.length||'';
@@ -141,6 +142,7 @@ window.Personal = (() => {
       if (old) state.items.splice(at,1);
       else state.items.push({id,pin:false,folder:''});
       commit(); mark(b);
+      Motion.pop(b.querySelector('svg'),old ? -9 : 15);
       if (panel.open) return;
       if (!stored) return Cabin.notice(say('temporary'));
       if (!old) return Cabin.notice(say('done')+' · '+title(id),openFavorites);
@@ -179,25 +181,43 @@ window.Personal = (() => {
       row.append(group);
       grip.onpointerdown=e=>{
         if (!e.isPrimary || e.button!==0 || items.length<2) return;
-        e.preventDefault(); grip.setPointerCapture(e.pointerId); row.classList.add('is-moving');
-        let dest=index;
+        e.preventDefault(); grip.setPointerCapture(e.pointerId);
+        const scroller=list.closest('#cabinBody');
+        const startY=e.clientY, startScroll=scroller.scrollTop;
+        const origin=row.offsetTop, bottom=list.offsetHeight-row.offsetHeight;
+        const midpoints=rows.map(el=>el.offsetTop+el.offsetHeight/2);
+        const startOffset=row.getBoundingClientRect().top-list.getBoundingClientRect().top-origin;
+        Motion.cancel(row);
+        row.classList.add('is-moving');
+        let dest=index, dy=0;
         const clear=()=>rows.forEach(item=>item.classList.remove('sort-before','sort-after'));
         grip.onpointermove=ev=>{
-          const bound=panel.querySelector('#cabinBody').getBoundingClientRect();
-          if(ev.clientY<bound.top+25) panel.querySelector('#cabinBody').scrollTop-=12;
-          if(ev.clientY>bound.bottom-25) panel.querySelector('#cabinBody').scrollTop+=12;
-          const y=ev.clientY;
-          const target=rows.findIndex(el=>{const r=el.getBoundingClientRect(); return y>=r.top && y<=r.bottom;});
-          if(target<0 || target===dest) return;
+          if(ev.pointerId!==e.pointerId) return;
+          const bound=scroller.getBoundingClientRect();
+          if(ev.clientY<bound.top+25) scroller.scrollTop-=12;
+          if(ev.clientY>bound.bottom-25) scroller.scrollTop+=12;
+          const delta=ev.clientY-startY+scroller.scrollTop-startScroll+startOffset;
+          dy=motionQuery.matches?0:Math.max(-origin, Math.min(bottom-origin,delta));
+          row.style.translate='0 '+dy+'px';
+          const y=ev.clientY-list.getBoundingClientRect().top;
+          let target=dest;
+          while(target>0 && y<(midpoints[target-1]+midpoints[target])/2) target--;
+          while(target<rows.length-1 && y>(midpoints[target]+midpoints[target+1])/2) target++;
+          if(target===dest) return;
           dest=target; clear();
           if(dest!==index) rows[dest].classList.add(dest>index?'sort-after':'sort-before');
         };
         const finish=ev=>{
+          if(ev.pointerId!==e.pointerId) return;
           row.classList.remove('is-moving'); clear();
-          grip.onpointermove=grip.onpointerup=grip.onlostpointercapture=null;
-          if(ev.type==='pointerup' && index!==dest) move(index,dest);
+          grip.onpointermove=grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=null;
+          if(ev.type==='pointerup' && index!==dest) return move(index,dest);
+          row.style.removeProperty('translate');
+          if(dy) {
+            Motion.play(row,[{translate:'0 '+dy+'px',easing:'cubic-bezier(.22,1.22,.36,1)'},{translate:'0 0'}],310);
+          }
         };
-        grip.onpointerup=grip.onlostpointercapture=finish;
+        grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=finish;
       };
     });
   }
@@ -225,6 +245,7 @@ window.Personal = (() => {
         const n=name===null ? state.items.length : state.items.filter(it=>it.folder===name).length;
         const tab=button(name===null?say('all'):name||say('inbox'),()=>{
           filter=name; editor.replaceChildren(); draw();
+          Motion.reveal(list);
           strip.querySelector('[aria-pressed=true]')?.focus();
         },'folder-tab');
         tab.append(element('small','',n));
@@ -251,6 +272,7 @@ window.Personal = (() => {
       const cancel=button(say('cancel'),()=>{editor.replaceChildren();actions.firstChild?.focus();},'personal-link');
       input.oninput=()=>input.setCustomValidity('');
       editor.replaceChildren(input,submit,cancel);
+      Motion.reveal(editor);
       input.focus(); input.select();
       editor.onsubmit=e=>{
         e.preventDefault();
@@ -286,6 +308,7 @@ window.Personal = (() => {
         const row=element('div','personal-row favorite-row');
         const info=element('div','favorite-copy');
         row.dataset.name=title(it.id);
+        row.dataset.siteId=it.id;
         const destination=launch(it.id,'favorite-open');
         const category=element('small','',t('nav_'+catalog.get(it.id).section));
         info.append(destination,category);
@@ -304,6 +327,7 @@ window.Personal = (() => {
           it.pin=!it.pin;
           if(it.pin) state.hide=state.hide.filter(id=>id!=='pins');
           commit();draw(shown.indexOf(it),'pin');
+          Motion.pop(list.children[shown.indexOf(it)].querySelector('[data-act=pin] svg'),12);
         },'pin');
         pin.dataset.act='pin';pin.setAttribute('aria-pressed',it.pin);
         const del=command(say('remove')+' · '+row.dataset.name,()=>{
@@ -313,11 +337,12 @@ window.Personal = (() => {
             if(pending&&!find(pending.id)) {
               if(!state.folders.includes(pending.folder)) pending.folder='';
               state.items.splice(index,0,pending);
-              pending=null; commit();flash.replaceChildren();draw();strip.firstChild.focus();
+              pending=null; commit();flash.replaceChildren();Motion.reorder(list,draw);strip.firstChild.focus();
             }
           },'personal-link');
           flash.replaceChildren(element('span','',say('removed')+' · '+title(it.id)),undo);
-          commit();draw();undo.focus();
+          commit();Motion.reorder(list,draw);undo.focus();
+          Motion.reveal(flash);
         },'remove');
         del.dataset.act='remove';
         row.append(info,pin,del);
@@ -327,7 +352,7 @@ window.Personal = (() => {
         const ids=state.items.map((it,i)=>shown.includes(it)?i:-1).filter(i=>i>=0);
         shown.splice(to,0,shown.splice(from,1)[0]);
         ids.forEach((pos,i)=>state.items[pos]=shown[i]);
-        commit();draw();finishSort(list,to,step);
+        commit();Motion.reorder(list,()=>{draw();finishSort(list,to,step)});
       });
       privacy.textContent=say(stored?'local':'temporary');
       box.scrollTop=scroll;
@@ -340,7 +365,7 @@ window.Personal = (() => {
     const list=element('div','personal-list layout-list');
     const privacy=element('p','cabin-hint');
     const manage=button(say('favorites'),openFavorites,'cabin-action cabin-primary');
-    const reset=button(say('reset'),()=>{state.order=blocks.slice();state.hide=[];commit();draw();});
+    const reset=button(say('reset'),()=>{state.order=blocks.slice();state.hide=[];commit();Motion.reorder(list,draw);});
     const actions=element('div','layout-tools');
     actions.append(manage,reset);
     box.append(hint,list,element('p','personal-note',say('hint')),actions,privacy);
@@ -359,7 +384,7 @@ window.Personal = (() => {
       });
       sorter(list,state.order,(from,to,step)=>{
         const [id]=state.order.splice(from,1); state.order.splice(to,0,id);
-        commit();draw();finishSort(list,to,step);
+        commit();Motion.reorder(list,()=>{draw();finishSort(list,to,step)});
       });
       privacy.textContent=say(stored?'local':'temporary');
     }

@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "6.1.1",
+    "date": "2026-12-31",
+    "text": {
+      "zh": {
+        "title": "全部功能与弹性动效",
+        "items": [
+          "顶栏点「全部功能」，手机也可以点「更多」。收藏夹、阅读中心、写文章和控制中心都能直接打开。",
+          "按钮按下后会轻轻弹起，切页、展开卡片和拖动排序也有了回弹。各个弹窗的标题和按钮统一了样式。"
+        ]
+      },
+      "zh-TW": {
+        "title": "全部功能與彈性動效",
+        "items": [
+          "點選頂端的「全部功能」，手機也能點「更多」。收藏夾、閱讀中心、寫文章和控制中心都能直接開啟。",
+          "按鈕按下後會輕輕彈起，切換頁面、展開卡片和拖曳排序也有回彈效果。各個視窗的標題和按鈕樣式更一致。"
+        ]
+      },
+      "en": {
+        "title": "All features in one place",
+        "items": [
+          "Open All features at the top or More on mobile to go straight to favorites, reading, writing or appearance controls.",
+          "Buttons spring back on release. Pages, cards and reordered lists move more smoothly, and dialogs share the same headings and controls."
+        ]
+      },
+      "ja": {
+        "title": "機能一覧と弾むアニメーション",
+        "items": [
+          "上部の「機能一覧」やスマホの「もっと」から、お気に入りや読書、記事の作成、外観の設定を直接開けます。",
+          "ボタンを離すと軽く弾みます。ページ移動やカードの展開、並べ替えにも動きを加え、各画面の見出しとボタンを統一しました。"
+        ]
+      },
+      "ko": {
+        "title": "전체 기능과 탄력 있는 움직임",
+        "items": [
+          "상단의 ‘전체 기능’이나 모바일의 ‘더보기’에서 즐겨찾기, 독서, 글쓰기, 화면 설정을 바로 열 수 있어요.",
+          "버튼에서 손을 떼면 가볍게 튀어 올라요. 페이지 전환과 카드 펼치기, 순서 변경에도 움직임을 더하고 창마다 제목과 버튼 모양을 통일했어요."
+        ]
+      },
+      "fr": {
+        "title": "Toutes les fonctions à portée de main",
+        "items": [
+          "Ouvrez « Fonctions » en haut ou « Plus » sur mobile pour accéder aux favoris, à la lecture, à la rédaction ou aux réglages.",
+          "Les boutons rebondissent légèrement. Les transitions, les cartes et le tri gagnent en fluidité. Les fenêtres partagent les mêmes styles de titre et de bouton."
+        ]
+      }
+    }
+  },
+  {
     "version": "6.1.0",
     "date": "2026-12-30",
     "text": {

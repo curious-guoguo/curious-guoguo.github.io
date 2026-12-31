@@ -52,13 +52,6 @@
   restore();apply();
   window.addEventListener('storage',e=>{if(e.key===key||e.key===null){restore();apply()}});
   const sliders='M4 7h6m4 0h6M4 17h10m4 0h2M10 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m4 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0';
-  const launch=button('',()=>Cabin.show('controls'),'control-launch cabin-action');
-  launch.setAttribute('aria-haspopup','dialog');launch.setAttribute('aria-controls','cabin');
-  const launchText=element('span','',say('title'));
-  launchText.dataset.i18n='controls_label';
-  for(const [i,lang] of ['zh','zh-TW','en','ja','ko','fr'].entries())i18n[lang].controls_label=words.title[i];
-  launch.append(icon(sliders),launchText);
-  document.querySelector('#settingsMenu .page-share')?.before(launch);
 
   function build(box){
     const readings=[];
@@ -79,7 +72,7 @@
       return block;
     }
     const setting=(prop,value)=>document.querySelector('#settingsMenu button[data-'+prop+'="'+value+'"]')?.click();
-    group(t('settings_theme'),['auto','light','dark'].map(v=>[v,t('theme_'+v)]),
+    group(t('settings_theme'),THEME_PREFS.map(({code,key})=>[code,t(key)]),
       ()=>themePreference,applyTheme,'theme');
     group(t('settings_wallpaper'),['tide','aurora','sunset'].map(v=>[v,t('paper_'+v)]),
       ()=>root.dataset.wallpaper||'tide',v=>setting('paper',v),'paper');

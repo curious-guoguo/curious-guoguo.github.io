@@ -262,7 +262,7 @@ const ReaderMail = (() => {
     const top = element('div','mail-intro');
     const launch=button(word('write'),()=>Journal.openMail('write',{fresh:true}),'primary');
     launch.id='newLetter';
-    launch.prepend(pen.querySelector('svg').cloneNode(true));
+    launch.prepend(document.querySelector('#homeWrite svg').cloneNode(true));
     top.append(element('p','',word('subline')),launch);
     const info = feedback();
     const list = element('div','mail-list');
@@ -418,6 +418,7 @@ const ReaderMail = (() => {
     reflect();
     desk.scrollTop=0;
     if (resume && selection) {
+      Motion.reveal(desk,-1);
       body.setSelectionRange(selection.start,selection.end);
       body.scrollTop=selection.top;
       body.focus({preventScroll:true});
@@ -442,6 +443,7 @@ const ReaderMail = (() => {
     desk.replaceChildren(element('p','mail-kicker',word('preview')),title,text,actions,hint);
     if (message) title.after(hint);
     desk.scrollTop=0;
+    Motion.reveal(desk,1);
     edit.focus({preventScroll:true});
   }
   function prepare() {
@@ -484,6 +486,7 @@ const ReaderMail = (() => {
       element('p','',word('disclose')),element('p','',word(manual?'paste':'prefill')));
     desk.replaceChildren(wrap,choices,copied,area,info,check,outbound(word('all')+' ↗',publicList));
     desk.scrollTop=0;
+    Motion.reveal(desk,1);
     (manual?copyBody:edit).focus({preventScroll:true});
     open.addEventListener('click',()=>{
       info.textContent=word('pending');

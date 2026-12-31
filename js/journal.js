@@ -6,6 +6,7 @@ const Journal = (() => {
   const close = reader.querySelector('.reader-close');
   const list = document.getElementById('noteList');
   const allNotes = document.getElementById('allNotes');
+  const homeWrite = document.getElementById('homeWrite');
   const write = document.getElementById('writeLetter');
   const directory = document.getElementById('noteDirectory');
   const indexButton = document.getElementById('readerIndex');
@@ -49,8 +50,10 @@ const Journal = (() => {
     } catch { /* 本地预览禁用历史记录时，仍能阅读、复制文章。 */ }
   }
 
-  function exit() {
+  function exit(closeNow = false) {
     if (route() && history.state?.readerFrom === SLIDE_KEYS[idx]) {
+      // 手动关闭时先退出顶层。等到 hashchange 才关会在淡出后闪回一帧。
+      if (closeNow) reader.close();
       history.back();
       return;
     }
@@ -97,6 +100,7 @@ const Journal = (() => {
   function drawCard() {
     picked = Cards.pick(scope.value, picked);
     updatePick();
+    Motion.reveal(reader.querySelector('.draw-card'), 1);
   }
 
   function refreshScope() {
@@ -135,8 +139,10 @@ const Journal = (() => {
     directory.hidden = body.hidden = footer.hidden = indexButton.hidden = copy.hidden = write.hidden = true;
     reader.setAttribute('aria-labelledby','readerHeading');
     address('#'+path,t('letters')[path==='write'?'write':'title']);
-    if (!reader.open) reader.showModal();
+    const inReader = reader.open;
+    if (!inReader) reader.showModal();
     ReaderMail.show(path,options);
+    if (inReader) Motion.reveal(document.getElementById('mailDesk'),path === 'letters' ? -1 : 1);
   }
 
   function setDirectory(open) {
@@ -157,6 +163,7 @@ const Journal = (() => {
     if (!inReader) reader.showModal();
     directory.scrollTop = 0;
     directory.querySelectorAll('button')[inReader ? current : 0]?.focus();
+    if (inReader) Motion.reveal(directory,-1);
   }
 
   function updateAngle() {
@@ -168,16 +175,10 @@ const Journal = (() => {
     angle.setAttribute('aria-valuetext', angle.value + '°');
   }
 
-  let pageTurn;
   function show(index) {
     window.Library?.end();
-    if (reader.open && directory.hidden && index !== current && !prefersReduced && body.animate) {
-      pageTurn?.cancel();
-      pageTurn = body.animate([
-        { opacity: .35, transform: 'translateX(' + (index > current ? 28 : -28) + 'px)' },
-        { opacity: 1, transform: 'none' }
-      ], { duration: 310, easing: 'cubic-bezier(.2,.8,.23,1)' });
-    }
+    const turn = reader.open && (!directory.hidden || index !== current);
+    const side = !directory.hidden || index > current ? 1 : -1;
     current = (index + notes.length) % notes.length;
     const note = notes[current];
     const { title, paragraphs } = tx(note.text);
@@ -201,6 +202,7 @@ const Journal = (() => {
     }
     body.scrollTop = 0;
     window.Library?.start(note.id);
+    if (turn) Motion.reveal(body,side);
   }
 
   const shuffleNotes = document.getElementById('shuffleNotes');
@@ -271,18 +273,20 @@ const Journal = (() => {
     if (animate && !prefersReduced && list.animate) {
       list.querySelectorAll('.note-link').forEach((button, i) => {
         for (const el of button.querySelectorAll('.thumb, .note-label')) {
-          el.animate([{ opacity: .2, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }],
-            { duration: 250, delay: i * 42, fill: 'backwards', easing: 'cubic-bezier(.16,.8,.3,1)' });
+          if (button.dataset.id !== notes[resume]?.id) Motion.reveal(el,0,i*36);
         }
       });
     }
   }
   shuffleNotes.addEventListener('click', () => {
+    Motion.pop(shuffleNotes.querySelector('svg'), 18);
     pickArticles();
     renderPicks(true);
   });
 
   function refresh() {
+    homeWrite.querySelector('span').textContent = homeWrite.title = t('letters').write;
+    homeWrite.setAttribute('aria-label', homeWrite.title);
     close.setAttribute('aria-label', t('modal_close'));
     indexButton.title = t('journal_index');
     indexButton.setAttribute('aria-label', indexButton.title);
@@ -337,11 +341,10 @@ const Journal = (() => {
     if (button) applyTheme(button.dataset.theme);
   });
   allNotes.addEventListener('click', openDirectory);
+  homeWrite.addEventListener('click', () => openMail('write'));
   indexButton.addEventListener('click', openDirectory);
   updateAngle();
-  close.addEventListener('click', exit);
-  reader.addEventListener('click', event => { if (event.target === reader) exit(); });
-  reader.addEventListener('cancel', event => { event.preventDefault(); exit(); });
+  Motion.bindDialog(reader,close,() => exit(true));
   reader.addEventListener('keydown', event => {
     if (ReaderMail.active || !directory.hidden || event.target.matches('input, textarea, select') || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;

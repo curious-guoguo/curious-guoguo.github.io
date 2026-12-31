@@ -1,5 +1,14 @@
 /* 沿边缘掠过的反光。光层不截获按钮、文字选择或长按。 */
 .icon-button, .hero-actions button, .vote-card { position: relative; }
+dialog[data-closing] > * { pointer-events:none; }
+@supports (animation-timing-function:linear(0, 1)) {
+  :root {
+    --bounce:linear(0, .12 4%, .39 9%, .72 15%, .96 21%, 1.1 27%, 1.16 33%, 1.14 39%,
+      1.068 47%, .991 56%, .964 63%, .974 70%, 1.005 81%, 1.006 88%, 1);
+    --bounce-soft:linear(0, .093 4%, .38 10%, .71 18%, .92 26%, 1.03 34%, 1.074 42%, 1.046 52%,
+      1.002 63%, .987 72%, .992 82%, 1);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .halo { transition: translate .75s var(--decelerate), scale .6s var(--bounce-soft); }
   .illustration.lit .halo {
@@ -18,29 +27,63 @@
   :where(html[data-input="mouse"]) .destination:hover .destination-icon { transform: scale(1.065); }
   .settings-options { transform-origin: 92% 0; }
   .credit-notes { transform-origin: 90% 100%; }
-  details[open] :is(.settings-options, .credit-notes),
+  details[open] :is(.settings-options, .credit-notes), #cabin[open] .cabin-panel,
   .release-dialog[open] .release-panel, .reader[open] .reader-page, .search-dialog[open] .ps-box, .xk-help[open] .xk-panel {
-    animation: expand-glass .38s var(--bounce-soft);
+    animation: expand-glass .46s linear;
   }
-  details[open] .settings-options { animation: unfold .36s var(--decelerate); }
+  details[open] .settings-options { animation: unfold .45s var(--bounce-soft); }
+  @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+    .popover:not([open])::details-content { transition:content-visibility .16s allow-discrete; }
+    .popover:not([open]) > :is(.settings-options,.credit-notes) {
+      pointer-events:none; opacity:0; scale:.945 .90;
+      transition:opacity .15s ease-in,scale .16s cubic-bezier(.44,-.33,.63,1);
+    }
+  }
   .search-dialog[open] .ps-box { transform-origin: 50% 8%; }
   :is(.reader, .search-dialog, .xk-help, .release-dialog)[open] { animation: shade .22s ease-out; }
   #themeSwitch :is(.sun, .moon) { animation: turn-light .46s var(--bounce-soft); }
-  .grid-menu:not(.is-hidden), .mobile-settings-panel:not(.is-hidden) { animation: expand-glass .34s var(--bounce-soft); }
-  .cat-chip.on, .ps-filter.on { animation: select-chip .35s var(--bounce-soft); }
+  .expanded :is(.grid-menu,.mobile-settings-panel):not(.is-hidden) { animation: menu-in .4s var(--bounce-soft); }
+  .expanded .mobile-settings-sub.open button { animation: menu-in .36s var(--bounce-soft); }
+  :is(.cat-chip,.ps-filter).on, :is(.shelf-filter,.folder-tab,.tune-option,.reading-actions button,
+    .machine-tabs button,.settings-sub button,.mobile-settings-sub button,.guide-options button)[aria-pressed=true],
+  .sky-mode[aria-pressed=true] .sky-preview { animation: select-chip .39s ease-out; }
+  .cabin-graphic, .feature-shortcut .cabin-icon, .home-star svg, #featureMenu .icon, .all-notes :is(.icon,.cabin-icon) {
+    transition: transform .48s var(--bounce);
+  }
+  :where(html[data-input="mouse"]) :is(.cabin-tile,.feature-shortcut,.home-star,#featureMenu,.all-notes):hover
+    :is(.cabin-graphic,.cabin-icon,.home-star svg,.icon):not(.cabin-graphic *) { transform:translateY(-2px) rotate(-6deg) scale(1.105); }
+  :where(html[data-input="mouse"]) :is(.cabin-tile,.cabin-news,.feature-link,.personal-pin,.cabin-action):hover {
+    transform:translateY(-2px); filter:brightness(1.055);
+  }
+  .cabin-group { animation: menu-in .39s var(--bounce-soft) backwards; }
+  .cabin-group:nth-of-type(2) { animation-delay:32ms; }
+  .cabin-group:nth-of-type(3) { animation-delay:64ms; }
+  .cabin-group:nth-of-type(4) { animation-delay:96ms; }
+  .split-card.is-split .split-item { animation: menu-in .41s var(--bounce-soft) backwards; }
+  .split-card.is-split .split-item:nth-child(2) { animation-delay:36ms; }
+  .split-card.is-split .split-item:nth-child(n+3) { animation-delay:66ms; }
+  .split-header::after { transition:transform .42s var(--bounce); }
+  .personal-row { transition:scale .36s var(--bounce),box-shadow .18s; }
+  .personal-row.is-moving { scale:1.018; }
+  .machine-view img { transition:opacity .2s; }
+  .sky-results:not(:empty), .shelf-empty, .mail-empty, .medals-actions:not(:empty) { animation:menu-in .36s var(--bounce-soft); }
   :is(button:not(.probe), .nav-item, .grid-item, .main-nav a, .icon-button, .link-card,
-    .vote-card, .destination, .split-item, .boardgames-item, .poki-game, .ps-item) {
+    .vote-card, .destination, .split-item, .boardgames-item, .poki-game, .ps-item,
+    .personal-pin, .favorite-open, .guide-choice, a.cabin-action, .bug-report, .credits summary) {
     /* 独立缩放可与上浮、展开和定位动画同时使用。 */
-    transition: scale .42s var(--bounce), transform .38s var(--bounce-soft), color .2s,
+    transition: scale .49s var(--bounce), transform .41s var(--bounce-soft), color .2s,
       border-color .24s, background-color .24s, box-shadow .24s, filter .24s;
   }
   :is(button:enabled, .main-nav a, .nav-item, .grid-item, .icon-button, .link-card:not(.is-split),
-    .vote-card, .destination, .split-item, .boardgames-item, .poki-game, .ps-item):active {
-    scale: .959; transition-duration: .085s; transition-timing-function: ease-out;
+    .vote-card, .destination, .split-item, .boardgames-item, .poki-game, .ps-item,
+    .personal-pin, .favorite-open, .guide-choice, a.cabin-action, .bug-report, .credits summary):active {
+    scale: .943 .91; transition-duration: .075s; transition-timing-function: ease-out;
   }
-  .icon-button:active, .ps-close:active, .reader-close:active { scale: .89; }
+  :is(.link-card:not(.is-split), .destination, .cabin-tile, .cabin-switch, .vote-card, .ps-item, .note-link,
+    .directory-entry, .shelf-open, .cabin-news, .mail-row, .mobile-settings-trigger):active { scale:.979 .948; }
+  :is(button:enabled.icon-button, button:enabled.dialog-round, button:enabled.save-site, button:enabled.personal-icon):active { scale: .86 .81; }
   @media (max-width: 768px) {
-    .release-dialog[open] .release-panel, .reader[open] .reader-page, .xk-help[open] .xk-panel { animation-name: sheet-rise; }
+    #cabin[open] .cabin-panel,.release-dialog[open] .release-panel, .reader[open] .reader-page, .xk-help[open] .xk-panel { animation-name: sheet-rise; }
   }
 }
 @keyframes unfold {
@@ -51,15 +94,25 @@
 @keyframes precess { from { rotate: -3deg; } to { rotate: 4deg; } }
 @keyframes bob { from { translate: 0 -3px; } to { translate: 1px 4px; } }
 @keyframes expand-glass {
-  from { opacity: 0; transform: translateY(8px) scale(.94); }
-  65% { opacity: 1; }
+  from { opacity:.1; transform:translateY(17px) scale(.91,.86); animation-timing-function:cubic-bezier(.18,.74,.29,1); }
+  53% { opacity:1; transform:translateY(-3px) scale(1.016,1.027); animation-timing-function:ease-in-out; }
+  77% { transform:translateY(1px) scale(.996,.991); animation-timing-function:ease-out; }
+  to { transform:none; }
 }
 @keyframes sheet-rise {
-  from { opacity: 0; transform: translateY(52px) scale(.97); }
-  60% { opacity: 1; }
+  from { opacity:.12; transform:translateY(44px) scale(.945,.903); animation-timing-function:cubic-bezier(.16,.75,.29,1); }
+  56% { opacity:1; transform:translateY(-5px) scale(1.008,1.014); animation-timing-function:ease-in-out; }
+  78% { transform:translateY(1.5px) scale(.997,.995); animation-timing-function:ease-out; }
+  to { transform:none; }
 }
+@keyframes menu-in { from { opacity:.32; transform:translateY(11px) scale(.985,.956); } }
 @keyframes turn-light { from { opacity: .25; transform: rotate(-80deg) scale(.65); } }
-@keyframes select-chip { from { transform: scale(.94); } 58% { transform: scale(1.04); } }
+@keyframes select-chip {
+  from { transform:scale(.91,.85); }
+  42% { transform:scale(1.043,1.08); }
+  70% { transform:scale(.988,.97); }
+  88% { transform:scale(1.004,1.011); }
+}
 @media (prefers-reduced-motion: reduce) {
   .nav-shortcuts, .nav-expanded, .mobile-bottom-nav { transition: none; }
   :is(.destination, .vote-card, .link-card, .site-logo img, .boardgames-item, .poki-game):not(#card-april_fool) {

@@ -16,6 +16,13 @@ const Home = (() => {
   }
   // 用原生 click 计数。手指滑动、取消触摸不会计数，也不用补发鼠标事件。
   probe.addEventListener('click', () => {
+    Motion.play(probe, [
+      { scale:'1.04 .87', rotate:'-4deg', easing:'cubic-bezier(.18,.72,.3,1)' },
+      { scale:'.96 1.12', rotate:'5deg', offset:.36, easing:'ease-in-out' },
+      { scale:'1.035 .95', rotate:'-2deg', offset:.62, easing:'ease-in-out' },
+      { scale:'.99 1.02', rotate:'1deg', offset:.83, easing:'ease-out' },
+      { scale:'1', rotate:'0deg' }
+    ], 550);
     probe.dataset.face = faces[step];
     step = (step + 1) % faces.length;
     clearTimeout(resetTimer);
@@ -132,7 +139,6 @@ const ReleaseNotes = (() => {
     list.scrollTop = 0;
   }
   for (const button of triggers) button.addEventListener('click', open);
-  close.addEventListener('click', () => panel.close());
-  panel.addEventListener('click', e => { if (e.target === panel) panel.close(); });
+  Motion.bindDialog(panel,close);
   return { refresh, open };
 })();

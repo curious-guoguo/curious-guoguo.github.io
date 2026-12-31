@@ -4,7 +4,7 @@
   const { tr, button, icon, panel } = Cabin;
   const words = {
     title: ['问小 G','問小 G','Ask G','G に聞く','G에게 묻기','Parler à G'],
-    detail: ['找站点、挑文章、调外观','找網站、挑文章、調外觀','Find sites, stories and settings','サイト、記事、設定を探す','사이트, 글, 설정 찾기','Sites, lectures et réglages'],
+    detail: ['找站点、文章和设置','找網站、文章和設定','Sites, posts & settings','サイト、記事、設定を探す','사이트, 글, 설정 찾기','Sites, lectures et réglages'],
     welcome: ['嗨，搭子！今天想逛哪里？','嗨，夥伴！今天想逛哪裡？','Hey, space pal! Where to?','やあ！今日はどこに行く？','안녕, 우주 친구! 어디로 갈까?','Salut, copilote ! On va où ?'],
     tip: ['告诉我站名，或试试下面这几句。','告訴我網站名稱，或試試下面這幾句。','Give me a site name or try a suggestion.','サイト名を入力するか、下の質問を選んでね。','사이트 이름을 입력하거나 아래 질문을 골라 봐.','Donne-moi un nom de site ou essaie une suggestion.'],
     local: ['站内向导 · 问题只在本页处理，退出即清空','站內導覽 · 問題只在本頁處理，離開即清空','Local guide · Questions disappear when you leave','サイト内案内 · 質問は端末内だけで処理し、終了時に消去','로컬 안내 · 질문은 여기서만 처리하고 나가면 지워요','Guide local · Questions effacées en quittant le guide'],
@@ -68,6 +68,8 @@
     ['controls',/控制中心|control cent(?:er|re)|コントロールセンター|제어 센터|centre de contrôle/],
     ['space',/离线|離線|安装|安裝|添加到桌面|视差|視差|offline|install|parallax|\bpwa\b|オフライン|インストール|오프라인|설치|hors ligne/],
     ['library',/读了多少|读过几篇|閱讀進度|阅读中心|閱讀中心|阅读进度|閲覧履歴|稍后读|稍後讀|读了几篇|收藏的文章|reading room|bookmarks|読書室|독서실|espace lecture/],
+    ['favorites',/收藏夹|收藏夾|收藏站点|收藏網站|我的置顶|我的釘選|favou?rites|お気に入り|즐겨찾기|favoris/],
+    ['layout',/首页布局|首頁佈局|自定义首页|自訂首頁|编辑首页|調整首頁|customi[sz]e home|home layout|ホームを編集|홈 편집|personnaliser l.accueil/],
     ['badges',/成就|勋章|徽章|badge|achievement|実績|업적/],
     ['roadmap',/路线图|路線圖|提建议|提建議|开发计划|roadmap|road map|suggestion|ロードマップ|로드맵|feuille de route/],
     ['bug',/\bbugs?\b|故障|报错|反馈|回報問題|问题反馈|不具合|バグ|버그|signaler|bogue/],
@@ -223,6 +225,8 @@
         case 'theme':
         case 'paper': return [say('appearance'),...settings(key),option('controls')];
         case 'library':
+        case 'layout':
+        case 'favorites':
         case 'roadmap':
         case 'controls':
         case 'badges':
@@ -259,6 +263,8 @@
       reply.append(element('p','',message),...choices);
       turn.append(user,reply);
       log.append(turn);
+      Motion.reveal(user,1);
+      Motion.reveal(reply,0,55);
       // 长对话只保留最近八次提问，离开面板时会销毁整个记录。
       if (log.childElementCount > 10) log.children[2].remove();
       log.scrollTop = log.scrollHeight;

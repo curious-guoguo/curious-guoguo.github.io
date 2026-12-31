@@ -1,5 +1,5 @@
 // 只服务本站首页与公开静态资源。每次发布同时更新版本，等新内容完整就绪再换缓存。
-const VERSION='6.1.0';
+const VERSION='6.1.1';
 const SCOPE=new URL(self.registration.scope);
 const PREFIX='curious-guoguo-home:'+SCOPE.pathname+':';
 const NAME=PREFIX+VERSION;

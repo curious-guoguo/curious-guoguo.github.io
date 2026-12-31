@@ -58,12 +58,13 @@
     ["5.18.0","5.18.0"],
     ["5.19.0","5.19.0"],
     ["6.0.0","6.0.0"],
-    ["6.1.0","6.1.0"]
+    ["6.1.0","6.1.0"],
+    ["6.1.1","6.1.1"]
   ];
   const count = shots.length;
   const words = {
     title:['小站时光机','小站時光機','Time machine','タイムマシン','타임머신','Machine à remonter le temps'],
-    intro:['{n} 个版本，任意对比','任選 {n} 個版本對照','Compare any of {n} versions','全 {n} 版から選んで比較','{n}개 버전 비교','{n} versions à comparer'],
+    intro:['对比 {n} 个版本','比較 {n} 個版本','Compare {n} versions','全 {n} 版から選んで比較','{n}개 버전 비교','Comparer {n} versions'],
     browse:['时间轴','時間軸','Timeline','タイムライン','타임라인','Chronologie'],
     compare:['双屏对比','雙畫面對照','Compare','比較','비교','Comparer'],
     select:['选择版本','選擇版本','Version','バージョン','버전 선택','Version'],
@@ -94,7 +95,7 @@
     return row?.querySelector('span').textContent || label(i);
   }
   function glyph(key, d, fn) {
-    const b = button('',fn,'cabin-round');
+    const b = button('',fn,'cabin-round dialog-round');
     b.title = say(key);
     b.setAttribute('aria-label',b.title);
     b.append(icon(d));
@@ -129,8 +130,13 @@
     const prev = glyph('prev','M14 6l-6 6 6 6', () => select(a - 1));
     const next = glyph('next','M10 6l6 6-6 6', () => select(a + 1));
     const first = picker('left', select);
-    const second = picker('right', i => { b = i; update(); });
-    const swap = glyph('swap','M3 8h18l-4-4M21 16H3l4 4', () => { [a,b]=[b,a]; update(); });
+    const second = picker('right', i => { b = i; update(); Motion.reveal(description.lastChild,1); });
+    const swap = glyph('swap','M3 8h18l-4-4M21 16H3l4 4', () => {
+      [a,b]=[b,a]; update();
+      Motion.pop(swap.firstChild,12);
+      Motion.reveal(description.firstChild,1);
+      Motion.reveal(description.lastChild,-1);
+    });
     const full = externalLink('cabin-action',file(a));
     full.append(icon('M14 4h6v6M20 4l-9 9M9 5H4v15h15v-5'),element('span','',say('full')));
     bar.append(prev,first,next,swap,second,full);
@@ -177,7 +183,7 @@
     const strip = element('div','machine-strip');
     const position = range(count - 1,'browse');
     position.className = 'machine-position';
-    position.oninput = () => select(Number(position.value));
+    position.oninput = () => select(Number(position.value),false);
     const marks = element('div','machine-marks');
     const stops = ['1.0.0','2.0.0','3.0.0','4.0.0','4.5.0','5.0.0',shots[count-1][0]];
     const pins = [];
@@ -194,9 +200,11 @@
     strip.append(position,marks);
     box.append(head,bar,view,description,strip,hint,element('p','machine-credit',say('offline')));
 
-    function select(i) {
+    function select(i, animate = true) {
+      const old = a;
       a = Math.min(count - 1, Math.max(0,i));
       update();
+      if (animate && old !== a) Motion.reveal(description.firstChild,Math.sign(a-old));
     }
     function update() {
       first.value = a; second.value = b;
@@ -222,6 +230,7 @@
       for (const pin of pins) pin.setAttribute('aria-pressed', Number(pin.dataset.index) === a ? 'true':'false');
     }
     function mode(on) {
+      const changed = on !== compare;
       compare = on;
       gallery.setAttribute('aria-pressed', String(!on));
       both.setAttribute('aria-pressed', String(on));
@@ -231,17 +240,14 @@
       view.classList.toggle('comparing',on);
       description.classList.toggle('comparing',on);
       update();
+      if (changed) {
+        Motion.reveal(bar,on ? 1 : -1);
+        Motion.reveal(description);
+      }
     }
     mode(compare);
     return () => { for (const img of [left,right]) img.onload = img.onerror = null; };
   }
-  const go = button('', () => Cabin.show('machine'),'open-machine');
-  const name = element('span','',say('title'));
-  name.dataset.i18n = 'history_machine';
-  go.append(icon(clock),name);
-  go.setAttribute('aria-haspopup','dialog');
-  go.setAttribute('aria-controls','cabin');
-  document.querySelector('.history-meta')?.append(go);
   Cabin.add('machine', { title:()=>say('title'), detail:()=>say('intro'), icon:clock,
     color:'#7454db', aliases:['旧版','版本对比','历史','时间轴','archive','time machine','时光机'],build });
 })();

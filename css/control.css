@@ -25,9 +25,6 @@ html[data-still] .illustration button.probe::after { animation:none !important; 
     --pane-shine:linear-gradient(transparent,transparent); --mini:var(--panel); --frost:none;
   }
 }
-.control-launch { display:flex; gap:8px; align-items:center; justify-content:center; width:100%; margin:10px 0 0; cursor:pointer; color:var(--ink); font-size:.91rem; }
-.control-launch .cabin-icon { width:18px; height:18px; }
-.control-launch:hover { background-color:var(--surface-hover); }
 .tune-group { margin-bottom:13px; }
 .tune-group h3 { font-size:.85rem; margin-bottom:7px; }
 .tune-group .glass-effective { margin-top:8px; }
@@ -82,6 +79,13 @@ html[data-still] .illustration button.probe::after { animation:none !important; 
   .tune-group { margin-bottom:10px; }
   .tune-group h3 { margin-bottom:5px; }
   .tune-option { min-height:40px; }
+}
+@media (max-height:750px) {
+  .tune-group { margin-bottom:8px; }
+  .tune-group h3 { margin-bottom:4px; }
+  .tune-group .glass-effective { margin-top:5px; }
+  .tune-bottom { margin-top:8px; }
+  #cabin[data-page="controls"] #cabinBody { padding-block:8px; }
 }
 @media(max-width:365px) {
   #cabin [data-tune="tone"] .tune-option { font-size:.73rem; padding-inline:1px; }

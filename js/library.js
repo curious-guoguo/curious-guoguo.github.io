@@ -174,8 +174,11 @@ if (window.Cabin) window.Library = (() => {
         action.append(element('span','thumb thumb-'+id),text);
         const star=button('',()=>{
           pin(id); render();
-          (list.querySelector('[data-id="'+id+'"] .shelf-star')||filters.querySelector('[aria-pressed=true]')).focus({preventScroll:true});
-        },'cabin-round shelf-star');
+          const selected=list.querySelector('[data-id="'+id+'"] .shelf-star');
+          (selected||filters.querySelector('[aria-pressed=true]')).focus({preventScroll:true});
+          if (selected) Motion.pop(selected.querySelector('svg'),15);
+          else Motion.reveal(list);
+        },'cabin-round dialog-round shelf-star');
         star.setAttribute('aria-pressed',String(r.saved));
         star.setAttribute('aria-label',word('later')+' · '+label);
         star.append(icon('M12 3l2.8 5.7L21 10l-4.5 4.4 1 6.2-5.5-3-5.5 3 1-6.2L3 10l6.2-1.3z'));
@@ -186,7 +189,10 @@ if (window.Cabin) window.Library = (() => {
       info.textContent=word(persistent?'help':'blocked');
     }
     for (const type of ['all','reading','later','done']) {
-      const b=button(word(type),()=>{filter=type;render()},'shelf-filter');
+      const b=button(word(type),()=>{
+        if (filter===type) return;
+        filter=type; render(); Motion.reveal(list);
+      },'shelf-filter');
       b.dataset.filter=type;
       filters.append(b);
     }

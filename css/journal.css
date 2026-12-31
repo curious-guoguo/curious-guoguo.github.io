@@ -13,7 +13,7 @@
 :where(html[data-input="mouse"]) .all-notes:hover { background: var(--surface-hover); }
 .journal h2 { gap: 10px; flex: none; font-size: 1.12em; font-weight: 650; }
 .journal h2 .icon { color: var(--accent); }
-#noteList { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#noteList { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); container-type: inline-size; }
 .note-link, .reader button {
   color: inherit; border: 0; background: transparent; cursor: pointer; font: inherit;
 }
@@ -60,12 +60,11 @@
 .reader [hidden] { display: none; }
 .reader-page {
   display: flex; flex-direction: column; width: min(620px, 100%); max-height: min(88dvh, 860px);
-  background: var(--dense); color: var(--ink); border: 1px solid var(--edge); border-radius: 32px;
+  background: var(--dense); color: var(--ink); border: 1px solid var(--edge); border-radius: var(--dialog-radius);
   backdrop-filter: var(--frost); -webkit-backdrop-filter: var(--frost);
   box-shadow: var(--glass-shadow), 0 24px 90px #03092738; overflow: hidden;
 }
 .reader-bar { flex: none; justify-content: space-between; gap: 8px; padding: 10px 18px; font-size: .9rem; }
-header.reader-bar { padding-left: 26px; border-bottom: 1px solid var(--line); font-weight: 600; }
 #readerHeading { margin-right: auto; }
 #readerIndex:not([hidden]) { display: flex; align-items: center; gap: 6px; color: var(--accent); }
 #noteDirectory { padding: 6px 18px 20px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
@@ -76,7 +75,7 @@ header.reader-bar { padding-left: 26px; border-bottom: 1px solid var(--line); fo
 #noteDirectory h3:not(:first-child) { border-top: 1px solid var(--line); margin-top: 12px; }
 .reader .directory-entry {
   display: flex; width: 100%; align-items: center; gap: 16px; padding: 9px 12px;
-  border-radius: 12px; text-align: left; font-size: .97rem; line-height: 1.4; font-weight: 600;
+  border-radius: 17px; text-align: left; font-size: .97rem; line-height: 1.4; font-weight: 600;
 }
 :where(html[data-input="mouse"]) .directory-entry:hover, .directory-entry:focus-visible { background: var(--surface-hover); }
 .directory-arrow { margin-left: auto; font: 400 1.5rem/1 Arial, sans-serif; color: var(--ink-3); }
@@ -85,7 +84,6 @@ footer.reader-bar { border-top: 1px solid var(--line); color: var(--ink-3); font
   color: var(--ink-2); padding: 10px 12px; border-radius: 99px; font-weight: 600;
 }
 :where(html[data-input="mouse"]) .reader-bar button:hover { color: var(--ink); background: var(--surface-hover); }
-.reader .reader-close { background: var(--surface); border: 1px solid var(--line); border-radius: 50%; width: 36px; height: 36px; justify-content: center; padding: 0; }
 .reader-body { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; user-select: text; }
 .note-art, .note-text { touch-action: pan-y pinch-zoom; }
 .note-text { padding: 22px clamp(18px, 4vw, 32px) 28px; }
@@ -274,6 +272,22 @@ html[data-theme="light"] .theme-scene { background: linear-gradient(#ffffff65,#f
   .note-label .note-long { display: none; }
   .note-short { display: inline; }
 }
+@container (max-width: 850px) {
+  .note-label .note-long { display: none; }
+  .note-short { display: inline; }
+}
+@media (min-width: 769px) {
+  @container (max-width: 650px) {
+    .note-link .note-chevron { display:none; }
+    .note-link .thumb { width: 2.65rem; height: 2.35rem; }
+    #noteList .note-link { padding-inline: .56em; gap: .5em; }
+    .note-link .note-label { font-size: .84rem; }
+  }
+  @container (max-width: 415px) {
+    .note-link .thumb { display:none; }
+    #noteList .note-link { justify-content:center; text-align:center; min-height: 44px; }
+  }
+}
 @media (max-width: 1080px) {
   .journal { gap: 1em; }
   .journal h2 { font-size: 1em; }
@@ -296,11 +310,9 @@ html[data-theme="light"] .theme-scene { background: linear-gradient(#ffffff65,#f
   .thumb-flight { background-position: 90% 38%; }
   .note-label { font-size: .78rem; }
   .reader[open] { padding-left: 10px; padding-right: 10px; }
-  .reader-page { max-height: 92dvh; border-radius: 26px; }
+  .reader-page { max-height: 92dvh; }
   .reader-bar { padding: 6px 8px; font-size: .83rem; }
   .reader-bar button { min-height: 44px; }
-  .reader .reader-close { width: 44px; }
-  header.reader-bar { padding-left: 18px; }
   .project { background: url("../assets/flight.svg") center top / 100% auto no-repeat, #222c59; }
   .project::before { display: none; }
   .project-copy { width: 100%; min-height: auto; padding: 46% 18px 20px; }
@@ -314,10 +326,7 @@ html[data-theme="light"] .theme-scene { background: linear-gradient(#ffffff65,#f
 
 /* 读者可以在弹窗内复制独立链接，即使浏览器拒绝剪贴板权限。 */
 .reader-page { position: relative; }
-#readerCopy:not([hidden]) {
-  display: grid; place-items: center; flex: none; width: 36px; height: 36px;
-  padding: 0; color: var(--accent);
-}
+#readerCopy:not([hidden]) { color: var(--accent); }
 #readerHeading { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #readerIndex, .reader .reader-close { flex-shrink: 0; }
 .reader-feedback {
@@ -337,7 +346,6 @@ html[data-theme="light"] .theme-scene { background: linear-gradient(#ffffff65,#f
   font-size: 16px; user-select: text;
 }
 @media (max-width: 600px) {
-  #readerCopy:not([hidden]) { width: 44px; height: 44px; }
   header.reader-bar { gap: 4px; }
   #readerIndex { padding-inline: 8px; }
 }
@@ -376,9 +384,6 @@ html[data-theme="light"] .theme-scene { background: linear-gradient(#ffffff65,#f
 #readerHeading { text-align: start; }
 .reader #writeLetter:not([hidden]) { display: inline-flex; align-items: center; gap: 6px; flex: none; }
 .reader #writeLetter svg { width: 17px; height: 17px; }
-.reader :is(#mailBack, #refreshMail):not([hidden]) {
-  display: grid; place-items: center; padding: 0; width: 36px; height: 36px; flex: none;
-}
 #mailDesk {
   padding: 20px 26px 24px; min-height: 0; overflow-y: auto; overflow-x: hidden;
   scrollbar-width: thin; overscroll-behavior: contain; line-height: 1.65; font-size: .96rem;
@@ -495,7 +500,6 @@ html[data-theme="light"] .letter-paper { background: #ffffff6b; }
 }
 @media (max-width:768px) {
   #mailDesk { padding: 14px 17px max(15px, env(safe-area-inset-bottom,0px)); }
-  .reader :is(#mailBack, #refreshMail):not([hidden]) { width:44px; height:44px; }
   .reader-page:has(#mailDesk:not([hidden])) header { padding-left: 12px; }
   .journal-tools { gap: 2px; }
   .journal-tools .journal-letters { padding-inline: .72em; gap: 5px; }
@@ -510,16 +514,11 @@ html[data-theme="light"] .letter-paper { background: #ffffff6b; }
 @media (max-width:410px) {
   .journal h2 { font-size:.92em; gap: 5px; line-height:1.16; }
   .journal h2 .icon { flex: none; }
-  .journal-tools .journal-letters small:lang(en), .journal-tools .journal-letters small:lang(fr) { display: none; }
-  .journal-tools .journal-letters:lang(en), .journal-tools .journal-letters:lang(fr) { width: 40px; justify-content: center; }
-  html[data-glass] .journal-letters:is(:lang(en),:lang(fr))::before { inset: 5px; }
   .mail-intro { flex-wrap: wrap; }
   .mail-intro .mail-button { margin-left: auto; }
 }
 @media (max-width:355px) {
   .journal h2 .icon { display:none; }
-  .journal-tools .journal-letters .icon { display:none; }
-  .journal-tools .journal-letters:is(:lang(en),:lang(fr)) .icon { display:block; }
   .journal-tools .all-notes { padding-inline: .55em; }
   .journal-tools .journal-shuffle { padding-inline: 0; }
 }
@@ -552,3 +551,34 @@ html[data-theme="light"] .letter-paper { background: #ffffff6b; }
 #mailDesk .over { font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
 .mail-caption strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .note-label { text-wrap: balance; }
+
+/* 来稿、写作和阅读与目录同级。窄屏保留图标、可访问名称和触控面积。 */
+.journal-tools :is(.journal-library,.journal-write) { gap:6px; padding-inline:.85em; }
+.journal-tools .journal-write .icon { width:17px; height:17px; }
+@media (max-width:1500px) {
+  .journal-tools :is(.journal-library,.journal-write) { padding:0; justify-content:center; width:40px; }
+  .journal-tools :is(.journal-library,.journal-write) span { display:none; }
+}
+@media (min-width:769px) and (max-width:1260px) {
+  .journal { gap:.7em; }
+  .journal-tools { gap:4px; }
+}
+@media (max-width:768px) {
+  html[data-glass] .journal-tools :is(.journal-library,.journal-write)::before { inset:4px; }
+  .journal-tools { gap:0; }
+  .journal-tools .journal-letters { justify-content:center; padding-inline:8px; }
+}
+@media (max-width:490px) {
+  .journal-tools .journal-letters { width:40px; padding:0; }
+  .journal-tools .journal-letters .icon { display:block; }
+  .journal-tools .journal-letters small { display:none; }
+  html[data-glass] .journal-tools .journal-letters::before { inset:4px; }
+  .journal h2 { min-width:0; overflow-wrap:anywhere; }
+}
+@media (max-width:369px) {
+  .journal { column-gap:4px; }
+  .journal-tools :is(.journal-letters,.journal-library,.journal-write,.journal-shuffle:not([hidden])) { width:35px; }
+  .journal-tools #allNotes { padding-inline:7px; font-size:.74rem; }
+  .journal-tools #allNotes .icon { display:none; }
+  .journal h2 .icon { display:none; }
+}
