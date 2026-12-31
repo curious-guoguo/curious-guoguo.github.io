@@ -33,9 +33,8 @@
   .saved-slot .link-title, .saved-slot .split-header { padding-right:32px; }
 }
 .save-site:focus-visible { outline-offset:1px; background:var(--surface-hover); }
-.save-site[aria-pressed=true],.home-star.has-items { color:#a95300; }
-[data-theme=dark] .home-star { color:var(--ink); }
-[data-theme=dark] :is(.save-site[aria-pressed=true],.home-star.has-items) { color:#ffcc5e; }
+.save-site[aria-pressed=true],.home-star.has-items { color:#ffcc5e; }
+html[data-theme="light"] :is(.save-site[aria-pressed=true],.home-star.has-items) { color:#a95300; }
 .save-site[aria-pressed=true] svg,.home-star.has-items svg { fill:currentColor; }
 .personal-tools,.personal-quick:not([hidden]),.layout-tools,.folder-tools,.personal-filters,.folder-edit,.personal-flash,.sort-buttons {
   display:flex; align-items:center; flex-wrap:wrap; gap:8px;
@@ -45,7 +44,8 @@
   min-height:36px; padding:7px 12px; border:1px solid var(--line);
   background:var(--mini,var(--surface)); box-shadow:var(--mini-edge,var(--control-shadow)); font-weight:620; font-size:.88rem;
 }
-.home-star { min-width:38px; padding:6px 12px; font-size:.82em; color:var(--accent); }
+.home-star { min-width:38px; padding:6px 12px; font-size:.82em; color:var(--ink); }
+html[data-theme="light"] .home-star:not(.has-items) { color:var(--accent); }
 .home-star-count { font-variant-numeric:tabular-nums; }
 .home-star span:empty,.personal-note:empty,.personal-flash:empty { display:none; }
 .personal-quick:not([hidden]) { margin-top:18px; }
@@ -59,7 +59,7 @@
 html[data-glass=full] :is(.personal-pin,.home-star,.personal-quick .cabin-action) {
   border-color:transparent; background:var(--pane-shine),var(--mini,var(--content-fill)); box-shadow:var(--pane-rim),0 5px 15px -9px #06174d55;
 }
-html[data-theme=dark][data-glass] .home-star { background:var(--pane-shine),#10255270; }
+html[data-glass]:not([data-theme="light"]) .home-star { background:var(--pane-shine),#10255270; }
 .personal-quick:not([hidden])~.home-footer { margin-top:auto; }
 .personal-list { position:relative; display:grid; gap:8px; }
 .personal-list + .cabin-hint { margin-top:10px; }

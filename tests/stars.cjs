@@ -22,6 +22,24 @@ async function run(browser,touch) {
   const off=[0,false,false],on=[1,true,false],saved=[1,true,true];
   const moveOff=()=>page.mouse.move(1,1);
   const state=async expected=>assert.deepEqual(await star.evaluate(visual),expected);
+  const checkThemes=async()=>{
+    const choose=mode=>page.locator('#settingsMenu button[data-theme="'+mode+'"]').evaluate(el=>el.click());
+    const dark='rgb(255, 204, 94)',light='rgb(169, 83, 0)';
+    const check=async color=>{
+      await state(saved);
+      for(const icon of [star.locator('svg'),page.locator('.home-star.has-items svg')]){
+        assert.equal(await icon.evaluate(el=>getComputedStyle(el).fill),color);
+      }
+    };
+    await choose('dark');await check(dark);
+    await choose('light');await check(light);
+    await choose('auto');
+    await page.emulateMedia({colorScheme:'dark'});
+    await page.waitForSelector('html:not([data-theme])');await check(dark);
+    await page.emulateMedia({colorScheme:'light'});
+    await page.waitForSelector('html[data-theme="light"]');await check(light);
+    await choose('dark');
+  };
   const ready=()=>page.waitForSelector('html:not(.starting):not(.first-surface) .slide.active .save-site');
   await page.goto(url);await ready();
   const labelBefore=await label.locator('.link-title').evaluate(size);
@@ -31,6 +49,7 @@ async function run(browser,touch) {
     assert.ok(await page.locator('.slide.active .link-card[data-cat] .desc').evaluateAll(nodes=>
       nodes.length>0 && nodes.every(n=>n.innerText===n.dataset.full && n.scrollWidth<=n.clientWidth+1 && n.scrollHeight<=n.clientHeight+1)));
     await star.tap();await state(saved);
+    await checkThemes();
     await other.tap();
     assert.deepEqual(await other.evaluate(visual),saved);
     await star.tap();await state(on);
@@ -47,6 +66,7 @@ async function run(browser,touch) {
     await star.hover();await state(on);
     await star.click();await moveOff();await state(saved);
     await page.reload();await ready();await state(saved);
+    await checkThemes();
     await star.click();await moveOff();await state(off);
     await label.focus();await page.keyboard.press('Tab');
     assert.equal(await star.evaluate(el=>el===document.activeElement),true);

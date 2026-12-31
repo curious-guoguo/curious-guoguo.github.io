@@ -4,7 +4,7 @@
 
 [线上主页](https://curious-guoguo.github.io/)
 
-**6.2.1** 游戏直达与手机首页布局。
+**6.2.2** 游戏直达、手机首页与收藏星标。
 
 游乐场的「游戏直达」跳到本页游戏列表，按来源列出 38 个游戏。也可以从全站搜索或小 G 按名称定位到具体链接。分类筛选会同步更新列表。再次点当前栏目可回到顶部。
 
@@ -32,7 +32,7 @@
 
 点击首页问候语或搜索「灵动岛」，可查看小 G 的太空舱。浏览器在第一次打开时记住当前版本。下次有更新时，每版最多提示一次，打开更新日志后清除未读标记。关闭提醒不会影响复制提示。
 
-首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=6.2.1)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
+首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=6.2.2)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
 
 「读者来稿」支持写作、草稿、预览、导出和 GitHub 公开投稿。只有标题以 `[读者来稿]` 开头的有效投稿才会进入来稿区。
 
@@ -347,6 +347,7 @@ node tests/writing.cjs
 | 6.1.1 | 顶栏和手机「更多」能直接进入各组功能。统一面板样式，为按钮、切页和排序补上回弹。 |
 | 6.2.0 | 首页列出完整文章，八个栏目都提供分组直达入口。合集链接直接显示，电脑端按悬停或键盘焦点显示未收藏的星标。 |
 | 6.2.1 | 游乐场本页列出精选游戏，搜索可定位到具体链接。手机首页更紧凑，站点说明默认展开，桌面星标跟随卡片抬起。 |
+| 6.2.2 | 修正深色主题下的收藏星标颜色。卡片和首页收藏夹会随主题一起调整，支持跟随系统。 |
 
 更早的 3.4.x 及以前日志见仓库提交历史。
 

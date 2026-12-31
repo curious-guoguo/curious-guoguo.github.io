@@ -1,6 +1,48 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "6.2.2",
+    "date": "2026-12-31",
+    "text": {
+      "zh": {
+        "title": "深色主题下的收藏星标",
+        "items": [
+          "深色主题里的星标改用亮金色，浅色主题保留深琥珀色。切换主题时，已收藏的卡片和首页收藏夹会一起变色。"
+        ]
+      },
+      "zh-TW": {
+        "title": "深色主題下的收藏星號",
+        "items": [
+          "深色主題裡的星號改用亮金色，淺色主題保留深琥珀色。切換主題時，已收藏的卡片和首頁收藏夾會一起變色。"
+        ]
+      },
+      "en": {
+        "title": "Brighter stars in dark mode",
+        "items": [
+          "Saved stars are now bright gold in dark mode and stay deep amber in light mode. Stars on site cards and the home page Favorites button change color together."
+        ]
+      },
+      "ja": {
+        "title": "ダークモードでお気に入りの星を見やすく",
+        "items": [
+          "ダークモードでは明るい金色、ライトモードでは従来の濃い琥珀色で星を表示します。サイトカードとホームのお気に入りボタンはテーマに合わせて同時に色が変わります。"
+        ]
+      },
+      "ko": {
+        "title": "어두운 테마에서 더 밝아진 즐겨찾기 별",
+        "items": [
+          "어두운 테마에서는 별이 밝은 금색으로 표시되고 밝은 테마에서는 진한 호박색이 유지됩니다. 테마를 바꾸면 사이트 카드와 홈의 즐겨찾기 버튼에 있는 별 색상이 함께 바뀝니다."
+        ]
+      },
+      "fr": {
+        "title": "Des étoiles plus visibles en mode sombre",
+        "items": [
+          "Les étoiles des favoris passent au doré vif en mode sombre et restent ambrées en mode clair. Leur couleur change en même temps sur les fiches des sites et sur le bouton Favoris de l’accueil."
+        ]
+      }
+    }
+  },
+  {
     "version": "6.2.1",
     "date": "2026-12-31",
     "text": {
