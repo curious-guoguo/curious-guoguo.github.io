@@ -1,6 +1,48 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "6.4.2",
+    "date": "2026-12-31",
+    "text": {
+      "zh": {
+        "title": "核对小 G 的站点介绍",
+        "items": [
+          "点「让 AI 细说」时，小 G 会核对站名、作者、版本和数量等信息。无法核对时直接显示本站资料。"
+        ]
+      },
+      "zh-TW": {
+        "title": "核對小 G 的網站介紹",
+        "items": [
+          "點「讓 AI 詳述」後，小 G 會核對站名、作者、版本與數量等資訊。無法核對時直接顯示本站資料。"
+        ]
+      },
+      "en": {
+        "title": "Checking G’s site summaries",
+        "items": [
+          "G checks names, authors, versions and counts in expanded answers. If a check fails, it shows the site facts instead."
+        ]
+      },
+      "ja": {
+        "title": "サイト紹介の確認",
+        "items": [
+          "G は詳しい回答のサイト名、作者、バージョンや件数を確認します。一致しない場合はサイト内の情報を表示します。"
+        ]
+      },
+      "ko": {
+        "title": "사이트 소개 확인",
+        "items": [
+          "G가 자세한 답변에서 사이트 이름, 제작자, 버전과 개수를 확인해요. 정보가 맞지 않으면 사이트 자료를 보여 줘요."
+        ]
+      },
+      "fr": {
+        "title": "Vérification des présentations du site",
+        "items": [
+          "G vérifie le nom du site, son auteur, sa version et les nombres dans les réponses détaillées. En cas d’écart, les informations du site sont affichées."
+        ]
+      }
+    }
+  },
+  {
     "version": "6.4.1",
     "date": "2026-12-31",
     "text": {

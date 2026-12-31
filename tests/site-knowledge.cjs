@@ -34,9 +34,26 @@ const model=process.env.GUIDE_GGUF;
       const named=index.filter(d=>d.card||d.parent||d.id.startsWith('game/')||d.section==='articles');
       const missed=named.filter(d=>!ask(d.title).ids.includes(d.id)).map(d=>d.id);
       const chosen=db.lookup('哪款更适合不想上传的照片？',ask('第二个呢？',image.cursor).cursor);
+      const about=db.lookup('这是个什么网站？谁做的？'),version=db.lookup('本站当前版本号是什么？');
+      const owner=db.lookup('本站站长是谁？'),total=db.lookup('本网站收录了多少个站点？');
+      const name=document.querySelector('#siteLogo .wordmark').textContent;
+      const accept=SiteKnowledge.supported;
       return {
+        identityVerified:[
+          accept(about,name+' 的个人主页分享工具和游戏。'),
+          !accept(about,'站长 '+name+' 做了一个名为 "好奇游戏" 的网站。'),
+          !accept(about,'站长 '+name+' 做了一个名叫猫咪的小站。'),
+          !accept(about,'这是另一个游戏网站。'),
+          !accept(about,name+' 的主页收录了 999 个站点。'),
+          !accept(about,name+' 的网站有 '+count+' 个页面。'),
+          accept(owner,'站长是 '+name+'。'),!accept(owner,'站长是陌生人。'),
+          accept(version,'版本为 '+SITE_DATA.version+'。'),!accept(version,'当前版本是 0.0.0。'),
+          accept(total,'这个网站收录了 '+count+' 个站点。'),!accept(total,'网站有 12 个站点。')
+        ],
         missed,named:named.length,
         chosen:chosen.refs.map(d=>d.id),consistent:SiteKnowledge.supported(chosen,'用 Squoosh 就能在本机压缩。'),
+        pick:chosen.pick,choice:SiteKnowledge.chosenCard(chosen,'Squoosh')?.id,
+        absent:SiteKnowledge.chosenCard(chosen,'TinyPNG'),cardText:chosen.refs[0]?.summary,
         fabricated:SiteKnowledge.supported(chosen,'可以用 Squoosh 或 TinyPNG。'),
         unrelated:SiteKnowledge.supported(chosen,'还有一个不同的软件。'),
         snake:ask('有什么好玩的贪吃蛇游戏？'),plane:ask('这里有什么飞机游戏？'),
@@ -63,8 +80,10 @@ const model=process.env.GUIDE_GGUF;
     });
     assert.ok(data.cards===data.count&&data.noteDocs===data.notesCount);
     assert.deepEqual(data.missed,[]);
+    assert.ok(data.identityVerified.every(Boolean),JSON.stringify(data.identityVerified));
     assert.ok(data.summary.direct.includes(data.author)&&data.siteName.direct.includes(data.author));
     assert.deepEqual(data.chosen,['tools/Squoosh']);
+    assert.ok(data.pick&&data.choice==='tools/Squoosh'&&!data.absent);
     assert.ok(data.consistent&&!data.fabricated&&!data.unrelated);
     assert.equal(data.snake.ids[0],'arcade/slither.io');
     assert.equal(data.plane.ids[0],'arcade/Flight Simulator 2');
@@ -74,7 +93,8 @@ const model=process.env.GUIDE_GGUF;
     assert.ok(data.self.direct.startsWith('我是小 G')&&data.where.direct.includes(data.author));
     assert.match(data.shortcut.direct,/Ctrl/);assert.deepEqual(data.unknown.ids,['search']);
     assert.ok(data.kids.direct.includes('三维')&&data.four.direct.includes('三维'));
-    assert.ok(data.info.identity.includes(data.author)&&data.info.facts.includes(String(data.count))&&!data.info.direct);
+    assert.ok(data.info.identity.includes(data.author)&&data.info.facts.includes('游乐场')&&!data.info.direct);
+    assert.ok(!data.info.facts.includes(String(data.count))&&data.total.facts.includes(String(data.count)));
     assert.ok(data.release.direct.includes(data.version));
     for(const n of [data.count,data.toolsCount,data.gameCount])assert.ok(data.total.direct.includes(String(n)));
     for(const name of data.nav)assert.ok(data.sections.direct.includes(name),name);
@@ -134,6 +154,13 @@ const model=process.env.GUIDE_GGUF;
       await p.click('.guide-new');
       await p.tap('.guide-starters [data-chat=about]');
       assert.match(await reply(),/curious-guoguo/);
+      await last().locator('.guide-elaborate').tap();
+      assert.equal(await last().getAttribute('data-model'),'qwen');
+      await p.waitForSelector('.guide-stop',{state:'detached',timeout:260000});
+      const details=await reply();
+      assert.match(details,/curious-guoguo/);
+      assert.ok(!details.includes('好奇游戏'));
+      console.log('站点介绍核对通过',await last().getAttribute('data-model'),details.slice(0,125));
       await ask('本站有多少站点？');assert.ok((await reply()).includes(String(data.count)));
       await ask('本站有什么工具可以压缩图片？');
       await ask('第二个呢？');assert.match(await reply(),/TinyPNG/);
@@ -156,6 +183,7 @@ const model=process.env.GUIDE_GGUF;
       assert.equal(await last().getAttribute('data-model'),'qwen');
       console.log('真模型离线回答',out.slice(0,150));
       assert.match(out,/Squoosh/i);
+      assert.equal(await last().locator('.guide-source-excerpt').innerText(),data.cardText);
       assert.equal(await last().locator('[data-site-source="tools/Squoosh"]').count(),1);
       await ask('站长做的飞行模拟器有哪三款飞机？');
       assert.equal(await last().getAttribute('data-model'),'site');

@@ -205,6 +205,7 @@ html[data-glass="full"] .guide-launch {
   font-size:.79rem; color:var(--ink-2); line-height:1.48;
 }
 .guide-source-title strong { font-weight:650; color:var(--accent); }
+.guide-source-excerpt { flex-basis:100%; font-size:.92em; line-height:1.6; color:var(--ink); }
 .guide-source-title svg { width:16px; height:16px; color:var(--accent); }
 #cabin .guide-reference { max-width:100%; gap:5px; font-size:.86rem; padding:8px 11px; border-radius:16px; }
 .guide-reference svg { width:14px; height:14px; color:var(--accent); }

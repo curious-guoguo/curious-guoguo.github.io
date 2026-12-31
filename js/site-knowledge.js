@@ -14,6 +14,9 @@ window.SiteKnowledge=(()=>{
     image:['找图片压缩工具','找圖片壓縮工具','Compress an image','画像を圧縮したい','이미지 압축 도구','Compresser une image'],
     imageAsk:['本站有什么工具可以压缩图片？','本站有什麼工具可以壓縮圖片？','Which tools here compress images?','画像を圧縮できるツールは？','이미지를 압축할 수 있는 도구는?','Quel outil du site pour compresser une image ?'],
     source:['本站资料','本站資料','Site sources','サイト内の情報','사이트 자료','Sources du site'],
+    original:['已改用本站资料','已改用本站資料','Showing site facts','掲載情報を表示中','사이트 자료로 표시','Informations du site'],
+    sitename:['站名','站名','Site name','サイト名','사이트 이름','Nom du site'],
+    pick:['推荐','推薦','My pick','おすすめ','추천','Je recommande'],
     owner:['站长','站長','Created by','作者','제작자','Créateur'],
     current:['当前栏目','目前欄目','Open section','現在のページ','현재 메뉴','Rubrique active'],
     sections:['栏目','欄目','Sections','セクション','메뉴','Rubriques'],
@@ -135,6 +138,9 @@ window.SiteKnowledge=(()=>{
     const exact=(text,links,headline='',facts=[text])=>({
       ...result(headline,facts,links),direct:text
     });
+    // 站名、作者与版本等固定信息直接取自当前版本。模型扩写也必须保留这些原值。
+    const checked=(answer,required,quote=answer.direct)=>({...answer,quote,required:String(required)});
+    const identityFacts=[say('sitename')+' '+name,basics,profile];
     const missing=()=>({...exact(say('missing'),[search]),unknown:true});
     function summary(doc,query,brief){
       if(doc.section==='articles'){
@@ -195,7 +201,11 @@ window.SiteKnowledge=(()=>{
       return selection(pool,q,start,at);
     }
     function overview(){
-      return exact(profile+'\n'+total,['about','arcade','tools','links','notes'],version,[basics,total,t('journal_title')+' '+notes.length]);
+      const directory=join([say('sections')+' '+pages.length,pages.join(' / ')]);
+      // 概述只需要站点身份和栏目。卡片总数和栏目数在界面原样展示，避免模型混淆单位。
+      const summary=exact(profile+'\n'+total,['about','arcade','tools','links','notes'],version,
+        [...identityFacts,join([say('sections'),pages.join(' / ')]),version]);
+      return checked(summary,name,[basics,profile,directory,total,version].join('\n'));
     }
     function release(q){
       const list=SITE_DATA.releases||[];
@@ -207,7 +217,8 @@ window.SiteKnowledge=(()=>{
       const info=record?join([record.version,record.date,data.title]):version;
       const detail=/更新|内容|变化|功能|详情|改|new|changes|release notes|nouveautés/u.test(q);
       const facts=[info,...(detail&&data?data.items:[])];
-      return exact(detail?facts.join('\n'):number||prior?info:version,['releases','cabin/roadmap'],info,facts);
+      return checked(exact(detail?facts.join('\n'):number||prior?info:version,['releases','cabin/roadmap'],info,facts),
+        record?.version||SITE_DATA.version,facts.join('\n'));
     }
     function rank(query,topic,subset){
       const keys=terms(query);
@@ -242,6 +253,7 @@ window.SiteKnowledge=(()=>{
           res.refs=[index.get(topic)];
           res.cursor=undefined;
         }
+        return checked(res,batch.length);
       }
       return res;
     }
@@ -262,7 +274,7 @@ window.SiteKnowledge=(()=>{
         /(?:哪个|什么)网[站页]|所在的网站|網站名稱|网站名|站名|(?:网站|本站|主[页頁])(?:的)?(?:叫|简介|介紹|介绍|基本信息|信息|都有|有什么|有啥|有多大)|这是.{0,10}网站|what (?:web)?site (?:are you|is this)/u.test(q)&&!topic&&!count&&!about&&
         !need&&!/(?:叫做?|名为).+(?:的站点|的网页|的工具)|有没有|支持|收藏|快捷键|链接|网址|功能区|彩蛋|飞机|飞行/u.test(q)&&
         !named.some(n=>contains(q,n.title)))return overview();
-      if(count&&topics.filter(([,re])=>re.test(q)).length>1)return exact(total,SITE_SECTIONS);
+      if(count&&topics.filter(([,re])=>re.test(q)).length>1)return checked(exact(total,SITE_SECTIONS),SITE_ENTRIES.length);
       if(/当前栏目|当前页面|我在哪|现在在哪|哪一?页|目前頁面|目前欄目|which (?:page|section)|where am i/u.test(q)){
         return exact(current,[SLIDE_KEYS[idx]]);
       }
@@ -307,7 +319,8 @@ window.SiteKnowledge=(()=>{
         if(flight)return exact(summary(flight,q,false),[flight,'arcade/Flight Simulator 2','about'],flight.title);
       }
       if((about&&(local||/站长|站長|关于我|關於我|网站|網站|主页|主頁|谁开发了你|你的主人|谁做的|网站作者/u.test(q))&&!/飞机|飞行|模拟器|机型|flight|plane/u.test(q))||/curious[- ]guoguo|作者是谁|谁是作者|who made you/u.test(q)){
-        return exact(basics+'\n“'+t('about_bio')+'”',['about','note/flight'],name,[basics,t('about_bio')]);
+        return checked(exact(basics+'\n“'+t('about_bio')+'”',['about','note/flight'],name,
+          [...identityFacts,t('about_bio')]),name);
       }
       if(/你是谁|你是誰|小\s*g\s*是[谁誰]|你叫什么|你叫什麼|你能做什么|你会什么|你知道什么|你是.*助手|本地\s*ai|本機\s*ai|哪个模型|什么模型|什么大模型|下载.{0,6}模型|导入.{0,6}模型|qwen|聊天记录|对话会|聊天会|隐私|who are you|what can you do|local ai|ia locale|ローカル\s*ai|로컬\s*ai/u.test(q)){
         const model=/模型|本地\s*ai|本機\s*ai|qwen|记录|对话|聊天会|隐私|local ai|ia locale|ローカル\s*ai|로컬\s*ai/u.test(q);
@@ -363,7 +376,7 @@ window.SiteKnowledge=(()=>{
       const cat=Object.entries(SITE_DATA.categories).flatMap(([k,ids])=>ids.map(id=>[k,id])).find(([,id])=>contains(q,normalize(category[id])));
       if(cat&&(topic||local||count||simple===normalize(category[cat[1]])))return topicList(...cat,q);
       if(count&&/站点|网站|網站|站點|收录|收錄|链接|連結|\bsites?\b/u.test(q)&&!topic){
-        return exact(total,SITE_SECTIONS);
+        return checked(exact(total,SITE_SECTIONS),SITE_ENTRIES.length);
       }
       if(count&&topic)return topicList(topic,null,q);
       if(/(?:双人|两人|两个人|同屏|兩人|雙人|two.player|2.player)/u.test(q)){
@@ -411,7 +424,13 @@ window.SiteKnowledge=(()=>{
         answer=selection(local,text);
       }
       // 需要结合目的给建议、改写或比较时，模型收到真实条目和当前问题。
-      if(answer.direct&&answer.refs.some(d=>d.card))answer.quote=answer.direct;
+      if(answer.direct&&answer.refs.some(d=>d.card)){
+        answer.quote=answer.direct;
+        // 单项推荐由模型选择，再用该条目自己的说明解释。比较、改写等仍可自由回答。
+        answer.pick=answer.refs.every(d=>d.card)&&
+          /推荐一(?:个|款)|推薦一(?:個|款)|帮我选|帮我挑|选哪|哪(?:一?个|款).{0,10}适合|recommend one|which one/iu.test(text)&&
+          !/比较|对比|区别|比較|區別|compare|difference/iu.test(text);
+      }
       if(answer.direct&&!answer.unknown&&/如何选|帮我选|用.{0,5}(?:句|字)|总结|概括|详细|说明原因|细说|適合|适合|比较|比較|对比|區別|区别|有什么不同|有什么差别|为什么|解釋|解释|选哪|讲了什么|讲什么|推荐一(?:个|款)|推薦一(?:個|款)|不想|帮我挑|怎么选|recommend one|in one sentence|why|which one|prefer|better|explain|compare|difference|résume|違い|理由|차이/iu.test(text)){
         answer.direct=null;
         answer.focused=true;
@@ -420,16 +439,37 @@ window.SiteKnowledge=(()=>{
     }
     return {lookup};
   }
+  function chosenCard(match,output){
+    const value=normalize(output);
+    const hits=match.refs.filter(d=>d.card&&contains(value,normalize(d.title)));
+    if(hits.length)return hits.length===1?hits[0]:null;
+    const number=value.match(/^([123])\.?$/u)?.[1];
+    return number?match.refs[Number(number)-1]:null;
+  }
   // 如果小模型答非所问或另编了工具名，界面改为显示明确标注的原始条目。
   function supported(match,output){
     if(!match?.quote)return true;
     const value=normalize(output);
-    if(!match.refs.some(d=>value.includes(normalize(d.title)))||/https?:\/\/|www\./u.test(value))return false;
+    const source=normalize([match.identity,...match.facts,match.quote].join(' '));
+    if(/https?:\/\/|www\./u.test(value))return false;
+    if(match.required){
+      const required=normalize(match.required);
+      if(!value.includes(required))return false;
+      // 连同原名一起编造别称、给网站改名或错报数字时也要回退。
+      for(const [,quoted] of output.matchAll(/[“「『《"«]([^”」』》"»\n]+)[”」』》"»]/gu)){
+        if(!source.includes(normalize(quoted)))return false;
+      }
+      for(const [,alias] of value.matchAll(/(?:名为|名為|名叫|叫做|称为|网站叫|站名是|站长是|作者是|named |called )\s*([^\s,，。.!！]+)/gu)){
+        if(!alias.startsWith(required))return false;
+      }
+      const numbers=text=>text.match(/\d+(?:\.\d+)*/gu)||[];
+      const known=new Set(numbers(match.facts.join(' ')));
+      if(numbers(value).some(n=>!known.has(n)))return false;
+    }else if(!match.refs.some(d=>value.includes(normalize(d.title))))return false;
     if(currentLang.startsWith('zh')){
-      const source=normalize(match.facts.join(' '));
       return (value.match(/[a-z][a-z0-9_-]{2,}/gu)||[]).every(word=>source.includes(word));
     }
     return true;
   }
-  return {create,say,supported};
+  return {create,say,supported,chosenCard};
 })();

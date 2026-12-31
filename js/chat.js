@@ -338,6 +338,7 @@ window.GuideChat = (() => {
         caption.append(element('span','',match.headline));
       }
       sources.append(caption);
+      if(match.excerpt)sources.append(element('div','guide-source-excerpt',match.excerpt));
       for(const ref of match.refs){
         // 链接仅由站内目录生成。模型生成的文字不会变成地址、按钮或指令。
         const shared=ref.parent&&match.refs.some(d=>d.id!==ref.id&&d.title===ref.title);
@@ -403,11 +404,14 @@ window.GuideChat = (() => {
         if(follow)log.scrollTop=log.scrollHeight;
       };
       function end(key){
+        const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<54;
         turn.removeAttribute('aria-busy');
         content.classList.remove('is-thinking');
         if(key&&key!=='cut')turn.dataset.skip='1';
         if(!partial&&key)content.textContent=say(key);
         else if(key)content.append(element('small','model-interrupt',say(key)));
+        // 生成结束会恢复早先消息的操作按钮。只在仍跟随回答时保持最新来源可见。
+        if(pinned)log.scrollTop=log.scrollHeight;
       }
       request={ctl,end};
       sync();
@@ -419,12 +423,24 @@ window.GuideChat = (() => {
         if(!live||request?.ctl!==ctl)return;
         const language={zh:'简体中文','zh-TW':'繁體中文',en:'English',ja:'Japanese',ko:'Korean',fr:'French'}[currentLang];
         const output=await worker.respond(messages,language,ctl.signal,value=>{
-          if(value&&live&&request?.ctl===ctl&&(!match?.quote||site.supported(match,value)))render(value);
+          // 站名、版本和数量要核对完整回答，避免先显示随后会被丢弃的错误信息。
+          if(value&&live&&request?.ctl===ctl&&!match?.required&&!match?.pick&&(!match?.quote||site.supported(match,value)))render(value);
         },match);
         if(!live||request?.ctl!==ctl)return;
         previous=match;
-        if(match?.quote&&(!site.supported(match,output.answer)||output.cut)){
+        const choice=match?.pick&&site.chosenCard(match,output.answer);
+        if(choice){
+          previous=directory.lookup(choice.title);
+          content.parentNode.querySelector('.guide-sources')?.remove();
+          render(site.say('pick')+' '+choice.title);
+          showSources(content.parentNode,{...previous,direct:null,excerpt:choice.summary});
+          end();
+          return;
+        }
+        if(match?.quote&&(match.pick||!site.supported(match,output.answer)||output.cut)){
           turn.dataset.model='site';
+          const sourceTitle=turn.querySelector('.guide-source-title strong');
+          if(sourceTitle)sourceTitle.textContent=site.say('original');
           render(match.quote);
           end();
           return;

@@ -284,7 +284,9 @@ window.GuideModel = (() => {
       if(facts.length){
         const question=lines.pop().content;
         const evidence=(zh?'本站资料：':'Site facts: ')+facts.join('\n');
-        lines.push({role:'user',content:[question,evidence,rules].join('\n')});
+        const preserve=site?.required?(zh?'回答中请原样写出 ':'Include exactly ')+clean(site.required):'';
+        const task=site.pick?(zh?'只从以上资料里选一项。只写原名，不要解释。':'Pick one listed item. Return its exact name only.'):rules;
+        lines.push({role:'user',content:[question,evidence,task,preserve].filter(Boolean).join('\n')});
       }
       const prompt=await engine.formatChat([system,...lines],true);
       const tokens=await engine.tokenize(prompt,true);
@@ -339,7 +341,7 @@ window.GuideModel = (() => {
       abort(signal);
       let count=0;
       const grounded=!!site?.facts?.length;
-      const max=grounded?96:limit;
+      const max=site?.pick?24:grounded?96:limit;
       const answer=await Promise.race([stopped,engine.createCompletion(prompt,{
         nPredict:max,useCache:true,abortSignal:signal,
         sampling:{temp:grounded ? .08 : .28,top_k:32,top_p:.85,penalty_repeat:1.1},
