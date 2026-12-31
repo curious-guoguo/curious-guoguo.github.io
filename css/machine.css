@@ -54,7 +54,9 @@
   font-weight:650; font-size:.82rem; color:var(--ink-2); padding:7px; border:0; cursor:pointer;
   border-radius:999px; background:transparent; min-height:34px;
 }
-.machine-mark:is(:hover,[aria-pressed="true"]) { background:var(--mini,var(--surface-hover)); color:var(--ink); box-shadow:var(--mini-edge); }
+.machine-mark[aria-pressed="true"], :where(html[data-input="mouse"]) .machine-mark:hover {
+  background:var(--mini,var(--surface-hover)); color:var(--ink); box-shadow:var(--mini-edge);
+}
 .machine-credit { font-size:.74rem; color:var(--ink-2); line-height:1.45; text-align:center; margin:10px 0 0; }
 #cabin[data-page="machine"] .cabin-hint { text-align:center; margin:9px 0 0; }
 @media(max-width:600px) {

@@ -34,6 +34,17 @@ async function run(browser, engine) {
     await key('Enter');
     await page.waitForSelector(dialog, { state: 'hidden' });
   };
+  // 在返回事件和延后的 hashchange 之间打开搜索。旧导航不能关闭新的对话框。
+  await page.evaluate(() => {
+    Journal.openDirectory();
+    window.addEventListener('popstate', () => Search.open('Desmos'), {once:true});
+    window.addEventListener('hashchange', () => { window.returnedFromNotes = true; }, {once:true});
+    document.querySelector('.reader-close').click();
+  });
+  await page.waitForFunction(() => window.returnedFromNotes);
+  assert.ok(await page.locator('.ps-input:focus').isVisible());
+  assert.equal(await page.inputValue(field),'Desmos');
+  await key('Escape');
   await open('液态玻璃');
   await result('glass');
   await page.waitForSelector('#settingsMenu[open] [data-glass-mode="full"]:focus');

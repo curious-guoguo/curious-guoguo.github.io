@@ -38,11 +38,22 @@ const Collections = (() => {
       return { game, id:key + '/' + path, url:base + path };
     });
   }
+  const byCard = new Map(Object.keys(sources).map(key => [
+    SITES.arcade.find(c => c.action === key || c.items?.some(item => item.action === key)), key
+  ]));
   function groups() {
-    return Object.keys(sources).map(key => {
-      const card = SITES.arcade.find(c => c.action === key || c.items?.some(item => item.action === key));
-      return { key, card, entries:entries(key) };
-    });
+    return Array.from(byCard, ([card,key]) => ({ key, card, entries:entries(key) }));
+  }
+  // 合集的子链接始终取自站点数据。收藏和搜索只保存标识，切换语言后重新解析目标地址。
+  function siteURL(item) {
+    return item.url.replace('{lang}', LANG_META[currentLang].poki);
+  }
+  function shortcuts(card) {
+    const sites = (card.items || []).filter(item => item.url)
+      .map(item => ({ label:tx(item.label), url:siteURL(item) }));
+    const key = byCard.get(card);
+    if (key) for (const {game,url} of entries(key)) sites.push({ label:game.name, url });
+    return sites;
   }
 
   const directory = document.getElementById('gameDirectory');
@@ -68,6 +79,9 @@ const Collections = (() => {
       directory.scrollIntoView({block:'start',behavior:'instant'});
       title.focus({preventScroll:true});
       Motion.reveal(header);
+      const bottom = directory.closest('.slide-body').getBoundingClientRect().bottom;
+      const visible = rows.filter(({row}) => !row.hidden && row.getBoundingClientRect().top < bottom);
+      visible.forEach(({row},i) => Motion.reveal(row,0,35+i*38));
     });
     back.addEventListener('click', () => {
       bar.closest('.slide-body').scrollTop = 0;
@@ -82,8 +96,8 @@ const Collections = (() => {
       const list = element('div','game-links');
       for (const { game, id, url } of entries) {
         const link = externalLink('game-link',url);
-        link.textContent = game.name;
-        if (game.desc) link.title = tx(game.desc);
+        link.append(element('span','game-name',game.name));
+        if (game.desc) link.append(element('small','game-summary',tx(game.desc)));
         list.append(link);
         links.set(id,link);
       }
@@ -160,5 +174,5 @@ const Collections = (() => {
     opener = null;
   });
 
-  return { open, groups, buildDirectory, linkFor: id => links.get(id) };
+  return { open, groups, siteURL, shortcuts, buildDirectory, linkFor: id => links.get(id) };
 })();

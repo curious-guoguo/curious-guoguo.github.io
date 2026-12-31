@@ -939,10 +939,15 @@ html[data-theme="light"] .card-fb { color: hsl(var(--fb-h,215) 46% 26%);
 .games-heading h2 { font-size:1.25rem; line-height:1.2; }
 .game-group { align-items:baseline; padding-top:16px; margin-top:16px; border-top:1px solid var(--line); }
 .game-group h3 { display:flex; align-items:baseline; gap:8px; font-size:1rem; flex:0 0 15%; }
-.game-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,7.75rem),1fr)); flex:1; gap:7px; }
+.game-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); flex:1; gap:7px; min-width:0; }
 .game-group[data-source=boardgames] .game-links { grid-template-columns:repeat(auto-fit,minmax(min(100%,6.25rem),1fr)); }
-.game-group[data-source=poki] .game-links { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .game-link { padding-inline:8px; border-radius:13px; min-height:41px; }
+.game-link:has(.game-summary) {
+  flex-direction:column; align-items:stretch; text-align:start; justify-content:flex-start;
+  gap:4px; padding:11px 14px;
+}
+.game-name { font-weight:650; }
+.game-summary { color:var(--ink-2); line-height:1.48; font-weight:450; font-size:.8rem; }
 :where(html[data-input=mouse]) :is(.game-link,.game-jump,.game-back):hover, .game-link:focus-visible {
   background-color:var(--surface-hover); border-color:var(--accent);
 }
@@ -958,8 +963,13 @@ html[data-theme="light"] .card-fb { color: hsl(var(--fb-h,215) 46% 26%);
   .game-link { min-height:44px; padding:7px 5px; font-size:.81rem; }
   .game-jump, .game-back { font-size:.77rem; padding:7px 10px; }
   .game-back { max-width:49%; min-height:42px; }
-  .game-links { grid-template-columns:repeat(auto-fit,minmax(min(100%,6.8rem),1fr)); }
   .game-group[data-source=boardgames] .game-links { grid-template-columns:repeat(auto-fit,minmax(min(100%,5.55rem),1fr)); }
+}
+@media (max-width:620px) {
+  .game-links { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .game-group[data-source=poki] .game-links { grid-template-columns:1fr; }
+  .game-link:has(.game-summary) { padding:9px 11px; gap:3px; }
+  .game-summary { font-size:.77rem; }
 }
 @media (hover:none), (pointer:coarse) {
   .game-link,.game-jump,.game-back { min-height:44px; }
@@ -992,7 +1002,7 @@ html[data-glass="full"] .guest-actions {
 }
 .guest-actions button:focus-visible { outline-offset: -2px; }
 @media (hover:hover) {
-  .guest-actions button[aria-disabled="false"]:hover { filter: brightness(1.1); }
+  :where(html[data-input="mouse"]) .guest-actions button[aria-disabled="false"]:hover { filter: brightness(1.1); }
 }
 @media (max-width:768px) {
   .guest-actions button { min-height: 40px; padding: 0 10px; gap: 4px; font-size: .8rem; }

@@ -9,7 +9,7 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '6.2.2',
+  version: '6.2.3',
   updated: '2026-12-31',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
@@ -1481,34 +1481,43 @@ window.SITE_DATA = {
   pokiGames: [
     { name: 'Level Devil', slug: 'level-devil',
       img: 'https://img.poki-cdn.com/cdn-cgi/image/q=78,scq=50,width=80,height=80,fit=cover,f=auto/701e10b108ed7a0c68c738c46c9a705a/level-devil-logo.png',
-      desc: { zh: '恶意平台跳跃，陷阱无处不在，越玩越怀疑一切', en: 'A malicious platformer full of traps' } },
+      desc: { zh: '恶意平台跳跃，陷阱无处不在，越玩越怀疑一切', 'zh-TW': '平台跳躍處處有陷阱，連腳下的地板都不可信', en: 'A malicious platformer full of traps',
+        ja: '足元の床すら油断できない、罠だらけのアクション', ko: '발밑의 바닥도 믿을 수 없는 함정 가득한 점프 게임', fr: 'Un jeu de plateforme où même le sol peut vous jouer des tours' } },
     { name: 'Drive Mad', slug: 'drive-mad',
       img: 'https://img.poki-cdn.com/cdn-cgi/image/q=78,scq=50,width=80,height=80,fit=cover,f=auto/591d984dcac4fb694f3f8195bb8f6118/drive-mad-logo.png',
-      desc: { zh: '物理赛车，平衡比速度更重要，250 关层层递进', en: 'Physics racing, balance over speed' } },
+      desc: { zh: '物理赛车，平衡比速度更重要，250 关层层递进', 'zh-TW': '物理賽車，平衡比速度更重要，250 關逐漸加難', en: 'Physics racing, balance over speed',
+        ja: '全250ステージ。スピードよりもバランスが大切なレース', ko: '속도보다 균형이 중요한 자동차 게임, 총 250개 스테이지', fr: 'Gardez l’équilibre au volant à travers 250 niveaux' } },
     { name: 'PolyTrack', slug: 'polytrack',
       img: 'https://img.poki-cdn.com/cdn-cgi/image/q=78,scq=50,width=80,height=80,fit=cover,f=auto/1f03e11a55d301fbaab4408e8ec721e0/polytrack-logo.png',
-      desc: { zh: '低多边形竞速，追逐最快圈速，挑战零点几秒的差距', en: 'Low-poly racing, chasing the fastest lap' } }
+      desc: { zh: '低多边形竞速，追逐最快圈速，挑战零点几秒的差距', 'zh-TW': '低多邊形賽車，挑戰最佳單圈時間', en: 'Low-poly racing, chasing the fastest lap',
+        ja: 'ローポリのコースでベストラップを狙おう', ko: '로우 폴리 코스에서 최고 랩 타임에 도전하세요', fr: 'Battez votre record au tour sur des circuits low poly' } }
   ],
 
   bloxdGames: [
     { name: 'Frontline', path: 'game/frontline',
       img: 'https://bloxd.io/textures/games/frontline/bloxd_frontline_thumbnail_small.jpg', emoji: '⚔️',
-      desc: { zh: '抢点对抗，两队争夺前线哨站', en: 'Objective-based team shooter' } },
+      desc: { zh: '抢点对抗，两队争夺前线哨站', 'zh-TW': '兩隊爭奪前線據點', en: 'Objective-based team shooter',
+        ja: '2チームで前線の拠点を奪い合う', ko: '두 팀이 최전방 거점을 두고 겨뤄요', fr: 'Deux équipes s’affrontent pour le contrôle des avant-postes' } },
     { name: 'Bedwars', path: 'game/bedwars',
       img: 'https://bloxd.io/textures/games/bedwars/bloxd_bedwars_thumbnail_small_2.jpg', emoji: '🛏',
-      desc: { zh: '起床战争，护住自己的床再拆对面的', en: 'Protect your bed, break theirs' } },
+      desc: { zh: '起床战争，护住自己的床再拆对面的', 'zh-TW': '守住自己的床，再拆掉對手的', en: 'Protect your bed, break theirs',
+        ja: '自分のベッドを守り、相手のベッドを壊そう', ko: '우리 팀 침대를 지키고 상대 침대를 부수세요', fr: 'Protégez votre lit et détruisez celui de l’adversaire' } },
     { name: 'One Block', path: 'game/oneBlock',
       img: 'https://bloxd.io/textures/games/oneBlock/bloxd_oneblock_thumbnail_small_1.jpg', emoji: '🧱',
-      desc: { zh: '单方块生存，从一块草方块起家', en: 'Survive starting from a single block' } },
+      desc: { zh: '单方块生存，从一块草方块起家', 'zh-TW': '從一個草地方塊開始求生', en: 'Survive starting from a single block',
+        ja: '草ブロック1個から始めるサバイバル', ko: '잔디 블록 한 개로 시작하는 생존 게임', fr: 'Survivez à partir d’un seul bloc d’herbe' } },
     { name: 'Skywars', path: 'game/skywars',
       img: 'https://bloxd.io/textures/games/skywars/bloxd_skywars_thumbnail_small.jpg', emoji: '☁️',
-      desc: { zh: '空岛战争，掉下去就出局', en: 'Sky islands: fall and you are out' } },
+      desc: { zh: '空岛战争，掉下去就出局', 'zh-TW': '空島對戰，掉下去就出局', en: 'Sky islands: fall and you are out',
+        ja: '空島での対戦。落ちたら脱落', ko: '하늘섬에서 겨뤄요. 떨어지면 탈락해요', fr: 'Combat sur des îles flottantes. Une chute et c’est fini' } },
     { name: 'Survival', path: 'game/survival',
       img: 'https://bloxd.io/textures/games/classic_survival/bloxd_survival_thumbnail_small.jpg', emoji: '🏝',
-      desc: { zh: '沙盒生存，挖矿、建房、造装备', en: 'Sandbox survival: mine, build, craft' } },
+      desc: { zh: '沙盒生存，挖矿、建房、造装备', 'zh-TW': '沙盒生存，挖礦、蓋房、製作裝備', en: 'Sandbox survival: mine, build, craft',
+        ja: '採掘や家づくり、装備のクラフトで生き残ろう', ko: '광물을 캐고 집을 짓고 장비를 만들며 살아남으세요', fr: 'Creusez, construisez et fabriquez votre équipement' } },
     { name: 'Cube Warfare', path: 'game/shooting',
       img: 'https://bloxd.io/textures/games/shooting/bloxd_warfare_thumbnail_small_gun.jpg', emoji: '🔫',
-      desc: { zh: '方块世界里的枪战', en: 'Gun fights in a blocky world' } }
+      desc: { zh: '方块世界里的枪战', 'zh-TW': '方塊世界裡的槍戰', en: 'Gun fights in a blocky world',
+        ja: 'ブロックの世界で繰り広げる銃撃戦', ko: '블록 세계에서 펼쳐지는 총격전', fr: 'Des fusillades dans un monde de cubes' } }
   ],
 
   boardGames: [

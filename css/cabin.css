@@ -200,8 +200,8 @@ html[data-glass="full"] #islandKey {
   .cabin-switch:active i::after { scale:1.15 .91; }
 }
 @media (hover:hover) {
-  #cabin :is(.cabin-action,.cabin-news,.cabin-tile,.cabin-round):enabled:hover,
-  #islandKey:enabled:hover { background-color: var(--surface-hover); }
+  :where(html[data-input="mouse"]) #cabin :is(.cabin-action,.cabin-news,.cabin-tile,.cabin-round):enabled:hover,
+  :where(html[data-input="mouse"]) #islandKey:enabled:hover { background-color: var(--surface-hover); }
 }
 @media (max-width:480px), (max-height:450px) {
   .cabin-panel { max-height: calc(100dvh - 30px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)); }

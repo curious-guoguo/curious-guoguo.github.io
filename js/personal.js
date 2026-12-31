@@ -23,6 +23,8 @@ window.Personal = (() => {
     pin:['置顶到首页','釘選至首頁','Pin to home','ホームに固定','홈에 고정','Épingler à l’accueil'],
     unpin:['取消置顶','取消釘選','Unpin','固定を解除','고정 해제','Détacher'],
     pins:['我的置顶','我的釘選','Pinned','固定済み','고정 항목','Mes épingles'],
+    groups:['置顶合集','釘選合集','Pinned collections','固定したコレクション','고정한 모음','Collections épinglées'],
+    back:['返回置顶栏','返回釘選列','Back to pins','固定欄に戻る','고정 목록으로 돌아가기','Revenir aux épingles'],
     up:['上移','上移','Move up','上へ','위로','Monter'],
     down:['下移','下移','Move down','下へ','아래로','Descendre'],
     sort:['拖动排序，或使用上下箭头。','拖曳排序，或使用上下箭頭。','Drag to arrange or use the arrow buttons.','ドラッグまたは上下ボタンで並べ替えます。','드래그하거나 위아래 버튼으로 정렬하세요.','Faites glisser ou utilisez les flèches.'],
@@ -72,6 +74,9 @@ window.Personal = (() => {
   const home = document.querySelector('.home-content');
   const nodes = Object.fromEntries(blocks.map(id=>[id,home.querySelector('.'+id)]));
   const footer = home.querySelector('.home-footer');
+  const groups = element('section','pinned-collections');
+  groups.hidden=true;
+  footer.before(groups);
   nodes.pins=element('section','personal-pins');
   nodes.pins.hidden=true;
   nodes.collection.before(nodes.pins);
@@ -101,15 +106,65 @@ window.Personal = (() => {
     link.append(element('span','',title(id)),icon(direct?'M6 18 18 6M7 6h11v11':'M9 5l7 7-7 7'));
     return link;
   }
+  function childLinks(id,links) {
+    const list=element('div','collection-links');
+    list.setAttribute('role','group');
+    list.setAttribute('aria-label',title(id));
+    if(links.length>12) list.classList.add('compact');
+    for (const {url,label} of links) {
+      const link=externalLink('collection-link',url);
+      link.textContent=label;
+      list.append(link);
+    }
+    return list;
+  }
+  function renderPin(id,index) {
+    const links=Collections.shortcuts(catalog.get(id).card);
+    if (!links.length) return launch(id,'personal-pin');
+    // 置顶栏保留原顺序。长合集直接排在首页正文后，避免把分类和文章挤出首屏。
+    const row=element('section','pinned-group');
+    row.id='pinned-group-'+index;
+    row.dataset.siteId=id;
+    row.setAttribute('aria-label',title(id));
+    const list=childLinks(id,links);
+    const jump=button(title(id),()=>{
+      const target = row === groups.querySelector('.pinned-group') ? groups : row;
+      target.scrollIntoView({block:'start',behavior:'instant'});
+      const first = list.firstElementChild;
+      first.focus({preventScroll:true});
+      first.scrollIntoView({block:'nearest',behavior:'instant'});
+      Motion.reveal(row);
+    },'personal-pin pin-jump');
+    jump.dataset.siteId=id;
+    jump.setAttribute('aria-controls',row.id);
+    jump.append(icon(paths.down));
+    const label=element('div','pinned-heading');
+    const h=element('h3');
+    h.append(launch(id,'pin-origin'));
+    const back=command(say('back')+' · '+title(id),()=>{
+      jump.scrollIntoView({block:'center',behavior:'instant'});
+      jump.focus({preventScroll:true});
+      Motion.pop(jump.querySelector('svg'));
+    },'up','pin-return');
+    label.append(h,element('span','cat-count',links.length));
+    row.append(label,list,back);
+    groups.append(row);
+    return jump;
+  }
   function renderHome() {
     const pinned=state.items.filter(it=>it.pin);
     const pinList=element('div','personal-pins-list');
-    pinned.forEach(({id})=>pinList.append(launch(id,'personal-pin')));
+    const heading=element('h2','',say('groups'));
+    heading.prepend(icon(paths.grid));
+    groups.setAttribute('aria-label',say('groups'));
+    groups.replaceChildren(heading);
+    pinned.forEach(({id},index)=>pinList.append(renderPin(id,index)));
     const head=button(say('pins'),openFavorites,'pin-heading');
     head.prepend(icon(paths.pin));
     nodes.pins.replaceChildren(head,pinList);
     nodes.pins.setAttribute('aria-label',say('pins'));
-    let next=footer;
+    groups.hidden=state.hide.includes('pins') || groups.childElementCount===1;
+    let next=groups;
     for (const id of state.order.slice().reverse()) {
       const node=nodes[id];
       node.hidden=state.hide.includes(id) || (id==='pins'&&!pinned.length);
@@ -178,7 +233,7 @@ window.Personal = (() => {
         b.dataset.step=action;
         b.disabled=!items[index+dir]; group.append(b);
       }
-      row.append(group);
+      row.insertBefore(group,row.querySelector('.collection-links'));
       grip.onpointerdown=e=>{
         if (!e.isPrimary || e.button!==0 || items.length<2) return;
         e.preventDefault(); grip.setPointerCapture(e.pointerId);
@@ -346,6 +401,8 @@ window.Personal = (() => {
         },'remove');
         del.dataset.act='remove';
         row.append(info,pin,del);
+        const links=Collections.shortcuts(catalog.get(it.id).card);
+        if (links.length) row.append(childLinks(it.id,links));
         list.append(row);
       }
       if(shown.length) sorter(list,shown,(from,to,step)=>{

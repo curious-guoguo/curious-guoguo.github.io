@@ -807,12 +807,7 @@ function initNavigation() {
     cancelSprings();
     displaySlide(idx);
   });
-  // WebKit 的 hashchange 可能晚一帧。历史导航先同步栏目，阅读器由下面的路由统一处理。
-  window.addEventListener('popstate', () => {
-    const target = slideFromHash(location.hash);
-    if (target >= 0 && target !== idx && !Journal.route()) go(target, true);
-  });
-  window.addEventListener('hashchange', () => {
+  function followAddress() {
     // 页面切换后不能让原来的弹窗继续挡住内容。
     const article = Journal.route();
     for (const dialog of document.querySelectorAll('dialog[open]')) {
@@ -823,6 +818,19 @@ function initNavigation() {
     go(target < 0 ? idx : target, true);
     if (article) article.open();
     else updateDocumentTitle();
+  }
+  // 返回时先同步栏目和阅读器。随后到达的同一次 hashchange 不能关闭刚打开的面板。
+  let restoredAddress;
+  window.addEventListener('popstate', () => {
+    restoredAddress = location.href;
+    followAddress();
+  });
+  window.addEventListener('hashchange', event => {
+    if (event.newURL === restoredAddress) {
+      restoredAddress = null;
+      return;
+    }
+    if (event.newURL === location.href) followAddress();
   });
   document.addEventListener('scroll', updateReadingBar, true);
   window.addEventListener('resize', updateReadingBar);

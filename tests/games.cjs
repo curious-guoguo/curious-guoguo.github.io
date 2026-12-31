@@ -30,6 +30,8 @@ async function verify(browser, touch) {
   const total = Object.values(size).reduce((n,v)=>n+v,0);
   assert.equal(await at(links+':visible').count(),total);
   assert.equal(new Set(await addresses(links)).size,total);
+  assert.deepEqual(await at('.game-link .game-summary:visible').allInnerTexts(),
+    await page.evaluate(()=>[...SITE_DATA.bloxdGames,...SITE_DATA.pokiGames].map(game=>tx(game.desc))));
   assert.equal(await at('dialog[open]').count(),0);
   for(const [name,count] of Object.entries(size)) {
     const visible=await addresses('.game-group[data-source='+name+'] a');
@@ -64,7 +66,7 @@ async function verify(browser, touch) {
     if (touch) await use('.ps-item:first-child');
     else await page.keyboard.press('Enter');
     await page.waitForSelector('.game-link.card-highlight:focus');
-    assert.equal(await at('.game-link:focus').innerText(),name);
+    assert.equal(await at('.game-link:focus .game-name').innerText(),name);
     assert.ok(await hit('.game-link:focus'));
     assert.equal(await at('dialog[open]').count(),0);
   }
@@ -82,7 +84,7 @@ async function verify(browser, touch) {
   await use('.ps-open');await page.fill('.ps-input','Level Devil');
   await use('.ps-item:first-child');
   await page.waitForSelector('.slide.active .game-link:focus');
-  assert.equal(await at('.game-link:focus').innerText(),'Level Devil');
+  assert.equal(await at('.game-link:focus .game-name').innerText(),'Level Devil');
   assert.equal(page.url(),url+'#arcade');
   for (const [width,height] of (touch?[[320,568],[390,844],[568,320]]:[[769,640],[1280,800]])) {
     await page.setViewportSize({width,height});
@@ -90,7 +92,7 @@ async function verify(browser, touch) {
       const bad=[];
       for(const lang of ['zh','zh-TW','en','ja','ko','fr']){
         applyLanguage(lang);
-        const targets=document.querySelectorAll('.game-link, .game-jump, .game-back, .game-group h3, .game-directory, .games-heading');
+        const targets=document.querySelectorAll('.game-link, .game-summary, .game-jump, .game-back, .game-group h3, .game-directory, .games-heading');
         for(const el of targets){
           const r=el.getBoundingClientRect();
           if(!r.width || r.left<0 || r.right>innerWidth+1 || el.scrollWidth>el.clientWidth+1 ||

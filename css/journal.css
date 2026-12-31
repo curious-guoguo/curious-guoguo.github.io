@@ -496,9 +496,9 @@ html[data-theme="light"] .letter-paper { background: #ffffff6b; }
 .mail-confirm p { margin-top: 10px; }
 #checkMail:not([hidden]) { display: flex; margin-bottom: 10px; }
 @media (hover:hover) {
-  #mailDesk :is(.mail-button,.mail-link):hover { border-color: var(--specular); }
-  #mailDesk .mail-row:hover { border-radius: 12px; background: var(--surface-hover); }
-  #mailDesk :is(.quiet,.mail-link:not(.mail-button)):hover { text-decoration: underline; }
+  :where(html[data-input="mouse"]) #mailDesk :is(.mail-button,.mail-link):hover { border-color: var(--specular); }
+  :where(html[data-input="mouse"]) #mailDesk .mail-row:hover { border-radius: 12px; background: var(--surface-hover); }
+  :where(html[data-input="mouse"]) #mailDesk :is(.quiet,.mail-link:not(.mail-button)):hover { text-decoration: underline; }
 }
 @media (max-width:768px) {
   #mailDesk { padding: 14px 17px max(15px, env(safe-area-inset-bottom,0px)); }

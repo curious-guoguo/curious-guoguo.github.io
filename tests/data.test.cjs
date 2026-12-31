@@ -112,6 +112,14 @@ test('每张卡有唯一的标题、有效的入口和对应板块的分类', ()
   }
 });
 
+test('有说明的精选游戏提供六种语言', () => {
+  const {bloxdGames,pokiGames} = context.window.SITE_DATA;
+  for (const game of [...bloxdGames,...pokiGames]) {
+    assert.ok(game.desc && typeof game.desc === 'object',game.name);
+    checkText(game.desc,game.name);
+  }
+});
+
 test('首屏和分享摘要的数字与实际站点数一致', () => {
   const counts = [cards.arcade.length, cards.tools.length, cards.links.length];
   const total = counts.reduce((sum, n) => sum + n);

@@ -66,7 +66,7 @@ const Cards = (() => {
         child.type = 'button';
         child.dataset.action = item.action;
       } else {
-        child = externalLink('split-item', item.url.replace('{lang}', LANG_META[currentLang].poki));
+        child = externalLink('split-item', Collections.siteURL(item));
       }
       child.append(element('span', '', tx(item.label)));
       list.append(child);
@@ -295,15 +295,16 @@ const Cards = (() => {
 
   let highlighted;
   let timer;
-  function reveal({ section, card, game }) {
+  function reveal({ section, card, game, child }) {
     const grid = grids.get(section);
     go(SLIDE_KEYS.indexOf(section));
     if (grid.filter !== 'all' && grid.filter !== card.category) grid.select('all');
     const slot = grid.nodes.get(card);
-    const node = (game && Collections.linkFor(game)) || slot.querySelector('.link-card') || slot;
+    const link = child && slot.querySelectorAll('.split-item')[card.items.indexOf(child)];
+    const node = link || (game && Collections.linkFor(game)) || slot.querySelector('.link-card') || slot;
     // 弹窗关闭后把焦点交给命中卡片，连续按快捷键时不会再落到隐藏的输入框。
     node.focus({ preventScroll: true });
-    node.scrollIntoView({ block: 'center', behavior: prefersReduced || game ? 'instant' : 'smooth' });
+    node.scrollIntoView({ block: 'center', behavior: prefersReduced || game || link ? 'instant' : 'smooth' });
     highlighted?.classList.remove('card-highlight');
     highlighted = node;
     node.classList.add('card-highlight');

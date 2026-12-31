@@ -90,7 +90,7 @@ const Search = (() => {
     if (item.section === 'articles') {
       return element('span', 'thumb thumb-' + item.local.slice(5));
     }
-    if (!item.local || item.game) return icons.get(item.section).cloneNode(true);
+    if (!item.local || item.game || item.child) return icons.get(item.section).cloneNode(true);
     const holder = element('span', 'destination-icon');
     const svg = typeof item.icon === 'function' ? item.icon() : document.querySelector(item.icon).cloneNode(true);
     svg.classList.add('icon');
@@ -124,7 +124,7 @@ const Search = (() => {
     catalog = SITE_ENTRIES.map(({ section, card }) => {
       const title = tx(card.title);
       const url = card.url || '';
-      const labels = (card.items || []).map(item=>tx(item.label));
+      const labels = (card.items || []).filter(item=>item.action).map(item=>tx(item.label));
       const summary = [tx(card.desc), ...labels].filter(Boolean).join(' · ');
       return {
         section, card, title, url, summary, aliases:labels.map(name=>name.toLowerCase()),
@@ -133,6 +133,21 @@ const Search = (() => {
         desc: summary.toLowerCase()
       };
     });
+    // 同名入口由所属合集区分。用数据中的原始地址作标识，以免语言改变或调整顺序后指错链接。
+    for (const {section,card,id} of SITE_ENTRIES) {
+      for (const child of card.items || []) {
+        if (!child.url) continue;
+        const title = tx(child.label), parent = tx(card.title), url = Collections.siteURL(child);
+        const summary = parent + ' · ' + url.replace(/^https?:\/\//,'');
+        const aliases = [child.label.zh, parent+' '+title, title+' '+parent].filter(Boolean);
+        catalog.push({
+          section, child, local:'link/'+id+'/'+child.url, title, url, summary, parent,
+          aliases:aliases.map(s=>s.toLowerCase()), name:title.toLowerCase(),
+          address:url.toLowerCase(), desc:summary.toLowerCase(),
+          visit:() => Cards.reveal({section,card,child})
+        });
+      }
+    }
     // 使用稳定的游戏编号恢复最近记录，不随语言或 poki 域名路径改变。
     for (const {card,entries} of Collections.groups()) {
       for (const {game,id,url} of entries) {
@@ -446,7 +461,7 @@ const Search = (() => {
     if (!key) return [];
     return match(key, 'all').results.filter(item => item.local !== 'cabin/guide')
       .slice(0, 3).map(item => ({
-        title: item.title, section: sectionLabel(item.section),
+        title: item.title, section: item.parent || sectionLabel(item.section),
         visit: item.visit || (() => Cards.reveal(item))
       }));
   }

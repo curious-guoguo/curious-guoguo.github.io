@@ -1,6 +1,60 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "6.2.3",
+    "date": "2026-12-31",
+    "text": {
+      "zh": {
+        "title": "置顶合集与收藏夹里的直达链接",
+        "items": [
+          "点首页置顶栏中的合集名，就能跳到本页的全部子链接。收藏夹也列出了组内链接。",
+          "搜索或问小 G 可以直接定位到具体子项。游乐场现在直接显示精选游戏的说明。",
+          "修复了从文章返回后，刚打开的搜索框偶尔自动关闭的问题。"
+        ]
+      },
+      "zh-TW": {
+        "title": "釘選合集與收藏夾的直達連結",
+        "items": [
+          "點選首頁釘選列的合集名稱，即可跳到本頁的完整連結。收藏夾也會列出同組連結。",
+          "搜尋或問小 G 都能定位到具體項目。遊樂場直接顯示精選遊戲的說明。",
+          "修正從文章返回後，剛開啟的搜尋框偶爾自動關閉的問題。"
+        ]
+      },
+      "en": {
+        "title": "Direct links in pinned collections and favorites",
+        "items": [
+          "Select a pinned collection to jump to its links on the home page. Favorites also shows each link in the group.",
+          "Search and Little G can locate a specific link. Featured games now have descriptions in the Arcade list.",
+          "Fixed a race that could close a new search when returning from an article."
+        ]
+      },
+      "ja": {
+        "title": "固定したコレクションとお気に入りのリンク",
+        "items": [
+          "ホームの固定欄でコレクション名を選ぶと、同じページのリンク一覧に移動します。お気に入りにも各リンクが並びます。",
+          "検索と小さな G から個別のリンクに移動できます。ゲーム一覧におすすめゲームの説明を追加しました。",
+          "記事から戻った直後に検索画面が閉じることがある問題を修正しました。"
+        ]
+      },
+      "ko": {
+        "title": "고정한 모음과 즐겨찾기의 바로가기",
+        "items": [
+          "홈에서 고정한 모음 이름을 누르면 같은 페이지의 링크 목록으로 이동합니다. 즐겨찾기에도 각 링크가 표시됩니다.",
+          "검색이나 작은 G를 통해 개별 링크를 찾을 수 있습니다. 게임 목록에서 추천 게임 설명도 바로 확인하세요.",
+          "글에서 돌아온 직후 열어 둔 검색창이 닫히던 문제를 해결했습니다."
+        ]
+      },
+      "fr": {
+        "title": "Liens directs dans les collections épinglées et les favoris",
+        "items": [
+          "Sélectionnez une collection épinglée pour voir tous ses liens sur la page d’accueil. Ils figurent aussi dans les favoris.",
+          "La recherche et Petit G permettent de retrouver un lien précis. Les descriptions des jeux à la une figurent dans la liste de l’Arcade.",
+          "La recherche reste ouverte lorsque vous la lancez juste après avoir quitté un article."
+        ]
+      }
+    }
+  },
+  {
     "version": "6.2.2",
     "date": "2026-12-31",
     "text": {
