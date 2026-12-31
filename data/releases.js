@@ -1,6 +1,66 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "6.2.0",
+    "date": "2026-12-31",
+    "text": {
+      "zh": {
+        "title": "首页重新排版，栏目一步直达",
+        "items": [
+          "首页分开展示站点和文章。六篇文章全部列出，续读和随机推荐只改变顺序。",
+          "手机上、下导航栏可直接切换八个栏目。各页都列出了四组功能，保留「更多」和「全部功能」。",
+          "游乐场、百宝箱和友情链接的多入口卡片直接列出每个链接。",
+          "未收藏站点的星标在鼠标移入或键盘聚焦时显示。已收藏的星标和触屏上的按钮保持可见。"
+        ]
+      },
+      "zh-TW": {
+        "title": "首頁重新排版，欄目一步直達",
+        "items": [
+          "首頁分開顯示站點和文章。六篇文章全部列出，續讀和隨機推薦只改變順序。",
+          "手機上下導覽列可直接切換八個欄目。各頁都列出四組功能，保留「更多」和「全部功能」。",
+          "遊樂場、百寶箱和友情連結的多入口卡片直接列出每個連結。",
+          "未收藏站點的星號在滑鼠移入或鍵盤聚焦時顯示。已收藏的星號和觸控螢幕上的按鈕保持可見。"
+        ]
+      },
+      "en": {
+        "title": "A new home layout and direct links",
+        "items": [
+          "All six articles appear together below the site collections. Resume and shuffle change only the order.",
+          "The two mobile bars now link to all eight sections. Every page lists the four groups of features. More and All features are still available.",
+          "Cards in Arcade, Toolbox and Links show every destination up front.",
+          "Hover or focus a site to see its star. Saved stars and touch controls stay visible."
+        ]
+      },
+      "ja": {
+        "title": "ホームの整理と各ページへのショートカット",
+        "items": [
+          "サイトと記事を別の段に配置。全6記事を表示し、続きの読書とシャッフルで順序だけを変えます。",
+          "スマホでは上下のナビから全8ページへ移動できます。全ページに4つの機能グループを表示し、従来のメニューも残しました。",
+          "ゲーム、ツール、リンクのカードには各リンクを直接表示します。",
+          "未登録の星はマウスを重ねた時とキーボードで選んだ時に表示。登録済みの星とタッチ操作の星は常に表示します。"
+        ]
+      },
+      "ko": {
+        "title": "홈 화면과 바로가기 개선",
+        "items": [
+          "사이트와 글을 나눠 배치했습니다. 여섯 편을 모두 표시하고 이어 읽기와 섞기는 순서만 바꿉니다.",
+          "모바일 상단과 하단에서 여덟 개 메뉴로 바로 이동합니다. 각 페이지에 네 가지 기능 그룹이 있으며 기존 메뉴도 유지됩니다.",
+          "게임, 도구함, 링크 카드에 모든 경로가 바로 표시됩니다.",
+          "마우스를 올리거나 키보드로 선택하면 별이 표시됩니다. 저장된 별과 터치 화면의 별은 항상 보입니다."
+        ]
+      },
+      "fr": {
+        "title": "Un accueil réorganisé et des accès directs",
+        "items": [
+          "Les six articles apparaissent sous les collections de sites. La reprise et le mélange modifient uniquement leur ordre.",
+          "Sur mobile, les deux barres donnent accès aux huit rubriques. Chaque page affiche les quatre groupes de fonctions. Les menus existants restent disponibles.",
+          "Les cartes de jeux, d’outils et de liens affichent toutes leurs destinations.",
+          "Survolez un site ou sélectionnez-le au clavier pour afficher son étoile. Les favoris et les étoiles tactiles restent visibles."
+        ]
+      }
+    }
+  },
+  {
     "version": "6.1.1",
     "date": "2026-12-31",
     "text": {

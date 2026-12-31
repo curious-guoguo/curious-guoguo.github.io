@@ -90,10 +90,9 @@ const Collections = (() => {
     animation = null;
     dialog.classList.remove('show');
     grid.replaceChildren();
-    // 打开弹窗时合集会失焦收起，原按钮此时在 inert 子树中。先聚焦合集，再回到按钮。
+    // 子入口始终可见，关闭后直接回到原按钮。
     const focusLost = document.activeElement === document.body || dialog.contains(document.activeElement);
     if (opener?.closest('.slide.active') && focusLost) {
-      opener.closest('.split-card')?.focus({ preventScroll: true });
       opener.focus({ preventScroll: true });
     }
     opener = null;

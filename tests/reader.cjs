@@ -43,7 +43,7 @@ async function verify(browser) {
   await page.keyboard.press('Escape');
   await closed();
   await at('#about');
-  await click('.profile .show-releases');
+  await click('.profile .history-meta .show-releases');
   await page.goBack();
   await closed();
   await at('#home');

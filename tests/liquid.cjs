@@ -68,7 +68,8 @@ async function check(browser) {
     .some(animation => animation.playState === 'running'));
   await page.tap('#mobileGridMenu [href="#tools"]');
   await page.waitForURL(url + '#tools');
-  await aligned('.nav-shortcuts');
+  await aligned('#siteNav');
+  assert.ok(await page.locator('.nav-shortcuts .nav-lens').isHidden());
   await page.tap('#themeSwitch');
   await page.waitForSelector('html[data-theme="light"]:not(.changing-theme)');
   await page.setViewportSize({ width: 1280, height: 800 });

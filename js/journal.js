@@ -212,7 +212,7 @@ const Journal = (() => {
   // 只打乱索引。目录、翻页、搜索和直达链接始终沿用原始顺序。
   function pickArticles() {
     const count = Math.min(3, notes.length);
-    // 在一次访问中固定续读位，点「换一组」只换另外两篇。
+    // 续读文章固定在首位。洗牌只改变推荐顺序，后面的文章仍在同一张表里。
     if (!featured.length) resume = notes.findIndex(n => n.id === window.Library?.recent());
     const candidates = notes.map((_,i) => i).filter(i => i !== resume);
     const pool = candidates.filter(i => !featured.includes(i));
@@ -251,19 +251,21 @@ const Journal = (() => {
     shuffleNotes.hidden = notes.length <= 3;
     shuffleNotes.title = t('journal_more');
     shuffleNotes.setAttribute('aria-label', shuffleNotes.title);
-    list.replaceChildren(...featured.map(index => {
+    const order = [...featured, ...notes.map((_, i) => i).filter(i => !featured.includes(i))];
+    list.replaceChildren(...order.map(index => {
       const note = notes[index];
       const button = element('button', 'note-link');
       button.type = 'button';
       button.dataset.id = note.id;
+      if (featured.includes(index)) button.dataset.recommended = '';
       button.setAttribute('aria-haspopup', 'dialog');
       const art = element('span', 'thumb thumb-' + note.id);
       const arrow = element('span', 'note-chevron', '›');
       arrow.setAttribute('aria-hidden', 'true');
-      const { title, caption } = tx(note.text);
+      const { title } = tx(note.text);
       button.setAttribute('aria-label', title);
       const label = element('span', 'note-label');
-      label.append(element('span', 'note-long', title), element('span', 'note-short', caption));
+      label.append(element('span', 'note-group', t(note.group || 'journal_notes')), element('span', 'note-long', title));
       button.append(art, label, arrow);
       button.addEventListener('click', () => show(index));
       return button;
@@ -293,7 +295,8 @@ const Journal = (() => {
     copy.title = t('journal_copy');
     copy.setAttribute('aria-label', copy.title);
     url.setAttribute('aria-label', t('journal_manual'));
-    allNotes.querySelector('span').textContent = t('journal_all').replace('{n}', notes.length);
+    allNotes.querySelector('span').textContent = t('journal_index');
+    allNotes.title = t('journal_all').replace('{n}', notes.length);
     refreshScope();
     renderPicks();
     const entries = [];

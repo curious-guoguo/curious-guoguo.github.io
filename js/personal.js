@@ -26,7 +26,7 @@ window.Personal = (() => {
     up:['上移','上移','Move up','上へ','위로','Monter'],
     down:['下移','下移','Move down','下へ','아래로','Descendre'],
     sort:['拖动排序，或使用上下箭头。','拖曳排序，或使用上下箭頭。','Drag to arrange or use the arrow buttons.','ドラッグまたは上下ボタンで並べ替えます。','드래그하거나 위아래 버튼으로 정렬하세요.','Faites glisser ou utilisez les flèches.'],
-    none:['去站点卡片点星星，收藏就会出现在这里。','在站點卡片點星星，收藏就會出現在這裡。','Tap the star on a site card to save it here.','サイトの星を押すと、ここに追加されます。','사이트 카드의 별을 눌러 저장하세요.','Touchez l’étoile d’un site pour le retrouver ici.'],
+    none:['鼠标移到卡片上或用 Tab 选中，再点星标。触屏上直接点星标。','將滑鼠移到卡片上或用 Tab 選取，再按星號。觸控螢幕可直接點星號。','Hover or focus a card to reveal its star. On a touch screen, tap the star directly.','カードにマウスを重ねるか、Tab キーで選んで星を押します。タッチ画面ではそのまま星をタップできます。','카드에 마우스를 올리거나 Tab으로 선택한 다음 별을 누르세요. 터치 화면에서는 별을 바로 누르세요.','Survolez la carte ou sélectionnez-la avec Tab pour voir son étoile. Sur un écran tactile, touchez directement l’étoile.'],
     empty:['在「全部」中选一项，移入这个文件夹。','在「全部」中選一項，移入這個資料夾。','Choose an item in All and move it here.','「すべて」から項目をここへ移動できます。','전체에서 항목을 선택해 여기로 옮기세요.','Déplacez un favori ici depuis « Tous ».'],
     local:['只保存在当前浏览器。','只儲存在目前瀏覽器。','Saved only in this browser.','このブラウザ内だけに保存します。','이 브라우저에만 저장돼요.','Stocké uniquement dans ce navigateur.'],
     temporary:['存储不可用，这次更改只在当前页面有效。','儲存無法使用，此變更僅在本頁有效。','Storage unavailable. Changes last until reload.','保存できません。再読み込みで元に戻ります。','저장할 수 없어요. 새로고침하면 사라집니다.','Stockage indisponible. Modifications temporaires.'],

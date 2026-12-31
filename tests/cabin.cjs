@@ -19,6 +19,20 @@ async function check(b, engine) {
   await p.reload(); await ready();
   await p.waitForSelector('.cabin-island.show .island-view');
   assert.equal(await p.innerText('.island-message'),'你回来啦！我攒了 3 条新消息。');
+  for (const width of [1360,390,320]) {
+    await p.setViewportSize({width,height:width>768?840:720});
+    const clear=await p.evaluate(()=>{
+      const r=s=>document.querySelector(s).getBoundingClientRect();
+      const note=r('.cabin-island');
+      return note.left>=0 && note.right<=innerWidth &&
+        ['.topbar','#askG','#islandKey','.hero-title'].every(s=>{
+          const b=r(s);
+          return b.right<=note.left+1||b.bottom<=note.top+1||b.left>=note.right-1||b.top>=note.bottom-1;
+        });
+    });
+    assert.ok(clear,'更新提醒不能遮住导航、问小 G 或时钟 '+width);
+  }
+  await p.setViewportSize({width:1360,height:840});
   await p.click('.island-hide');
   assert.equal(await p.innerText('.island-count'),'3');
   await p.reload(); await ready(); await p.waitForTimeout(1200);

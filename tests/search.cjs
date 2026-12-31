@@ -38,6 +38,17 @@ async function run(browser, engine) {
   await result('glass');
   await page.waitForSelector('#settingsMenu[open] [data-glass-mode="full"]:focus');
   await key('Escape');
+  for (const [term,setting] of [['语言','lang'],['外观','theme']]) {
+    await open(term);
+    await result(setting);
+    await page.waitForSelector('#settingsMenu[open] [data-group="'+setting+'"] [aria-pressed="true"]:focus');
+    await key('Escape');
+  }
+  await open('隐藏关');
+  await result('secret');
+  await page.waitForURL(url+'#secret');
+  await page.click('#siteLogo');
+  await page.waitForURL(url+'#home');
   await open('更新日志');
   await result('releases');
   await page.waitForSelector('#releaseDialog[open] .release:first-child');

@@ -60,6 +60,13 @@ const Search = (() => {
     section('vote', t('title_vote'));
     section('arcade', t('nav_arcade') + ' · ' + SITES.arcade.length);
     section('tools', t('nav_tools') + ' · ' + SITES.tools.length);
+    section('secret', t('nav_secret'));
+    page('lang', t('settings_lang'), LANGS.map(lang=>lang.label).join(' · '),
+      '#mobileSettingsPanel [data-target="mobileSubLang"] svg', () => revealAppearance('lang'),
+      ['language', ...Object.values(i18n).map(dict=>dict.settings_lang)]);
+    page('theme', t('settings_theme'), ['theme_auto', 'theme_light', 'theme_dark'].map(t).join(' · '),
+      '#mobileSettingsPanel [data-target="mobileSubTheme"] svg', () => revealAppearance('theme'),
+      ['theme', ...Object.values(i18n).map(dict=>dict.settings_theme)]);
     page('wallpaper', t('settings_wallpaper'), ['paper_tide', 'paper_aurora', 'paper_sunset'].map(t).join(' · '),
       '#mobileSettingsPanel [data-target="mobileSubWallpaper"] svg', () => revealAppearance('wallpaper'),
       ['background', '背景', ...Object.values(i18n).flatMap(dict =>
@@ -117,9 +124,10 @@ const Search = (() => {
     catalog = SITE_ENTRIES.map(({ section, card }) => {
       const title = tx(card.title);
       const url = card.url || '';
-      const summary = tx(card.desc);
+      const labels = (card.items || []).map(item=>tx(item.label));
+      const summary = [tx(card.desc), ...labels].filter(Boolean).join(' · ');
       return {
-        section, card, title, url, summary,
+        section, card, title, url, summary, aliases:labels.map(name=>name.toLowerCase()),
         name: title.toLowerCase(),
         address: url.toLowerCase(),
         desc: summary.toLowerCase()

@@ -91,8 +91,8 @@ async function main(browser, engine) {
   for (const lang of ['fr','en','ja','zh-TW','ko','zh']) {
     await p.evaluate(l=>applyLanguage(l),lang);
     await lens('.note-link','preview-rim-0','sunset');
-    assert.equal(await p.locator('filter[id^="preview-rim-"]').count(),3);
-    if (engine!=='chromium') assert.equal(await p.locator('.note-link > .glass-sample:visible').count(),3);
+    assert.equal(await p.locator('filter[id^="preview-rim-"]').count(),6);
+    if (engine!=='chromium') assert.equal(await p.locator('.note-link > .glass-sample:visible').count(),6);
     await settings(true,await p.evaluate(()=>t('settings_wallpaper')));
     const cards = await p.locator('#mobileSubWallpaper [data-paper]').evaluateAll(nodes=>nodes.map(e=>{
       const r=e.getBoundingClientRect();

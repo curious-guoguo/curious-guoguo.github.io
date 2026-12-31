@@ -36,7 +36,7 @@ async function fixture(browser, intercept, narrow = false) {
   });
   const ready = async () => {
     await page.waitForSelector('html:not(.starting)');
-    assert.equal(await page.locator('#noteList button').count(), 3);
+    assert.equal(await page.locator('#noteList button').count(), 6);
     assert.ok(await page.locator('#startupStatus').isHidden());
     assert.deepEqual(errors, []);
   };
@@ -176,7 +176,8 @@ async function guestbookReading(browser) {
   const scroll = async () => page.locator('#guestScroll').evaluate(el => el.scrollTop);
   const end = () => page.waitForFunction(() => {
     const el = document.getElementById('guestScroll');
-    return el.scrollHeight - el.clientHeight - el.scrollTop <= 2;
+    const formEnd = el.scrollHeight - el.clientHeight - el.querySelector('.section-directory').offsetHeight;
+    return Math.abs(formEnd - el.scrollTop) <= 2;
   });
   await height(3900);
   await end();

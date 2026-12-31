@@ -57,12 +57,13 @@ async function run(browser) {
         right: innerWidth - rect('.home-footer').right,
         gap: rect('.illustration img').left - rect('.grad').right,
         overflow: body.scrollWidth - body.clientWidth,
-        bottom: rect('.home-footer').bottom
+        articles: rect('#noteList').bottom
       };
     });
     assert.ok(layout.gutter > 0 && layout.gutter < width * .06, '宽屏留白 ' + width);
     assert.ok(Math.abs(layout.gutter - layout.left) < 1 && Math.abs(layout.left - layout.right) < 1);
-    assert.ok(layout.gap > 0 && layout.overflow <= 1 && layout.bottom <= height + 1, '首页布局 ' + width);
+    assert.ok(layout.gap > 0 && layout.overflow <= 1 && layout.articles <= height + 1, '首页六篇文章布局 ' + width);
+    assert.equal(await count('.home-footer .directory-link'),15);
   }
   assert.match(await text('.collection-total'), new RegExp(totals[0]));
   assert.ok(await page.locator('.illustration img').evaluate(img => img.naturalWidth > 0));
@@ -78,9 +79,10 @@ async function run(browser) {
   assert.equal(await probe.getAttribute('data-face'), 'wink');
   const counts = await page.locator('.destination .quantity').allTextContents();
   assert.deepEqual(counts.map(x => parseInt(x, 10)), totals.slice(1));
-  // 首页抽取三篇随机文章。具体的互动示例通过目录定位。
-  assert.equal(await count('.note-link'), 3);
-  assert.equal(await text('#allNotes span'), '全部 6 篇');
+  // 推荐不应排除任何文章。目录仍用于按分类阅读。
+  assert.equal(await count('.note-link'), 6);
+  assert.equal(await text('#allNotes span'), '目录');
+  assert.equal(await page.getAttribute('#allNotes','title'),'全部 6 篇');
   assert.equal(await count('.journal a, .reader a, .project a'), 0);
   const homeOrbit = () => page.locator('.illustration .orbit').evaluate(el => getComputedStyle(el).transform);
   const initialOrbit = await homeOrbit();
@@ -176,11 +178,11 @@ async function run(browser) {
   assert.equal(await text('.card-highlight:focus :is(.link-title > span:last-child, .split-title)'), selected);
   assert.equal(page.context().pages().length, 1);
   await click('#siteNav [href="#about"]');
-  await click('.profile .show-releases');
+  await click('.profile .history-meta .show-releases');
   assert.equal(await text('#releaseHeading'), '更新日志');
   assert.equal(await text('.release:first-child strong'), await page.evaluate(() => SITE_DATA.version));
   await key('Escape');
-  await page.waitForSelector('.profile .show-releases:focus');
+  await page.waitForSelector('.profile .history-meta .show-releases:focus');
   const email = page.locator('[data-cards="about"] a[href^="mailto:"]');
   assert.equal(await email.locator('.desc').textContent(), (await email.getAttribute('href')).slice(7));
   assert.equal(await text('.timeline li:last-child strong'), versionStamp.split('.').slice(0, 2).join('.'));
@@ -215,7 +217,7 @@ async function run(browser) {
   await click('.ps-open');
   assert.equal(await count('.ps-input:focus'), 1);
   const articles = await page.evaluate(() => SITE_DATA.notes.length);
-  const localPages = 24; // 包含太空舱和可搜索的独立面板
+  const localPages = 27; // 包含隐藏关、语言、外观、太空舱和可搜索的独立面板
   const searchTotal = totals[0] + localPages + articles;
   assert.deepEqual((await page.locator('.ps-count').allTextContents()).map(Number), [searchTotal, localPages, articles, ...totals.slice(1)]);
   assert.equal(await count('.ps-item'), 8);
@@ -373,9 +375,11 @@ async function run(browser) {
   await key('1');
   await page.waitForSelector('.hero-actions .random-button');
   assert.equal(await count('.hero-actions .ps-open'), 1);
+  await page.locator('.hero-body').evaluate(el=>el.scrollTop=el.scrollHeight);
   const footer = await page.locator('.home-footer').boundingBox();
   const nav = await page.locator('#mobileBottomNav').boundingBox();
   assert.ok(footer.y + footer.height <= nav.y, '手机页脚需完整显示在底栏上方');
+  await page.locator('.hero-body').evaluate(el=>el.scrollTop=0);
   await click('#allNotes');
   await click('.directory-entry[data-id="orbit"]');
   assert.ok(await page.locator('#orbitAngle').isVisible());

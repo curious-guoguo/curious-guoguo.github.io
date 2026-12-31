@@ -59,9 +59,6 @@ dialog[data-closing] > * { pointer-events:none; }
   .cabin-group:nth-of-type(2) { animation-delay:32ms; }
   .cabin-group:nth-of-type(3) { animation-delay:64ms; }
   .cabin-group:nth-of-type(4) { animation-delay:96ms; }
-  .split-card.is-split .split-item { animation: menu-in .41s var(--bounce-soft) backwards; }
-  .split-card.is-split .split-item:nth-child(2) { animation-delay:36ms; }
-  .split-card.is-split .split-item:nth-child(n+3) { animation-delay:66ms; }
   .split-header::after { transition:transform .42s var(--bounce); }
   .personal-row { transition:scale .36s var(--bounce),box-shadow .18s; }
   .personal-row.is-moving { scale:1.018; }

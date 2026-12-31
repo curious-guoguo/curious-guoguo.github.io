@@ -8,7 +8,7 @@ async function run(browser,engine) {
   const ready=()=>p.waitForSelector('html:not(.starting) #islandKey:enabled');
   const close=()=>p.keyboard.press('Escape');
   const open=async id=>{await p.click('#islandKey');await p.click('[data-cabin="'+id+'"]')};
-  const ids=()=>p.locator('.note-link').evaluateAll(els=>els.map(el=>el.dataset.id));
+  const ids=()=>p.locator('.note-link[data-recommended]').evaluateAll(els=>els.map(el=>el.dataset.id));
   await p.goto(url+'#home');await ready();
   await p.evaluate(()=>localStorage.site_reading_v1=JSON.stringify({
     draw:{percent:36,at:20},greeting:{percent:30,at:10},theme:{percent:100},

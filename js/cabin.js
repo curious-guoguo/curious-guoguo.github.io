@@ -126,10 +126,14 @@ window.Cabin = (() => {
   function notice(text, open, label) {
     if (document.querySelector('dialog[open]')) return;
     clearTimeout(vanish);
+    // 回访提醒跟随首页时钟。其他提示仍可在任意栏目出现。
+    const inline = open === showChanges && key.getClientRects().length;
+    const host = inline ? key.parentNode : document.body;
+    if (island.parentNode !== host) host.append(island);
     onOpen = open;
     island.hidden = false;
     message.textContent = text;
-    action.textContent = label || say('open');
+    action.textContent = inline ? tx(SITE_DATA.releaseLabels) : label || say('open');
     action.hidden = hide.hidden = !open;
     hide.setAttribute('aria-label', t('modal_close'));
     updateToastPosition();
@@ -155,6 +159,8 @@ window.Cabin = (() => {
 
   // 目录、手机菜单和页面上的快捷入口只引用功能编号。可选脚本没加载时不显示空按钮。
   const menu = document.getElementById('featureMenu');
+  // 同一个目录随栏目移动。入口就是页面内容，手机抽屉和弹窗共用这份清单。
+  const directory = element('nav', 'section-directory');
   const groups = [
     ['personal', ['guide', 'search', 'favorites', 'badges']],
     ['reading', ['library', 'notes', 'letters', 'write']],
@@ -204,6 +210,22 @@ window.Cabin = (() => {
     const grid = document.getElementById('mobileGridMenu');
     grid.classList.add('has-features');
     for (const [group, ids] of catalog()) {
+      const column = element('section', 'directory-group');
+      const label = element('h3');
+      label.dataset.featureGroup = group;
+      column.append(label);
+      for (const id of ids) {
+        // 沿用原有的更新日志按钮，避免在同一页脚重复两次。
+        const log = id === 'releases' && document.querySelector('.home-footer .show-releases');
+        if (log) {
+          log.classList.add('directory-link');
+          log.dataset.feature = id;
+          log.querySelector('span').classList.add('feature-label');
+          log.style.setProperty('--tile',entry(id).color);
+          column.append(log);
+        } else column.append(shortcut(id, 'directory-link'));
+      }
+      directory.append(column);
       const heading = element('h3', 'feature-heading');
       heading.dataset.featureGroup = group === 'history' ? 'settings' : group;
       settings.before(heading);
@@ -232,10 +254,17 @@ window.Cabin = (() => {
         bar.append(title,shortcut('favorites','feature-link section-favorites'));
       }
     }
+    placeDirectory(document.querySelector('.slide.active') || document.querySelector('.slide.home'));
     menu.hidden = false;
+  }
+  function placeDirectory(slide) {
+    const slot = slide.querySelector('.home-footer') || slide.querySelector('.slide-body');
+    if (slot.matches('.home-footer')) slot.prepend(directory);
+    else slot.append(directory);
   }
   function labelShortcuts() {
     menu.title = menu.querySelector('span').textContent = say('all');
+    directory.setAttribute('aria-label',say('all'));
     menu.setAttribute('aria-label',menu.title);
     for (const heading of document.querySelectorAll('[data-feature-group]')) {
       heading.textContent = say(heading.dataset.featureGroup);
@@ -383,7 +412,7 @@ window.Cabin = (() => {
       add('cabin/'+id,page.title(),page.detail(),() => icon(page.icon),() => show(id),page.aliases || []);
     }
   }
-  return { tr, button, toggle, icon, panel, show, notice, seen, start, refresh, search,
+  return { tr, button, toggle, icon, panel, show, notice, seen, start, refresh, search, placeDirectory,
     titleOf(id) { return pages.get(id)?.title(); },
     detailOf(id) { return pages.get(id)?.detail(); },
     add(id,page) { pages.set(id,page); } };

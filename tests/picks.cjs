@@ -13,19 +13,22 @@ async function check(browser, engine) {
   await page.route(/^https?:/, r => r.abort());
   await page.addInitScript(()=>{localStorage.site_lang='zh'; localStorage.site_glass='full'});
   const ready = () => page.waitForSelector('html:not(.starting):not(.first-surface) .note-link');
-  const picks = () => page.locator('#noteList .note-link').evaluateAll(list=>list.map(el=>el.dataset.id));
+  const picks = () => page.locator('#noteList .note-link[data-recommended]').evaluateAll(list=>list.map(el=>el.dataset.id));
+  const all = () => page.locator('#noteList .note-link').evaluateAll(list=>list.map(el=>el.dataset.id).sort());
   const pickAgain = async () => {
     const prev = await picks();
     await page.tap('#shuffleNotes');
     const next = await picks();
     assert.equal(next.length,3);
     assert.equal(new Set([...prev,...next]).size,6);
+    assert.deepEqual(await all(),[...original].sort());
     return next;
   };
   await page.goto(url+'#home');
   await ready();
   const original = await page.evaluate(()=>SITE_DATA.notes.map(n=>n.id));
   const first = await picks();
+  assert.deepEqual(await all(),[...original].sort());
   assert.equal(new Set(first).size,3);
   const fresh = await pickAgain();
   // 每个按钮都要打开它所写的文章，包括不在目录前三项的文章。
@@ -58,7 +61,8 @@ async function check(browser, engine) {
         const left=wrap.getBoundingClientRect().left;
         const errors=[];
         if(wrap.scrollWidth>wrap.clientWidth+2 || list.scrollWidth>list.clientWidth+2) errors.push('overflow');
-        if(head.right>tools.left+1 || tools.right>innerWidth+1 || head.left<left-1) errors.push('title');
+        if((head.bottom>tools.top+1 && head.right>tools.left+1) || tools.right>innerWidth+1 || head.left<left-1) errors.push('title');
+        if(list.querySelectorAll('.note-link').length!==SITE_DATA.notes.length)errors.push('missing note');
         for(const el of list.querySelectorAll('button')) {
           if(el.scrollWidth>el.clientWidth+2)errors.push(el.dataset.id+' overflow');
           if(el.getAttribute('aria-label')!==tx(SITE_DATA.notes.find(n=>n.id===el.dataset.id).text).title)errors.push('title mismatch');

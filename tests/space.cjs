@@ -85,7 +85,7 @@ const server=http.createServer((req,res)=>{
     await c.setOffline(true);
     await p.reload();await ready();
     assert.equal(await p.evaluate(()=>SITE_DATA.version),version);
-    assert.equal(await p.locator('.note-link').count(),3);
+    assert.equal(await p.locator('.note-link').count(),6);
     assert.ok(await p.locator('#littleG img').evaluate(i=>i.naturalWidth>0));
     await p.click('#allNotes');await p.click('.directory-entry[data-id="draw"]');
     await p.waitForSelector('.reader[open]');assert.ok((await p.innerText('#noteTitle')).length);
@@ -132,7 +132,7 @@ const server=http.createServer((req,res)=>{
     assert.deepEqual(await keys(),['curious-guoguo-home:/demo/:'+release,'unrelated-cache']);
     await c.setOffline(true);await p.reload();await ready();
     assert.equal(await p.evaluate(()=>SITE_DATA.version),release);
-    assert.equal(await p.locator('.note-link').count(),3);
+    assert.equal(await p.locator('.note-link').count(),6);
     assert.deepEqual(errors,[]);
     console.log('Chromium',version,state.urls.length,'静态资源、图标、安装入口、倾斜授权、视差、离线搜索与阅读、网络异常、离线版本更新与回滚通过');
   }finally{await browser.close()}

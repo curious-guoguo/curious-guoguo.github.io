@@ -1,4 +1,4 @@
-// 首页展示前三篇，目录和阅读器按数组顺序列出所有文章。
+// 首页列出全部文章，续读和推荐排在前面。目录、翻页和直达链接按数组顺序。
 window.SITE_DATA.notes = [
   {
     id: 'draw', group: 'journal_guides',

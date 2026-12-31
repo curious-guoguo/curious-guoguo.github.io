@@ -65,7 +65,13 @@ function makeLens(bar) {
   function align(animate = false) {
     if (bar.classList.contains('sliding')) return;
     const active = bar.querySelector('.active');
-    if (!active?.offsetWidth) return;
+    // 小屏把一级栏目分给上下两排。未选中的那一排没有常驻高光。
+    lens.hidden = !active?.offsetWidth;
+    if (lens.hidden) {
+      movement?.cancel();
+      bar.classList.toggle('has-lens', !!bar.offsetWidth);
+      return;
+    }
     const nextX = active.offsetLeft;
     const width = active.offsetWidth;
     if (lens.offsetLeft === nextX && lens.offsetWidth === width) return;
@@ -108,7 +114,7 @@ function enableDockSlide(bar, lens, align) {
 
   function measure() {
     const box = bar.getBoundingClientRect();
-    const cells = items.map(item => {
+    const cells = items.filter(item => item.offsetWidth).map(item => {
       const width = item.offsetWidth, left = item.offsetLeft;
       return { item, width, center: left + width / 2, right: left + width };
     });
@@ -153,6 +159,7 @@ function enableDockSlide(bar, lens, align) {
       if (dy > dx && dy > 8) { cancel(); return; }
       if (dx < (event.pointerType === 'mouse' ? 5 : 9)) return;
       drag.geometry = measure();
+      lens.hidden = false;
       bar.setPointerCapture(event.pointerId);
       bar.classList.add('sliding');
       lens.getAnimations().forEach(a => a.cancel());
@@ -233,12 +240,14 @@ const Guestbook = (() => {
   const write = document.getElementById('guestWrite');
   const active = () => SLIDE_KEYS[idx] === 'guestbook';
   let follow = true, measuredEnd = 0;
-  const limit = () => Math.max(0, area.scrollHeight - area.clientHeight);
+  // “写留言”对齐输入框。页末的同级入口可以继续下滚查看。
+  const limit = () => Math.max(0, area.scrollHeight -
+    (area.querySelector('.section-directory')?.offsetHeight || 0) - area.clientHeight);
 
   function update(max) {
     const top = area.scrollTop;
     read.setAttribute('aria-disabled', String(top <= 2));
-    write.setAttribute('aria-disabled', String(top >= max - 2));
+    write.setAttribute('aria-disabled', String(Math.abs(top - max) <= 2));
   }
   function layout() {
     if (!active()) return;
@@ -262,7 +271,7 @@ const Guestbook = (() => {
     // 等布局更新后再切换参照点，避免把自动增长误判成向上滚动。
     if (max > 10) {
       const end = follow && measuredEnd > 10 ? Math.min(measuredEnd, max) : max;
-      follow = area.scrollTop >= end - 8;
+      follow = area.scrollTop >= end - 8 && area.scrollTop <= max + 8;
     }
     update(max);
   }, { passive: true });
@@ -290,7 +299,7 @@ function activateSlide(target) {
   idx = target;
   safeSet('site_slide', String(idx));
   displaySlide(idx);
-  mobileMoreBtn.classList.toggle('active', !mobileNav.querySelector('.nav-shortcuts a.active'));
+  window.Cabin?.placeDirectory(slides[idx]);
   document.querySelector('.section-search').hidden = idx === 0;
   alignNavigation.forEach(align => align(true));
   closePopovers();
@@ -560,10 +569,11 @@ function updateGlassStatus() {
   }
 }
 
-// 搜索结果直接打开当前设备的外观选项。等触发搜索的点击传递结束再展开设置。
+// 四组设置都可以从搜索直达，并把焦点交给该组当前选项。
 function revealAppearance(group) {
-  const wallpaper = group === 'wallpaper';
-  const triggerSelector = wallpaper ? '[data-target="mobileSubWallpaper"]' : '[data-target="mobileSubGlass"]';
+  const target = {lang:'Lang',theme:'Theme',glass:'Glass',wallpaper:'Wallpaper'}[group];
+  if (!target) return;
+  const triggerSelector = '[data-target="mobileSub' + target + '"]';
   requestAnimationFrame(() => {
     if (document.querySelector('dialog[open]')) return;
     const mobile = mobileNav.offsetWidth > 0;
@@ -578,7 +588,8 @@ function revealAppearance(group) {
     const panel = mobile ? mobilePanel : menu;
     const trigger = panel.querySelector(mobile ? triggerSelector : 'summary');
     const focus = () => {
-      const selected = panel.querySelector(wallpaper ? '[data-paper][aria-pressed="true"]' : '[data-glass-mode][aria-pressed="true"]');
+      const container = mobile ? '#mobileSub' + target : '[data-group="' + group + '"]';
+      const selected = panel.querySelector(container + ' [aria-pressed="true"]');
       if (!selected?.offsetWidth || document.activeElement !== trigger || selected.closest('[inert]')) return;
       selected.focus({ preventScroll: true });
       selected.scrollIntoView({ block: 'nearest' });
@@ -758,12 +769,18 @@ async function sharePage(button) {
 }
 
 function initNavigation() {
-  document.getElementById('siteLogo').addEventListener('click', e => { e.preventDefault(); go(0); });
+  function navigate(target) {
+    if (idx === target && target === 0) {
+      slides[0].querySelector('.hero-body').scrollTo({ top: 0, behavior: prefersReduced ? 'instant' : 'smooth' });
+    }
+    go(target);
+  }
+  document.getElementById('siteLogo').addEventListener('click', e => { e.preventDefault(); navigate(0); });
   for (const link of navLinks) {
     link.addEventListener('click', e => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      go(Number(link.dataset.slide));
+      navigate(Number(link.dataset.slide));
     });
   }
   initDrawer();

@@ -87,9 +87,11 @@ async function touch(browser) {
   const expanded = () => split.getAttribute('aria-expanded');
   await header.tap();
   assert.equal(await expanded(), 'true');
-  assert.equal(await page.locator('.is-desc-open').count(), 0);
+  assert.equal(await page.locator('.is-desc-open:not(.split-card)').count(), 0);
+  assert.equal(await split.locator('.split-sub').textContent(), await split.locator('.split-sub').getAttribute('data-full'));
   await header.tap();
   assert.equal(await expanded(), 'false');
+  assert.ok(await split.locator('[data-action=bloxd]').isVisible());
   await header.tap();
   await split.locator('[data-action=bloxd]').tap();
   await page.tap('.boardgames-overlay[open] .boardgames-close');

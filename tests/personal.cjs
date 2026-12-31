@@ -28,6 +28,7 @@ async function run(engine) {
     assert.deepEqual(labels,['综合工具箱','slither.io','DeepSeek AI','chrome小恐龙','TinyPNG','Flight Simulator 2','留言板','信奥工具']);
     await page.evaluate(()=>go(SLIDE_KEYS.indexOf('tools')));
     for(const id of ['Photopea','IT-Tools','Desmos']){
+      await $('.link-card[data-site-id="tools/'+id+'"]').hover();
       await click('[data-save-site="tools/'+id+'"]');
       assert.equal(await $('[data-save-site="tools/'+id+'"]').getAttribute('aria-pressed'),'true');
     }

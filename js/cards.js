@@ -58,7 +58,6 @@ const Cards = (() => {
 
     const box = element('div', 'split-items');
     const list = element('div', 'split-list');
-    box.inert = true;
     for (const item of card.items) {
       let child;
       if (item.action) {
@@ -95,20 +94,20 @@ const Cards = (() => {
     return root;
   }
 
-  // 合集和长说明共用一套展开状态。切换卡片时立即恢复短句，避免延时回调互相取消。
+  // 合集里的所有地址一直可见。悬停、轻触标题和键盘只展开补充说明。
   const preview = (() => {
     let active = null;
+    let tapped = false;
 
     function setOpen(card, open) {
       if (card.classList.contains('split-card')) {
         card.classList.toggle('is-split', open);
         card.setAttribute('aria-expanded', String(open));
-        card.querySelector('.split-items').inert = !open;
       }
       if (card.dataset.cat) {
         const desc = card.querySelector('[data-full]');
         if (!desc) return;
-        const previewText = open && !InputMode.touch;
+        const previewText = open && (!InputMode.touch || card.classList.contains('split-card'));
         if (card.classList.contains('is-desc-open') === previewText) return;
         Motion.resize(desc, () => {
           desc.textContent = previewText ? desc.dataset.full : shortDescription(desc.dataset.full);
@@ -121,6 +120,7 @@ const Cards = (() => {
       if (active === card) return;
       if (active) setOpen(active, false);
       active = card;
+      tapped = !!active && InputMode.touch;
       if (active) setOpen(active, true);
     }
 
@@ -130,16 +130,17 @@ const Cards = (() => {
     }
 
     function leave(event) {
-      if (active?.contains(event.target) && !active.contains(event.relatedTarget)) show(null);
+      if (!active) return;
+      const slot = active.closest('.saved-slot') || active;
+      if (slot.contains(event.target) && !slot.contains(event.relatedTarget)) show(null);
     }
 
     document.addEventListener('pointerover', e => {
       if (InputMode.mouse) {
         enter(e);
-      } else if (active?.classList.contains('is-desc-open')) {
-        // 从鼠标切到触摸时撤掉预览，保留手指下已展开的子菜单。
-        if (active.classList.contains('is-split') && active.contains(e.target)) setOpen(active, true);
-        else show(null);
+      } else if (active && !tapped) {
+        // 混合设备上从鼠标改用触摸，清掉旧预览。手动展开的说明由点击切换。
+        show(null);
       }
     });
     document.addEventListener('pointerout', e => {

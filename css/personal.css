@@ -7,9 +7,30 @@
   background:none; color:inherit; font:inherit; border:none; cursor:pointer; text-decoration:none; border-radius:22px;
 }
 .save-site,.personal-icon { flex:0 0 auto; width:36px; height:36px; color:var(--ink-3); border-radius:50%; }
-.save-site { position:absolute; top:10px; right:9px; z-index:1; touch-action:manipulation; }
+.save-site { position:absolute; top:10px; right:9px; z-index:4; touch-action:manipulation; }
 .save-site svg,.home-star svg,.personal-icon svg { width:18px; height:18px; }
+/* 收藏键单独占位，显隐不挪动标题。不支持悬停的设备始终可以直接点按。 */
+@media (hover:hover) and (pointer:fine) {
+  html:not([data-input="touch"]) .saved-slot:not(:hover):not(:has(:focus-visible)) > .save-site[aria-pressed="false"] {
+    opacity:0; pointer-events:none;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .saved-slot > .save-site {
+      transition:opacity .13s, scale .38s var(--bounce), background-color .2s, color .2s;
+    }
+    html[data-input="mouse"] .saved-slot:hover > .save-site[aria-pressed="false"] svg {
+      animation:star-arrive .33s var(--bounce);
+    }
+  }
+}
+@keyframes star-arrive { from { transform:scale(.72) rotate(-14deg); } to { transform:none; } }
+@media (hover:none), (pointer:coarse) {
+  .save-site { width:44px; height:44px; top:6px; right:5px; }
+  .saved-slot .link-title, .saved-slot .split-header { padding-right:32px; }
+}
+.save-site:focus-visible { outline-offset:1px; background:var(--surface-hover); }
 .save-site[aria-pressed=true],.home-star.has-items { color:#a95300; }
+[data-theme=dark] .home-star { color:var(--ink); }
 [data-theme=dark] :is(.save-site[aria-pressed=true],.home-star.has-items) { color:#ffcc5e; }
 .save-site[aria-pressed=true] svg,.home-star.has-items svg { fill:currentColor; }
 .personal-tools,.personal-quick:not([hidden]),.layout-tools,.folder-tools,.personal-filters,.folder-edit,.personal-flash,.sort-buttons {
@@ -23,9 +44,9 @@
 .home-star { min-width:38px; padding:6px 12px; font-size:.82em; color:var(--accent); }
 .home-star-count { font-variant-numeric:tabular-nums; }
 .home-star span:empty,.personal-note:empty,.personal-flash:empty { display:none; }
-.personal-quick:not([hidden]) { margin:20px 0; }
+.personal-quick:not([hidden]) { margin-top:18px; }
 .home-content>.personal-quick[hidden],.home-content>[hidden] {display:none !important;}
-.personal-pins { display:flex; align-items:center; gap:13px; margin:0 0 clamp(14px,2.1vh,27px); }
+.personal-pins { display:flex; align-items:center; gap:13px; }
 .pin-heading { flex:none; color:var(--ink); font-weight:650; padding:7px 0; }
 .pin-heading svg { color:var(--accent); }
 .personal-pins-list { display:flex; align-items:center; flex-wrap:wrap; gap:7px; min-width:0; }
@@ -34,6 +55,7 @@
 html[data-glass=full] :is(.personal-pin,.home-star,.personal-quick .cabin-action) {
   border-color:transparent; background:var(--pane-shine),var(--mini,var(--content-fill)); box-shadow:var(--pane-rim),0 5px 15px -9px #06174d55;
 }
+html[data-theme=dark][data-glass] .home-star { background:var(--pane-shine),#10255270; }
 .personal-quick:not([hidden])~.home-footer { margin-top:auto; }
 .personal-list { position:relative; display:grid; gap:8px; }
 .personal-list + .cabin-hint { margin-top:10px; }
@@ -71,8 +93,8 @@ html[data-glass=full] :is(.personal-pin,.home-star,.personal-quick .cabin-action
 .favorites-empty svg { width:38px; height:38px; color:var(--accent); }
 .favorites-empty p { width:100%; color:var(--ink-2); margin:5px 0 9px; font-size:.95rem; }
 @media (hover:hover) {
-  :is(.save-site,.personal-icon:enabled,.folder-tab,.home-star,.personal-pin):hover { background:color-mix(in srgb,var(--accent) 13%,transparent); }
-  .favorite-open:hover,.personal-link:hover,.pin-heading:hover { text-decoration:underline; }
+  :where(html[data-input="mouse"]) :is(.save-site,.personal-icon:enabled,.folder-tab,.home-star,.personal-pin):hover { background:color-mix(in srgb,var(--accent) 13%,transparent); }
+  :where(html[data-input="mouse"]) :is(.favorite-open,.personal-link,.pin-heading):hover { text-decoration:underline; }
 }
 @media (max-width:620px) {
   .personal-pins { flex-direction:column; align-items:flex-start; gap:3px; margin-bottom:13px; }
@@ -87,7 +109,7 @@ html[data-glass=full] :is(.personal-pin,.home-star,.personal-quick .cabin-action
   .sort-handle { width:30px; }
 }
 @media (max-width:480px) {
-  html:not(:lang(zh)) .home-star-name { display:none; }
+  html:not(:lang(zh)) .collection-heading { row-gap:8px; }
 }
 @media (max-width:475px) {
   .favorite-row { display:grid; grid-template-columns:30px minmax(0,1fr) 36px 36px; column-gap:3px; }
