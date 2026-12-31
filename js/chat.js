@@ -63,11 +63,13 @@ window.GuideChat = (() => {
     load:'M6 4l13 8-13 8z',stop:'M6 5h12q1 0 1 1v12q0 1-1 1H6q-1 0-1-1V6q0-1 1-1z',
     send:'M12 20V4m-7 7 7-7 7 7',back:'M20 12H4m7 7-7-7 7-7'
   };
-  function attach({box,log,greeting,starters,form,field,send,hint,ask,addTurn,reset,defaultHint,sendName,inputName}) {
+  function attach({box,log,greeting,starters,form,field,send,hint,ask,addTurn,reset,fromGuide,defaultHint,sendName,inputName}) {
     const model=window.GuideModel;
     if(!model)return;
     let live=true,mode='guide',ready=false,setupOpen=false;
     let job=null,worker=null,source=null,reading=0,request=null;
+    const site=window.SiteKnowledge;
+    let directory=null,previous=null;
     const drafts={guide:'',ai:''};
     const toolbar=element('div','guide-toolbar');
     const modes=element('div','guide-modes');
@@ -131,8 +133,16 @@ window.GuideChat = (() => {
     box.prepend(toolbar,setup);
     const aiGreeting=greeting.cloneNode(true);
     aiGreeting.querySelector('strong').textContent=say('welcome');
-    aiGreeting.querySelector('p').textContent=say('intro');
+    aiGreeting.querySelector('p').textContent=site?.say('intro')||say('intro');
     const aiStarters=element('div','guide-starters');
+    if(site){
+      for(const key of ['about','image']){
+        const opt=button(site.say(key),()=>ask(site.say(key+'Ask')),'guide-choice');
+        opt.dataset.chat=key;
+        opt.prepend(icon(key==='about'?paths.guide:'M3 4h18v16H3zM3 15l6-6 6 6 3-3 3 3M15 8h.1'));
+        aiStarters.append(opt);
+      }
+    }
     for(const key of ['nickname','story']){
       const opt=control(key,()=>ask(say(key+'Ask')),'guide-choice');
       opt.prepend(icon(key==='story'?paths.reset:paths.ai));
@@ -279,6 +289,7 @@ window.GuideChat = (() => {
     function clearChat(){
       if(request)stop();
       release();
+      previous=null;
       for(const item of log.querySelectorAll('.guide-turn'))item.remove();
       field.value=drafts.ai=drafts.guide='';
       reset();sync();focus();
@@ -299,17 +310,89 @@ window.GuideChat = (() => {
       for(const turn of [...log.querySelectorAll('.guide-turn')].slice(-7)){
         if(turn.dataset.skip)continue;
         messages.push({role:'user',content:turn.querySelector('.guide-question').textContent},
-          {role:'assistant',content:turn.querySelector('.guide-reply').innerText.slice(0,650)});
+          {role:'assistant',content:turn.querySelector(turn.dataset.model?'.guide-reply > p':'.guide-reply').innerText.slice(0,650)});
       }
       return messages;
     }
-    async function generate(text){
+    function findSources(text){
+      if(!site)return;
+      try{
+        directory??=site.create();
+        const last=log.querySelector('.guide-turn:last-child');
+        if(last?.dataset.model&&previous?.facts.length&&!previous.unknown&&
+          /^(?:详细说说|详细一点|详细介绍|继续说|再说说|具体点|解释一下|展开说说|再讲讲|再说一点|tell me more|explain|詳しく|자세히|en savoir plus)[。！？?!]*$/iu.test(text)){
+          return {...previous,direct:null,focused:true};
+        }
+        return directory.lookup(text,last?.dataset.model?previous?.cursor:fromGuide?.());
+      }catch{
+        // 资料不可用时，普通本地对话仍然可用。不要记录用户的问题。
+        return;
+      }
+    }
+    function showSources(reply,match){
+      if(!match?.refs.length)return;
+      const sources=element('aside','guide-sources');
+      const caption=element('div','guide-source-title');
+      caption.append(icon(paths.guide),element('strong','',site.say('source')));
+      if(match.headline&&!match.direct?.includes(match.headline)&&!match.refs.some(d=>d.title===match.headline)){
+        caption.append(element('span','',match.headline));
+      }
+      sources.append(caption);
+      for(const ref of match.refs){
+        // 链接仅由站内目录生成。模型生成的文字不会变成地址、按钮或指令。
+        const shared=ref.parent&&match.refs.some(d=>d.id!==ref.id&&d.title===ref.title);
+        const link=button(shared?ref.parent+' · '+ref.title:ref.title,()=>{
+          if(!live)return;
+          if(!ref.id.startsWith('cabin'))Cabin.panel.close();
+          ref.visit();
+        },'guide-choice guide-reference');
+        link.dataset.siteSource=ref.id;
+        link.append(icon('M9 5l7 7-7 7'));
+        sources.append(link);
+      }
+      const group=match.cursor;
+      if(group&&!group.all&&group.index===-1&&group.ids.length>3&&window.GuideContext){
+        const label=GuideContext.say(group.offset+3>=group.ids.length?'first':'more');
+        const batch=button(label,()=>{
+          if(!live||request||mode!=='ai'||setupOpen)return;
+          generate(label,directory.lookup(label,group));
+        },'guide-choice guide-batch');
+        batch.prepend(icon(paths.reset));
+        sources.append(batch);
+      }
+      if(match.direct&&!match.unknown){
+        const more=button(site.say('elaborate'),()=>{
+          if(!live||request||mode!=='ai'||setupOpen)return;
+          const question=reply.closest('.guide-turn').querySelector('.guide-question').textContent;
+          generate(site.say('detail')+' · '+question,{...match,direct:null,focused:true});
+        },'guide-choice guide-elaborate');
+        more.prepend(icon(paths.ai));
+        sources.append(more);
+      }
+      const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<54;
+      reply.append(sources);
+      if(pinned){
+        if(reply.offsetHeight>log.clientHeight)reply.scrollIntoView({block:'start'});
+        else log.scrollTop=log.scrollHeight;
+      }
+    }
+    async function generate(text,match=findSources(text)){
+      // 固定事实由目录原样展示并明确标注来源。解释、比较和开放式问题交给模型。
+      if(match?.direct){
+        const {turn,content}=addTurn(text,match.direct,[]);
+        turn.dataset.model='site';
+        previous=match;
+        showSources(content.parentNode,match);
+        sync();
+        return;
+      }
       const messages=lastMessages();
       messages.push({role:'user',content:text});
       const {turn,content}=addTurn(text,say('thinking'),[]);
       turn.dataset.model='qwen';
       turn.setAttribute('aria-busy','true');
       content.classList.add('is-thinking');
+      showSources(content.parentNode,match);
       const ctl=new AbortController();
       let partial='';
       const render=output=>{
@@ -336,9 +419,16 @@ window.GuideChat = (() => {
         if(!live||request?.ctl!==ctl)return;
         const language={zh:'简体中文','zh-TW':'繁體中文',en:'English',ja:'Japanese',ko:'Korean',fr:'French'}[currentLang];
         const output=await worker.respond(messages,language,ctl.signal,value=>{
-          if(value&&live&&request?.ctl===ctl)render(value);
-        });
+          if(value&&live&&request?.ctl===ctl&&(!match?.quote||site.supported(match,value)))render(value);
+        },match);
         if(!live||request?.ctl!==ctl)return;
+        previous=match;
+        if(match?.quote&&(!site.supported(match,output.answer)||output.cut)){
+          turn.dataset.model='site';
+          render(match.quote);
+          end();
+          return;
+        }
         render(output.answer);
         end(output.cut?'cut':'');
       }catch(err){
@@ -370,7 +460,7 @@ window.GuideChat = (() => {
       live=false;reading++;
       cancelLoad();
       request?.ctl.abort();
-      request=null;source=null;drafts.ai=drafts.guide='';
+      request=null;source=null;directory=previous=null;drafts.ai=drafts.guide='';
       release();
       window.removeEventListener('pagehide',onPageHide);
     }

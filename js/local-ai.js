@@ -265,19 +265,33 @@ window.GuideModel = (() => {
   // 先按实测 token 数截断最早的一整轮，保留系统消息和最后一个问题。
   const context=1536,limit=160;
   const clean=text=>text.replace(/<\|/g,'＜|');
-  async function promptFor(engine,messages,language) {
+  async function promptFor(engine,messages,language,site) {
     const dialog=messages.slice(-15).map(m=>({role:m.role,content:clean(m.content)}));
     if(dialog[0]?.role==='assistant')dialog.shift();
-    const system={role:'system',content:'You are Little G. Reply briefly in '+language+'.'};
-    if(language==='简体中文'||language==='繁體中文'){
-      system.content='你是小 G。用'+language+'直接简短回答。';
-    }
+    const zh=language==='简体中文'||language==='繁體中文';
+    const base=site?.identity||(zh?'你是小 G。':'You are Little G. ');
+    const answer=zh?'用'+language+'简答。':'Reply briefly in '+language+'.';
+    const rules=zh?'只根据上面的本站资料简答，保留原名，不要添加其他站点或功能。':
+      'Use only the site facts above. Keep the names. Do not add sites or features.';
+    // 站内证据来自当前页的公开数据。访客原话始终留在 user 消息中。
+    const facts=(site?.facts||[]).map(clean);
+    // 序号、换一批等指代已解析到确切的条目，避免让上一次的候选列表淹没它。
+    if(site?.focused)dialog.splice(0,dialog.length-1);
     while(dialog.length){
-      const prompt=await engine.formatChat([system,...dialog],true);
+      const system={role:'system',content:clean(base)+answer};
+      // 小模型对靠近问题末尾的资料更敏感。原问题和资料共同放在最后一条 user 消息里。
+      const lines=dialog.slice();
+      if(facts.length){
+        const question=lines.pop().content;
+        const evidence=(zh?'本站资料：':'Site facts: ')+facts.join('\n');
+        lines.push({role:'user',content:[question,evidence,rules].join('\n')});
+      }
+      const prompt=await engine.formatChat([system,...lines],true);
       const tokens=await engine.tokenize(prompt,true);
       if(tokens.length<=context-limit-10)return prompt;
-      if(dialog.length<=1)throw fail('long');
-      dialog.splice(0,2);
+      if(dialog.length>1)dialog.splice(0,2);
+      else if(facts.length>1)facts.pop();
+      else throw fail('long');
     }
     throw fail('long');
   }
@@ -317,16 +331,18 @@ window.GuideModel = (() => {
         dispose();abort(signal);throw fail('engine');
       }finally{clearTimeout(timer)}
     }
-    async function respond(messages,language,signal,write){
+    async function respond(messages,language,signal,write,site){
       const engine=kernel?.engine;
       if(!engine||closed)throw fail('engine');
       abort(signal);
-      const prompt=await Promise.race([stopped,promptFor(engine,messages,language)]);
+      const prompt=await Promise.race([stopped,promptFor(engine,messages,language,site)]);
       abort(signal);
       let count=0;
+      const grounded=!!site?.facts?.length;
+      const max=grounded?96:limit;
       const answer=await Promise.race([stopped,engine.createCompletion(prompt,{
-        nPredict:limit,useCache:true,abortSignal:signal,
-        sampling:{temp:.28,top_k:32,top_p:.85,penalty_repeat:1.1},
+        nPredict:max,useCache:true,abortSignal:signal,
+        sampling:{temp:grounded ? .08 : .28,top_k:32,top_p:.85,penalty_repeat:1.1},
         onNewToken:(_id,_bytes,text)=>{
           count++;
           if(!closed&&!signal.aborted)write(text.replace(/\uFFFD$/u,''));
@@ -334,7 +350,7 @@ window.GuideModel = (() => {
       })]);
       abort(signal);
       if(!answer.trim())throw fail('empty');
-      return {answer:answer.trim(),cut:count>=limit};
+      return {answer:answer.trim(),cut:count>=max};
     }
     return {start,respond,dispose};
   }

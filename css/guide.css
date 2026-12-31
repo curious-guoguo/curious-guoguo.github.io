@@ -191,11 +191,37 @@ html[data-glass="full"] .guide-launch {
 }
 #cabin .guide-turn [data-guide-action=hit] { border-radius:15px; }
 .guide-turn[data-model] .guide-reply p { line-height:1.69; }
-.guide-turn[data-model] .guide-reply p::before {
+.guide-turn[data-model=qwen] .guide-reply p::before {
   content:'Qwen2.5  ·  0.5B'; font-size:.73rem; font-weight:650; display:block;
   margin-bottom:4px; letter-spacing:.02em; color:var(--accent);
 }
 .guide-reply .model-interrupt { display:block; margin-top:7px; font-size:.79rem; color:var(--ink-2); }
+.guide-sources {
+  display:flex; flex-wrap:wrap; align-items:center; gap:7px; flex-basis:100%;
+  min-width:0; padding:2px 0 0; overflow-wrap:anywhere;
+}
+.guide-source-title {
+  flex-basis:100%; display:flex; align-items:center; flex-wrap:wrap; gap:3px 6px;
+  font-size:.79rem; color:var(--ink-2); line-height:1.48;
+}
+.guide-source-title strong { font-weight:650; color:var(--accent); }
+.guide-source-title svg { width:16px; height:16px; color:var(--accent); }
+#cabin .guide-reference { max-width:100%; gap:5px; font-size:.86rem; padding:8px 11px; border-radius:16px; }
+.guide-reference svg { width:14px; height:14px; color:var(--accent); }
+#cabin .guide-elaborate {
+  border:1px solid var(--line); color:var(--accent); background:transparent;
+  box-shadow:none; font-size:.84rem; align-items:center; padding-inline:12px;
+}
+.guide-elaborate svg { width:17px; height:17px; }
+.guide-toolbar:has(.guide-mode[data-chat=guide][aria-pressed=true]) ~ .guide-log :is(.guide-elaborate,.guide-batch),
+.guide-log:has([aria-busy=true]) :is(.guide-elaborate,.guide-batch) { display:none; }
+@media (max-width:470px) {
+  #cabin[data-page="guide"]:has(.guide-mode[data-chat=ai][aria-pressed=true]) #cabinBody {
+    height:clamp(532px,calc(var(--room) - 155px),678px);
+  }
+  #cabin .guide-reference { padding-inline:9px; font-size:.8rem; }
+  .guide-source-title { font-size:.77rem; }
+}
 .guide-form input[readonly] { opacity:.65; }
 #cabin .guide-send.guide-stop { background:var(--blue); opacity:1; }
 .guide-stop svg { width:18px; fill:currentColor; }

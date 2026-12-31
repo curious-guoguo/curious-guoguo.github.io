@@ -459,6 +459,21 @@ const Search = (() => {
     buttons.forEach(button => button.setAttribute('aria-expanded', String(dialog.open)));
   });
 
+  const guideID=item=>item.local||item.section+'/'+(item.card.title.zh||item.title);
+
+  // 给本地模型一个只含公开内容的目录。太空舱的副标题可能含收藏数、城市或阅读进度。
+  // 只保留静态标题和别名。不使用最近搜索，也不把打开页面的能力交给模型。
+  function guideIndex(){
+    return catalog.filter(item=>item.local!=='guide-ai'&&item.local!=='cabin/guide').map(item=>({
+      id:guideID(item),title:item.title,section:item.section,category:item.card?.category,
+      label:item.parent||sectionLabel(item.section),aliases:[...(item.aliases||[])],
+      summary:item.section==='pages'&&item.local.startsWith('cabin')?'':item.summary,
+      url:item.url||'',parent:item.parent||'',card:!!item.card,
+      children:(item.card?.items||[]).filter(x=>x.url).map(x=>tx(x.label)),
+      visit:item.visit||(()=>Cards.reveal(item))
+    }));
+  }
+
   // 小 G 和全站搜索复用同一组标题、别名和正文。预览命中项不会保存问题或修改筛选。
   function suggest(term,{limit=3,section,category}={}) {
     const key = term.trim().toLowerCase();
@@ -468,10 +483,10 @@ const Search = (() => {
       (!section||item.section===section)&&(!category||item.card?.category===category)&&
       (key||item.card||item.section==='articles'))
       .slice(0,limit).map(item => ({
-        title: item.title, section: item.parent || sectionLabel(item.section), key:item.section,
+          id:guideID(item),title: item.title, section: item.parent || sectionLabel(item.section), key:item.section,
         summary: item.section==='articles'?item.summary.split(' · ').slice(1,2).join(''):item.summary,
         visit: item.visit || (() => Cards.reveal(item))
       }));
   }
-  return { refresh, toggle, open, suggest };
+  return { refresh, toggle, open, suggest, guideIndex };
 })();

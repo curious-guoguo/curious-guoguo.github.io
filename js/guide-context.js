@@ -45,6 +45,19 @@ window.GuideContext = (() => {
   ];
   const simplify=s=>s.normalize('NFKC').trim().toLowerCase().replace(/[?？!！。.,，~～]+$/gu,'').trim();
   const same=(s,key)=>s===simplify(say(key));
+  function followIntent(text){
+    const s=simplify(text);
+    if(s.length>45||/^(?:搜索|搜尋|搜|查找|找一下|search |find )/u.test(s))return;
+    const number=ranks.findIndex(r=>r.test(s));
+    const more=same(s,'more')||/^(?:再来几个|還有嗎|还有吗|还有呢|還有呢|还有别的吗|换一组|換一組|下一批|更多|再推荐几个|more|show more|others|ほかには|もっと|더 보기|encore)$/u.test(s);
+    const again=same(s,'first');
+    const next=same(s,'next')||/^(?:再来一个|再來一個|换一个|換一個|换个|下一篇|下一条|下一條|再来一篇|再來一篇|下一个呢|下一個呢|next|another|next article|次の|다음 거|un autre résultat)$/u.test(s);
+    const prev=same(s,'previous')||/^(?:上一个呢|前一个|上一個呢|上一篇|上一篇呢|上一条|上一條|previous|previous one|previous article|前の|이전 거|le précédent)$/u.test(s);
+    const compare=same(s,'compare')||/^(?:它们|它們|这几个|這幾個|这三个|这两个)?(?:有什么区别|有什麼區別|区别|比較|比較一下|比较一下|有啥区别|有什么不同|有什么差别|有什么不一样|对比一下)$|^compare|^what.s the difference/u.test(s);
+    const info=same(s,'article')||same(s,'describe')||/^(?:(?:那|这个|這個|它|这篇|這篇|这篇文章|那篇|这个网站|这款|這款|刚才那个|剛才那個|刚才的|具体|具体点|详细|详细点|详细一点|详细介绍|介紹一下|介绍一下|打开|打開|选|選|看|就|要|用)){1,3}(?:呢|吧|是什么|是什麼|是干嘛的|能干嘛|是做什么的|有什么用|有什么功能|怎么用|讲的什么|讲什么|在说什么|主要讲什么|的内容|的功能|在哪里|怎么样|可以做什么|能做什么|能做什麼)?$|^(?:详细说说|展开说说|说说看|具体说说|详情|文章简介|讲的什么|讲什么|tell me more|what is it|open it|what does it do|what is it about|describe it|詳しく|どんな記事|자세히|en savoir plus|décris-le)$/iu.test(s);
+    if(number<0&&!more&&!again&&!next&&!prev&&!compare&&!info)return;
+    return {number,more,again,next,prev,compare,info};
+  }
   function create({action,ask,leave,compact,read,prompt,settings,option}){
     let context=null;
     const reset=()=>{context=null};
@@ -97,7 +110,7 @@ window.GuideContext = (() => {
     function rememberArticle(note){
       const data=tx(note.text);
       context={kind:'article',offset:0,index:0,hits:[{
-        title:data.title,summary:data.paragraphs?.[0]||data.caption,action:()=>read(note)
+        id:'note/'+note.id,title:data.title,summary:data.paragraphs?.[0]||data.caption,action:()=>read(note)
       }]};
       return chip('article');
     }
@@ -114,16 +127,9 @@ window.GuideContext = (() => {
       }))};
     }
     function follow(text){
-      const s=simplify(text);
-      if(s.length>45||/^(?:搜索|搜尋|搜|查找|找一下|search |find )/u.test(s))return;
-      const number=ranks.findIndex(r=>r.test(s));
-      const more=same(s,'more')||/^(?:再来几个|還有嗎|还有吗|还有呢|還有呢|还有别的吗|换一组|換一組|下一批|更多|再推荐几个|more|show more|others|ほかには|もっと|더 보기|encore)$/u.test(s);
-      const again=same(s,'first');
-      const next=same(s,'next')||/^(?:再来一个|再來一個|换一个|換一個|换个|下一篇|下一条|下一條|再来一篇|再來一篇|下一个呢|下一個呢|next|another|next article|次の|다음 거|un autre résultat)$/u.test(s);
-      const prev=same(s,'previous')||/^(?:上一个呢|前一个|上一個呢|上一篇|上一篇呢|上一条|上一條|previous|previous one|previous article|前の|이전 거|le précédent)$/u.test(s);
-      const compare=same(s,'compare')||/^(?:它们|它們|这几个|這幾個|这三个|这两个)?(?:有什么区别|有什麼區別|区别|比較|比較一下|比较一下|有啥区别|有什么不同|有什么差别|有什么不一样|对比一下)$|^compare|^what.s the difference/u.test(s);
-      const info=same(s,'article')||same(s,'describe')||/^(?:(?:那|这个|這個|它|这篇|這篇|这篇文章|那篇|这个网站|这款|這款|刚才那个|剛才那個|刚才的|具体|具体点|详细|详细点|详细一点|详细介绍|介紹一下|介绍一下|打开|打開|选|選|看|就|要|用)){1,3}(?:呢|吧|是什么|是什麼|是干嘛的|能干嘛|是做什么的|有什么用|有什么功能|怎么用|讲的什么|讲什么|在说什么|主要讲什么|的内容|的功能|在哪里|怎么样|可以做什么|能做什么|能做什麼)?$|^(?:详细说说|展开说说|说说看|具体说说|详情|文章简介|讲的什么|讲什么|tell me more|what is it|open it|what does it do|what is it about|describe it|詳しく|どんな記事|자세히|en savoir plus|décris-le)$/iu.test(s);
-      if(number<0&&!more&&!again&&!next&&!prev&&!compare&&!info)return;
+      const intent=followIntent(text);
+      if(!intent)return;
+      const {number,more,again,next,prev,compare}=intent;
       const c=context;
       if(!c)return [say('none'),chip('images'),prompt('article')];
       if(c.kind==='article'&&(next||more))return 'article';
@@ -148,7 +154,11 @@ window.GuideContext = (() => {
       if(c.index>=0||batch.length===1)return present(c.index>=0?c.index:start);
       return [say('choose'),...batch.map(h=>h.action?h.action():link(h))];
     }
-    return {reset,follow,search,rememberArticle,rememberSetting};
+    function snapshot(){
+      if(!context)return;
+      return {ids:context.hits.map(h=>h.id).filter(Boolean),offset:context.offset,index:context.index};
+    }
+    return {reset,follow,search,rememberArticle,rememberSetting,snapshot};
   }
-  return {create,say};
+  return {create,say,followIntent,groupFor:q=>groups.find(([, ,exp])=>exp.test(simplify(q)))?.slice(0,2)};
 })();

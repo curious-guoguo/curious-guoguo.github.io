@@ -310,6 +310,7 @@
       addTurn(question,message,actions);chat?.sync();
     }
     chat=window.GuideChat?.attach({box,log,greeting,starters,form,field,send,hint,ask,addTurn,
+      fromGuide:()=>context?.snapshot(),
       reset:()=>{suggested.clear();articles.length=0;last=null;context?.reset()},
       defaultHint:say('local'),sendName:say('send'),inputName:say('input')});
     showLocal=chat?.showAI;

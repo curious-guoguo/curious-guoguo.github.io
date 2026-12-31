@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "6.4.1",
+    "date": "2026-12-31",
+    "text": {
+      "zh": {
+        "title": "本地 AI 可以查本站资料",
+        "items": [
+          "小 G 能根据本站公开目录、内置文章和更新说明回答问题。试试「站内有哪些压缩图片的工具？」，再问「第二个呢？」。",
+          "回答旁的「本站资料」可以直接定位原条目。离线也能查询，无需重下模型。"
+        ]
+      },
+      "zh-TW": {
+        "title": "本機 AI 可以查本站資料",
+        "items": [
+          "小 G 能根據本站公開目錄、內建文章和更新說明回答問題。試試「站內有哪些壓縮圖片的工具？」，再問「第二個呢？」。",
+          "點「本站資料」可直接找到原項目。離線也能查詢，不必重新下載模型。"
+        ]
+      },
+      "en": {
+        "title": "Local AI can look things up on this site",
+        "items": [
+          "G can use the public directory, built-in articles and release notes. Try “Which tools here compress images?” and follow up with “What about the second?”",
+          "Select a site source to jump to the original entry. Works offline with your existing model."
+        ]
+      },
+      "ja": {
+        "title": "ローカル AI がサイト内の情報を参照",
+        "items": [
+          "G が公開ディレクトリ、記事、更新履歴を参照して回答します。「画像を圧縮できるツールは？」の後に「2番目は？」と聞いてみてください。",
+          "参照元を押すと元の項目へ移動します。モデルの再取得は不要で、オフラインでも利用できます。"
+        ]
+      },
+      "ko": {
+        "title": "로컬 AI가 사이트 정보를 찾아요",
+        "items": [
+          "G가 공개 목록과 글, 업데이트 내역을 참고해요. “이미지를 압축할 수 있는 도구는?”을 묻고 “두 번째는?”으로 이어가세요.",
+          "출처를 누르면 해당 항목으로 이동해요. 기존 모델로 오프라인에서도 사용할 수 있어요."
+        ]
+      },
+      "fr": {
+        "title": "L’IA locale consulte les informations du site",
+        "items": [
+          "G utilise l’annuaire public, les articles et les notes de version. Essaie « Quel outil du site pour compresser une image ? », puis « Et le deuxième ? ».",
+          "Les sources renvoient aux éléments du site. Cela fonctionne hors ligne avec le modèle déjà installé."
+        ]
+      }
+    }
+  },
+  {
     "version": "6.4.0",
     "date": "2026-12-31",
     "text": {

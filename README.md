@@ -4,9 +4,13 @@
 
 [线上主页](https://curious-guoguo.github.io/)
 
-**6.4.0** 小 G 连续对话与本地 AI
+**6.4.1** 本地 AI 可以查本站资料
 
 [打开站内向导](https://curious-guoguo.github.io/#ask-g) · [管理本地 AI](https://curious-guoguo.github.io/#local-ai)
+
+在「本地 AI」里问「这是个什么网站？」「站内有哪些压缩图片的工具？」，再问「第二个呢？」。小 G 直接从当前版本的公开目录、内置文章和更新说明中查找名称、数量和原文。比较、推荐或点「让 AI 细说」时，浏览器里的模型会参考匹配到的资料作答。点「本站资料」中的按钮即可定位原条目。已保存的模型可以继续用。
+
+资料来自主页自己的文件，离线时也能查询。不会读取留言、投稿草稿、个人收藏、阅读记录或搜索历史作为站内资料。回答可能有误，名称和数量请以「本站资料」为准。
 
 打开首页的「问小 G」，试试「找图片工具」，再问「第二个呢」「有什么区别」或「换一批」。推荐文章后能问「这篇讲什么」，外观设置也能按序号选。打开网站、换主题都要点对应按钮。站内向导直接使用本页目录，无需下载模型。
 
@@ -46,7 +50,7 @@
 
 点击首页问候语或搜索「灵动岛」，可查看小 G 的太空舱。浏览器在第一次打开时记住当前版本。下次有更新时，每版最多提示一次，打开更新日志后清除未读标记。关闭提醒不会影响复制提示。
 
-首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=6.4.0)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
+首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=6.4.1)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
 
 「读者来稿」支持写作、草稿、预览、导出和 GitHub 公开投稿。只有标题以 `[读者来稿]` 开头的有效投稿才会进入来稿区。
 
@@ -175,6 +179,7 @@ python -m http.server 8080 --bind 127.0.0.1
 | [js/cabin.js](js/cabin.js)、[css/cabin.css](css/cabin.css) | 首页时钟、回访提示和面板导航 |
 | [js/guide.js](js/guide.js)、[js/guide-context.js](js/guide-context.js)、[css/guide.css](css/guide.css) | 六语站内问答、搜索结果追问、文章推荐和外观按钮 |
 | [js/chat.js](js/chat.js)、[js/local-ai.js](js/local-ai.js) | 对话切换、模型管理、分片校验和本地推理 |
+| [js/site-knowledge.js](js/site-knowledge.js) | 站内公开资料检索、上下文选择和原条目定位 |
 | [js/library.js](js/library.js)、[css/library.css](css/library.css) | 阅读进度、稍后读和开发路线图 |
 | [js/machine.js](js/machine.js)、[assets/archive](assets/archive) | 时光机时间轴、截图和任意两版对比 |
 | [js/sky.js](js/sky.js)、[js/badges.js](js/badges.js) | 天气壁纸和浏览器本地成就 |
@@ -225,6 +230,7 @@ node tests/collections.cjs
 node tests/guide.cjs
 node tests/followup.cjs
 node tests/local-ai.cjs
+node tests/site-knowledge.cjs
 node tests/space.cjs
 node tests/control.cjs
 node tests/sky.cjs
@@ -256,7 +262,7 @@ node tests/writing.cjs
 
 数据检查会核对版本号、更新日期、分类和分享摘要。帧率测试模拟 60、90、120 帧、短时波动、持续掉帧、恢复和切换到后台。浏览器测试会检查宽屏布局、手机导航、分类、搜索、快捷键、语言和主题切换、合集与浏览器前进后退。启动测试模拟站点数据延迟、下载失败、手机重试和留言服务中断。首页回归测试检查切换第一帧、前进后退、连续切换、动画中断与反馈地址。可用 `node tests/return.cjs chromium webkit firefox` 覆盖三种引擎。输入测试覆盖触屏点按、滑动、鼠标悬停和键盘导航。测试拦截外部网络请求并模拟剪贴板，外部服务可用性需要单独验证。分享测试检查两种尺寸下的正式栏目地址、手动复制与键盘焦点。壁纸测试比较同一组斜纹在玻璃边缘、中心和圆角外的像素。默认用 Chrome 模拟兼容路径，装好 Playwright 的 WebKit 和 Firefox 后可以运行 `node tests/wallpaper.cjs webkit firefox` 直接验证这两种引擎。面板测试检查开合中的高度、底边位置、中途反向点按和横屏滚动。找回页测试模拟真实的 404 状态码，检查六种语言、深层路径、文章跳转、无脚本和本地预览。全站搜索测试还会检查分类、文章片段、历史记录跨语言切换和手机直接打开设置。弹窗折射测试会比较开启和关闭位移时的边缘与中心，并检查缩放和档位切换。跨浏览器可运行 `node tests/panels.cjs chromium webkit firefox`。壁纸测试检查图片解码、桌面和手机面板、换语言、横竖屏切换和设置恢复。也可以运行 `node tests/scenes.cjs chromium webkit firefox`。小屏测试会检查横屏复制按钮和手动复制框是否被底栏遮挡，逐个确认六种语言的致谢链接，并在旋转后点按桌面导航。推荐测试逐篇核对随机卡片、目录和直达链接，覆盖切换语言、按键换组和禁用临时存储。来稿测试拦截 GitHub 请求，用模拟数据检查发稿前的链接内容、直达、过滤、断网和限流。写作测试覆盖多语言排版、同时编辑和浏览器禁用存储，也可指定 `webkit firefox` 测试。液态玻璃检查覆盖手机底栏跨边界拖动、桌面六种语言下镜片对齐、撤销和浏览器历史、外观切换、连续切页及动态偏好。
 
-本地 AI 测试默认拦截所有外部请求。若已取得上述 GGUF，可将环境变量 `GUIDE_GGUF` 设为文件的绝对路径，再执行 `node tests/local-ai.cjs`。测试会在临时浏览器中导入模型，断网验证多轮对话、停止、刷新后加载和删除。测试不会删除原文件。
+本地 AI 测试默认拦截所有外部请求。若已取得上述 GGUF，可将环境变量 `GUIDE_GGUF` 设为文件的绝对路径，分别执行 `node tests/local-ai.cjs` 和 `node tests/site-knowledge.cjs`。测试会在临时浏览器中导入模型，断网验证多轮对话、本站资料、来源定位、停止、刷新后加载和删除。测试不会删除原文件。
 
 推理引擎使用 [wllama 2.3.7](https://github.com/ngxson/wllama)。重建时解压 `@wllama/wllama@2.3.7` 的 npm 包，执行 `node tools/pack-local-ai.cjs <解压后的package目录>`，并同步核对 `js/local-ai.js` 的完整性摘要。模型权重不随站点发布。详见[第三方许可](assets/ai/LICENCE.txt)。
 
@@ -372,6 +378,7 @@ node tests/writing.cjs
 | 6.2.2 | 修正深色主题下的收藏星标颜色。卡片和首页收藏夹会随主题一起调整，支持跟随系统。 |
 | 6.2.3 | 首页和收藏夹直接列出已置顶或收藏的合集链接，支持从搜索定位子项。补齐游戏说明，修复返回后搜索框偶尔关闭的问题。 |
 | 6.4.0 | 小 G 支持按序号追问、比较和换一批。可选本地 AI，支持导入、断点续传、离线生成、停止和删除模型。路线图按实际发布的功能标注状态。 |
+| 6.4.1 | 本地 AI 接入主页的公开目录和内置文章，能回答本站问题、接着追问，并显示可点击的资料来源。 |
 
 更早的 3.4.x 及以前日志见仓库提交历史。
 
