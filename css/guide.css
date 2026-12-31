@@ -39,7 +39,7 @@ html[data-glass="full"] .guide-launch {
 
 /* 用实际可见高度限制面板，键盘弹起后仍保留输入框和发送按钮。 */
 #cabin[data-page="guide"] {
-  --cap-width:530px;
+  --cap-width:570px;
   --room:var(--guide-height,100dvh);
   top:calc(var(--guide-top,0px) + var(--room) / 2);
   bottom:auto; transform:translateY(-50%);
@@ -49,7 +49,7 @@ html[data-glass="full"] .guide-launch {
 }
 #cabin[data-page="guide"] #cabinBody {
   display:flex; flex-direction:column; min-height:0; padding:0 18px 15px;
-  container-type:size; height:440px; overflow:hidden;
+  container-type:size; height:532px; overflow:hidden;
 }
 .guide-log {
   flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
@@ -124,7 +124,10 @@ html[data-glass="full"] .guide-launch {
   .guide-reply::before { width:30px; height:30px; }
   #cabin .guide-choice { font-size:.84rem; }
 }
-@media (max-width:369px) { .guide-starters { grid-template-columns:1fr; } }
+@media (max-width:369px) {
+  .guide-starters .guide-choice { padding:8px 7px; gap:4px; line-height:1.35; text-wrap:balance; }
+  .guide-starters .cabin-icon { width:16px; height:16px; }
+}
 @container (min-height:330px) {
   .guide-log:not(:has(.guide-turn)) { display:flex; flex-direction:column; }
   .guide-log:not(:has(.guide-turn)) .guide-greeting {
@@ -145,4 +148,195 @@ html[data-glass="full"] .guide-launch {
 @media (forced-colors:active) {
   .guide-launch, .guide-choice, .guide-form, .guide-question { border:1px solid ButtonText; }
   #cabin .guide-choice[aria-pressed="true"] { outline:2px solid Highlight; }
+}
+
+/* 一条模式切换栏。安装与聊天沿用同一块玻璃和底部安全区。 */
+.guide-toolbar {
+  display:flex; flex:none; align-items:center; gap:8px; margin:13px 0 0;
+  padding:1px 2px 9px; border-bottom:1px solid var(--line);
+}
+.guide-modes {
+  position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0; border-radius:28px; background:var(--surface); padding:4px;
+  box-shadow:inset 0 1px 3px #04173225,inset 0 -1px 1px var(--specular);
+  max-width:100%; width:fit-content; min-width:0;
+}
+.guide-modes::before {
+  content:''; position:absolute; inset:4px auto 4px 4px; width:calc(50% - 4px);
+  background:var(--blue); border-radius:22px; box-shadow:var(--blue-shadow); pointer-events:none;
+}
+.guide-modes[data-mode=ai]::before { translate:100% 0; }
+#cabin :is(.guide-mode,.guide-tool,.model-remove) {
+  background:none; border:0; font-weight:600; border-radius:24px;
+  display:flex; gap:7px; align-items:center; justify-content:center;
+  padding:7px 13px; color:var(--ink); line-height:1.23; min-height:37px;
+  overflow-wrap:anywhere; font-size:.875rem;
+}
+#cabin .guide-mode { position:relative; min-width:0; }
+#cabin .guide-mode[aria-pressed=true] { color:white; }
+#cabin .guide-tool { flex:none; min-width:40px; min-height:40px; padding:7px 10px; }
+#cabin .guide-tool[data-chat=manage],.guide-tool[hidden] + .guide-new { margin-left:auto; }
+#cabin .guide-tool[aria-expanded=true] { background:var(--surface-hover); }
+.guide-toolbar svg,.guide-setup button svg { flex:none; width:18px; height:18px; }
+.guide-choice svg { flex:none; }
+.guide-log:has(.guide-turn) :is(.guide-greeting,.guide-starters) { display:none; }
+.guide-log:has(.guide-turn) { padding-top:0; }
+.guide-log { scrollbar-gutter:stable both-edges; }
+.guide-log .guide-turn p { white-space:pre-wrap; overflow-wrap:anywhere; max-width:100%; }
+.guide-turn .guide-question { max-width:89%; }
+.guide-turn .guide-reply { align-items:stretch; }
+.guide-turn .guide-choice { min-height:42px; display:inline-flex; justify-content:flex-start; }
+#cabin .guide-turn [data-guide-action^=follow-] {
+  color:var(--accent); border:1px solid var(--line); background:transparent; box-shadow:none;
+}
+#cabin .guide-turn [data-guide-action=hit] { border-radius:15px; }
+.guide-turn[data-model] .guide-reply p { line-height:1.69; }
+.guide-turn[data-model] .guide-reply p::before {
+  content:'Qwen2.5  ·  0.5B'; font-size:.73rem; font-weight:650; display:block;
+  margin-bottom:4px; letter-spacing:.02em; color:var(--accent);
+}
+.guide-reply .model-interrupt { display:block; margin-top:7px; font-size:.79rem; color:var(--ink-2); }
+.guide-form input[readonly] { opacity:.65; }
+#cabin .guide-send.guide-stop { background:var(--blue); opacity:1; }
+.guide-stop svg { width:18px; fill:currentColor; }
+.guide-log .is-thinking { color:var(--ink-2); }
+.guide-log .guide-turn[aria-busy=true] .guide-reply p::after {
+  content:'';display:inline-block; width:6px; height:13px; border-radius:3px; margin-inline-start:6px;
+  background:var(--accent); vertical-align:middle;
+}
+.guide-setup {
+  overflow-y:auto; min-height:0; flex:1; overscroll-behavior:contain; scrollbar-width:thin;
+  padding:22px 8px 10px; overflow-wrap:anywhere; line-height:1.55;
+}
+.model-heading { display:flex; align-items:center; gap:14px; }
+.model-icon {
+  display:grid; place-items:center; flex:none; width:48px; height:48px;
+  background:linear-gradient(140deg,#54daff,#1669f7 52%,#745aea);
+  box-shadow:var(--mini-edge),0 4px 13px #123fb631; color:#fff; border-radius:18px;
+}
+.model-icon svg { width:29px; height:29px; }
+.model-heading h3 { font-size:1.08rem; font-weight:650; line-height:1.4; letter-spacing:-.015em; }
+.model-heading p,.model-help,.model-warning,.model-erase p {
+  color:var(--ink-2); font-size:.86rem; line-height:1.58;
+}
+.model-summary { margin-top:17px; font-size:.93rem; text-wrap:pretty; }
+.model-meter { background:var(--surface); border:1px solid var(--line); border-radius:17px; margin:15px 0 10px; padding:13px 15px; }
+.model-stats { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:5px 12px; font-size:.855rem; }
+.model-stats span:first-child { font-weight:630; }
+.model-stats span:last-child { font-variant-numeric:tabular-nums; color:var(--ink-2); }
+.model-meter progress {
+  display:block; width:100%; height:7px; border:0; border-radius:8px; overflow:hidden;
+  margin-top:10px; background:var(--line); accent-color:var(--accent); appearance:none;
+}
+.model-meter progress::-webkit-progress-bar { background:none; }
+.model-meter progress::-webkit-progress-value { border-radius:9px; background:linear-gradient(100deg,#167af6,#38cfff); }
+.model-meter progress::-moz-progress-bar { border-radius:9px; background:linear-gradient(100deg,#167af6,#38cfff); }
+.model-warning:not(:empty) {
+  color:var(--ink); margin:9px 0; padding:9px 12px; background:var(--surface);
+  border-inline-start:3px solid #f09728; border-radius:7px;
+}
+.model-actions,.model-erase,.model-refs { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin-top:16px; }
+.model-actions .cabin-action { display:flex; align-items:center; gap:7px; justify-content:center; flex:1 0 130px; }
+.model-actions .cabin-primary { flex-grow:1.6; }
+.guide-setup .cabin-action { min-height:46px; padding:9px 13px; }
+#cabin button.model-danger { color:white; background:#bc3541; }
+.model-erase:empty { display:none; }
+.model-erase { justify-content:center; margin:9px 0 0; }
+.model-erase p { width:100%; text-align:center; color:var(--ink); }
+#cabin .model-remove { color:var(--ink-2); font-size:.84rem; }
+.model-refs { border-top:1px solid var(--line); padding-top:13px; gap:0 20px; }
+.model-filename { flex-basis:100%; color:var(--ink-2); font-size:.78rem; -webkit-user-select:text; user-select:text; }
+.model-file { display:inline-flex; align-items:center; min-height:39px; color:var(--accent); text-decoration:none; font-size:.84rem; }
+.model-file:focus-visible { outline:2px solid currentColor; border-radius:6px; }
+.guide-log:not(:has(.guide-turn)) .guide-greeting p { text-wrap:balance; }
+#cabin .guide-form { border-radius:26px; }
+#cabin .guide-send { width:44px; height:44px; }
+@media (hover:none),(pointer:coarse) {
+  #cabin :is(.guide-mode,.guide-tool,.guide-choice,.model-remove,.model-file) { min-height:44px; }
+  #cabin .guide-tool { min-width:44px; }
+}
+@media (hover:hover) and (pointer:fine) {
+  :where(html[data-input=mouse]) #cabin :is(.guide-tool,.model-remove,.guide-mode[aria-pressed=false]):enabled:hover { background:var(--surface-hover); }
+  :where(html[data-input=mouse]) #cabin :is(.guide-choice,.model-actions button):enabled:hover { transform:translateY(-2px); }
+  :where(html[data-input=mouse]) .model-file:hover { text-decoration:underline; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .guide-modes::before { transition:translate .42s var(--bounce-soft); }
+  .guide-log .guide-turn[aria-busy=true] .guide-reply p::after { animation:guide-blink .75s ease-in-out infinite alternate; }
+  .model-meter progress::-webkit-progress-value { transition:width .21s ease-out; }
+  .guide-log:not(:has(.guide-turn)) .guide-starters .guide-choice { animation:menu-in .43s var(--bounce-soft) backwards; }
+  .guide-starters .guide-choice:nth-child(n+3) { animation-delay:38ms; }
+  .guide-starters .guide-choice:nth-child(n+5) { animation-delay:74ms; }
+}
+@keyframes guide-blink { to {opacity:.28} }
+@media (max-width:550px) {
+  .guide-toolbar { gap:4px; margin-top:9px; padding-inline:0; }
+  #cabin .guide-mode { padding:6px 10px; font-size:.83rem; }
+  #cabin .guide-tool { padding:7px; gap:4px; font-size:.81rem; }
+  .guide-toolbar svg { width:17px; height:17px; }
+  .guide-setup { padding:16px 3px 8px; }
+  .guide-log { scrollbar-gutter:auto; }
+  .model-heading { gap:11px; }
+  .model-heading h3 { font-size:1rem; }
+  .model-heading p { font-size:.78rem; }
+  .model-summary { font-size:.88rem; }
+  .model-help,.model-warning,.model-erase p { font-size:.82rem; }
+  .model-refs { padding-top:10px; }
+  .model-filename { font-size:.715rem; }
+  .guide-form input { flex:1; width:0; }
+}
+@media (max-width:490px) {
+  #cabin .guide-new span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  #cabin .guide-mode { padding-inline:9px; gap:5px; }
+  .guide-modes { flex:1; }
+}
+@media (max-width:406px),(max-height:460px) {
+  #cabin .guide-mode svg { display:none; }
+  #cabin .guide-mode { font-size:.8rem; padding-inline:6px; }
+}
+@media (max-height:460px) {
+  #cabin[data-page=guide] #cabinBody { padding-bottom:6px; }
+  .guide-toolbar { margin-top:3px; padding-bottom:3px; }
+  .guide-modes { padding:2px; }
+  .guide-modes::before { inset:2px auto 2px 2px; width:calc(50% - 2px); }
+  #cabin .guide-form { padding-block:2px; margin-block:4px 0; }
+  #cabin .guide-mode, #cabin .guide-tool { min-height:38px; }
+  .guide-log .guide-turn { margin-top:8px; }
+}
+@container (max-height:300px) and (min-width:420px) {
+  .guide-hint { display:none; }
+  .guide-log:not(:has(.guide-turn)) { padding-block:5px; }
+  .guide-greeting { margin:0 0 5px; gap:8px; }
+  .guide-greeting .island-avatar { width:41px; height:41px; }
+  .guide-greeting strong { font-size:.92rem; }
+  .guide-greeting p { font-size:.8rem; margin:0; }
+  .guide-starters { gap:6px; }
+  .guide-starters:has(:nth-child(6)) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #cabin .guide-starters .guide-choice { gap:6px; padding:5px 9px; font-size:.81rem; line-height:1.24; }
+  .guide-starters .cabin-icon { width:17px; height:17px; }
+  .guide-setup { padding:6px 5px; }
+  .model-heading { gap:8px; }
+  .model-icon { width:32px; height:32px; border-radius:12px; }
+  .model-icon svg { width:22px; height:22px; }
+  .model-heading div:last-child { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .model-heading h3 { font-size:.92rem; }
+  .model-heading p,.model-summary,.model-help { font-size:.81rem; margin:0; }
+  .model-meter { padding:5px 10px; margin:4px 0; border-radius:12px; }
+  .model-meter progress { margin-top:4px; height:5px; }
+  .model-actions,.model-erase,.model-refs { margin-top:6px; }
+}
+@container (max-height:250px) and (min-width:420px) {
+  .guide-log:not(:has(.guide-turn)) .guide-greeting { display:none; }
+}
+@container (max-width:310px) {
+  .model-actions { gap:6px; }
+  .model-actions .cabin-action { flex-basis:116px; padding-inline:7px; font-size:.85rem; }
+  .model-refs { margin-top:9px; padding-top:7px; }
+  .model-summary { margin-top:10px; }
+  .model-meter { margin:10px 0 8px; padding:10px 12px; }
+}
+@media (forced-colors:active){
+  .guide-modes::before { display:none; }
+  #cabin .guide-mode[aria-pressed=true] { outline:2px solid Highlight; }
+  .model-meter progress { appearance:auto; }
 }

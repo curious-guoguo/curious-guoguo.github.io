@@ -1,6 +1,60 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "6.4.0",
+    "date": "2026-12-31",
+    "text": {
+      "zh": {
+        "title": "小 G 连续对话与本地 AI",
+        "items": [
+          "试试「找图片工具」，再问「第二个呢」「有什么区别」或「换一批」。文章和外观设置也能接着问。",
+          "在「问小 G」中选择「本地 AI」，可按需下载约 491 MB 的模型，或导入匹配的 GGUF 文件。支持暂停、续传和删除。",
+          "对话在浏览器中处理。可以停止生成、另开新对话，离开时聊天记录会清空。"
+        ]
+      },
+      "zh-TW": {
+        "title": "小 G 連續對話與本機 AI",
+        "items": [
+          "試試「找圖片工具」，再問「第二個呢」「有什麼區別」或「換一批」。也能接著聊文章和外觀設定。",
+          "在「問小 G」中選擇「本機 AI」，可下載約 491 MB 的模型或匯入對應的 GGUF 檔案。支援暫停、續傳和刪除。",
+          "對話在瀏覽器內處理。可以停止產生、開新對話，離開時會清空聊天記錄。"
+        ]
+      },
+      "en": {
+        "title": "Follow-ups and local AI with G",
+        "items": [
+          "Try “Find image tools”, then “What about the second?”, “Compare them” or “More results”. Follow up on articles and appearance settings, too.",
+          "In Ask G, select Local AI to download a model (about 491 MB) or import a matching GGUF file. Pause, resume or remove the download at any time.",
+          "The conversation runs in your browser. Stop a reply or start a new chat whenever you like. Leaving clears the chat."
+        ]
+      },
+      "ja": {
+        "title": "G との会話とローカル AI",
+        "items": [
+          "「画像ツール」に続けて「2番目は？」「違いは？」「次の候補」と聞けます。記事や外観設定についても質問を続けられます。",
+          "「ローカル AI」で約 491 MB のモデルをダウンロードするか、対応する GGUF ファイルを選択します。一時停止、再開、削除もできます。",
+          "会話はブラウザー内で処理されます。生成の停止や新しい会話の開始ができ、画面を閉じると履歴が消えます。"
+        ]
+      },
+      "ko": {
+        "title": "G와 이어서 대화하기와 로컬 AI",
+        "items": [
+          "“이미지 도구”를 찾은 뒤 “두 번째는?”, “차이가 뭐야?”, “다른 결과”라고 이어서 물어보세요. 글이나 화면 설정도 가능해요.",
+          "로컬 AI에서 약 491 MB의 모델을 받거나 알맞은 GGUF 파일을 가져오세요. 일시 정지, 이어받기, 삭제가 가능해요.",
+          "대화는 브라우저에서 처리해요. 생성을 멈추거나 새 대화를 열 수 있고, 나가면 기록이 지워져요."
+        ]
+      },
+      "fr": {
+        "title": "Conversation suivie et IA locale avec G",
+        "items": [
+          "Essaie « Outils image », puis « Et le deuxième ? », « Les comparer » ou « Autres résultats ». Tu peux aussi approfondir un article ou un réglage.",
+          "Dans IA locale, télécharge le modèle (environ 491 Mo) ou importe le fichier GGUF correspondant. Tu peux interrompre, reprendre ou supprimer le téléchargement.",
+          "La conversation reste dans le navigateur. Tu peux arrêter la réponse ou commencer une nouvelle discussion. Les messages sont effacés à la fermeture."
+        ]
+      }
+    }
+  },
+  {
     "version": "6.2.3",
     "date": "2026-12-31",
     "text": {

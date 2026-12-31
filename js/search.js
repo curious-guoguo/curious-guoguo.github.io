@@ -72,6 +72,10 @@ const Search = (() => {
       ['background', '背景', ...Object.values(i18n).flatMap(dict =>
         [dict.settings_wallpaper, dict.paper_tide, dict.paper_aurora, dict.paper_sunset])]);
     window.Cabin?.search(page);
+    if(window.GuideAccess?.openAI){
+      page('guide-ai',GuideAccess.aiTitle(),'Qwen2.5 · 0.5B','#askG svg',GuideAccess.openAI,
+        ['本地ai','本地模型','离线ai','本機模型','本機ai','local ai','qwen','小g对话','qwen2.5']);
+    }
     SITE_DATA.notes.forEach((note, index) => {
       const { title, caption, paragraphs } = tx(note.text);
       result.push({
@@ -456,12 +460,16 @@ const Search = (() => {
   });
 
   // 小 G 和全站搜索复用同一组标题、别名和正文。预览命中项不会保存问题或修改筛选。
-  function suggest(term) {
+  function suggest(term,{limit=3,section,category}={}) {
     const key = term.trim().toLowerCase();
-    if (!key) return [];
-    return match(key, 'all').results.filter(item => item.local !== 'cabin/guide')
-      .slice(0, 3).map(item => ({
-        title: item.title, section: item.parent || sectionLabel(item.section),
+    if (!key&&!section) return [];
+    const all=key?match(key,'all').results:catalog;
+    return all.filter(item=>item.local!=='cabin/guide'&&item.local!=='guide-ai'&&
+      (!section||item.section===section)&&(!category||item.card?.category===category)&&
+      (key||item.card||item.section==='articles'))
+      .slice(0,limit).map(item => ({
+        title: item.title, section: item.parent || sectionLabel(item.section), key:item.section,
+        summary: item.section==='articles'?item.summary.split(' · ').slice(1,2).join(''):item.summary,
         visit: item.visit || (() => Cards.reveal(item))
       }));
   }

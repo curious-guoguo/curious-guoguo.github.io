@@ -768,6 +768,12 @@ async function sharePage(button) {
   input.scrollIntoView({ block: 'nearest' });
 }
 
+// 只接受固定入口。打开后回到 #home，地址不携带聊天内容，也不触发模型下载。
+function guideEntry() {
+  if(location.hash==='#local-ai')return window.GuideAccess?.openAI;
+  if(location.hash==='#ask-g'&&document.getElementById('askG'))return ()=>Cabin.show('guide');
+}
+
 function initNavigation() {
   function navigate(target) {
     if (idx === target) {
@@ -810,14 +816,16 @@ function initNavigation() {
   function followAddress() {
     // 页面切换后不能让原来的弹窗继续挡住内容。
     const article = Journal.route();
+    const guide = guideEntry();
     for (const dialog of document.querySelectorAll('dialog[open]')) {
       if (!article || !dialog.matches('.reader')) dialog.close();
     }
     closePopovers();
-    const target = article?.slide ?? slideFromHash(location.hash);
+    const target = guide ? 0 : article?.slide ?? slideFromHash(location.hash);
     go(target < 0 ? idx : target, true);
     if (article) article.open();
     else updateDocumentTitle();
+    guide?.();
   }
   // 返回时先同步栏目和阅读器。随后到达的同一次 hashchange 不能关闭刚打开的面板。
   let restoredAddress;
@@ -840,7 +848,8 @@ function init() {
   initSettings();
   initNavigation();
   const article = Journal.route();
-  const target = article?.slide ?? slideFromHash(location.hash);
+  const guide = guideEntry();
+  const target = guide ? 0 : article?.slide ?? slideFromHash(location.hash);
   const saved = Number(safeGet('site_slide'));
   const start = target >= 0 ? target : slides[saved] ? saved : 0;
   applyTheme(themePreference);
@@ -852,5 +861,6 @@ function init() {
   if (new URLSearchParams(location.search).has('giscus')) mountGiscus();
   document.fonts.ready.then(updateReadingBar);
   window.Cabin?.start();
+  guide?.();
 }
 

@@ -4,7 +4,17 @@
 
 [线上主页](https://curious-guoguo.github.io/)
 
-**6.2.3** 首页置顶合集与收藏夹直达。
+**6.4.0** 小 G 连续对话与本地 AI
+
+[打开站内向导](https://curious-guoguo.github.io/#ask-g) · [管理本地 AI](https://curious-guoguo.github.io/#local-ai)
+
+打开首页的「问小 G」，试试「找图片工具」，再问「第二个呢」「有什么区别」或「换一批」。推荐文章后能问「这篇讲什么」，外观设置也能按序号选。打开网站、换主题都要点对应按钮。站内向导直接使用本页目录，无需下载模型。
+
+想自由对话，切到「本地 AI」后再选「下载并启用」或「导入模型」。首次下载从魔搭取得 [Qwen2.5-0.5B-Instruct](https://modelscope.cn/models/Qwen/Qwen2.5-0.5B-Instruct-GGUF) 的 `qwen2.5-0.5b-instruct-q4_k_m.gguf`，约 491 MB。建议使用 Wi-Fi。导入时请选择面板提供的同一文件。可暂停、继续下载，或在模型管理中删除已存的模型和分片。
+
+模型在浏览器的独立线程内运行。需要支持 WebAssembly 的现代浏览器和足够的可用内存。回答可能有误，生成中可以点方块停止。切换两种模式会保留当前对话，最多显示八轮。模型上下文过长时会先舍弃较早的整轮问答。点「新对话」或退出会清空聊天，问题和回答不会上传或写入本地存储。
+
+首次准备好主页离线缓存并保存模型后，可以断网打开主页，选「本地 AI」和「加载本机模型」。浏览器可能回收缓存。若存储空间不足，仍可从本机选取文件供本次使用。
 
 把 Desmos 这样的合集置顶后，点「我的置顶」里的合集名，页面会跳到下方的「置顶合集」。各个链接可以直接打开，点组名能回到原栏目，点右侧的上箭头返回置顶栏。收藏夹里也列出组内链接，收起「我的置顶」模块时收藏夹内容保持不变。
 
@@ -36,7 +46,7 @@
 
 点击首页问候语或搜索「灵动岛」，可查看小 G 的太空舱。浏览器在第一次打开时记住当前版本。下次有更新时，每版最多提示一次，打开更新日志后清除未读标记。关闭提醒不会影响复制提示。
 
-首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=6.2.3)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
+首页底部、设置菜单和加载失败提示里的「BUG 反馈」会打开 [GitHub 表单](https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=6.4.0)。只预填主页版本，提交后内容公开。表单位于 [.github/ISSUE_TEMPLATE/bug_report.yml](.github/ISSUE_TEMPLATE/bug_report.yml)，更新版本时请同步修改页面反馈链接。
 
 「读者来稿」支持写作、草稿、预览、导出和 GitHub 公开投稿。只有标题以 `[读者来稿]` 开头的有效投稿才会进入来稿区。
 
@@ -163,7 +173,8 @@ python -m http.server 8080 --bind 127.0.0.1
 | [js/collections.js](js/collections.js) | 桌游、poki、bloxd.io 共用的合集弹窗 |
 | [js/home.js](js/home.js) | 时钟、问候、站点统计和随机按钮 |
 | [js/cabin.js](js/cabin.js)、[css/cabin.css](css/cabin.css) | 首页时钟、回访提示和面板导航 |
-| [js/guide.js](js/guide.js)、[css/guide.css](css/guide.css) | 小 G 的六语站内问答、文章推荐和外观按钮 |
+| [js/guide.js](js/guide.js)、[js/guide-context.js](js/guide-context.js)、[css/guide.css](css/guide.css) | 六语站内问答、搜索结果追问、文章推荐和外观按钮 |
+| [js/chat.js](js/chat.js)、[js/local-ai.js](js/local-ai.js) | 对话切换、模型管理、分片校验和本地推理 |
 | [js/library.js](js/library.js)、[css/library.css](css/library.css) | 阅读进度、稍后读和开发路线图 |
 | [js/machine.js](js/machine.js)、[assets/archive](assets/archive) | 时光机时间轴、截图和任意两版对比 |
 | [js/sky.js](js/sky.js)、[js/badges.js](js/badges.js) | 天气壁纸和浏览器本地成就 |
@@ -212,6 +223,8 @@ node tests/stars.cjs
 node tests/games.cjs
 node tests/collections.cjs
 node tests/guide.cjs
+node tests/followup.cjs
+node tests/local-ai.cjs
 node tests/space.cjs
 node tests/control.cjs
 node tests/sky.cjs
@@ -242,6 +255,10 @@ node tests/writing.cjs
 功能入口测试逐项打开电脑和手机上的同级功能，并检查焦点、回弹和减少动态效果。离线测试在本机临时端口模拟安装、断网刷新、更新中断和恢复。小 G 测试拦截外部请求，检查本地问答、未读推荐、对话清除和小屏布局。
 
 数据检查会核对版本号、更新日期、分类和分享摘要。帧率测试模拟 60、90、120 帧、短时波动、持续掉帧、恢复和切换到后台。浏览器测试会检查宽屏布局、手机导航、分类、搜索、快捷键、语言和主题切换、合集与浏览器前进后退。启动测试模拟站点数据延迟、下载失败、手机重试和留言服务中断。首页回归测试检查切换第一帧、前进后退、连续切换、动画中断与反馈地址。可用 `node tests/return.cjs chromium webkit firefox` 覆盖三种引擎。输入测试覆盖触屏点按、滑动、鼠标悬停和键盘导航。测试拦截外部网络请求并模拟剪贴板，外部服务可用性需要单独验证。分享测试检查两种尺寸下的正式栏目地址、手动复制与键盘焦点。壁纸测试比较同一组斜纹在玻璃边缘、中心和圆角外的像素。默认用 Chrome 模拟兼容路径，装好 Playwright 的 WebKit 和 Firefox 后可以运行 `node tests/wallpaper.cjs webkit firefox` 直接验证这两种引擎。面板测试检查开合中的高度、底边位置、中途反向点按和横屏滚动。找回页测试模拟真实的 404 状态码，检查六种语言、深层路径、文章跳转、无脚本和本地预览。全站搜索测试还会检查分类、文章片段、历史记录跨语言切换和手机直接打开设置。弹窗折射测试会比较开启和关闭位移时的边缘与中心，并检查缩放和档位切换。跨浏览器可运行 `node tests/panels.cjs chromium webkit firefox`。壁纸测试检查图片解码、桌面和手机面板、换语言、横竖屏切换和设置恢复。也可以运行 `node tests/scenes.cjs chromium webkit firefox`。小屏测试会检查横屏复制按钮和手动复制框是否被底栏遮挡，逐个确认六种语言的致谢链接，并在旋转后点按桌面导航。推荐测试逐篇核对随机卡片、目录和直达链接，覆盖切换语言、按键换组和禁用临时存储。来稿测试拦截 GitHub 请求，用模拟数据检查发稿前的链接内容、直达、过滤、断网和限流。写作测试覆盖多语言排版、同时编辑和浏览器禁用存储，也可指定 `webkit firefox` 测试。液态玻璃检查覆盖手机底栏跨边界拖动、桌面六种语言下镜片对齐、撤销和浏览器历史、外观切换、连续切页及动态偏好。
+
+本地 AI 测试默认拦截所有外部请求。若已取得上述 GGUF，可将环境变量 `GUIDE_GGUF` 设为文件的绝对路径，再执行 `node tests/local-ai.cjs`。测试会在临时浏览器中导入模型，断网验证多轮对话、停止、刷新后加载和删除。测试不会删除原文件。
+
+推理引擎使用 [wllama 2.3.7](https://github.com/ngxson/wllama)。重建时解压 `@wllama/wllama@2.3.7` 的 npm 包，执行 `node tools/pack-local-ai.cjs <解压后的package目录>`，并同步核对 `js/local-ai.js` 的完整性摘要。模型权重不随站点发布。详见[第三方许可](assets/ai/LICENCE.txt)。
 
 ## 页面
 
@@ -354,6 +371,7 @@ node tests/writing.cjs
 | 6.2.1 | 游乐场本页列出精选游戏，搜索可定位到具体链接。手机首页更紧凑，站点说明默认展开，桌面星标跟随卡片抬起。 |
 | 6.2.2 | 修正深色主题下的收藏星标颜色。卡片和首页收藏夹会随主题一起调整，支持跟随系统。 |
 | 6.2.3 | 首页和收藏夹直接列出已置顶或收藏的合集链接，支持从搜索定位子项。补齐游戏说明，修复返回后搜索框偶尔关闭的问题。 |
+| 6.4.0 | 小 G 支持按序号追问、比较和换一批。可选本地 AI，支持导入、断点续传、离线生成、停止和删除模型。路线图按实际发布的功能标注状态。 |
 
 更早的 3.4.x 及以前日志见仓库提交历史。
 

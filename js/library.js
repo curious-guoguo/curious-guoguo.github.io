@@ -218,7 +218,7 @@ if (window.Cabin) window.Library = (() => {
   return {start, end, started, decorate, recent, countRead};
 })();
 
-// 路线图的状态以实际发布版本为准。访客主动点击才会前往 GitHub。
+// 路线图逐项核对发布记录，保留改期的计划。访客主动点击才会前往 GitHub。
 if (window.Cabin) (() => {
   const {tr} = Cabin;
   const title=()=>tr(['开发路线图','開發路線圖','Roadmap','開発ロードマップ','개발 로드맵','Feuille de route']);
@@ -233,27 +233,32 @@ if (window.Cabin) (() => {
     ['5.19.0','空间视差与桌面安装','空間視差與桌面安裝','Parallax & app installation','視差とアプリのインストール','시차 효과와 앱 설치','Parallaxe et installation'],
     ['6.0.0','小 G 智能助手','小 G 智慧助理','G, your site guide','G の案内機能','꼬마 G 도우미','G, votre guide'],
     ['6.1.0','收藏夹、首页布局与拼音搜索','收藏夾、首頁佈局與拼音搜尋','Favorites, layout & Pinyin','お気に入り・配置・ピンイン','즐겨찾기·홈 편집·병음','Favoris, accueil et pinyin'],
-    ['6.2.0','探索星图与小 G 养成','探索星圖與小 G 養成','Star map & growing with G','星図と G の成長','별 지도와 G 키우기','Carte du ciel et évolution de G'],
-    ['6.3.0','主题分享、未来信箱、批注与备份','主題分享、未來信箱、註記與備份','Theme links, future mail, notes & backup','テーマ共有・未来への手紙・メモ・バックアップ','테마 공유·미래 편지·메모·백업','Thèmes, courrier du futur, notes et sauvegarde'],
+    ['6.2.0','首页重新排版，栏目一步直达','首頁重新排版，欄目一步直達','New layout and direct navigation','ホームの再配置とナビゲーション','홈 화면 개편과 바로가기','Nouvel accueil et accès direct'],
     ['6.4.0','小 G 连续对话与本地 AI','小 G 連續對話與本機 AI','Follow-ups & local AI','G との会話とローカル AI','연속 대화와 로컬 AI','Conversation suivie et IA locale']
+  ];
+  const plans=[
+    ['6.2.0','探索星图与小 G 养成','探索星圖與小 G 養成','Star map & growing with G','星図と G の成長','별 지도와 G 키우기','Carte du ciel et évolution de G'],
+    ['6.3.0','主题分享、未来信箱、批注与备份','主題分享、未來信箱、註記與備份','Theme links, future mail, notes & backup','テーマ共有・未来への手紙・メモ・バックアップ','테마 공유·미래 편지·메모·백업','Thèmes, courrier du futur, notes et sauvegarde']
   ];
   const released = new Set((SITE_DATA.releases||[]).map(r=>r.version));
   released.add(SITE_DATA.version);
-  const current = Math.max(0,...versions.map(([version],i)=>released.has(version)?i:0));
   const statuses=[
     ['已上线','已上線','Live','公開済み','출시됨','En ligne'],
-    ['开发中','開發中','In progress','開発中','개발 중','En cours'],
+    ['暂不可用','暫不可用','Unavailable','利用不可','사용 불가','Indisponible'],
     ['计划中','計畫中','Planned','計画中','계획됨','Prévu']
   ];
   function build(box) {
     const list=element('ol','route-plan');
-    versions.forEach(([number,...label],index)=>{
-      const state=index<=current ? 0 : index===current+1 ? 1 : 2;
+    const past=tr(['原计划','原計畫','Originally','当初の予定','기존 계획','Prévu au départ']);
+    [...versions,...plans].forEach(([number,...label],index)=>{
+      const planned=index>=versions.length;
+      const available=number!=='6.4.0'||(window.GuideContext&&window.GuideAccess?.openAI);
+      const state=planned?2:released.has(number)&&available?0:1;
       const row=element('li','plan-step');
       row.dataset.state=state;
       const flag=element('span','plan-flag',tr(statuses[state]));
       const text=element('div');
-      text.append(element('small','',number),element('strong','',tr(label)));
+      text.append(element('small','',planned?past+' '+number:number),element('strong','',tr(label)));
       row.append(text,flag);
       list.append(row);
     });

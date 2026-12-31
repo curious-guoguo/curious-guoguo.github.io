@@ -217,7 +217,7 @@ async function run(browser) {
   await click('.ps-open');
   assert.equal(await count('.ps-input:focus'), 1);
   const articles = await page.evaluate(() => SITE_DATA.notes.length);
-  const localPages = 27; // 包含隐藏关、语言、外观、太空舱和可搜索的独立面板
+  const localPages = 28; // 包含隐藏关、语言、外观、太空舱和本地 AI 等独立入口
   const games = await page.evaluate(() => SITE_DATA.bloxdGames.length + SITE_DATA.pokiGames.length + SITE_DATA.boardGames.length);
   const children = await page.evaluate(() => SITE_SECTIONS.map(key =>
     SITES[key].flatMap(card => card.items || []).filter(item => item.url).length));

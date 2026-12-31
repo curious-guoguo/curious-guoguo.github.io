@@ -9,7 +9,7 @@ function getEasterDate(year) {
 }
 
 window.SITE_DATA = {
-  version: '6.2.3',
+  version: '6.4.0',
   updated: '2026-12-31',
   categories: {
     arcade: ["action","puzzle","board","sandbox","create","casual","collection"],
@@ -29,6 +29,7 @@ window.SITE_DATA = {
       journal_now: "回到现在",
       journal_more: "换个顺序",
       history_access: "分区首页与栏目直达",
+      history_chat: "小 G 连续对话与本地 AI",
       journal_notes: "创作手记",
       history_letters: "读者可以写文章，经 GitHub 公开后显示在来稿区。",
       history_feedback: "切回首页时立即显示内容，可用 GitHub 反馈问题。",
@@ -259,6 +260,7 @@ window.SITE_DATA = {
       journal_now: "回到現在",
       journal_more: "換個順序",
       history_access: "分區首頁與欄目直達",
+      history_chat: "小 G 連續對話與本機 AI",
       journal_notes: "創作手記",
       history_letters: "讀者可以寫文章，在 GitHub 公開後顯示於來稿區。",
       history_feedback: "切回首頁時立即顯示內容，可用 GitHub 回報問題。",
@@ -489,6 +491,7 @@ window.SITE_DATA = {
       journal_now: "Now",
       journal_more: "Shuffle",
       history_access: "Home sections and direct links",
+      history_chat: "Follow-ups & local AI",
       journal_notes: "Behind the scenes",
       history_letters: "Readers can write here and publish via GitHub.",
       history_feedback: "Home appears immediately. Report bugs on GitHub.",
@@ -720,6 +723,7 @@ window.SITE_DATA = {
       journal_now: "今の時刻",
       journal_more: "並べ替え",
       history_access: "ホームと各ページのナビゲーション",
+      history_chat: "G との会話とローカル AI",
       journal_notes: "制作ノート",
       history_letters: "読者も記事を書いて GitHub から投稿できます。",
       history_feedback: "ホームに戻るとすぐに表示。GitHub で不具合を報告できます。",
@@ -950,6 +954,7 @@ window.SITE_DATA = {
       journal_now: "현재 시간",
       journal_more: "순서 섞기",
       history_access: "홈 화면과 바로가기",
+      history_chat: "연속 대화와 로컬 AI",
       journal_notes: "제작 노트",
       history_letters: "독자도 글을 쓰고 GitHub에서 공개할 수 있어요.",
       history_feedback: "홈으로 돌아오면 바로 표시되고 GitHub에 버그를 신고할 수 있어요.",
@@ -1180,6 +1185,7 @@ window.SITE_DATA = {
       journal_now: "Maintenant",
       journal_more: "Mélanger",
       history_access: "Accueil et accès directs",
+      history_chat: "Conversation suivie et IA locale",
       journal_notes: "En coulisses",
       history_letters: "Les lecteurs peuvent écrire sur le site et publier via GitHub.",
       history_feedback: "L’accueil s’affiche immédiatement. Un formulaire GitHub permet de signaler les bugs.",

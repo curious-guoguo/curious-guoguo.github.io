@@ -1,10 +1,10 @@
-// 小 G 只用站内目录、文章和本次对话。没有远程模型、聊天记录或自动跳转。
+// 站内检索与本地生成共用一个对话框。所有外部操作都须点击确定，聊天不会写入存储。
 (() => {
   if (!window.Cabin) return;
   const { tr, button, icon, panel } = Cabin;
   const words = {
     title: ['问小 G','問小 G','Ask G','G に聞く','G에게 묻기','Parler à G'],
-    detail: ['找站点、文章和设置','找網站、文章和設定','Sites, posts & settings','サイト、記事、設定を探す','사이트, 글, 설정 찾기','Sites, lectures et réglages'],
+    detail: ['站内向导与本地 AI','站內導覽與本機 AI','Site guide & local AI','サイト案内とローカル AI','사이트 안내와 로컬 AI','Guide et IA locale'],
     welcome: ['嗨，搭子！今天想逛哪里？','嗨，夥伴！今天想逛哪裡？','Hey, space pal! Where to?','やあ！今日はどこに行く？','안녕, 우주 친구! 어디로 갈까?','Salut, copilote ! On va où ?'],
     tip: ['告诉我站名，或试试下面这几句。','告訴我網站名稱，或試試下面這幾句。','Give me a site name or try a suggestion.','サイト名を入力するか、下の質問を選んでね。','사이트 이름을 입력하거나 아래 질문을 골라 봐.','Donne-moi un nom de site ou essaie une suggestion.'],
     local: ['站内向导 · 问题只在本页处理，退出即清空','站內導覽 · 問題只在本頁處理，離開即清空','Local guide · Questions disappear when you leave','サイト内案内 · 質問は端末内だけで処理し、終了時に消去','로컬 안내 · 질문은 여기서만 처리하고 나가면 지워요','Guide local · Questions effacées en quittant le guide'],
@@ -88,6 +88,7 @@
     if (/^(?:帮我|幫我|请|請)?(?:搜索|搜一下|搜尋|查找|找一下|找找|搜|找)|^(?:search(?: for)?|find|chercher|recherche)\s+/u.test(query)) return 'search';
     return topics.find(([,expression]) => expression.test(query))?.[0] || 'search';
   }
+  let showLocal=null;
   function build(box) {
     const log = element('div','guide-log');
     log.setAttribute('role','log');
@@ -135,6 +136,7 @@
     const notes = SITE_DATA.notes;
     const read = note => action('article',tx(note.text).title,leave(()=>Journal.openNote(notes.indexOf(note))));
     const suggested = new Set();
+    const articles=[];
     let last;
     function pick() {
       if (suggested.size === notes.length) suggested.clear();
@@ -145,13 +147,23 @@
       last = note.id; suggested.add(last);
       return note;
     }
+    function askGuide(text){
+      chat?.showGuide();
+      ask(text);
+    }
     const prompt = key => {
-      const el = action('prompt-'+key,say(key),()=>ask(say(key)));
+      const el = action('prompt-'+key,say(key),()=>askGuide(say(key)));
       if (labels[key]) el.prepend(icon(labels[key]));
       return el;
     };
     function suggestions() {
-      return [prompt('article'),prompt(window.Library?.recent()?'resume':'machine'),prompt('glass'),prompt('bored')];
+      const quick=(key,path)=>{
+        const name=GuideContext.say(key);
+        const el=action('prompt-'+key,name,()=>askGuide(name));
+        el.prepend(icon(path));return el;
+      };
+      return [prompt('article'),...(window.GuideContext?[quick('images','M4 4h16v16H4zM4 15l5-5 6 6 3-3 2 2M15 8h.1'),quick('game',labels.bored)]:[]),
+        prompt(window.Library?.recent()?'resume':'machine'),prompt('glass'),prompt('bored')];
     }
     function settings(kind) {
       const theme = kind === 'theme';
@@ -164,7 +176,7 @@
       const sync = () => {
         const matches = log.querySelectorAll('.guide-options[data-kind="'+kind+'"]');
         for (const row of group.isConnected ? matches : [group]) {
-          for (const el of row.children) el.setAttribute('aria-pressed',String(el.dataset.guideAction===selected()));
+          for (const el of row.querySelectorAll('button')) el.setAttribute('aria-pressed',String(el.dataset.guideAction===selected()));
         }
       };
       for (const value of options) {
@@ -181,8 +193,16 @@
       return [group,result];
     }
 
+    let chat;
+    const context=window.GuideContext?.create({action,ask:askGuide,leave,compact,read,prompt,settings,option});
     function answer(question) {
-      const key = intent(question);
+      const follow=context?.follow(question);
+      if(Array.isArray(follow))return follow;
+      if(chat && /^(?:本地\s*ai|本机模型|本機\s*ai|离线\s*ai|local ai|qwen|ローカル\s*ai|로컬\s*ai|ia locale)$/iu.test(compact(question))){
+        return [say('choose'),action('local-ai',GuideChat.aiTitle(),chat.showAI)];
+      }
+      context?.reset();
+      const key = follow?'article':intent(question);
       switch (key) {
         case 'hello': return [say('welcome'), ...suggestions()];
         case 'night': return [say('night')];
@@ -196,9 +216,14 @@
         case 'article':
         case 'resume': {
           const resume = key === 'resume' && notes.find(n=>n.id===window.Library?.recent());
-          const note = resume || pick();
+          if(follow==='prior'&&articles.length>1)articles.pop();
+          const note = follow==='prior'&&articles.length?articles.at(-1):resume||pick();
+          if(articles.at(-1)!==note)articles.push(note);
+          if(articles.length>8)articles.shift();
+          last=note.id;
+          suggested.add(note.id);
           return [resume ? say('unfinished') : key==='resume' ? say('empty') : tx(note.text).caption,
-            read(note),prompt('next'),option('library')];
+            read(note),context?.rememberArticle(note),prompt('next'),option('library')];
         }
         case 'sites': return [say('sites').replace('{n}',SITE_ENTRIES.length),...SITE_SECTIONS.map(id=>
           action(id,t('nav_'+id)+' · '+SITE_DATA.cards[id].length,leave(()=>go(SLIDE_KEYS.indexOf(id)))))];
@@ -223,7 +248,9 @@
           return [level ? say('material').replace('{mode}',t('glass_'+level)) : say('opaque'),option('controls')];
         }
         case 'theme':
-        case 'paper': return [say('appearance'),...settings(key),option('controls')];
+        case 'paper':
+          context?.rememberSetting(key);
+          return [say('appearance'),...settings(key),option('controls')];
         case 'library':
         case 'layout':
         case 'favorites':
@@ -234,33 +261,34 @@
         case 'sky': return [say('weather'),option(key)];
         case 'space': return [say('offline'),option(key)];
       }
+      const batch=context?.search(question);
+      if(batch)return batch;
       const term = compact(question)
         .replace(/^(?:(?:帮我|幫我|请|請)?(?:搜索|搜一下|搜尋|查找|找一下|找找|搜|找|打开|打開)|(?:search(?: for)?|find|chercher|recherche)\s+)\s*[:：]?\s*/u,'')
         .replace(/\s*(?:在哪里|在哪儿|在哪裡|在哪|怎么用|怎麼用|是什么|是什麼)$/u,'').trim();
       const hits = Search.suggest(term);
       return hits.length ? [say('found'),...hits.map(h=>action('hit',h.title+' · '+h.section,leave(h.visit)))]
-        : [say('missing'),search(),prompt('article')];
+        : [say('missing'),search(),prompt('article'),chat&&action('local-ai',GuideChat.aiTitle(),chat.showAI)];
     }
     const greeting = element('div','guide-greeting');
     const avatar = element('span','island-avatar');
     avatar.setAttribute('aria-hidden','true');
     const caption = element('div');
-    caption.append(element('strong','',say('welcome')),element('p','',say('tip')));
+    caption.append(element('strong','',say('welcome')),element('p','',window.GuideContext?.say('intro')||say('tip')));
     greeting.append(avatar,caption);
     const starters = element('div','guide-starters');
     starters.append(...suggestions());
     log.append(greeting,starters);
-    function ask(text) {
-      const question = text.trim().slice(0,160);
-      if (!question) return;
+    function addTurn(question,message,actions){
       const turn = element('div','guide-turn');
       const user = element('p','guide-question',question);
       user.dir='auto';
-      const [message,...actions] = answer(question);
       const reply = element('div','guide-reply');
       const choices = actions.filter(Boolean);
       if (!choices.length && actions.length) choices.push(search());
-      reply.append(element('p','',message),...choices);
+      const content=element('p','',message);
+      content.dir='auto';
+      reply.append(content,...choices);
       turn.append(user,reply);
       log.append(turn);
       Motion.reveal(user,1);
@@ -272,19 +300,33 @@
       if (document.activeElement !== field && document.documentElement.dataset.input === 'keyboard') {
         (reply.querySelector('button,a')||field).focus({preventScroll:true});
       }
+      return {turn,content};
     }
+    function ask(text) {
+      if(chat?.submit(text))return;
+      const question = text.trim().slice(0,160);
+      if (!question) return;
+      const [message,...actions] = answer(question);
+      addTurn(question,message,actions);chat?.sync();
+    }
+    chat=window.GuideChat?.attach({box,log,greeting,starters,form,field,send,hint,ask,addTurn,
+      reset:()=>{suggested.clear();articles.length=0;last=null;context?.reset()},
+      defaultHint:say('local'),sendName:say('send'),inputName:say('input')});
+    showLocal=chat?.showAI;
     form.addEventListener('submit',e=>{
       e.preventDefault();
+      if(e.isComposing||field.matches(':disabled'))return;
       const text = field.value;
       field.value='';
       send.disabled=true;
       ask(text);
     });
     const focus = requestAnimationFrame(()=>{
-      if(field.isConnected && (matchMedia('(pointer:fine)').matches || document.documentElement.dataset.input==='keyboard')) field.focus({preventScroll:true});
+      if(field.isConnected&&!form.hidden && (matchMedia('(pointer:fine)').matches || document.documentElement.dataset.input==='keyboard')) field.focus({preventScroll:true});
     });
     return () => {
       cancelAnimationFrame(focus);
+      showLocal=null;chat?.shutdown();
       viewport?.removeEventListener('resize',fit);
       viewport?.removeEventListener('scroll',fit);
       panel.style.removeProperty('--guide-height');
@@ -293,6 +335,9 @@
       log.replaceChildren();
     };
   }
+  if(window.GuideModel&&window.GuideChat)window.GuideAccess={
+    aiTitle:GuideChat.aiTitle,openAI(){Cabin.show('guide');showLocal?.()}
+  };
   Cabin.add('guide',{title:()=>say('title'),detail:()=>say('detail'),icon:bubble,color:'#5a55df',
     aliases:['问小 G','小 G 智能助手','小G','助手','向导','問小 G','ask g','guide','assistant'],refresh,build});
 })();

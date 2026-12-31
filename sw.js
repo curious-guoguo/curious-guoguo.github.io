@@ -1,5 +1,5 @@
 // 只服务本站首页与公开静态资源。每次发布同时更新版本，等新内容完整就绪再换缓存。
-const VERSION='6.2.3';
+const VERSION='6.4.0';
 const SCOPE=new URL(self.registration.scope);
 const PREFIX='curious-guoguo-home:'+SCOPE.pathname+':';
 const NAME=PREFIX+VERSION;
@@ -60,6 +60,11 @@ self.addEventListener('fetch',e=>{
   const url=new URL(req.url);
   if(url.origin!==SCOPE.origin||!url.pathname.startsWith(atRoot))return;
   const rel=url.pathname.slice(atRoot.length);
+  // 本地 AI 由访客单独启用和删除，首页安装时不预取推理引擎。
+  if(rel==='assets/ai/engine-2.3.7.js'&&!url.search&&req.destination==='script'){
+    e.respondWith((async()=>await caches.match(req,{cacheName:'little-g-engine:2.3.7'}).catch(()=>null)||fetch(req))());
+    return;
+  }
   if(req.mode==='navigate'&&(rel===''||rel==='index.html')){
     if(url.search)return; // 登录回调等查询参数永远只走网络。
     e.respondWith((async()=>{
