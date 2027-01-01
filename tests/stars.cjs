@@ -140,7 +140,7 @@ async function run(browser,touch) {
   await page.emulateMedia({reducedMotion:'reduce'});
   const use=s=>touch?page.tap(s):page.click(s);
   if(touch)await use('#sidebarOpen');
-  await use('.side-quick [data-feature=favorites]');
+  await use('#sideFavorites');
   await use('.folder-tools button:first-child');
   await page.fill('.folder-name','常用');
   await use('.folder-edit .cabin-primary');

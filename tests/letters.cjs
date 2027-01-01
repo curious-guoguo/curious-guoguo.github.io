@@ -134,7 +134,7 @@ async function verify(b,engine) {
   await wait('.mail-row[data-number="108"]');
   assert.equal(await count('.mail-drafts .mail-row'),1);
   assert.equal(await count('#noteList .note-link'),6);
-  assert.equal(await p.textContent('#allNotes span'),'目录');
+  assert.equal(await p.textContent('#allNotes span'),'神秘文章');
   // 公开列表只接收来稿。合并请求、关闭、空白、普通反馈和非本仓库来源都不显示。
   const raw='<img src="https://outside.invalid/pic"> & <strong>文本</strong>';
   feed=[sample(110,'<b>原文</b>',raw),{...sample(109),pull_request:{}},sample(108,article,body),

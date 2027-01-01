@@ -127,7 +127,8 @@ const ReleaseNotes = (() => {
     heading.textContent = tx(SITE_DATA.releaseLabels);
     close.setAttribute('aria-label', t('modal_close'));
     for (const button of triggers) {
-      button.querySelector('span').textContent = heading.textContent;
+      button.querySelector('span').textContent = button.classList.contains('footer-version') ? 'v'+SITE_DATA.version : heading.textContent;
+      if (button.classList.contains('footer-version')) button.setAttribute('aria-label',heading.textContent+' · '+SITE_DATA.version);
       button.hidden = false;
     }
     if (panel.open) render();

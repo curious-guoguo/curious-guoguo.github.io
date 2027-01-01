@@ -18,7 +18,7 @@
     machine: ['看看老主页','看看舊首頁','See the old home page','昔のホームを見たい','예전 홈은 어땠어?','Voir l’ancien accueil'],
     history: ['从 1.0.0 开始，挑任意两个版本，拖动分界线就能对比。','從 1.0.0 開始，挑任意兩個版本，拖曳分隔線就能比較。','Pick any two versions since 1.0.0 and drag the divider to compare.','1.0.0 以降の好きな 2 つの版を選び、境界を動かして比較できるよ。','1.0.0부터 두 버전을 골라 경계선을 움직여 비교해 봐.','Choisis deux versions depuis la 1.0.0 et déplace le séparateur.'],
     glass: ['怎么调液态玻璃？','怎麼調液態玻璃？','Adjust Liquid Glass','ガラスの調整方法','유리 효과 조절','Régler le verre'],
-    material: ['玻璃当前为「{mode}」。在控制中心可以调色、模糊和折射。自动模式持续掉帧时会减轻特效，保留边缘高光。','玻璃目前為「{mode}」。可在控制中心調整色調、模糊與折射。自動模式持續掉幀時會減少特效，保留邊緣高光。','Glass is on {mode}. Adjust tint, blur and refraction in Control Center. Auto keeps edge highlights when it reduces effects.','現在は「{mode}」。色、ぼかし、屈折を調節できるよ。自動で負荷を下げても縁の光は残るよ。','현재 유리는 {mode} 모드야. 색과 흐림, 굴절을 조절해 봐. 자동 모드는 효과를 줄여도 가장자리 빛을 유지해.','Verre en mode {mode}. Règle la teinte, le flou et la réfraction. En mode auto, les reflets restent visibles même si les effets diminuent.'],
+    material: ['玻璃当前为「{mode}」。在「外观 → 玻璃细调」可以调色、模糊和折射。自动模式持续掉帧时会减轻特效，保留边缘高光。','玻璃目前為「{mode}」。可在「外觀 → 玻璃微調」調整色調、模糊與折射。自動模式持續掉幀時會減少特效，保留邊緣高光。','Glass is on {mode}. Adjust tint, blur and refraction in Glass details. Auto keeps edge highlights when it reduces effects.','現在は「{mode}」。色、ぼかし、屈折を調節できるよ。自動で負荷を下げても縁の光は残るよ。','현재 유리는 {mode} 모드야. 색과 흐림, 굴절을 조절해 봐. 자동 모드는 효과를 줄여도 가장자리 빛을 유지해.','Verre en mode {mode}. Règle la teinte, le flou et la réfraction. En mode auto, les reflets restent visibles même si les effets diminuent.'],
     opaque: ['当前浏览器或系统显示偏好限制了透明效果。你仍然可以换主题。','目前瀏覽器或系統顯示偏好限制了透明效果。仍可切換主題。','Your browser or display preferences limit transparency. You can still change themes.','ブラウザーや表示設定で透明度が制限されています。テーマは変更できます。','브라우저나 화면 설정에서 투명 효과를 제한하고 있어. 테마는 바꿀 수 있어.','Le navigateur ou les réglages limitent la transparence. Le thème reste modifiable.'],
     appearance: ['点一个选项就能切换，随时可以改回来。','點選即可切換，隨時可以改回來。','Pick an option. You can change it back any time.','選ぶと切り替わるよ。いつでも戻せるよ。','원하는 걸 눌러 봐. 언제든 되돌릴 수 있어.','Choisis une option. Tu peux toujours revenir en arrière.'],
     sites: ['这里收了 {n} 个站点。选个分类，或者直接告诉我站名。','這裡收錄了 {n} 個網站。可選分類，也可以告訴我站名。','There are {n} sites. Pick a section or give me a name.','サイトは {n} 件。分類を選ぶか名前を教えてね。','사이트가 {n}개야. 분류를 고르거나 이름을 알려 줘.','Il y a {n} sites. Choisis une catégorie ou donne-moi un nom.'],
@@ -66,8 +66,9 @@
     ['sky',/天气|天氣|下雪|下雨|星空|weather|天気|날씨|météo/],
     ['paper',/壁纸|桌布|壁紙|極光|极光|晚霞|潮汐|wallpaper|aurora|sunset|배경|fond d.écran/],
     ['theme',/主题|主題|外观|外觀|深色|黑夜|浅色|淺色|跟随系统|跟隨系統|夜间模式|夜間模式|主题色|暗色|\b(?:theme|dark|light mode|appearance)\b|テーマ|ダーク|ライトモード|테마|다크 모드|thème|mode sombre/],
-    ['controls',/控制中心|control cent(?:er|re)|コントロールセンター|제어 센터|centre de contrôle/],
-    ['space',/离线|離線|安装|安裝|添加到桌面|视差|視差|offline|install|parallax|\bpwa\b|オフライン|インストール|오프라인|설치|hors ligne/],
+    ['motion',/动效|動效|环境动画|環境動畫|视差|視差|动画|動畫|倾斜|parallax|ambient motion|視差|시차|parallaxe/],
+    ['controls',/玻璃细调|玻璃微調|控制中心|control cent(?:er|re)|コントロールセンター|제어 센터|centre de contrôle/],
+    ['space',/离线|離線|安装|安裝|添加到桌面|offline|install|\bpwa\b|オフライン|インストール|오프라인|설치|hors ligne/],
     ['library',/读了多少|读过几篇|閱讀進度|阅读中心|閱讀中心|阅读进度|閲覧履歴|稍后读|稍後讀|读了几篇|收藏的文章|reading room|bookmarks|読書室|독서실|espace lecture/],
     ['favorites',/收藏夹|收藏夾|收藏站点|收藏網站|我的置顶|我的釘選|favou?rites|お気に入り|즐겨찾기|favoris/],
     ['layout',/首页布局|首頁佈局|自定义首页|自訂首頁|编辑首页|調整首頁|customi[sz]e home|home layout|ホームを編集|홈 편집|personnaliser l.accueil/],
@@ -271,7 +272,7 @@
         case 'post': return [say('post'),action('letters',t('letters').title,leave(()=>Journal.openMail('letters'))),
           action('write',t('letters').write,leave(()=>Journal.openMail('write')))];
         case 'bug': {
-          const report = externalLink('guide-choice',document.querySelector('.footer-links .bug-report').href);
+          const report = externalLink('guide-choice',document.querySelector('#settingsMenu .bug-report').href);
           report.rel='noopener noreferrer';
           report.textContent=t('bug_report')+' ↗';
           return [say('bug'),report];
@@ -288,6 +289,7 @@
         case 'layout':
         case 'favorites':
         case 'roadmap':
+        case 'motion':
         case 'controls':
         case 'badges':
           return [Cabin.detailOf(key) || say('choose'),option(key)];

@@ -93,8 +93,9 @@ async function verify(browser,viewport) {
   await p.fill('.ps-input','液态玻璃');
   await check('#polishSearchDialog');
   await close();
-  await menu('.side-quick [data-feature=favorites]');await check('#cabin');
-  await menu('.side-quick [data-feature=library]');await check('#cabin');
+  await menu('#sideFavorites');await check('#cabin');
+  await menu('#sideArticles');await check('#articleReader');
+  await use('#readerSections [data-article=library]');await check('#cabin');
   await close();
   await use('#allNotes');await check('.reader');
   await close();await p.waitForURL(url+'#home');

@@ -37,7 +37,7 @@ async function check(browser, touch) {
       await page.mouse.move(page.viewportSize().width-2,1);
     }
     await page.waitForURL(file + '#' + name);
-    await page.waitForSelector('.slide.active .section-directory');
+    await page.waitForSelector('.slide.active');
   };
   for (const size of sizes) {
     await resize(size);
@@ -46,8 +46,8 @@ async function check(browser, touch) {
       const ask = document.querySelector('#askG').getBoundingClientRect();
       const issues = [];
       if (ask.left < picture.right && ask.top < picture.bottom) issues.push('小 G 挡住按钮');
-      const inView = '.hero-actions button, .destination, #askG, #littleG, #islandKey' +
-        (!touch ? ', #noteList button, #siteNav a, .side-actions button' : '');
+      const inView = '.hero-actions button, .destination, #askG, #littleG, #islandKey, .journal .journal-tools button' +
+        (!touch ? ', #noteList button, .side-scroll :is(button,a)' : '');
       for (const item of document.querySelectorAll(inView)) {
         item.scrollIntoView({behavior:'instant',block:'nearest'});
         const r = item.getBoundingClientRect();
@@ -126,13 +126,10 @@ async function check(browser, touch) {
     }
   }
   await go('links');
-  const footer = page.locator('.slide.active .section-directory');
-  assert.equal(await footer.locator('button:visible').count(),16);
-  if (!touch) {
-    await resize([1440,900]);
-    const r = await footer.boundingBox();
-    assert.ok(Math.abs(900-r.y-r.height) < 65,'短页面的同级入口靠近页底');
-  }
+  assert.equal(await page.locator('.slide.active .section-directory,.slide.active .directory-link').count(),0);
+  if (touch) await page.tap('#sidebarOpen');
+  assert.equal(await page.locator('.side-scroll :is(a,button):visible').count(),16);
+  if (touch) await page.tap('#sidebarToggle');
   assert.deepEqual(errors,[]);
   await page.close();
 }
@@ -142,7 +139,7 @@ async function check(browser, touch) {
   try {
     await check(browser,false);
     await check(browser,true);
-    console.log('窄屏、横屏、栏目筛选、卡片展开与页尾定位通过');
+    console.log('窄屏、横屏、栏目筛选、卡片展开与侧栏入口通过');
   } finally {
     await browser.close();
   }

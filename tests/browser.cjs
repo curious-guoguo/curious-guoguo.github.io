@@ -30,13 +30,13 @@ async function run(browser) {
   assert.equal(await count('.slide'), 8);
   assert.equal(await count('[data-cards] .link-card, .vote-card, .giscus script'), 0);
   const name = 'curious-guoguo';
-  for (const selector of ['.grad', '#mobileLogo .wordmark']) {
+  for (const selector of ['.hero-title .grad']) {
     assert.equal(await text(selector), name);
     assert.match(await page.locator(selector).evaluate(el => getComputedStyle(el, '::after').content), /™/);
   }
   assert.equal(await page.title(), name + ' | 首页');
   assert.ok((await text('.copyright')).endsWith(name));
-  assert.equal(await text('#journalTitle span'), '神秘文章');
+  assert.equal(await text('#journalTitle span'), '文章');
   await key('2');
   assert.equal(await count('.giscus script'), 1);
   await key('3');
@@ -58,20 +58,22 @@ async function run(browser) {
         aligned: ['left','right'].every(edge=>Math.abs(rect('.destinations')[edge] - rect('#noteList')[edge])<1),
         cards: [...document.querySelectorAll('.destination')].map(el=>el.getBoundingClientRect().top),
         notes: [...document.querySelectorAll('#noteList .note-link')].map(el=>el.getBoundingClientRect().left),
-        left: rect('.destinations').left - rect('#sidebar').right,
+        left: rect('.destinations').left - rect('.page-host').left,
         right: innerWidth - rect('.home-footer').right,
         gap: rect('.illustration img').left - rect('.grad').right,
         overflow: body.scrollWidth - body.clientWidth,
         articles: rect('#noteList').bottom
       };
     });
-    assert.equal(layout.gutter,0,'侧栏贴齐窗口左侧 '+width);
+    assert.equal(layout.gutter,18,'沿用浮动侧栏左侧间距 '+width);
     assert.ok(layout.gapBetween >= 18 && layout.aligned && layout.cards.length===3 && new Set(layout.cards).size===1 &&
       layout.notes.length===6 && new Set(layout.notes).size===2,
       '三组站点在上，六篇文章分两列在下，左右对齐 ' + width + ' ' + JSON.stringify(layout));
     assert.ok(layout.left > 0 && Math.abs(layout.left - layout.right) < 1, '侧栏右侧正文两边留白相等');
     assert.ok(layout.gap > 0 && layout.overflow <= 1 && layout.articles <= height + 1, '首页六篇文章布局 ' + width + ' ' + JSON.stringify(layout));
-    assert.equal(await count('.home-footer .directory-link'),16);
+    assert.equal(await count('.home-footer .directory-link'),0);
+    assert.equal(await count('.side-tools > button, #siteNav > :is(a,button), .side-actions > button'),16);
+    assert.equal(await count('.journal-tools [data-article]:visible'),4);
   }
   assert.match(await text('.collection-total'), new RegExp(totals[0]));
   assert.ok(await page.locator('.illustration img').evaluate(img => img.naturalWidth > 0));
@@ -89,7 +91,7 @@ async function run(browser) {
   assert.deepEqual(counts.map(x => parseInt(x, 10)), totals.slice(1));
   // 推荐不应排除任何文章。目录仍用于按分类阅读。
   assert.equal(await count('.note-link'), 6);
-  assert.equal(await text('#allNotes span'), '目录');
+  assert.equal(await text('#allNotes span'), '神秘文章');
   assert.equal(await page.getAttribute('#allNotes','title'),'全部 6 篇');
   assert.equal(await count('.journal a, .reader a, .project a'), 0);
   const homeOrbit = () => page.locator('.illustration .orbit').evaluate(el => getComputedStyle(el).transform);
@@ -207,11 +209,13 @@ async function run(browser) {
   await click('#themeSwitch');
   assert.equal(await page.locator('html').getAttribute('data-theme'), null);
   await click('#settingsClose');
-  await click('.credits summary');
-  assert.equal(await count('.credits[open] .credit-notes a'), 3);
+  await click('#featureMenu');
+  await click('#paneCredits');
+  assert.equal(await count('#cabinBody .thanks a'), 3);
   await key('Escape');
-  assert.equal(await count('.popover[open]'), 0);
-  await click('#showKeys');
+  assert.equal(await count('#cabin[open]'), 0);
+  await click('#featureMenu');
+  await click('#paneHelp');
   assert.equal(await count('.xk-help[open]'), 1);
   await click('.xk-close');
   assert.equal(await count('.xk-help[open]'), 0);
@@ -227,7 +231,7 @@ async function run(browser) {
   await click('.ps-open');
   assert.equal(await count('.ps-input:focus'), 1);
   const articles = await page.evaluate(() => SITE_DATA.notes.length);
-  const localPages = 31; // 包含设置、外观、其他、致谢和本地 AI 等可搜索入口
+  const localPages = 33; // 包含设置、外观、其他、致谢和本地 AI 等可搜索入口
   const games = await page.evaluate(() => SITE_DATA.bloxdGames.length + SITE_DATA.pokiGames.length + SITE_DATA.boardGames.length);
   const children = await page.evaluate(() => SITE_SECTIONS.map(key =>
     SITES[key].flatMap(card => card.items || []).filter(item => item.url).length));
@@ -407,11 +411,13 @@ async function run(browser) {
   assert.equal(await page.locator('#sidebarOpen').getAttribute('aria-expanded'), 'false');
   await page.setViewportSize({ width: 320, height: 640 });
   const logo = await page.locator('#mobileLogo').boundingBox();
-  const actions = await page.locator('.topbar .section-search').boundingBox();
+  const middle = await page.locator('#mobileBottomNav a[href="#arcade"]').boundingBox();
   const menuKey = await page.locator('#sidebarOpen').boundingBox();
-  assert.ok(menuKey.x + menuKey.width < logo.x);
-  const bar = await page.locator('.topbar').boundingBox();
-  assert.ok(logo.x + logo.width < actions.x && actions.x + actions.width <= bar.x + bar.width + 1);
+  const bar = await page.locator('#mobileBottomNav').boundingBox();
+  assert.equal(bar.x,16);
+  assert.equal(bar.height,64);
+  assert.ok(logo.x < middle.x && middle.x + middle.width <= menuKey.x + 1);
+  assert.ok(menuKey.x + menuKey.width <= bar.x + bar.width + 1);
   await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await page.locator('[data-cards="tools"]').evaluate(grid => {
     const rects = Array.from(grid.children, node => node.getBoundingClientRect());

@@ -29,17 +29,15 @@ async function check(browser, engine) {
   await p.waitForSelector('html:not(.starting):not(.first-surface)');
   for(const [w,h] of [[568,320],[640,360],[740,344],[320,568]]){
     await p.setViewportSize({width:w,height:h});
-    await p.tap('#sidebarOpen');
-    await p.tap('#featureMenu');
-    await p.locator('.settings-scroll').evaluate(el=>el.scrollTop=el.scrollHeight);
-    const copy = '#settingsMenu .page-copy';
+    await p.evaluate(()=>document.querySelector('.hero-body').scrollTop=0);
+    const copy = '.hero-title .page-copy';
     assert.ok(await hit(copy),'复制入口被遮挡 '+w+' × '+h);
     await p.tap(copy);
     await p.waitForFunction(()=>window.testCopy==='https://curious-guoguo.github.io/#home');
-    assert.equal(await p.locator('#sidebarOpen').getAttribute('aria-expanded'),'true');
+    assert.equal(await p.locator('#sidebarOpen').getAttribute('aria-expanded'),'false');
     await p.evaluate(()=>{window.testCopy='';window.blockCopy=true;});
     await p.tap(copy);
-    const manual = '#settingsMenu .page-manual input';
+    const manual = '.hero-title .page-manual input';
     await p.waitForSelector(manual+':focus');
     assert.ok(await hit(manual),'手动复制框被遮挡 '+w+' × '+h);
     await p.evaluate(()=>{window.blockCopy=false;});
@@ -49,11 +47,10 @@ async function check(browser, engine) {
     await p.evaluate(language=>applyLanguage(language),lang);
     for (const [width,height] of [[320,568],[568,320]]) {
       await p.setViewportSize({width,height});
-      const trigger = p.locator('.credits summary');
-      await trigger.scrollIntoViewIfNeeded();
-      await trigger.tap();
-      const notes = p.locator('.credit-notes');
-      await notes.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await p.tap('#sidebarOpen');
+      await p.tap('#featureMenu');
+      await p.tap('#paneCredits');
+      const notes = p.locator('#cabin[data-page=credits] #cabinBody');
       const r=await notes.boundingBox();
       assert.ok(r && r.x>=0 && r.x+r.width<=width+1 && r.y>=0 && r.y+r.height<=height+1,lang+' '+JSON.stringify(r));
       const links=notes.locator('a');

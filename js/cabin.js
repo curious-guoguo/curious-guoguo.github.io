@@ -160,19 +160,18 @@ window.Cabin = (() => {
 
   // 主入口只分配一次。完整清单和小 G 都读取实际可用的功能。
   const settings = document.getElementById('settingsMenu');
-  const quick = document.querySelector('.side-quick');
-  const direct = ['favorites','library','guide'];
-  const sidebarTools = { settings:['layout','space','model'], appearance:['controls','sky'] };
-  const writing = ['notes','letters','write'];
+  const quick = document.getElementById('sidebar');
+  const direct = ['guide','favorites'];
+  const sidebarTools = {settings:['space','model'], appearance:['sky','controls','motion','layout']};
+  const writing = ['notes','letters','library','write'];
   const updates = ['badges','machine','roadmap','releases'];
   const otherGroups = () => {
-    const assigned = new Set([...direct, ...Object.values(sidebarTools).flat(), ...updates, 'credits']);
+    const assigned = new Set([...direct,...writing,...Object.values(sidebarTools).flat(),...updates,'credits']);
     const extra = [...pages.keys()].filter(id => !assigned.has(id));
-    return [['reading',writing],['history',updates],['other',extra]]
+    return [['history',updates],['other',extra]]
       .map(([name,ids])=>[name,ids.filter(entry)]).filter(([,ids])=>ids.length);
   };
   let mounted = false;
-  const directory = element('nav', 'section-directory');
   const shortcuts = {
     model: { title: () => t('model_settings'), detail: () => 'Qwen2.5 · 0.5B',
       icon: 'M10 3l1.5 5.5L17 10l-5.5 1.5L10 17l-1.5-5.5L3 10l5.5-1.5L10 3ZM18 14l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z',
@@ -192,23 +191,12 @@ window.Cabin = (() => {
     const item = pages.get(id) || shortcuts[id];
     return item && (!item.visible || item.visible()) ? item : null;
   }
-  // 页尾按主题横向对齐，保留常用的重复入口。
-  function catalog() {
-    const groups = [
-      ['personal',['search','favorites','guide','model']],
-      ['reading',['library',...writing]],
-      ['appearance',['layout','space','controls','sky']],
-      ['history',updates],
-      ...otherGroups().filter(([name]) => name === 'other')
-    ];
-    return groups.map(([name,ids])=>[name,ids.filter(entry)]).filter(([,ids])=>ids.length);
-  }
   pages.set('credits', {
     title: () => t('credits_label'), detail: () => 'saobby · GitHub · giscus', color: '#c94162',
     aliases: ['致谢','致謝','credits','thanks'],
     icon: 'M12 21C9 18 2 14 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6-7 10-10 13Z',
     build(box) {
-      for (const line of document.querySelectorAll('.footer-links .thanks')) box.append(line.cloneNode(true));
+      for (const line of document.querySelectorAll('.credit-source .thanks')) box.append(line.cloneNode(true));
     }
   });
   function visit(id, from) {
@@ -216,7 +204,6 @@ window.Cabin = (() => {
     if (pages.has(id)) return show(id,from);
     if (id === 'model') return entry(id)?.run(from);
     if (id === 'search' && panel.hasAttribute('data-docked')) return Search.open();
-    closePopovers();
     Sidebar.hide();
     if (panel.open) panel.close();
     entry(id)?.run();
@@ -226,7 +213,6 @@ window.Cabin = (() => {
     const node = button('', () => visit(id,node), style);
     node.setAttribute('aria-haspopup','dialog');
     if (pages.has(id)) node.setAttribute('aria-controls', panel.id);
-    if (style === 'quick-link') node.setAttribute('aria-expanded','false');
     node.dataset.feature = id;
     node.style.setProperty('--tile',item.color);
     node.append(icon(item.icon), element('span','feature-label',item.title()));
@@ -234,7 +220,7 @@ window.Cabin = (() => {
   }
   function readingLinks() {
     const row = element('div','shelf-links');
-    for (const id of writing.filter(entry)) row.append(shortcut(id,'feature-link'));
+    for (const id of writing.filter(id=>id!=='library' && entry(id))) row.append(shortcut(id,'feature-link'));
     return row;
   }
   function mountShortcuts() {
@@ -242,9 +228,18 @@ window.Cabin = (() => {
     const other = settings.querySelector('.other-features');
     for (const [pane, ids] of Object.entries(sidebarTools)) {
       const row = settings.querySelector('[data-tools="' + pane + '"]');
-      for (const id of ids.filter(entry)) row.append(shortcut(id, 'feature-link' + (id === 'controls' ? ' control-launch' : '')));
+      for (const id of ids.filter(entry)) {
+        const target = {sky:'wallpaper',controls:'glass'}[id];
+        const group = target && settings.querySelector('[data-group="'+target+'"]:not([hidden])');
+        const item = shortcut(id,'feature-link' + (id === 'controls' ? ' control-launch' : ''));
+        if (group) {
+          const heading=group.querySelector('h3');
+          const bar=element('div','option-heading');
+          heading.before(bar);
+          bar.append(heading,item);
+        } else row.append(item);
+      }
     }
-    for (const id of direct.filter(entry)) quick.append(shortcut(id,'quick-link'));
     const credits = shortcut('credits', 'feature-link');
     credits.id = 'paneCredits';
     settings.querySelector('.bug-report').before(credits);
@@ -256,30 +251,13 @@ window.Cabin = (() => {
       for (const id of ids) section.append(shortcut(id,'feature-link'));
       other.append(section);
     }
-    for (const [group, ids] of catalog()) {
-      const column = element('section', 'directory-group');
-      const label = element('h3');
-      label.dataset.featureGroup = group;
-      column.append(label);
-      for (const id of ids) {
-        // 沿用原有的更新日志按钮，避免在同一页脚重复两次。
-        const log = id === 'releases' && document.querySelector('.home-footer .show-releases');
-        if (log) {
-          log.classList.add('directory-link');
-          log.dataset.feature = id;
-          log.querySelector('span').classList.add('feature-label');
-          log.style.setProperty('--tile',entry(id).color);
-          column.append(log);
-        } else column.append(shortcut(id, 'directory-link'));
-      }
-      directory.append(column);
-    }
     const log = document.querySelector('.history-meta .show-releases');
     for (const id of ['machine','roadmap']) if (entry(id)) log.before(shortcut(id, 'open-' + id));
     if (entry('library')) {
       const link = shortcut('library','all-notes journal-library');
       link.id = 'homeLibrary';
-      document.querySelector('.journal-tools').prepend(link);
+      link.dataset.article = 'library';
+      document.getElementById('homeWrite').before(link);
     }
     if (entry('favorites')) {
       for (const section of SITE_SECTIONS) {
@@ -291,16 +269,8 @@ window.Cabin = (() => {
         if (jump) title.after(jump);
       }
     }
-    placeDirectory(document.querySelector('.slide.active') || document.querySelector('.slide.home'));
-  }
-  function placeDirectory(slide) {
-    const slot = slide.querySelector('.home-footer') || slide.querySelector('.slide-body');
-    if (slot.matches('.home-footer')) slot.prepend(directory);
-    else slot.append(directory);
   }
   function labelShortcuts() {
-    directory.setAttribute('aria-label',say('all'));
-    quick.setAttribute('aria-label',t('side_quick'));
     const switches = settings.querySelector('.settings-switches');
     switches.replaceChildren();
     if (window.Library) switches.append(Library.rememberSwitch());
@@ -308,14 +278,13 @@ window.Cabin = (() => {
     for (const heading of document.querySelectorAll('[data-feature-group]')) {
       heading.textContent = say(heading.dataset.featureGroup);
     }
-    for (const node of document.querySelectorAll('[data-feature]')) {
+    for (const node of document.querySelectorAll('[data-feature]:not(.quick-link)')) {
       const item = entry(node.dataset.feature);
       if (!item) { node.hidden = true; continue; }
       node.hidden = false;
       node.title = item.title();
       node.setAttribute('aria-label',node.title);
-      node.querySelector('.feature-label').textContent = node.classList.contains('quick-link')
-        ? t('short_' + node.dataset.feature) : node.title;
+      node.querySelector('.feature-label').textContent = node.title;
     }
   }
   function tile(id) {
@@ -357,17 +326,20 @@ window.Cabin = (() => {
     const switches = [...settings.querySelectorAll('.settings-switches button')].map(node => ({
       id:node.id ? 'reminder' : 'remember', label:node.textContent, toggle:true
     }));
-    const help = settings.querySelector('#paneHelp');
+    if(matchMedia('(min-width:961px) and (hover:hover) and (pointer:fine)').matches) {
+      switches.push({id:'pinSidebar',label:t('sidebar_expand'),toggle:true});
+    }
+    const help = settings.querySelector('#paneHelp:not([hidden])');
     return [
-      ['sidebar',t('side_label'),[...links,...features(['search',...direct])]],
-      ['settings',t('settings_label'),[...choices('settings'),...features(sidebarTools.settings),...switches]],
+      ['sidebar',t('side_label'),[...features(['search','guide']),...links.slice(0,4),...features(['favorites']),...links.slice(4)]],
+      ['articles',t('nav_articles'),features(writing)],
+      ['settings',t('settings_label'),[...choices('settings'),...switches,...features(sidebarTools.settings)]],
       ['appearance',t('settings_theme'),[...choices('appearance'),...features(sidebarTools.appearance)]],
       ['other',t('nav_other'),[
         ...features(otherGroups().flatMap(([,ids])=>ids)),
         ...(help ? [{id:'help',label:t(InputMode.touch?'touch_label':'shortcuts_label'),node:help}] : []),
         ...features(['credits']),
-        {id:'bug',label:t('bug_report'),node:settings.querySelector('.bug-report')},
-        {id:'share',label:t('share_page'),node:settings.querySelector('.page-copy')}
+        {id:'bug',label:t('bug_report'),node:settings.querySelector('.bug-report')}
       ]]
     ];
   }
@@ -388,8 +360,9 @@ window.Cabin = (() => {
     if (where) {
       const key = q.replace(/\s+/g,'');
       const aliases = {model:['模型管理','管理模型','本地ai','本機ai','localai'], favorites:['收藏夹','收藏夾'],
+        layout:['首页布局','首頁佈局'],controls:['控制中心','玻璃色调','模糊','折射'],motion:['视差','視差','动画','動畫','动效','動效'],space:['安装','安裝','离线','離線','install','offline'],
         notes:['文章目录','文章目錄'], library:['稍后读','稍後讀'], help:['快捷键','快捷鍵','玩法'],
-        reminder:['回访提醒','回訪提醒'], remember:['阅读位置','閱讀位置'],share:['分享页面','分享頁面']};
+        reminder:['回访提醒','回訪提醒'], remember:['阅读位置','閱讀位置']};
       const matches = [];
       for (const [area,name,rows] of programs) for (const row of rows) {
         for (const label of [row.label,...(aliases[row.id]||[])]) {
@@ -410,12 +383,16 @@ window.Cabin = (() => {
   function mapButton(row) {
     const {id,node,pane,label} = row;
     if (row.feature) return id === 'releases' ? news() : tile(id);
+    if (id === 'pinSidebar') {
+      const pin=toggle(label,!document.documentElement.hasAttribute('data-rail'),value=>Sidebar.setPinned(value));
+      pin.id='mapPinSidebar';
+      return pin;
+    }
     if (row.toggle) return id === 'reminder' ? reminder('cabinReminder') : Library.rememberSwitch();
     const control = id === 'bug' ? node.cloneNode(true) : button('', () => {
       panel.close();
       if (pane) openPane(pane,id);
       else if (row.page) node.click();
-      else if (id === 'share') sharePage();
       else if (id === 'help') showShortcutHelp();
     },'map-link');
     control.className = 'map-link';
@@ -427,15 +404,13 @@ window.Cabin = (() => {
   }
   function home() {
     const groups = sections();
-    const total = groups.reduce((sum,[,,rows])=>sum+rows.length,0);
     title.prepend(mini.cloneNode());
-    title.append(element('span','map-total',String(total)));
     if (unread) {
       const hello = element('div','cabin-intro');
       hello.append(element('strong','',greeting()),element('p','',say('since').replace('{v}',previous)));
       body.append(hello);
     }
-    jump.setAttribute('aria-label',t('side_quick'));
+    jump.setAttribute('aria-label',t('all_sections'));
     for (const [key, name, rows] of groups) {
       const block = element('section','cabin-group');
       block.dataset.area = key;
@@ -443,11 +418,10 @@ window.Cabin = (() => {
       const heading = element('h3','feature-heading',name);
       heading.tabIndex = -1;
       heading.id = 'area-' + key;
-      heading.append(element('span','map-count',String(rows.length)));
       const skip = button(name, () => {
         heading.focus({preventScroll:true});
         heading.scrollIntoView({block:'start',behavior:'instant'});
-        Motion.pop(heading.querySelector('.map-count'),4);
+        Motion.reveal(heading);
       }, 'map-skip');
       skip.setAttribute('aria-controls',heading.id);
       jump.append(skip);
@@ -501,15 +475,16 @@ window.Cabin = (() => {
       homeScroll = body.scrollTop;
       homeSource = document.activeElement?.closest('[data-entry]')?.dataset.entry;
     }
-    closePopovers();
     active = pages.has(id) ? id : '';
     // 从侧栏清单或搜索结果进入另一项功能时，保留侧栏并同步高亮和返回焦点。
     if (!from && Sidebar.docked) {
       const group = Object.keys(sidebarTools).find(key => sidebarTools[key].includes(active)) || 'other';
       if (!active) from = document.getElementById('sideDirectory');
+      else if (active === 'library') from = document.getElementById('sideArticles');
       else if (direct.includes(active)) from = quick.querySelector('[data-feature="'+active+'"]');
       else from = document.querySelector('[data-open-pane="'+group+'"]');
     }
+    panel.dataset.page = active;
     if (panel.open && from?.closest('#sidebar')) Sidebar.present(panel,from);
     if (panel.open && last !== active) {
       Motion.changePanel(panel.firstElementChild, body, render, active ? 1 : -1);
@@ -569,7 +544,7 @@ window.Cabin = (() => {
       add('cabin/'+id,page.title(),page.detail(),() => icon(page.icon),() => show(id),page.aliases || []);
     }
   }
-  return { tr, button, toggle, icon, panel, show, notice, seen, start, refresh, search, placeDirectory, sections, sectionText, sectionAnswer, readingLinks,
+  return { tr, button, toggle, icon, panel, show, notice, seen, start, refresh, search, sections, sectionText, sectionAnswer, readingLinks,
     titleOf(id) { return pages.get(id)?.title(); },
     detailOf(id) { return pages.get(id)?.detail(); },
     add(id,page) { pages.set(id,page); } };

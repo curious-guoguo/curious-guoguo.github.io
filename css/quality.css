@@ -39,16 +39,14 @@ html[data-glass="full"] .project::before {
 html[data-glass="full"] #readFlight {
   background: linear-gradient(135deg, #ffffff30, #b7d8ff18); box-shadow: var(--control-shadow);
 }
-html[data-glass] :is(.footer-links, .timeline, .all-notes) { position: relative; z-index: 0; }
-.footer-links { position: relative; padding: 7px 10px; }
-html[data-glass] :is(.footer-links, .timeline, .all-notes)::before {
+html[data-glass] :is(.timeline, .all-notes) { position: relative; z-index: 0; }
+html[data-glass] :is(.timeline, .all-notes)::before {
   content: ""; pointer-events: none; position: absolute; z-index: -1;
   inset: -7px -10px; border-radius: 99px; background: var(--mini); box-shadow: var(--mini-edge);
 }
-html[data-glass="full"] :is(.footer-links, .timeline, .all-notes)::before {
+html[data-glass="full"] :is(.timeline, .all-notes)::before {
   -webkit-backdrop-filter: blur(12px) saturate(132%); backdrop-filter: blur(12px) saturate(132%);
 }
-html[data-glass] .footer-links::before { inset: 0; }
 html[data-glass] .all-notes::before { inset: 0; border-radius: inherit; }
 html[data-glass="full"] .all-notes::before { backdrop-filter: var(--pill-refract, blur(4px) saturate(136%)); }
 html[data-glass] .all-notes { border-radius: 13px; }
@@ -59,7 +57,6 @@ html[data-glass] .timeline::before { inset: -8px -12px -12px; border-radius: 22p
   }
 }
 @media (max-width: 768px) {
-  .footer-links { padding: 5px 8px; }
 }
 
 /* 面板已经折射了背景。内部按钮和列表行使用同色的薄玻璃，避免嵌套多层大面积模糊。 */
@@ -280,8 +277,8 @@ html.first-surface .illustration .probe { filter: none; animation: none; }
 }
 
 /* 桌面和手机设置复用反馈与分享操作。长文案可换行，手动复制框始终独占一行。 */
-.page-share { display:flex; flex-wrap:wrap; gap:.5em; }
-.page-share > :is(.page-copy, .bug-report, #paneHelp, #paneCredits) {
+.help-links { display:flex; flex-wrap:wrap; gap:.5em; }
+.help-links > :is(.bug-report, #paneHelp, #paneCredits) {
   max-width:100%; min-height:44px; display:flex; align-items:center; text-decoration:none;
   justify-content: center; gap: .55em; padding: 9px 12px;
   color: var(--ink); line-height: 1.4;
@@ -290,8 +287,8 @@ html.first-surface .illustration .probe { filter: none; animation: none; }
   background: var(--mini, var(--surface)); box-shadow: var(--mini-edge, var(--control-shadow));
   cursor: pointer;
 }
-.page-share .icon { color: var(--accent); }
-.page-share > :focus-visible, :where(html[data-input="mouse"]) .page-share > :is(.page-copy, .bug-report, #paneHelp, #paneCredits):hover { background-color: var(--surface-hover); }
+.help-links .icon { color: var(--accent); }
+.help-links > :focus-visible, :where(html[data-input="mouse"]) .help-links > :is(.bug-report, #paneHelp, #paneCredits):hover { background-color: var(--surface-hover); }
 .page-manual { width: 100%; min-width: 0; font-size: .82rem; line-height: 1.5; }
 .page-manual input {
   display: block; width: 100%; min-width: 0; padding: 8px; margin-top: 5px; font-size: 16px;
@@ -301,7 +298,7 @@ html.first-surface .illustration .probe { filter: none; animation: none; }
 
 /* 兼容路径只弯折与当前控件等大的图层。留出波纹晃动的空间，裁剪不影响文字和焦点框。 */
 .glass-sample { display: none; }
-html[data-refraction="wallpaper"] :is(.guest-actions, #noteList, .page-copy, .page-share .bug-report) { position: relative; }
+html[data-refraction="wallpaper"] :is(.guest-actions, #noteList, .page-copy, .help-links .bug-report) { position: relative; }
 html[data-refraction="wallpaper"][data-glass="full"]:not(.first-surface) .glass-sample {
   display: block;
   position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
@@ -310,7 +307,7 @@ html[data-refraction="wallpaper"][data-glass="full"]:not(.first-surface) .glass-
     linear-gradient(to right, #000, transparent min(15%, 36px), transparent max(85%, 100% - 36px), #000);
   -webkit-mask-image: var(--rim-mask); mask-image: var(--rim-mask);
 }
-html[data-refraction="wallpaper"] :is(.page-copy, .page-share .bug-report, .guest-actions, #noteList, .destination, .link-card,
+html[data-refraction="wallpaper"] :is(.page-copy, .help-links .bug-report, .guest-actions, #noteList, .destination, .link-card,
     .vote-card, .cat-chip, .hero-actions button, .icon-button) { isolation: isolate; }
 .glass-sample::before {
   content: ""; position: absolute; inset: -6vmax;
@@ -426,19 +423,5 @@ html[data-wallpaper]:not([data-theme="light"])[data-glass] .all-notes::before {
 @media (max-aspect-ratio: 1/1) {
   html[data-wallpaper]:not([data-theme="light"]) .bg-base::before {
     background: linear-gradient(#09132e25 4%, transparent 13%, #050f334d 31%, #0310394f 53%, #0a133b13 74%, #07113654);
-  }
-}
-
-@media (max-width: 768px) {
-  .credit-notes {
-    width: min(28em, calc(100vw - 52px));
-    max-height: max(90px, calc(100dvh - var(--header-height) - 62px - env(safe-area-inset-bottom, 0px)));
-    overflow-y: auto; overscroll-behavior: contain;
-  }
-}
-@media (max-width: 768px) and (max-height: 440px) {
-  .credit-notes {
-    max-height: max(68px, calc(100dvh - var(--header-height) - 80px - env(safe-area-inset-bottom, 0px)));
-    padding: 10px 14px; line-height: 1.7; border-radius: 18px;
   }
 }

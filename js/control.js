@@ -4,8 +4,8 @@
   const {tr,button,toggle,icon}=Cabin;
   const root=document.documentElement;
   const words={
-    title:['控制中心','控制中心','Control Center','コントロールセンター','제어 센터','Centre de contrôle'],
-    subtitle:['玻璃、配色与动态','玻璃、配色與動態','Glass, color and motion','ガラス・色・動き','유리, 색상, 모션','Verre, couleurs et mouvement'],
+    title:['玻璃细调','玻璃微調','Glass details','ガラスの調整','유리 세부 설정','Réglages du verre'],
+    subtitle:['色调、折射、模糊与融合','色調、折射、模糊與融合','Tint, refraction, blur and merging','色、屈折、ぼかし、結合','색상, 굴절, 흐림, 결합','Teinte, réfraction, flou et fusion'],
     tint:['玻璃色调','玻璃色調','Glass tint','ガラスの色','유리 색상','Teinte du verre'],
     ice:['透明','透明','Clear','クリア','투명','Neutre'],
     aqua:['浅海','淺海','Sea','海','바다','Océan'],
@@ -49,6 +49,13 @@
     config[name]=value;
     apply();safeSet(key,JSON.stringify(config));
   }
+  window.GlassMotion={
+    toggle() {
+      const item=toggle(say('calm'),config.calm,on=>change('calm',on));
+      item.id='tune-calm';
+      return item;
+    }
+  };
   restore();apply();
   window.addEventListener('storage',e=>{if(e.key===key||e.key===null){restore();apply()}});
   const sliders='M4 7h6m4 0h6M4 17h10m4 0h2M10 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m4 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0';
@@ -101,16 +108,17 @@
       row.append(element('span','',say(name)),range,value);form.append(row);
     }
     box.append(form);
-    for(const name of ['join','calm']){
+    for(const name of ['join']){
       const item=toggle(say(name),config[name],on=>change(name,on));item.id='tune-'+name;
       readings.push(()=>item.setAttribute('aria-checked',String(config[name])));box.append(item);
     }
     const tip=element('p','cabin-hint tune-tip');
     const feedback=element('span','cabin-hint');feedback.setAttribute('role','status');
     const reset=button(say('reset'),()=>{
-      config={...base};
+      config={...base,calm:config.calm};
       setting('glass-mode','auto');apply();
-      try{localStorage.removeItem(key)}catch{}
+      if(config.calm) safeSet(key,JSON.stringify(config));
+      else try{localStorage.removeItem(key)}catch{}
       feedback.textContent=say('done');
     });
     reset.id='tuneReset';
@@ -127,7 +135,7 @@
     return ()=>{observer.disconnect();draw=null};
   }
   Cabin.add('controls',{title:()=>say('title'),detail:()=>say('subtitle'),icon:sliders,color:'#3361b9',
-    aliases:['外观','控制中心','折射','透明度','融合','动效','effects','control center','glass tint'],build});
+    aliases:['外观','控制中心','折射','透明度','融合','色调','模糊','effects','control center','glass tint'],build});
 })();
 
 // 两个相邻圆角之间用同一对切线构造连接面。只绘制间隙，字、图标和命中区始终独立。

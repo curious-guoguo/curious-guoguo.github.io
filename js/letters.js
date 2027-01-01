@@ -560,7 +560,6 @@ const ReaderMail = (() => {
     desk.dataset.view=path.split('/')[0];
     back.hidden=isList;
     shuffle.hidden=!isList;
-    write.hidden=true;
     copy.hidden=true;
     heading.textContent=word(path==='write'?'write':'title');
     if (isList) {

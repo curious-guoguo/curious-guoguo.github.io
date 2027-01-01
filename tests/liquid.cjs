@@ -17,27 +17,13 @@ async function check(browser) {
   await page.waitForSelector('html:not(.starting)');
   const open = async () => {
     await page.tap('#sidebarOpen');
-    await page.waitForSelector('#navDrawer[open] #siteNav.has-lens.can-slide');
+    await page.waitForSelector('#navDrawer[open] #siteNav');
     await page.waitForFunction(() => !document.getElementById('sidebar').getAnimations().some(a=>a.playState==='running'));
   };
   await open();
   const session = await page.context().newCDPSession(page);
-  const point = async index => {
-    const box = await page.locator('#siteNav a').nth(index).boundingBox();
-    return { x: (box.x + box.width / 2), y: (box.y + box.height / 2) };
-  };
-  function send(type, ...touchPoints) {
-    return session.send('Input.dispatchTouchEvent', { type, touchPoints });
-  }
-  async function drag(from, to, cancel = false) {
-    const a = await point(from), b = await point(to);
-    await send('touchStart', a);
-    for (const t of [.25, .5, .75, 1]) {
-      await send('touchMove', {x:a.x, y:a.y+t*(b.y-a.y)});
-    }
-    await page.waitForSelector('.sliding .preview');
-    await send(cancel ? 'touchCancel' : 'touchEnd');
-    await page.waitForSelector('.sliding', { state: 'detached' });
+  async function send(type,...touchPoints) {
+    await session.send('Input.dispatchTouchEvent',{ type, touchPoints });
   }
   async function aligned(selector) {
     await page.waitForFunction(selector => {
@@ -48,33 +34,29 @@ async function check(browser) {
     }, selector);
   }
 
-  // 交界处来回微调时，镜片不能越过手指直接跳到下一格。
-  const first = await point(0), second = await point(1);
-  const middle = (first.y+second.y)/2;
-  await send('touchStart', first);
-  for (const delta of [-12, -5, -1, 1, 4, 12]) {
-    const y = middle + delta;
-    await send('touchMove',{x:first.x,y});
-    await page.waitForFunction(y=>{
-      const box=document.querySelector('#siteNav.sliding .nav-lens')?.getBoundingClientRect();
-      return box && Math.abs(box.top+box.height/2-y)<1.5;
-    }, y);
+  // 手机竖向拖动只滚动菜单，松手和取消都不切换到手指经过的页面。
+  const rail=page.locator('.side-scroll');
+  await page.setViewportSize({width:320,height:510});
+  assert.equal(await page.locator('#siteNav .nav-lens:visible').count(),0);
+  for(const end of ['touchCancel','touchEnd']){
+    await rail.evaluate(n=>{n.scrollTop=0});
+    await send('touchStart',{x:155,y:370});
+    for(const y of [344,295,255,201,164]) await send('touchMove',{x:155,y});
+    await send(end);
+    await page.waitForFunction(()=>document.querySelector('.side-scroll').scrollTop>0);
+    assert.equal(page.url(),url+'#home');
+    assert.equal(await page.locator('#siteNav .preview').count(),0);
+    assert.equal(await page.getAttribute('#navDrawer','open'),'');
   }
-  await send('touchCancel');
-  await aligned('#siteNav');
-  await drag(0, 2, true);
-  assert.equal(page.url(), url + '#home');
-  await aligned('#siteNav');
-  await drag(0, 4);
+  await page.setViewportSize({width:390,height:844});
+  await page.tap('#siteNav a[href="#arcade"]');
   await page.waitForURL(url+'#arcade');
   await page.waitForSelector('#navDrawer',{state:'hidden'});
   await open();
-  await aligned('#siteNav');
   await page.tap('#siteNav [href="#tools"]');
   await page.waitForURL(url+'#tools');
   await page.waitForSelector('#navDrawer',{state:'hidden'});
   await open();
-  await aligned('#siteNav');
   await page.tap('#appearanceButton');
   await page.tap('#themeSwitch');
   await page.waitForSelector('html[data-theme="light"]:not(.changing-theme)');
@@ -120,7 +102,7 @@ async function check(browser) {
   for (const lang of ['fr', 'zh-TW', 'ja', 'ko', 'en', 'zh']) {
     await page.evaluate(l => applyLanguage(l), lang);
     await aligned('#siteNav');
-    await begin(6);
+    await begin(3);
     const target = await page.locator('#siteNav a.preview').getAttribute('href');
     assert.equal(target, '#links');
     const distance = await page.evaluate(() => {
@@ -138,13 +120,13 @@ async function check(browser) {
     await aligned('#siteNav');
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await begin(2);
+  await begin(5);
   assert.equal(await page.locator('#siteNav a.preview').evaluate(a => a.style.getPropertyValue('--magnify')), '');
   await page.mouse.up();
   await page.waitForURL(url + '#vote');
   await aligned('#siteNav');
   assert.deepEqual(errors, []);
-  console.log('手机侧栏连续跟手、桌面六语导航、取消、快速切页与减少动态效果检查通过');
+  console.log('手机全屏导航与竖向滚动、桌面六语导航、取消、快速切页与减少动态效果检查通过');
 }
 
 (async () => {

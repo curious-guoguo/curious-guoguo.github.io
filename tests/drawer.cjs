@@ -35,7 +35,7 @@ async function check(browser, motion) {
   await key('Home');await on('#siteNav a[href="#home"]');
   await key('End');await on('#siteNav a[href="#secret"]');
   await page.focus('#featureMenu');
-  await key('Tab');await on('#sideDirectory');
+  await key('Tab');await on('#sidebarToggle');
   await key('Shift+Tab');await on('#featureMenu');
   await key('Space');await on('#settingsClose');
   await key('Escape');
@@ -70,7 +70,11 @@ async function check(browser, motion) {
   await closed();
   assert.equal(page.url(),url+'#about');
   await open();
-  await page.touchscreen.tap(370,185);
+  const drawer=await page.locator('#navDrawer').boundingBox();
+  assert.deepEqual(drawer,{x:0,y:0,...page.viewportSize()});
+  await page.touchscreen.tap(2,185);
+  assert.equal(await page.isVisible('#navDrawer'),true);
+  await key('Escape');
   await closed();
   await open();
   await page.tap('#sidebarToggle');
@@ -97,7 +101,8 @@ async function check(browser, motion) {
   await on('#settingsButton');
   await page.click('#appearanceButton');
   await page.setViewportSize({width:390,height:844});
-  await page.waitForSelector('#sidebarOpen:visible');
+  await page.waitForSelector('#navDrawer:modal #settingsMenu[open] [data-pane=appearance]');
+  assert.ok(await page.isHidden('#sidebarOpen'));
   await key('Escape');
   await on('#sidebarOpen');
   await closed();

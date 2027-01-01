@@ -62,11 +62,19 @@ async function pixels(page, host) {
   }, [actual, flat, underneath]);
   console.log(host, diff);
   assert.ok(diff.edge > 3 && diff.edge > diff.middle * 2, '折射应集中于边缘');
-  if (host === '#sidebar') {
-    assert.equal(x,0,'侧栏与窗口齐边');
+  if (host === '#sidebar' && page.viewportSize().width<=960) {
+    assert.ok(Math.abs(x)<=1,'手机菜单铺满全屏');
     assert.equal(await layer.evaluate(el => parseFloat(getComputedStyle(el).borderTopLeftRadius)),0);
     assert.ok(Math.abs((await layer.boundingBox()).height-page.viewportSize().height)<2);
-  } else assert.ok(diff.corner < 2, '圆角外不应出现方形图层');
+  } else {
+    if (host === '#sidebar') {
+      assert.ok(Math.abs(x-18)<=1,'电脑侧栏浮在左侧');
+      assert.ok(await layer.evaluate(el=>parseFloat(getComputedStyle(el).borderTopLeftRadius)>=24));
+      const box=await layer.boundingBox();
+      assert.ok(box.height<page.viewportSize().height-16 && Math.abs(box.y*2+box.height-page.viewportSize().height)<2);
+    }
+    assert.ok(diff.corner < 2, '圆角外不应出现方形图层');
+  }
 }
 
 async function exercise(browser, engine) {

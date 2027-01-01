@@ -376,7 +376,7 @@ window.Pinyin = (() => {
     cabin:'太空舱 灵动岛', 'cabin/guide':'小G 问小G 智能助手', 'cabin/machine':'小站时光机 时光机',
     'cabin/favorites':'收藏夹 个人收藏夹 我的收藏', 'cabin/layout':'自定义首页 首页布局',
     'cabin/library':'阅读中心', 'cabin/roadmap':'路线图 开发计划', 'cabin/badges':'成就 徽章',
-    'cabin/controls':'控制中心', 'cabin/sky':'天气壁纸', 'cabin/space':'离线 安装 空间视差'
+    'cabin/controls':'控制中心 玻璃细调', 'cabin/sky':'天气壁纸', 'cabin/space':'离线 安装', 'cabin/motion':'动效 视差 空间视差 环境动画'
   };
   const terms = { 'slither.io':'贪吃蛇', 'Chrome小恐龙':'小恐龙', 'DeepSeek AI':'深度求索',
     'Photopea':'在线修图', 'TinyPNG':'图片压缩', 'Excalidraw':'画图', 'iLovePDF':'文档转换',

@@ -3,7 +3,8 @@
   if (!window.Cabin) return;
   const {tr,button,toggle}=Cabin;
   const words={
-    title:['桌面应用与视差','桌面應用程式與視差','App & parallax','アプリと視差','앱과 시차','Appli et parallaxe'],
+    title:['安装与离线','安裝與離線','Install & offline','インストールとオフライン','설치 및 오프라인','Installation et hors ligne'],
+    effects:['动效与视差','動效與視差','Motion & parallax','動きと視差','모션과 시차','Animations et parallaxe'],
     name:['添加到桌面','加入主畫面','Add to home screen','ホーム画面に追加','홈 화면에 추가','Ajouter à l’accueil'],
     install:['安装小站','安裝小站','Install app','インストール','앱 설치','Installer'],
     installed:['正在应用中打开','已在應用程式開啟','Running as an app','アプリで表示中','앱에서 실행 중','Ouvert dans l’appli'],
@@ -171,6 +172,15 @@
       notify?.();
     },'cabin-action cabin-primary app-install');
     const help=element('p','cabin-hint app-help');
+    box.append(intro,install,help,element('p','cabin-hint app-note',say('offline')));
+    notify=()=>{
+      status.textContent=say(appState);
+      help.textContent=say(app()?'installed':installed?'added':'help');
+      install.hidden=app()||installed||!installEvent;
+    };
+    notify();return ()=>{notify=null};
+  }
+  function motionSettings(box) {
     const motion=toggle(say('motion'),enabled,set);
     motion.id='motionSwitch';
     const sensor=toggle(say('tilt'),tilt,allow);
@@ -178,11 +188,11 @@
     const detail=element('p','cabin-hint');
     const view=element('div','app-motion');
     view.append(motion,element('p','cabin-hint',say('pointer')),sensor,detail);
-    box.append(intro,install,help,element('p','cabin-hint app-note',say('offline')),view);
+    const pause=window.GlassMotion?.toggle();
+    if (pause) box.append(pause);
+    box.append(view);
     notify=()=>{
-      status.textContent=say(appState);
-      help.textContent=say(app()?'installed':installed?'added':'help');
-      install.hidden=app()||installed||!installEvent;
+      if (pause) pause.setAttribute('aria-checked',String(root.hasAttribute('data-still')));
       motion.setAttribute('aria-checked',String(enabled));
       sensor.hidden=!enabled||!secure||(!navigator.maxTouchPoints&&typeof window.DeviceOrientationEvent?.requestPermission!=='function');
       sensor.setAttribute('aria-checked',String(tilt));
@@ -193,5 +203,8 @@
   }
   Cabin.add('space',{title:()=>say('title'),detail:()=>say(app()?'installed':installed?'added':'name'),
     icon:'M4 4h16a1 1 0 0 1 1 1v11H3V5a1 1 0 0 1 1-1M8 21h8m-4-5v5m0-14v6m-3-3 3 3 3-3',color:'#136a9e',
-    aliases:['添加到主屏幕','桌面','安装','视差','离线','PWA','install','offline','parallax'],build});
+    aliases:['添加到主屏幕','桌面应用','安装','离线','PWA','install','offline'],build});
+  Cabin.add('motion',{title:()=>say('effects'),detail:()=>say('motion')+' · '+say('tilt'),
+    icon:'M3 12h4l3-9 4 18 3-9h4',color:'#6952cc',
+    aliases:['动效','动画','視差','视差','环境动画','倾斜','运动','motion','tilt','parallax','animation'],build:motionSettings});
 })();

@@ -6,7 +6,7 @@
   const dismissHelp = Motion.bindDialog(help,closeHelp);
 
   window.showShortcutHelp = showHelp;
-  document.getElementById('showKeys').addEventListener('click', showHelp);
+  document.getElementById('paneHelp').addEventListener('click', () => { Sidebar.hide(); showHelp(); });
   function showHelp() {
     const words = t(InputMode.touch ? 'touch_guide' : 'shortcuts');
     help.classList.toggle('touch-guide', InputMode.touch);

@@ -5,16 +5,18 @@ const {pathToFileURL} = require('node:url');
 const engines = require('playwright');
 const site = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
 const pages = ['home','guestbook','vote','about','arcade','tools','links','secret'];
-const expected = {
-  sidebar: [...pages,'search','favorites','library','guide'],
-  settings: ['lang','layout','space','model','remember','reminder'],
-  appearance: ['theme','wallpaper','glass','controls','sky'],
-  other: ['notes','letters','write','badges','machine','roadmap','releases','help','credits','bug','share']
-};
+const expectedFor = touch => ({
+  sidebar: ['search','guide','home','arcade','tools','links','favorites','guestbook','vote','about','secret'],
+  articles: ['notes','letters','library','write'],
+  settings: ['lang','remember','reminder',...(touch?[]:['pinSidebar']),'space','model'],
+  appearance: ['theme','wallpaper','glass','sky','controls','motion','layout'],
+  other: ['badges','machine','roadmap','releases','help','credits','bug']
+});
 const all = '#cabin[open][data-page=""]';
 const target = id => all + ' [data-entry="'+id+'"]';
 
 async function verify(browser,touch) {
+  const expected = expectedFor(touch);
   const p = await browser.newPage({
     viewport:touch?{width:390,height:844}:{width:1280,height:720},
     hasTouch:touch,isMobile:touch,locale:'zh-CN',reducedMotion:'reduce',serviceWorkers:'block'
@@ -61,24 +63,25 @@ async function verify(browser,touch) {
       const groups=Object.fromEntries(blocks.map(b=>[b.dataset.area,[...b.querySelectorAll('[data-entry]')].map(n=>n.dataset.entry)]));
       const text=Cabin.sectionText(), db=SiteKnowledge.create();
       return {
-        groups,total:document.querySelector('.map-total').textContent,
-        counts:blocks.map(b=>Number(b.querySelector('.map-count').textContent)),
+        groups,headings:blocks.map(b=>b.querySelector('.feature-heading').textContent),
+        names:Cabin.sections().map(([,label])=>label),
+        numbers:document.querySelectorAll('.map-total,.map-count').length,
         named:[...document.querySelectorAll('[data-entry]')].every(n=>n.textContent.trim()&&n.offsetWidth>0&&n.scrollWidth<=n.clientWidth+1),
         answer:db.lookup(t('all_sections')).direct,text
       };
     },lang);
     assert.deepEqual(result.groups,expected,lang);
-    assert.deepEqual(result.counts,[12,6,5,11],lang);
-    assert.equal(result.total,'34');
+    assert.deepEqual(result.headings,result.names,lang);
+    assert.equal(result.numbers,0);
     assert.ok(result.named,lang);
     assert.equal(result.answer,result.text,lang);
     assert.ok(!result.text.includes('0 / 6'));
   }
-  assert.equal(new Set(Object.values(expected).flat()).size,34);
+  assert.equal(new Set(Object.values(expected).flat()).size,touch?34:35);
   if (touch) {
     for(const viewport of [{width:320,height:568},{width:568,height:320},{width:390,height:844}]) {
       await p.setViewportSize(viewport);
-      for (const area of ['other','settings','appearance','sidebar']) {
+      for (const area of ['other','settings','appearance','articles','sidebar']) {
         await use('[aria-controls="area-'+area+'"]');
         assert.ok(await p.locator('#area-'+area).evaluate(el=>{
           const box=el.getBoundingClientRect();
@@ -87,7 +90,9 @@ async function verify(browser,touch) {
       }
     }
   } else {
-    assert.equal(await p.locator('#cabinBody').evaluate(el=>el.scrollHeight-el.clientHeight),0);
+    await use('[aria-controls="area-other"]');
+    assert.ok(await p.locator('#area-other').evaluate(el=>el===document.activeElement&&el.getBoundingClientRect().bottom<=innerHeight));
+    await use('[aria-controls="area-sidebar"]');
   }
   for(const key of pages){
     await use(target(key));
@@ -97,11 +102,9 @@ async function verify(browser,touch) {
     await open();
     assert.equal(await p.getAttribute(target(key),'aria-current'),'page');
   }
-  await use(target('share'));
-  await p.waitForFunction(()=>window.testCopy==='https://curious-guoguo.github.io/#secret');
-  await open();
+  assert.equal(await p.locator(target('share')).count(),0);
   const bug=p.locator(target('bug'));
-  assert.equal(await bug.getAttribute('href'),await p.getAttribute('.footer-links .bug-report','href'));
+  assert.equal(await bug.getAttribute('href'),await p.getAttribute('#settingsMenu .bug-report','href'));
   assert.equal(await bug.getAttribute('target'),'_blank');
   await use(target('home'));
   await p.waitForURL(site+'#home');
@@ -119,7 +122,8 @@ async function verify(browser,touch) {
   assert.deepEqual(await p.locator('.settings-switches button').evaluateAll(a=>a.map(n=>n.getAttribute('aria-checked'))),['false','false']);
   await use('#settingsMenu [data-reading-auto]');
   await close();
-  await menu(); await use('.quick-link[data-feature=library]');
+  await menu(); await use('#sideArticles');
+  await use('#readerSections [data-article=library]');
   assert.equal(await p.getAttribute('#cabin [data-reading-auto]','aria-checked'),'true');
   assert.deepEqual(await p.locator('.shelf-links button').evaluateAll(a=>a.map(n=>n.dataset.feature)),['notes','letters','write']);
   await use('#cabin [data-reading-auto]'); await use('#cabinBack');
@@ -136,7 +140,7 @@ async function verify(browser,touch) {
     releases:'#releaseDialog[open] .release',help:'.xk-help[open]',credits:'#cabin[data-page=credits] .thanks a',
     model:'#cabin[open] #guideSetup [data-chat=choose]'
   };
-  for(const id of ['search','favorites','library','guide','layout','space','model','controls','sky',
+  for(const id of ['search','favorites','library','guide','layout','space','model','controls','sky','motion',
       'notes','letters','write','badges','machine','roadmap','releases','help','credits']){
     await use('#islandKey'); await use(target(id));
     await one(destinations[id]||'#cabin[open][data-page="'+id+'"] #cabinBody > *');
@@ -170,6 +174,6 @@ async function verify(browser,touch) {
     const b=await engines[name].launch(name==='chromium'?{channel:'chrome'}:{});
     try {for (const touch of [false,true]) await verify(b,touch)}
     finally {await b.close()}
-    console.log(name,'34 个入口、8 页互相切换、设置同步、快捷访问、六语清单和站内向导通过');
+    console.log(name,'电脑 35 个、手机 34 个入口、8 页互相切换、设置同步、快捷访问、六语清单和站内向导通过');
   }
 })().catch(e=>{console.error(e);process.exitCode=1});

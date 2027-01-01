@@ -227,7 +227,7 @@ const glassProjection = (() => {
     if (root.dataset.glass !== 'full') return;
     align();
     // 入场动画有不同的错开时间。对齐以实际动画结束为准，避免依赖固定延迟。
-    for (const host of document.querySelectorAll('.slide.active :is(.rise, .illustration), .sidebar, dialog[open] > *, details[open] > .credit-notes')) {
+    for (const host of document.querySelectorAll('.slide.active :is(.rise, .illustration), .sidebar, dialog[open] > *')) {
       for (const motion of host.getAnimations?.() || []) {
         if (watched.has(motion) || !Number.isFinite(motion.effect?.getComputedTiming().endTime)) continue;
         watched.add(motion);
@@ -311,14 +311,14 @@ const glassProjection = (() => {
   ];
   if (local) {
     observe('.icon-button', 'icon-rim', 32, 1.3);
-    observe('.page-copy, .page-share .bug-report', 'share-rim', 35, 1.8);
+    observe('.page-copy, .help-links .bug-report', 'share-rim', 35, 1.8);
     window.addEventListener('resize', settle, { passive: true });
     document.addEventListener('scroll', align, { capture: true, passive: true });
     document.addEventListener('transitionend', event => {
       if (samples.has(event.target) && ['scale', 'translate', 'transform', 'width', 'height'].includes(event.propertyName)) align();
     });
     const watchSlide = new MutationObserver(settle);
-    document.querySelectorAll('dialog, details.popover').forEach(node => watchSlide.observe(node, { attributes: true, attributeFilter: ['open'] }));
+    document.querySelectorAll('dialog').forEach(node => watchSlide.observe(node, { attributes: true, attributeFilter: ['open'] }));
     document.querySelectorAll('.slide').forEach(node =>
       watchSlide.observe(node, { attributes: true, attributeFilter: ['class'] }));
     new MutationObserver(settle).observe(root, { attributes: true, attributeFilter: ['class', 'lang', 'data-theme', 'data-ambient', 'data-wallpaper'] });
@@ -368,7 +368,7 @@ const glassProjection = (() => {
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const selector = '.destination, .hero-actions button, .icon-button, .sidebar, ' +
-    '.link-card, .vote-card, .note-link, .cat-chip, .guest-actions, .page-copy, .page-share .bug-report, .illustration .probe, .recovery, .recovery nav a, .recovery .zero';
+    '.link-card, .vote-card, .note-link, .cat-chip, .guest-actions, .page-copy, .help-links .bug-report, .illustration .probe, .recovery, .recovery nav a, .recovery .zero';
   const light = document.createElement('div');
   light.className = 'contact-light';
   const reflection = document.createElement('span');

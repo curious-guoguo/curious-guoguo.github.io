@@ -39,7 +39,7 @@ html.lang-pending [data-i18n-html] { visibility: hidden; }
 /* 语言文件仍在下载时，保留可点击的反馈文字。 */
 html.lang-pending .bug-report [data-i18n] { visibility: visible; }
 
-html.starting .clock-dot, html.starting #allNotes { visibility: hidden; }
+html.starting .clock-dot, html.starting .journal-tools { visibility: hidden; }
 html.starting .hero-actions button { opacity: .65; pointer-events: none; }
 .pending-notes { color: var(--ink-2); font-size: .9rem; }
 .load-status:not([hidden]) {
@@ -124,12 +124,9 @@ html:not([data-theme="light"]) img.invert-dark { filter: invert(1); }
   user-select: text;
   -webkit-user-select: text;
 }
-/* 用剩余高度分隔内容和页脚。目录很长时仍只有页面自身滚动。 */
+/* 每个栏目独立滚动，导航不跟随内容移动。 */
 .slide:not(.home) .slide-body { display: flex; flex-direction: column; }
 .slide:not(.home) .slide-body > * { flex: none; min-width: 0; }
-.slide:not(.home) .slide-body:has(> .section-directory)::after {
-  content: ""; order: 1; flex: 1 0 clamp(32px, 3.5vw, 58px);
-}
 .slide-body::-webkit-scrollbar { width: 8px; }
 .slide-body::-webkit-scrollbar-track { background: transparent; }
 .slide-body::-webkit-scrollbar-thumb { background: rgba(140,180,255,.28); border-radius: 4px; }
@@ -756,11 +753,17 @@ html[data-theme="light"] .card-fb { color: hsl(var(--fb-h,215) 46% 26%);
   overflow-wrap:anywhere; text-decoration:none; text-align:center; touch-action:manipulation;
 }
 .game-jump { margin-left:auto; }
+.game-jump .cat-count { flex:none; white-space:nowrap; }
 @media (max-width:540px) {
   .sites-heading:has(.game-jump) { gap: 8px; }
   .sites-heading .game-jump { gap: 5px; font-size: .79rem; padding: 8px 10px; min-height: 44px; }
   .sites-heading:has(.game-jump) .section-favorites { width: 44px; height: 44px; flex: none; padding: 0; }
   .sites-heading:has(.game-jump) .section-favorites .feature-label { display: none; }
+}
+@media (max-width:365px) {
+  .sites-heading:has(.game-jump) { gap:4px; }
+  .sites-heading .game-jump { padding:4px 6px; gap:4px; font-size:.76rem; }
+  .sites-heading .game-jump::after { display:none; }
 }
 .game-jump::after, .game-back::after {
   content:""; width:.5em; height:.5em; flex:none; margin:0 .13em .22em .2em;

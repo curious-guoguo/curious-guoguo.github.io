@@ -45,8 +45,13 @@ async function run(name){
     await bridge('[data-tune="theme"] .tune-choices');
     await p.click('#tune-join');
     await p.waitForSelector('.lens-join',{state:'detached'});
+    assert.equal(await p.locator('#tune-calm').count(),0);
+    await p.click('#cabinBack');await p.click('[data-cabin=motion]');
     await p.click('#tune-calm');
     assert.equal(await p.locator('.bg-base').evaluate(e=>getComputedStyle(e,'::after').animationPlayState),'paused');
+    await p.click('#tune-calm');
+    assert.equal(await p.locator('.bg-base').evaluate(e=>getComputedStyle(e,'::after').animationPlayState),'running');
+    await p.click('#cabinBack');await p.click('[data-cabin=controls]');
     await tab('quality','lite');
     assert.equal(await p.getAttribute('html','data-glass'),'lite');
     assert.ok(await p.locator('#tune-bend').isDisabled());

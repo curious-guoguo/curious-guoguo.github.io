@@ -82,7 +82,7 @@ html[data-wallpaper][data-theme=light] { --ink-2:#24365b; --ink-3:#394e72; }
 html[data-wallpaper] { --panel-fill:var(--content-fill); }
 dialog { --dialog-radius:22px; }
 html[data-glass] :is(.link-card,.vote-card,.project),
-html .cat-bar .cat-chip, .page-share > :is(button,a), html .feature-link {
+html .cat-bar .cat-chip, .help-links > :is(button,a), html .feature-link {
   border-radius:var(--ui-radius);
 }
 html .cat-bar .cat-chip { border-radius:12px; }

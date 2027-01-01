@@ -21,8 +21,10 @@ async function touch(browser) {
   const transform = el => getComputedStyle(el).transform;
   const probe = page.locator('#littleG');
   await page.waitForSelector('.note-link');
-  assert.equal(await page.locator('#showKeys').innerText(), '玩法');
-  await page.tap('#showKeys');
+  await page.tap('#sidebarOpen');
+  await page.tap('#featureMenu');
+  assert.match(await page.locator('#paneHelp').innerText(), /玩法/);
+  await page.tap('#paneHelp');
   assert.equal(await page.innerText('#shortcutTitle'), '触屏玩法');
   assert.match(await page.innerText('.xk-rows'), /连点 5 下/);
   assert.doesNotMatch(await page.innerText('.xk-help'), /Esc|Ctrl|Enter|Tab/);
@@ -59,7 +61,7 @@ async function touch(browser) {
   await page.tap('#mobileLogo');
   assert.equal(await probe.getAttribute('data-charging'), null);
   await page.waitForTimeout(400);
-  assert.equal(await page.locator('#mobileLogo img').evaluate(transform), 'none');
+  assert.equal(await page.locator('#mobileLogo svg').evaluate(transform), 'none');
   await page.tap('#sidebarOpen');
   await page.tap('#appearanceButton');
   await page.tap('#themeSwitch');
@@ -133,7 +135,8 @@ async function touch(browser) {
 async function desktop(browser) {
   const home = await visit(browser, '#home', { viewport: { width: 1440, height: 900 } });
   await home.waitForSelector('.note-link');
-  await home.click('#showKeys');
+  await home.click('#featureMenu');
+  await home.click('#paneHelp');
   assert.match(await home.innerText('.xk-help'), /Ctrl/);
   await home.keyboard.press('Escape');
   for (const key of ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a']) {

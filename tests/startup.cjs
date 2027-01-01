@@ -97,9 +97,9 @@ async function delayedTranslation(browser) {
   await page.addInitScript(() => { localStorage.site_lang = 'en'; });
   try {
     await page.goto(origin + '/#home', { waitUntil: 'domcontentloaded' });
-    assert.ok(await page.locator('.footer-links .bug-report span').isVisible());
+    assert.ok(await page.locator('.home-footer .copyright').isVisible());
     await page.waitForSelector('html.starting .hero-sub', { state: 'visible', timeout: 3000 });
-    assert.ok(await page.locator('.footer-links .bug-report span').isVisible());
+    assert.ok(await page.locator('.home-footer .copyright').isVisible());
     await page.click('#sidebarOpen');
     await page.click('#siteNav [href="#guestbook"]');
     await page.waitForSelector('.slide.active:not(.home)');
@@ -109,7 +109,7 @@ async function delayedTranslation(browser) {
     assert.equal(await page.locator('.home.active').evaluate(el => getComputedStyle(el).opacity), '1');
   } finally { unblock(); }
   await ready();
-  assert.equal(await page.textContent('.footer-links .bug-report span'), 'Report a bug');
+  assert.equal(await page.textContent('#settingsMenu .bug-report span'), 'Report a bug');
   assert.ok(await page.locator('.home.active').isVisible());
   await page.close();
 }
@@ -179,7 +179,7 @@ async function guestbookReading(browser) {
   const scroll = async () => page.locator('#guestScroll').evaluate(el => el.scrollTop);
   const end = () => page.waitForFunction(() => {
     const el = document.getElementById('guestScroll');
-    const formEnd = el.scrollHeight - el.clientHeight - el.querySelector('.section-directory').offsetHeight;
+    const formEnd = el.scrollHeight - el.clientHeight;
     return Math.abs(formEnd - el.scrollTop) <= 2;
   });
   await height(3900);

@@ -14,7 +14,7 @@ async function verify(browser,touch) {
   await p.addInitScript(()=>{localStorage.site_lang='zh';localStorage.site_glass='full'});
   const at=s=>p.locator(s);
   const use=s=>touch?p.tap(s):p.click(s);
-  const ready=()=>p.waitForSelector('html:not(.starting):not(.first-surface) .slide.active .section-directory');
+  const ready=()=>p.waitForSelector('html:not(.starting):not(.first-surface) .slide.active');
   const address=s=>at(s).evaluateAll(nodes=>nodes.map(n=>n.href));
   const hit=s=>at(s).evaluate(n=>{
     const r=n.getBoundingClientRect();
@@ -111,6 +111,7 @@ async function verify(browser,touch) {
 
   // 命中子链接时聚焦具体目标，保留站内导航，不替用户打开外站。
   const search=async (query,expected)=>{
+  if(touch) await use('#sidebarOpen');
   await use('.section-search:visible');
     await p.fill('.ps-input',query);
     assert.equal(await at('.ps-item.on .ps-title').innerText(),expected);
@@ -133,6 +134,7 @@ async function verify(browser,touch) {
   await use(touch?'#mobileLogo':'#siteLogo');
   assert.equal(await search('poki 主站','poki 主站'),'https://poki.com/zh');
   await p.evaluate(()=>applyLanguage('fr'));
+  if(touch) await use('#sidebarOpen');
   await use('.section-search:visible');
   assert.equal(await at('.ps-item.on .ps-title').innerText(),'poki Accueil');
   await use('.ps-item.on');

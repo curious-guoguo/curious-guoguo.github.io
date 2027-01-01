@@ -6,7 +6,7 @@ const {pathToFileURL} = require('node:url');
 const site = pathToFileURL(path.resolve(__dirname,'../index.html')).href;
 const panes = ['settings','appearance','other'];
 const pane = name => '#settingsMenu[open][data-pane-name="'+name+'"]';
-const quick = name => '.side-quick [data-feature="'+name+'"]';
+const quick = name => name==='library'?'#sideArticles':'#sidebar .quick-link[data-feature="'+name+'"]';
 const trigger = name => '#sidebar [data-open-pane="'+name+'"]';
 async function verify(browser,touch) {
   const p = await browser.newPage({
@@ -40,11 +40,11 @@ async function verify(browser,touch) {
     // 直接点折叠态图标的中心，不能依赖 Playwright 等待悬停动画结束。
     await p.mouse.move(1100,20);
     const rect = await p.locator('#sideDirectory').boundingBox();
-    assert.equal(await p.locator('#siteNav a span:visible').count(),0);
-    assert.ok(rect.width>=44 && rect.height>=44);
+    assert.ok(await p.locator('#siteNav a span').evaluateAll(ns=>ns.every(n=>getComputedStyle(n).opacity==='0')));
+    assert.ok(rect.width>=44 && rect.height>=34);
     await p.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
     await wait('#cabin[data-docked][open] [data-entry]');
-    assert.equal(await p.locator('#cabin [data-entry]').count(),34);
+    assert.equal(await p.locator('#cabin [data-entry]').count(),35);
     await selected('#sideDirectory');
     for (const name of panes) await switchPane(name);
     await use('#allSections');
@@ -65,6 +65,7 @@ async function verify(browser,touch) {
       const action = name==='search'?'.side-search':quick(name);
       const panel = name==='search'?'#polishSearchDialog':'#cabin[data-page="'+name+'"]';
       await use(action);
+      if(name==='library') await use('#readerSections [data-article=library]');
       await wait(panel+'[open][data-docked]');
       await selected(action);
       assert.equal(await p.locator('dialog[open]').count(),1,name);
@@ -95,8 +96,8 @@ async function verify(browser,touch) {
     await wait('#sideDirectory:focus');
     // 键盘归还焦点后直接按住时钟，松手之前按钮不能移开。
     const clock = p.locator('#islandKey');
+    await clock.hover();
     const box = await clock.boundingBox();
-    await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
     await p.mouse.down();
     await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     assert.equal((await clock.boundingBox()).x,box.x);
@@ -111,7 +112,7 @@ async function verify(browser,touch) {
       await use('#settingsBack');
       await wait('#navDrawer:modal #siteNav');
       assert.equal(await p.locator('dialog[open]').count(),1);
-      assert.equal(await p.locator('.side-quick button:visible').count(),4);
+      assert.equal(await p.locator('.side-scroll :is(a,button):visible').count(),16);
       const key = width===320?'about':'tools';
       await use('#siteNav [href="#'+key+'"]'); await p.waitForURL(site+'#'+key); await idle();
       await use('#sidebarOpen'); await switchPane('appearance');

@@ -254,7 +254,6 @@ function applyLanguageText(lang) {
     el.alt = t(el.getAttribute('data-i18n-alt'));
   });
 
-  for (const logo of document.querySelectorAll('.site-logo')) logo.setAttribute('aria-label', t('nav_home'));
   const trap = document.getElementById('trapCard');
   if (trap) trap.setAttribute('aria-label', t('trap_hint'));
   updateThemeLabel();

@@ -46,11 +46,10 @@
       (CSS.supports('backdrop-filter','blur(2px)') || CSS.supports('-webkit-backdrop-filter','blur(2px)'))) {
     document.documentElement.dataset.glass = 'full';
   }
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) document.documentElement.setAttribute('data-rail','');
   try {
     if (document.documentElement.dataset.glass && localStorage.getItem('site_glass') === 'lite') document.documentElement.dataset.glass = 'lite';
-    if (localStorage.getItem('site_sidebar') === 'compact' && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      document.documentElement.setAttribute('data-rail','');
-    }
+    if (localStorage.getItem('site_sidebar') === 'full') document.documentElement.removeAttribute('data-rail');
     var prefLang = localStorage.getItem('site_lang');
     if (['zh-TW', 'en', 'ja', 'ko', 'fr'].includes(prefLang)) {
       document.documentElement.classList.add('lang-pending');
@@ -67,108 +66,113 @@
     if (tcMeta) tcMeta.setAttribute('content', isDark ? '#0b1021' : '#f5f7ff');
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="css/material.css?v=7.0.0">
-<link rel="stylesheet" href="css/site.css?v=7.0.0">
-<link rel="stylesheet" href="css/home-controls.css?v=7.0.0">
-<link rel="stylesheet" href="css/journal.css?v=7.0.0">
-<link rel="stylesheet" href="css/panels.css?v=7.0.0">
-<link rel="stylesheet" href="css/motion.css?v=7.0.0">
-<link rel="stylesheet" href="css/quality.css?v=7.0.0">
-<link rel="stylesheet" href="css/cabin.css?v=7.0.0">
-<link rel="stylesheet" href="css/library.css?v=7.0.0">
-<link rel="stylesheet" href="css/machine.css?v=7.0.0">
-<link rel="stylesheet" href="css/sky.css?v=7.0.0">
-<link rel="stylesheet" href="css/control.css?v=7.0.0">
-<link rel="stylesheet" href="css/space.css?v=7.0.0">
-<link rel="stylesheet" href="css/guide.css?v=7.0.0">
-<link rel="stylesheet" href="css/personal.css?v=7.0.0">
-<link rel="stylesheet" href="css/navigation-controls.css?v=7.0.0">
-<link rel="stylesheet" href="css/palette.css?v=7.0.0">
-<link rel="stylesheet" href="css/sidebar.css?v=7.0.0">
-<link rel="stylesheet" href="css/home.css?v=7.0.0">
-<link rel="stylesheet" href="css/views.css?v=7.0.0">
-<link rel="preload" as="script" href="data/sites.js?v=7.0.0" data-site-script>
-<link rel="preload" as="script" href="data/content.js?v=7.0.0" data-site-script>
-<link rel="preload" as="script" href="data/releases.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="data/notes.js?v=7.0.0" data-site-script>
-<link rel="preload" as="script" href="js/core.js?v=7.0.0" data-site-script>
-<link rel="preload" as="script" href="js/background.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/quality.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/cards.js?v=7.0.0" data-site-script>
-<link rel="preload" as="script" href="js/collections.js?v=7.0.0" data-site-script>
-<link rel="preload" as="script" href="js/home.js?v=7.0.0" data-site-script>
-<link rel="preload" as="script" href="js/cabin.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/search.js?v=7.0.0" data-site-script>
-<link rel="preload" as="script" href="js/letters.js?v=7.0.0" data-site-script>
-<link rel="preload" as="script" href="js/journal.js?v=7.0.0" data-site-script>
-<link rel="preload" as="script" href="js/shortcuts.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/festivals.js?v=7.0.0" data-site-script>
-<link rel="preload" as="script" href="js/local-ai.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/chat.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/guide-context.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/site-knowledge.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/guide.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/library.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/machine.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/sky.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/badges.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/control.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/space.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/personal.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/pinyin.js?v=7.0.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/app.js?v=7.0.0" data-site-script>
+<link rel="stylesheet" href="css/material.css?v=7.1.0">
+<link rel="stylesheet" href="css/site.css?v=7.1.0">
+<link rel="stylesheet" href="css/home-controls.css?v=7.1.0">
+<link rel="stylesheet" href="css/journal.css?v=7.1.0">
+<link rel="stylesheet" href="css/panels.css?v=7.1.0">
+<link rel="stylesheet" href="css/motion.css?v=7.1.0">
+<link rel="stylesheet" href="css/quality.css?v=7.1.0">
+<link rel="stylesheet" href="css/cabin.css?v=7.1.0">
+<link rel="stylesheet" href="css/library.css?v=7.1.0">
+<link rel="stylesheet" href="css/machine.css?v=7.1.0">
+<link rel="stylesheet" href="css/sky.css?v=7.1.0">
+<link rel="stylesheet" href="css/control.css?v=7.1.0">
+<link rel="stylesheet" href="css/space.css?v=7.1.0">
+<link rel="stylesheet" href="css/guide.css?v=7.1.0">
+<link rel="stylesheet" href="css/personal.css?v=7.1.0">
+<link rel="stylesheet" href="css/navigation-controls.css?v=7.1.0">
+<link rel="stylesheet" href="css/palette.css?v=7.1.0">
+<link rel="stylesheet" href="css/sidebar.css?v=7.1.0">
+<link rel="stylesheet" href="css/home.css?v=7.1.0">
+<link rel="stylesheet" href="css/views.css?v=7.1.0">
+<link rel="preload" as="script" href="data/sites.js?v=7.1.0" data-site-script>
+<link rel="preload" as="script" href="data/content.js?v=7.1.0" data-site-script>
+<link rel="preload" as="script" href="data/releases.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="data/notes.js?v=7.1.0" data-site-script>
+<link rel="preload" as="script" href="js/core.js?v=7.1.0" data-site-script>
+<link rel="preload" as="script" href="js/background.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/quality.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/cards.js?v=7.1.0" data-site-script>
+<link rel="preload" as="script" href="js/collections.js?v=7.1.0" data-site-script>
+<link rel="preload" as="script" href="js/home.js?v=7.1.0" data-site-script>
+<link rel="preload" as="script" href="js/cabin.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/search.js?v=7.1.0" data-site-script>
+<link rel="preload" as="script" href="js/letters.js?v=7.1.0" data-site-script>
+<link rel="preload" as="script" href="js/journal.js?v=7.1.0" data-site-script>
+<link rel="preload" as="script" href="js/shortcuts.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/festivals.js?v=7.1.0" data-site-script>
+<link rel="preload" as="script" href="js/local-ai.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/chat.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/guide-context.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/site-knowledge.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/guide.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/library.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/machine.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/sky.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/badges.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/control.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/space.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/personal.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/pinyin.js?v=7.1.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/app.js?v=7.1.0" data-site-script>
 </head>
 <body>
 <noscript>
   <div>
     请启用 JavaScript 查看完整主页。
-    <a class="bug-report" href="https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=7.0.0" target="_blank" rel="noopener noreferrer">BUG 反馈</a>
+    <a class="bug-report" href="https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=7.1.0" target="_blank" rel="noopener noreferrer">BUG 反馈</a>
   </div>
 </noscript>
 
 <div class="bg-base" aria-hidden="true"></div>
 <div class="starfield" aria-hidden="true"></div>
-<header class="topbar">
-  <button type="button" id="sidebarOpen" class="icon-button" aria-label="打开侧边栏" aria-haspopup="dialog" aria-controls="navDrawer" aria-expanded="false">
-    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>
-  </button>
-  <a href="#home" class="site-logo" id="mobileLogo" aria-label="首页">
-    <img src="logo.svg" alt="" draggable="false" width="38" height="38">
-    <span class="home-label" data-i18n="nav_home">首页</span>
-    <span class="wordmark">curious-guoguo</span>
-  </a>
-  <button type="button" class="icon-button section-search" aria-haspopup="dialog" aria-controls="polishSearchDialog" aria-label="全站搜索"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.4"/><path d="m16 16 5 5"/></svg></button>
-</header>
+<nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="页面导航">
+      <a href="#home" data-slide="0" id="mobileLogo">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        <span data-i18n="nav_home">首页</span>
+      </a>
+      <a href="#guestbook" data-slide="1">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <span data-i18n="nav_guestbook">留言板</span>
+      </a>
+      <a href="#arcade" data-slide="4">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.8h8a5 5 0 0 1 4.8 4l1.1 5.7c.6 4-2.8 5.3-5.1 2.6l-1.4-1.9H8.6l-1.4 1.9c-2.3 2.7-5.7 1.4-5.1-2.6l1.1-5.7a5 5 0 0 1 4.8-4Z"/><path d="M6 11h4M8 9v4"/><circle cx="15" cy="12" r=".58" fill="currentColor"/><circle cx="17.7" cy="9.5" r=".58" fill="currentColor"/></svg>
+        <span data-i18n="nav_arcade">游乐场</span>
+      </a>
+      <button type="button" id="sidebarOpen" aria-label="更多" aria-haspopup="dialog" aria-controls="navDrawer" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.02M12 12h.02M19 12h.02"/></svg>
+        <span data-i18n="nav_more">更多</span>
+      </button>
+</nav>
 
 <dialog id="navDrawer" aria-label="页面导航"></dialog>
 <aside id="sidebar" class="sidebar" aria-label="页面导航">
   <div class="side-head">
-    <button type="button" id="sideDirectory" aria-haspopup="dialog" aria-controls="cabin" aria-expanded="false">
-      <img src="logo.svg" alt="" width="32" height="32">
-      <span data-i18n="all_sections">全部板块</span>
-    </button>
-    <button type="button" id="sidebarToggle" aria-label="自动收起侧边栏" aria-controls="siteNav">
-      <svg class="icon rail-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+    <span data-i18n="sidebar_title">页面导航</span>
+    <button type="button" id="sidebarToggle" aria-label="关闭" aria-controls="siteNav">
       <svg class="icon close-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
     </button>
   </div>
   <div class="side-scroll">
+    <div class="side-tools">
+      <button class="side-search section-search" type="button" aria-haspopup="dialog" aria-controls="polishSearchDialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.4"/><path d="m16 16 5 5"/></svg>
+        <span data-i18n="short_search">搜索</span>
+      </button>
+      <button type="button" id="sideGuide" class="quick-link" data-feature="guide" aria-controls="cabin" aria-haspopup="dialog" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19l-4 2 1-4a9 9 0 1 1 3 2ZM8 11.5h.1m3.9 0h.1m3.9 0h.1"/></svg>
+        <span data-i18n="short_guide">问小 G</span>
+      </button>
+      <button type="button" id="sideDirectory" aria-controls="cabin" aria-haspopup="dialog" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+        <span data-i18n="nav_all">全部</span>
+      </button>
+    </div>
     <nav id="siteNav" class="main-nav" aria-label="页面导航">
       <a id="siteLogo" href="#home" data-slide="0" aria-keyshortcuts="1">
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
         <span data-i18n="nav_home">首页</span>
-      </a>
-      <a href="#guestbook" data-slide="1" aria-keyshortcuts="2">
-        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-        <span data-i18n="nav_guestbook">留言板</span>
-      </a>
-      <a href="#vote" data-slide="2" aria-keyshortcuts="3">
-        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v6a5 5 0 1 1-10 0V3ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v5m-4 2h8"/></svg>
-        <span data-i18n="nav_vote">打榜</span>
-      </a>
-      <a href="#about" data-slide="3" aria-keyshortcuts="4">
-        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-        <span data-i18n="nav_about">关于我</span>
       </a>
       <a href="#arcade" data-slide="4" aria-keyshortcuts="5">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.8h8a5 5 0 0 1 4.8 4l1.1 5.7c.6 4-2.8 5.3-5.1 2.6l-1.4-1.9H8.6l-1.4 1.9c-2.3 2.7-5.7 1.4-5.1-2.6l1.1-5.7a5 5 0 0 1 4.8-4Z"/><path d="M6 11h4M8 9v4"/><circle cx="15" cy="12" r=".58" fill="currentColor"/><circle cx="17.7" cy="9.5" r=".58" fill="currentColor"/></svg>
@@ -182,18 +186,31 @@
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.2 14.8 5.6-5.6m-5.3-.6 3.1-3.1a4.6 4.6 0 0 1 6.5 6.5L16 15.1M8 8.9 4.9 12a4.6 4.6 0 0 0 6.5 6.5l3.1-3.1"/></svg>
         <span data-i18n="nav_links">友情链接</span>
       </a>
+      <button type="button" id="sideFavorites" class="quick-link" data-feature="favorites" aria-controls="cabin" aria-haspopup="dialog" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.9 5.88 6.5.94-4.7 4.58 1.11 6.47L12 17.81l-5.81 3.06L7.3 14.4 2.6 9.82l6.5-.94Z"/></svg>
+        <span data-i18n="short_favorites">收藏夹</span>
+      </button>
+      <button type="button" id="sideArticles" aria-controls="articleReader" aria-haspopup="dialog" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg>
+        <span data-i18n="nav_articles">文章</span>
+      </button>
+      <a href="#guestbook" data-slide="1" aria-keyshortcuts="2">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <span data-i18n="nav_guestbook">留言板</span>
+      </a>
+      <a href="#vote" data-slide="2" aria-keyshortcuts="3">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v6a5 5 0 1 1-10 0V3ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v5m-4 2h8"/></svg>
+        <span data-i18n="nav_vote">打榜</span>
+      </a>
+      <a href="#about" data-slide="3" aria-keyshortcuts="4">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span data-i18n="nav_about">关于我</span>
+      </a>
       <a href="#secret" data-slide="7" aria-keyshortcuts="8">
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"></circle><path d="M21 2l-9.6 9.6"></path><path d="M15.5 7.5l3 3L22 7l-3-3"></path></svg>
         <span data-i18n="nav_secret">隐藏关</span>
       </a>
     </nav>
-    <div class="side-quick" role="group">
-      <span class="side-caption" data-i18n="side_quick">常用功能</span>
-      <button class="side-search section-search" type="button" aria-haspopup="dialog" aria-controls="polishSearchDialog">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.4"/><path d="m16 16 5 5"/></svg>
-        <span data-i18n="short_search">搜索</span>
-      </button>
-    </div>
     <div class="side-actions">
       <button type="button" id="settingsButton" data-open-pane="settings" aria-haspopup="dialog" aria-controls="settingsMenu">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -229,8 +246,11 @@
           <h3><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg><span data-i18n="settings_lang">语言</span></h3>
           <div class="settings-sub"></div>
         </div>
-        <div class="settings-shortcuts" data-tools="settings"></div>
         <div class="settings-switches"></div>
+        <button type="button" id="pinSidebar" class="cabin-switch" role="switch" aria-checked="false">
+          <span data-i18n="sidebar_expand">固定展开侧边栏</span><i></i>
+        </button>
+        <div class="settings-shortcuts" data-tools="settings"></div>
       </section>
       <section data-pane="appearance" hidden>
         <div class="settings-group" data-group="theme">
@@ -250,21 +270,24 @@
       </section>
       <section data-pane="other" hidden>
         <div class="other-features"></div>
-        <h3 class="feature-heading" data-i18n="help_share">帮助与分享</h3>
-        <div class="page-share">
-            <a class="bug-report" href="https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=7.0.0" target="_blank" rel="noopener noreferrer">
+        <h3 class="feature-heading" data-i18n="help_feedback">帮助与反馈</h3>
+        <div class="help-links">
+            <button type="button" id="paneHelp"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15.2h8"/></svg><span data-i18n="shortcuts_label">快捷键</span><kbd>?</kbd>
+              <svg aria-hidden="true" class="icon for-touch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M7 10a5 5 0 1 1 8-3M10 14V7a1.6 1.6 0 0 1 3.2 0v4l4.8 1a3 3 0 0 1 2 3l-.8 4a3 3 0 0 1-3 2.5H12a4 4 0 0 1-3-1.4l-4.8-6a1.7 1.7 0 0 1 2.5-2.2L10 15"/>
+              </svg>
+              <span class="for-touch" data-i18n="touch_label">玩法</span>
+            </button>
+            <div class="credit-source" hidden>
+                <div class="thanks" data-i18n-html="home_thanks">感谢 <a href="https://www.saobby.com/" target="_blank" rel="noopener">saobby</a> 提供访问统计与投票服务</div>
+                <div class="thanks" data-i18n-html="home_gh_note">感谢 <a href="https://github.com" target="_blank" rel="noopener">GitHub</a> 提供托管服务</div>
+                <div class="thanks" data-i18n-html="home_giscus_note">感谢 <a href="https://giscus.app" target="_blank" rel="noopener">giscus</a> 提供评论服务</div>
+                <div class="thanks" data-i18n="home_ai_note">部分内容由 AI 生成</div>
+            </div>
+            <a class="bug-report" href="https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=7.1.0" target="_blank" rel="noopener noreferrer">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2M6 12a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0zM12 13v8M3 5l4 5M21 5l-4 5M2 13h4m12 0h4M3 21l4-4m10 0 4 4"/></svg>
               <span data-i18n="bug_report">BUG 反馈</span>
             </a>
-            <button type="button" class="page-copy">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M10 14 14 10M9 7l-4 4a5.7 5.7 0 0 0 8 8l3-3M8 8l3-3a5.7 5.7 0 0 1 8 8l-4 4"/>
-              </svg>
-              <span data-i18n="share_page">复制本页链接</span>
-            </button>
-            <div class="page-manual" hidden>
-              <label><span data-i18n="journal_manual">请手动复制下方链接</span><input readonly type="text" autocomplete="off" spellcheck="false"></label>
-            </div>
           </div>
       </section>
     </div>
@@ -313,7 +336,7 @@
         </header>
         <section class="collection rise" aria-labelledby="collectionTitleHome">
           <div class="collection-heading">
-            <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span id="collectionTitleHome" data-collection-label>站内收藏</span></h2>
+            <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span id="collectionTitleHome" data-collection-label>站点导航</span></h2>
             <span class="collection-total">合计 164 个站点</span>
           </div>
           <div class="destinations">
@@ -337,22 +360,22 @@
         <section class="journal rise" aria-labelledby="journalTitle">
           <h2 id="journalTitle">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg>
-            <span data-i18n="journal_title">神秘文章</span>
+            <span data-i18n="nav_articles">文章</span>
           </h2>
           <button type="button" class="journal-shuffle" id="shuffleNotes" aria-controls="noteList" hidden>
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h2.5c5.8 0 7 12 13 12H21m-3.5-3.5L21 18l-3.5 3.5M3 18h2.5c2 0 3.4-1.4 4.7-3.3m3.6-5.4C15.2 7.4 16.6 6 18.5 6H21m-3.5-3.5L21 6l-3.5 3.5"/></svg>
             <span data-i18n="journal_more">换个顺序</span>
           </button>
           <div class="journal-tools" role="group" aria-labelledby="journalTitle">
-            <button type="button" class="all-notes" id="allNotes" aria-haspopup="dialog">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M9 5h11M9 12h11M9 19h11M4 5h.1M4 12h.1M4 19h.1"/></svg>
-              <span></span>
+            <button type="button" class="all-notes" id="allNotes" aria-haspopup="dialog" data-article="notes">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11M9 12h11M9 19h11M4 5h.1M4 12h.1M4 19h.1"/></svg>
+              <span data-i18n="journal_title">神秘文章</span>
             </button>
-            <button class="all-notes journal-letters" type="button" id="readLetters" aria-haspopup="dialog">
+            <button class="all-notes journal-letters" data-article="letters" type="button" id="readLetters" aria-haspopup="dialog">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m3 7 8 6q1 .8 2 0l8-6"/></svg>
               <span>读者来稿</span><small>来稿</small>
             </button>
-            <button type="button" class="all-notes journal-write" id="homeWrite" aria-haspopup="dialog">
+            <button type="button" class="all-notes journal-write" data-article="write" id="homeWrite" aria-haspopup="dialog">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M17.4 3a2.55 2.55 0 0 1 3.6 3.6L11.4 16 7 17l1-4.4zM16 4.5l3.5 3.5"/></svg>
               <span>写文章</span>
             </button>
@@ -368,31 +391,9 @@
             <img src="https://w.saobby.com/w/x6o8wm41" alt="访问次数" data-i18n-alt="alt_visit_count">
             <span data-i18n="home_visit_3">次</span>
           </div>
-          <div class="footer-links">
-            <a class="bug-report" href="https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=7.0.0" target="_blank" rel="noopener noreferrer">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2M6 12a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0zM12 13v8M3 5l4 5M21 5l-4 5M2 13h4m12 0h4M3 21l4-4m10 0 4 4"/></svg>
-              <span data-i18n="bug_report">BUG 反馈</span>
-            </a>
-            <button type="button" class="show-releases" aria-haspopup="dialog" aria-controls="releaseDialog" hidden>
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v5h5M3 10a9 9 0 1 1 2.3 8.1M12 7v5l3 2"/></svg>
-              <span>更新日志</span>
-            </button>
-            <details class="credits popover">
-              <summary><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.6 3.5 12C-1 6.7 6.3 0 12 6.3 17.7 0 25 6.7 20.5 12Z"/></svg><span data-i18n="credits_label">致谢</span></summary>
-              <div class="credit-notes">
-                <div class="thanks" data-i18n-html="home_thanks">感谢 <a href="https://www.saobby.com/" target="_blank" rel="noopener">saobby</a> 提供访问统计与投票服务</div>
-                <div class="thanks" data-i18n-html="home_gh_note">感谢 <a href="https://github.com" target="_blank" rel="noopener">GitHub</a> 提供托管服务</div>
-                <div class="thanks" data-i18n-html="home_giscus_note">感谢 <a href="https://giscus.app" target="_blank" rel="noopener">giscus</a> 提供评论服务</div>
-                <div class="thanks" data-i18n="home_ai_note">部分内容由 AI 生成</div>
-              </div>
-            </details>
-            <button type="button" id="showKeys"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15.2h8"/></svg><span data-i18n="shortcuts_label">快捷键</span><kbd>?</kbd>
-              <svg aria-hidden="true" class="icon for-touch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
-                <path d="M7 10a5 5 0 1 1 8-3M10 14V7a1.6 1.6 0 0 1 3.2 0v4l4.8 1a3 3 0 0 1 2 3l-.8 4a3 3 0 0 1-3 2.5H12a4 4 0 0 1-3-1.4l-4.8-6a1.7 1.7 0 0 1 2.5-2.2L10 15"/>
-              </svg>
-              <span class="for-touch" data-i18n="touch_label">玩法</span>
-            </button>
-          </div>
+          <button type="button" class="footer-version show-releases" aria-haspopup="dialog" aria-controls="releaseDialog" hidden>
+            <span></span>
+          </button>
         </footer>
       </div>
     </div>
@@ -497,6 +498,7 @@
         <li><strong>6.7</strong><span data-i18n="history_sections"></span></li>
         <li><strong>6.8</strong><span data-i18n="history_floating"></span></li>
         <li><strong>7.0</strong><span data-i18n="history_redesign"></span></li>
+        <li><strong>7.1</strong><span data-i18n="history_single_rail"></span></li>
       </ol>
     </div>
   </section>
@@ -532,6 +534,7 @@
         <div class="link-card" id="trapCard" role="button" tabindex="0"
              aria-label="长按 3 秒解锁隐藏彩蛋">
           <div class="link-title" data-i18n="card_trap">千万别点</div>
+          <span class="trap-hint" data-i18n="trap_hint">长按 3 秒解锁隐藏彩蛋</span>
           <div id="trapProgress"></div>
         </div>
         <div id="festival-cards-holder"></div>
@@ -572,13 +575,15 @@
   </section>
 </dialog>
 
-<dialog class="reader" aria-labelledby="noteTitle">
+<dialog id="articleReader" class="reader" aria-labelledby="noteTitle">
   <article class="reader-page">
     <header class="reader-bar dialog-bar">
       <button type="button" class="dialog-round" id="mailBack" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
       <span id="readerHeading" data-i18n="journal_title">神秘文章</span>
       <button type="button" class="dialog-round" id="refreshMail" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v6h-6M4 19v-6h6M4.8 8a8 8 0 0 1 13-1.5L20 10M4 14l2.2 3.5A8 8 0 0 0 19.2 16"/></svg></button>
-      <button type="button" id="writeLetter" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M17.4 3a2.55 2.55 0 0 1 3.6 3.6L11.4 16 7 17l1-4.4zM16 4.5l3.5 3.5"/></svg><span>写文章</span></button>
+      <div id="readerSections" role="group" class="journal-tools" aria-labelledby="readerHeading" hidden>
+        <button type="button" id="writeLetter" data-article="write"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M17.4 3a2.55 2.55 0 0 1 3.6 3.6L11.4 16 7 17l1-4.4zM16 4.5l3.5 3.5"/></svg><span>写文章</span></button>
+      </div>
       <button type="button" class="dialog-round" id="readerCopy">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m10.5 13.5 3-3M8 9l-2.6 2.6a5 5 0 1 0 7 7L15 16M9 8l2.6-2.6a5 5 0 1 1 7 7L16 15"/>
@@ -675,6 +680,17 @@
   </article>
 </dialog>
 
+<template id="pageLinkTemplate">
+  <button type="button" class="page-copy">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10 14 14 10M9 7l-4 4a5.7 5.7 0 0 0 8 8l3-3M8 8l3-3a5.7 5.7 0 0 1 8 8l-4 4"/>
+    </svg>
+  </button>
+  <span class="page-manual" hidden>
+    <label><span data-i18n="journal_manual">请手动复制下方链接</span><input readonly type="text" autocomplete="off" spellcheck="false"></label>
+  </span>
+</template>
+
 <dialog class="search-dialog" id="polishSearchDialog">
   <div class="ps-box">
     <div class="ps-row">
@@ -721,7 +737,7 @@
 </div>
 <div class="load-status" id="startupStatus" role="status" hidden>
   <span></span><button type="button" hidden></button>
-  <a class="bug-report" href="https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=7.0.0" target="_blank" rel="noopener noreferrer">BUG 反馈</a>
+  <a class="bug-report" href="https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=7.1.0" target="_blank" rel="noopener noreferrer">BUG 反馈</a>
 </div>
 <script>
 // 基础导航和留言板随文档到达，主程序继续使用相同的路由和挂载函数。
@@ -752,6 +768,7 @@ function displaySlide(target) {
     slide.inert = i !== target;
     slide.hidden = i !== target;
   });
+  document.getElementById('sidebarOpen').classList.toggle('active',![0,1,4].includes(target));
   navLinks.forEach(link => {
     const active = Number(link.dataset.slide) === target;
     link.classList.toggle('active', active);
@@ -774,7 +791,9 @@ const Sidebar = (() => {
   const nav = document.getElementById('siteNav');
   const narrow = matchMedia('(max-width: 960px)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
-  const current = () => nav.querySelector('[aria-current=page]') || nav.querySelector('a');
+  const current = () => nav.querySelector(':scope > a[aria-current=page]') || nav.querySelector('a');
+  const articles = document.getElementById('sideArticles');
+  const phone = document.getElementById('mobileBottomNav');
   let text, active, trigger, origin, beforeOpen;
   // 有些手机弹出键盘时只改变可见视口。缩放页面时保留浏览器自己的缩放与平移。
   const viewport = window.visualViewport;
@@ -791,36 +810,37 @@ const Sidebar = (() => {
   viewport?.addEventListener('scroll',fitViewport);
   window.addEventListener('resize',fitViewport);
   function label() {
-    const compact = root.hasAttribute('data-rail');
-    const name = narrow.matches ? text?.modal_close : compact ? text?.sidebar_expand : text?.sidebar_collapse;
-    if (name) {
-      toggle.setAttribute('aria-label', name);
-      toggle.title = name;
+    toggle.setAttribute('aria-label',text?.modal_close || '关闭');
+    for (const pin of document.querySelectorAll('#pinSidebar,#mapPinSidebar')) {
+      pin.setAttribute('aria-checked',String(!root.hasAttribute('data-rail')));
     }
-    if (narrow.matches) toggle.removeAttribute('aria-pressed');
-    else toggle.setAttribute('aria-pressed', String(!compact));
+  }
+  function setPinned(pinned) {
+    root.toggleAttribute('data-rail',fine.matches && !pinned);
+    try { localStorage.setItem('site_sidebar', pinned ? 'full' : 'compact'); } catch {}
+    label();
   }
   function refresh(words) {
     text = words;
-    for (const node of [side, drawer, nav]) node.setAttribute('aria-label', words.sidebar_title);
-    open.setAttribute('aria-label', words.sidebar_open);
-    open.title = words.sidebar_open;
+    for (const node of [side, drawer, nav, phone]) node.setAttribute('aria-label', words.sidebar_title);
+    open.setAttribute('aria-label', words.nav_more);
+    open.title = words.nav_more;
     directory.setAttribute('aria-label', words.all_sections);
     const search = side.querySelector('.side-search');
     search.setAttribute('aria-label',words.search.input);
     search.title = words.search.input + ' (/)';
-    for (const item of side.querySelectorAll('[data-slide], [data-open-pane]')) {
+    for (const item of side.querySelectorAll('[data-slide], [data-open-pane], .quick-link')) {
       item.setAttribute('aria-label', item.querySelector('span').textContent);
     }
     label();
   }
-  // 鼠标或键盘移入时显示标签。只有点收放按钮才写入收放偏好。
+  // 临时展开不改变「设置」中的固定偏好。
   function peek(value) {
     side.toggleAttribute('data-peek', !narrow.matches && value);
   }
   fine.addEventListener('change', () => {
-    let auto = false;
-    try { auto = localStorage.getItem('site_sidebar') === 'compact'; } catch {}
+    let auto = true;
+    try { auto = localStorage.getItem('site_sidebar') !== 'full'; } catch {}
     root.toggleAttribute('data-rail',fine.matches && auto);
     peek(false);
     label();
@@ -829,14 +849,23 @@ const Sidebar = (() => {
     if (e.pointerType === 'mouse' && fine.matches) peek(true);
   });
   side.addEventListener('pointerleave', () => {
-    if (root.dataset.input !== 'keyboard' || !side.contains(document.activeElement)) peek(false);
+    if (narrow.matches || (root.dataset.input === 'keyboard' && side.contains(document.activeElement))) return;
+    peek(false);
   });
   side.addEventListener('focusin', () => {
-    if (root.dataset.input === 'keyboard') peek(true);
+    if (root.dataset.input === 'keyboard' || document.activeElement?.matches(':focus-visible')) peek(true);
   });
+  // 键盘操作后换回鼠标，先让正文归位。按下与抬起之间保持目标不动。
+  document.addEventListener('pointermove', e => {
+    if (!e.buttons && e.pointerType === 'mouse' && side.hasAttribute('data-peek') && !side.contains(e.target)) peek(false);
+  }, {passive:true});
   side.addEventListener('focusout', e => {
-    if (!side.contains(e.relatedTarget) && !side.matches(':hover')) peek(false);
+    if (narrow.matches || side.contains(e.relatedTarget) || side.matches(':hover')) return;
+    if (root.dataset.input === 'keyboard') peek(false);
   });
+  document.addEventListener('click', e => {
+    if (!side.contains(e.target) && !side.matches(':hover')) peek(false);
+  }, true);
   function reveal() {
     if (!narrow.matches || drawer.open) return;
     drawer.showModal();
@@ -846,6 +875,7 @@ const Sidebar = (() => {
     if (!active) return;
     active.removeAttribute('data-docked');
     trigger?.setAttribute('aria-expanded','false');
+    articles.removeAttribute('data-selected');
     side.removeAttribute('data-docked');
     active = trigger = origin = beforeOpen = null;
     deck.inert = false;
@@ -871,10 +901,14 @@ const Sidebar = (() => {
   }
   function linkFor(panel) {
     if (panel.id === 'polishSearchDialog') return side.querySelector('.side-search');
-    if (panel.matches('.reader,.release-dialog,.xk-help')) return side.querySelector('[data-open-pane="other"]');
+    if (panel.matches('.reader') || panel.dataset.page === 'library') return document.getElementById('sideArticles');
+    if (panel.matches('.release-dialog,.xk-help')) return side.querySelector('[data-open-pane="other"]');
     if (panel.id !== 'cabin') return null;
     if (!panel.dataset.page) return directory;
-    return side.querySelector('.quick-link[data-feature="' + panel.dataset.page + '"]');
+    const direct = side.querySelector('.quick-link[data-feature="' + panel.dataset.page + '"]');
+    const area = window.Cabin?.sections().find(([,,rows])=>rows.some(row=>row.id===panel.dataset.page));
+    return direct || side.querySelector('[data-open-pane="' + area?.[0] + '"]');
+
   }
   function syncSelection() {
     // 手机上只有设置等三组在抽屉里直接操作，其他功能与桌面共用正文区。
@@ -885,7 +919,8 @@ const Sidebar = (() => {
     // 从设置进入工具，返回时定位到该组按钮。直接从首页进入则返回原按钮。
     if (menu.contains(from)) from = side.querySelector('[data-open-pane="' + menu.dataset.paneName + '"]');
     const focused = document.activeElement;
-    const next = side.contains(from) ? from : linkFor(panel);
+    const next = panel.matches('.reader') || panel.dataset.page === 'library'
+      ? articles : side.contains(from) ? from : linkFor(panel);
     const source = from || (focused !== document.body && !active?.contains(focused) ? focused : null);
     if (active !== panel) {
       if (active?.matches('.reader') && active.open) {
@@ -900,6 +935,7 @@ const Sidebar = (() => {
     }
     active = panel;
     trigger = next;
+    articles.toggleAttribute('data-selected',trigger === articles);
     trigger?.setAttribute('aria-expanded','true');
     syncSelection();
     if (narrow.matches && panel === menu) reveal();
@@ -914,7 +950,7 @@ const Sidebar = (() => {
   function restoreFocus(to) {
     if (narrow.matches && !drawer.open && side.contains(to)) to = open;
     if (!to?.isConnected || !to.getClientRects().length) to = narrow.matches ? open : current();
-    if (to?.matches('.quick-link') && root.dataset.input === 'keyboard') peek(true);
+    if (side.contains(to) && root.dataset.input === 'keyboard') peek(true);
     to?.focus({preventScroll:true});
   }
   function closePanel(back = false) {
@@ -949,17 +985,16 @@ const Sidebar = (() => {
     // 触屏轻点按钮时，一些浏览器不会将焦点移到按钮上。
     open.focus({preventScroll:true});
     reveal();
-    const target = current();
+    const target = trigger?.closest('.side-scroll') ? trigger : current();
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'nearest', behavior:'instant'});
   });
-  toggle.addEventListener('click', () => {
-    if (narrow.matches) return closeDrawer();
-    const compact = root.toggleAttribute('data-rail');
-    try { localStorage.setItem('site_sidebar', compact ? 'compact' : 'full'); } catch {}
-    label();
-  });
+  toggle.addEventListener('click', closeDrawer);
   drawer.addEventListener('click', e => { if (e.target === drawer) closeDrawer(); });
+  drawer.addEventListener('cancel', e => {
+    e.preventDefault();
+    closeDrawer();
+  });
   drawer.addEventListener('close', () => {
     if (drawer.open) return;
     if (narrow.matches && active === menu) dismiss();
@@ -984,13 +1019,14 @@ const Sidebar = (() => {
     watch.observe(panel, {attributes:true, attributeFilter:['open']});
   }
   document.addEventListener('keydown', e => {
-    if (e.defaultPrevented || e.isComposing || e.key !== 'Escape' || !active?.open) return;
+    if (e.defaultPrevented || e.isComposing || e.key !== 'Escape') return;
+    if (!active?.open) return;
     if (drawer.open && active !== menu) return;
     e.preventDefault();
     if (active === menu) closePanel();
     else if (active.dispatchEvent(new Event('cancel',{cancelable:true}))) active.close();
   });
-  return { hide, closeDrawer, refresh, present, closePanel, get docked() { return !!active; } };
+  return { hide, closeDrawer, refresh, present, closePanel, setPinned, get docked() { return !!active; } };
 })();
 
 // 状态提示在语言文件出错时也要可用。

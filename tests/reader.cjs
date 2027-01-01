@@ -74,8 +74,8 @@ async function verify(browser) {
     assert.equal(await page.textContent('#noteIndex'), (i + 1) + ' / ' + ids.length);
     assert.equal(await page.evaluate(() => document.title.startsWith(document.querySelector('#noteTitle').textContent)), true);
     assert.ok(await page.locator('header.reader-bar').evaluate(el =>
-      el.scrollWidth <= el.clientWidth + 1 && el.querySelectorAll('button:not([hidden])').length === 3 &&
-      [...el.querySelectorAll('button:not([hidden])')].every(btn =>
+      el.scrollWidth <= el.clientWidth + 1 && el.querySelectorAll(':scope > button:not([hidden])').length === 3 &&
+      [...el.querySelectorAll(':scope > button:not([hidden])')].every(btn =>
         btn.offsetWidth >= 40 && btn.offsetHeight >= 40 && btn.getAttribute('aria-label'))), lang);
     await page.evaluate(() => { window.refuse = true; });
     await click('#readerCopy');

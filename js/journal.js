@@ -7,7 +7,7 @@ const Journal = (() => {
   const list = document.getElementById('noteList');
   const allNotes = document.getElementById('allNotes');
   const homeWrite = document.getElementById('homeWrite');
-  const write = document.getElementById('writeLetter');
+  const sections = document.getElementById('readerSections');
   const directory = document.getElementById('noteDirectory');
   const indexButton = document.getElementById('readerIndex');
   const footer = reader.querySelector('footer');
@@ -133,23 +133,46 @@ const Journal = (() => {
     previewTime();
   }
 
+  // 文章目录和首页共用四个入口的文案、图标和顺序。
+  function labelSections() {
+    const compose = document.getElementById('writeLetter');
+    const actions = [];
+    for (const source of document.querySelectorAll('.journal [data-article]')) {
+      const id = source.dataset.article;
+      if (id === 'write') { actions.push(compose); continue; }
+      const button = source.cloneNode(true);
+      button.removeAttribute('id');
+      button.removeAttribute('data-feature');
+      button.removeAttribute('aria-haspopup');
+      button.removeAttribute('aria-controls');
+      button.className = '';
+      if (id === 'notes') button.setAttribute('aria-current','page');
+      button.addEventListener('click', () => {
+        if (id === 'library') window.Cabin?.show('library');
+        else if (id === 'letters') openMail('letters');
+        else openDirectory();
+      });
+      actions.push(button);
+    }
+    sections.replaceChildren(...actions);
+  }
   function openMail(path='letters', options) {
     window.Library?.end();
     if (!ReaderMail.matches(path)) return;
     clearStatus();
-    directory.hidden = body.hidden = footer.hidden = indexButton.hidden = copy.hidden = write.hidden = true;
+    directory.hidden = body.hidden = footer.hidden = indexButton.hidden = copy.hidden = sections.hidden = true;
     reader.setAttribute('aria-labelledby','readerHeading');
     address('#'+path,t('letters')[path==='write'?'write':'title']);
     const inReader = reader.open;
-    if (!inReader) Sidebar.present(reader);
+    if (!inReader || document.getElementById('navDrawer').open) Sidebar.present(reader);
     ReaderMail.show(path,options);
     if (inReader) Motion.reveal(document.getElementById('mailDesk'),path === 'letters' ? -1 : 1);
   }
 
   function setDirectory(open) {
     ReaderMail.hide();
-    document.getElementById('readerHeading').textContent = t('journal_title');
-    write.hidden = !open;
+    document.getElementById('readerHeading').textContent = t(open ? 'nav_articles' : 'journal_title');
+    sections.hidden = !open;
     clearStatus();
     directory.hidden = !open;
     body.hidden = footer.hidden = indexButton.hidden = copy.hidden = open;
@@ -161,7 +184,7 @@ const Journal = (() => {
     const inReader = reader.open;
     setDirectory(true);
     address('#notes', t('journal_title'));
-    if (!inReader) Sidebar.present(reader);
+    if (!inReader || document.getElementById('navDrawer').open) Sidebar.present(reader);
     directory.scrollTop = 0;
     directory.querySelectorAll('button')[inReader ? current : 0]?.focus();
     if (inReader) Motion.reveal(directory,-1);
@@ -297,7 +320,6 @@ const Journal = (() => {
     copy.title = t('journal_copy');
     copy.setAttribute('aria-label', copy.title);
     url.setAttribute('aria-label', t('journal_manual'));
-    allNotes.querySelector('span').textContent = t('journal_index');
     allNotes.title = t('journal_all').replace('{n}', notes.length);
     refreshScope();
     renderPicks();
@@ -323,6 +345,7 @@ const Journal = (() => {
       document.getElementById('projectSummary').textContent = tx(flight.card.desc);
     }
     ReaderMail.refresh();
+    labelSections();
     if (reader.open && directory.hidden && !ReaderMail.active) show(current);
   }
 

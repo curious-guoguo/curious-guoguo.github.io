@@ -46,7 +46,7 @@ const Search = (() => {
     if (SITE_DATA.releases?.length) {
       const release = SITE_DATA.releases[0];
       page('releases', tx(SITE_DATA.releaseLabels), release.version + ' · ' + tx(release.text).title,
-        '.show-releases svg', ReleaseNotes.open, ['changelog', 'updates']);
+        '.history-meta .show-releases svg', ReleaseNotes.open, ['changelog', 'updates']);
     }
     page('notes', t('journal_title'), t('journal_all').replace('{n}', SITE_DATA.notes.length) + ' · ' + t('journal_index'),
       '#journalTitle svg', Journal.openDirectory, ['notes', 'articles']);
@@ -73,8 +73,10 @@ const Search = (() => {
         [dict.settings_wallpaper, dict.paper_tide, dict.paper_aurora, dict.paper_sunset])]);
     page('settings', t('settings_label'), window.Cabin?.sectionText('settings') || t('settings_lang'),
       '#settingsButton svg', () => openPane('settings'), ['设置','設定','settings', 'preferences']);
-    page('other-actions', t('nav_other'), window.Cabin?.sectionText('other') || t('share_page') + ' · ' + t('bug_report'),
-      '#featureMenu svg', () => openPane('other'), ['其他','分享','反馈','share','feedback',t('share_page'),t('bug_report')]);
+    page('other-actions', t('nav_other'), window.Cabin?.sectionText('other') || t('bug_report'),
+      '#featureMenu svg', () => openPane('other'), ['其他','反馈','feedback',t('bug_report')]);
+    page('share', t('share_page'), t('share_help'), '.page-copy svg', () => sharePage(),
+      ['分享','复制链接','複製連結','share','copy link']);
     window.Cabin?.search(page);
     if(window.GuideAccess?.openAI){
       page('guide-ai',GuideAccess.aiTitle(),'Qwen2.5 · 0.5B','#askG svg',GuideAccess.openAI,

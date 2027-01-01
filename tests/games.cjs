@@ -60,6 +60,7 @@ async function verify(browser, touch) {
   // 从不相关的分类搜索，激活同页的确切链接，不误开弹窗或外站。
   await use('[data-cat-bar=arcade] [data-cat=action]');
   for (const name of ['Bedwars','卡坦岛','Drive Mad']) {
+    if(touch) await use('#sidebarOpen');
     await use('.section-search:visible');
     await page.fill('.ps-input',name);
     assert.equal(await at('.ps-item:first-child .ps-title').innerText(),name);
@@ -71,7 +72,8 @@ async function verify(browser, touch) {
     assert.equal(await at('dialog[open]').count(),0);
   }
   await page.evaluate(()=>applyLanguage('fr'));
-  await use('.section-search:visible');
+  if(touch) await use('#sidebarOpen');
+    await use('.section-search:visible');
   assert.equal(await at('.ps-item:first-child .ps-title').innerText(),'Drive Mad');
   await use('.ps-item:first-child');
   await page.waitForSelector('.game-link.card-highlight:focus');

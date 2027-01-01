@@ -4,17 +4,12 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
 const url = pathToFileURL(path.resolve(__dirname,'../index.html')).href + '#home';
-const expected = [
-  'search','favorites','guide','model',
-  'library','notes','letters','write',
-  'layout','space','controls','sky',
-  'badges','machine','roadmap','releases'
-];
 const locations = {
-  sidebar:['search','favorites','library','guide'],
-  settings:['layout','space','model'],
-  appearance:['controls','sky'],
-  other:['notes','letters','write','badges','machine','roadmap','releases','credits']
+  sidebar:['search','guide','favorites'],
+  articles:['notes','letters','library','write'],
+  settings:['space','model'],
+  appearance:['sky','controls','motion','layout'],
+  other:['badges','machine','roadmap','releases','credits']
 };
 const externalPanels = {
   search: '.search-dialog[open] .ps-input',
@@ -41,30 +36,33 @@ async function check(browser, mobile) {
     await page.waitForSelector('dialog[open]',{state:'detached'});
   };
   await page.goto(url);
-  await page.waitForSelector('html:not(.starting):not(.first-surface) .slide.active .section-directory');
+  await page.waitForSelector('html:not(.starting):not(.first-surface) .slide.active');
   const openPane = async pane => {
     if (mobile) await press('#sidebarOpen');
     await press('[data-open-pane="'+pane+'"]');
     await page.waitForSelector('#settingsMenu[open][data-pane-name="'+pane+'"]');
   };
 
-  // 四组功能保留在每个页面，并分到侧栏中的搜索、设置、外观和其他。
+  // 首页和文章目录共用同样的四个写作与阅读操作，导航始终保留十六个主入口。
   await press('#islandKey');
-  assert.equal(await page.locator('.cabin-group').count(),4);
+  assert.equal(await page.locator('.cabin-group').count(),5);
   for (const lang of ['zh','zh-TW','en','ja','ko','fr','zh']) {
     const [hub,drawer,labels,fit] = await page.evaluate(lang=>{
       applyLanguage(lang);
       const names=s=>[...document.querySelectorAll(s)].map(el=>el.dataset.feature||el.dataset.cabin||el.dataset.actionId);
-      const labels=[...document.querySelectorAll('.section-directory [data-feature]')].every(el=>{
-        const item=document.querySelector('#cabinBody [data-cabin="'+el.dataset.feature+'"] strong, #cabinBody [data-action-id="'+el.dataset.feature+'"] strong');
-        const label=el.getAttribute('aria-label');
-        return !!label && (el.dataset.feature==='releases' ? document.querySelector('.cabin-caption').textContent.startsWith(label) : item?.textContent===label);
-      });
+      const rail=[...document.querySelectorAll('.side-scroll :is(a,button)')];
+      const labels=rail.length===16 && rail.every(n=>n.querySelector('svg')&&n.querySelector('span').textContent.trim()) &&
+        !document.querySelector('.section-directory,.side-quick,.footer-links') &&
+        [...document.querySelectorAll('.journal [data-article]')].every(n=>{
+          const same=document.querySelector('#readerSections [data-article="'+n.dataset.article+'"]');
+          return same && same.querySelector('span').textContent===n.querySelector('span').textContent;
+        });
       const fit=[...document.querySelectorAll('#cabinBody,.cabin-grid,.cabin-tile')].every(el=>el.clientWidth+1>=el.scrollWidth);
-      return [names('#cabinBody .cabin-grid :is([data-action-id],[data-cabin])'),names('.section-directory [data-feature]'),labels,fit];
+      return [names('#cabinBody .cabin-grid :is([data-action-id],[data-cabin])'),
+        [...document.querySelectorAll('.journal [data-article]')].map(n=>n.dataset.article),labels,fit];
     },lang);
     assert.deepEqual(hub,Object.values(locations).flat(),lang);
-    assert.deepEqual(drawer,expected,lang);
+    assert.deepEqual(drawer,locations.articles,lang);
     assert.ok(labels && fit,lang);
   }
   await close();
@@ -72,7 +70,13 @@ async function check(browser, mobile) {
     if (pane==='sidebar') {
       if(mobile) await press('#sidebarOpen');
       else await page.hover('#sideDirectory');
-      await press(id==='search' ? '.side-search' : '.side-quick [data-feature="'+id+'"]');
+      await press(id==='search' ? '.side-search' : '#sidebar [data-feature="'+id+'"]');
+    } else if (pane==='articles') {
+      if (mobile) await press('#sidebarOpen');
+      await press('#sideArticles');
+      assert.equal(await page.locator('#sidebar [data-article]').count(),0);
+      assert.deepEqual(await page.locator('#readerSections button').evaluateAll(ns=>ns.map(n=>n.dataset.article)),ids);
+      await press('#readerSections [data-article="'+id+'"]');
     } else {
       await openPane(pane);
       await press('#settingsMenu [data-feature="'+id+'"]:visible');
@@ -94,7 +98,7 @@ async function check(browser, mobile) {
   }
   for (const [pane,expected] of [['settings',locations.settings],['appearance',locations.appearance]]) {
     await openPane(pane);
-    assert.deepEqual(await page.locator('#settingsMenu .settings-shortcuts button:visible').evaluateAll(a=>a.map(n=>n.dataset.feature)),expected);
+    assert.deepEqual(await page.locator('#settingsMenu [data-feature]:visible').evaluateAll(a=>a.map(n=>n.dataset.feature)),expected);
     if (pane==='settings') await close();
   }
   const settings = '#settingsMenu';
@@ -105,7 +109,7 @@ async function check(browser, mobile) {
   await page.waitForSelector((mobile ? '#sidebarOpen' : '#appearanceButton')+':focus');
 
   // 关闭首页所有可选模块后仍能找回功能。返回时焦点和滚动位置都应保持。
-  await openPane('settings');await press('#settingsMenu [data-feature=layout]');
+  await openPane('appearance');await press('#settingsMenu [data-feature=layout]');
   for (const key of ['hero','pins','journal','collection']) await press('[data-module="'+key+'"] [role=switch]');
   await close();
   assert.equal(await page.locator('#islandKey:visible,#homeLibrary:visible,.home-star:visible').count(),0);
@@ -204,6 +208,6 @@ async function motion(browser){
     await check(browser,false);
     await check(browser,true);
     await motion(browser);
-    console.log('电脑和手机 16 个页尾入口与独立设置、外观、其他、六语标签、隐藏模块、返回焦点、回弹和减少动态效果通过');
+    console.log('电脑和手机 16 个导航入口与独立设置、外观、其他、六语标签、隐藏模块、返回焦点、回弹和减少动态效果通过');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

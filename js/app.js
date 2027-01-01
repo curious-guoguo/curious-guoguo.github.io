@@ -58,7 +58,7 @@ function playSprings(i, filterOnly = false) {
 // 只移动选中项下的高光。使用实际行高，多行语言、字号改变和连续切页都能重新对齐。
 const alignNavigation = (() => {
   const nav = document.getElementById('siteNav');
-  const links = [...nav.querySelectorAll('a')];
+  const links = [...nav.querySelectorAll(':scope > a,:scope > button')];
   const lens = element('span', 'nav-lens');
   const scroller = nav.closest('.side-scroll');
   lens.setAttribute('aria-hidden', 'true');
@@ -70,7 +70,7 @@ const alignNavigation = (() => {
   }
   function align(animate = false) {
     if (drag?.cells) return;
-    const active = nav.querySelector('.active');
+    const active = nav.querySelector('[data-selected],#sideFavorites[aria-expanded=true]') || nav.querySelector('.active');
     if (!active?.offsetHeight) return;
     const y = active.offsetTop, height = active.offsetHeight;
     const split = getComputedStyle(nav).display === 'grid';
@@ -104,6 +104,7 @@ const alignNavigation = (() => {
     align();
   });
   for (const node of [scroller,nav,...links]) resize.observe(node);
+  new MutationObserver(() => align(true)).observe(nav, {subtree:true,attributes:true,attributeFilter:['aria-expanded','data-selected','hidden']});
   nav.addEventListener('keydown', e => {
     const i = links.indexOf(e.target);
     if (i < 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
@@ -211,9 +212,7 @@ const Guestbook = (() => {
   const write = document.getElementById('guestWrite');
   const active = () => SLIDE_KEYS[idx] === 'guestbook';
   let follow = true, measuredEnd = 0;
-  // “写留言”对齐输入框。页末的同级入口可以继续下滚查看。
-  const limit = () => Math.max(0, area.scrollHeight -
-    (area.querySelector('.section-directory')?.offsetHeight || 0) - area.clientHeight);
+  const limit = () => Math.max(0, area.scrollHeight - area.clientHeight);
 
   function update(max) {
     const top = area.scrollTop;
@@ -270,9 +269,7 @@ function activateSlide(target) {
   idx = target;
   safeSet('site_slide', String(idx));
   displaySlide(idx);
-  window.Cabin?.placeDirectory(slides[idx]);
   alignNavigation(true);
-  closePopovers();
   updateDocumentTitle();
   Festivals.syncVisibility();
   prepareSection();
@@ -300,6 +297,10 @@ function go(target, fromHistory = false) {
 function applyLanguage(lang) {
   cancelSprings();
   applyLanguageText(lang);
+  for (const button of document.querySelectorAll('.page-copy')) {
+    button.title = t('share_page');
+    button.setAttribute('aria-label', button.title);
+  }
   updateGlassStatus();
   Sidebar.refresh(i18n[currentLang]);
   const menu = document.getElementById('settingsMenu');
@@ -316,12 +317,6 @@ function applyLanguage(lang) {
   Search.refresh();
   Festivals.refresh();
   updateReadingBar();
-}
-
-function closePopovers(except) {
-  for (const el of document.querySelectorAll('.popover[open]')) {
-    if (!el.contains(except)) el.open = false;
-  }
 }
 
 function updateGlassStatus() {
@@ -346,15 +341,12 @@ function openPane(name, group) {
   const dialog = document.getElementById('settingsMenu');
   const source = document.querySelector('[data-open-pane="' + name + '"]');
   if (!source) return;
-  closePopovers();
   const changing = dialog.open && dialog.dataset.paneName !== name;
   dialog.dataset.paneName = name;
   for (const pane of dialog.querySelectorAll('[data-pane]')) pane.hidden = pane.dataset.pane !== name;
   document.getElementById('settingsTitle').textContent = source.querySelector('span').textContent;
   document.getElementById('themeSwitch').hidden = name !== 'appearance';
   document.getElementById('allSections').hidden = name !== 'other' || !window.Cabin;
-  dialog.querySelector('.page-manual').hidden = true;
-  dialog.querySelector('.share-result').textContent = '';
   Sidebar.present(dialog,source);
   if (changing) Motion.reveal(dialog.querySelector('[data-pane="'+name+'"]'));
   dialog.querySelector('.settings-scroll').scrollTop = 0;
@@ -395,6 +387,19 @@ function initSettings() {
     if (group.hidden || !controls[group.dataset.group]) continue;
     group.querySelector('.settings-sub').innerHTML = controls[group.dataset.group]();
   }
+  document.getElementById('sideArticles').addEventListener('click', Journal.openDirectory);
+  const pin = document.getElementById('pinSidebar');
+  pin.addEventListener('click', () => Sidebar.setPinned(pin.getAttribute('aria-checked') !== 'true'));
+  document.getElementById('sideFavorites').addEventListener('click', event => {
+    const source = event.currentTarget;
+    if (source.getAttribute('aria-expanded') === 'true') Sidebar.closePanel();
+    else window.Cabin?.show('favorites',source);
+  });
+  document.getElementById('sideGuide').addEventListener('click', event => {
+    const source = event.currentTarget;
+    if (source.getAttribute('aria-expanded') === 'true') Sidebar.closePanel();
+    else window.Cabin?.show('guide',source);
+  });
   for (const btn of document.querySelectorAll('[data-open-pane]')) {
     btn.setAttribute('aria-expanded','false');
     btn.addEventListener('click', () => {
@@ -415,34 +420,20 @@ function initSettings() {
   });
   const directory = document.getElementById('sideDirectory');
   directory.hidden = !window.Cabin;
+  document.getElementById('sideFavorites').hidden = !window.Cabin?.titleOf('favorites');
+  document.getElementById('sideGuide').hidden = !window.Cabin?.titleOf('guide');
   directory.addEventListener('click', () => {
     const cabin = document.getElementById('cabin');
     if (cabin.open && !cabin.dataset.page) Sidebar.closePanel();
     else window.Cabin?.show('',directory);
   });
   document.getElementById('allSections').addEventListener('click', () => window.Cabin?.show('',directory));
-  menu.querySelector('.page-copy').addEventListener('click', e => sharePage(e.currentTarget));
-  menu.querySelector('.page-share').append(Object.assign(element('p','share-result'), {role:'status'}));
-  if (window.showShortcutHelp) {
-    const keys = document.getElementById('showKeys').cloneNode(true);
-    keys.id = 'paneHelp';
-    keys.addEventListener('click', () => { Sidebar.hide(); showShortcutHelp(); });
-    menu.querySelector('.page-share').prepend(keys);
-  }
+  initPageLinks();
+  menu.querySelector('#paneHelp').hidden = !window.showShortcutHelp;
   new MutationObserver(updateGlassStatus).observe(document.documentElement, {
     attributes: true, attributeFilter: ['data-glass', 'data-refraction', 'data-ambient']
   });
   requestAnimationFrame(updateGlassStatus);
-  document.addEventListener('click', e => closePopovers(e.target));
-  document.addEventListener('focusin', e => closePopovers(e.target));
-  document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
-    const opened = document.querySelector('.popover[open]');
-    if (opened) {
-      opened.open = false;
-      opened.querySelector('summary').focus();
-    }
-  });
   document.getElementById('themeSwitch').addEventListener('click', toggleTheme);
 
   function changeSetting(event) {
@@ -512,34 +503,52 @@ async function copyLink(text) {
   toast(copied ? t('toast_copied').replace('{url}', text) : t('toast_copy_failed'));
 }
 
-// 只分享当前栏目的公开地址。预览路径和登录回调等查询参数保留在当前浏览器。
-async function sharePage(button) {
+// 分享按钮跟随每一页的标题。浏览器禁用剪贴板时，在同处显示可全选的公开地址。
+function initPageLinks() {
+  const template = document.getElementById('pageLinkTemplate');
+  for (const slide of slides) {
+    const heading = slide.querySelector('.hero-title,.slide-title');
+    const name = heading.dataset.i18n;
+    if (name) {
+      const title = element('span','',heading.textContent);
+      title.dataset.i18n = name;
+      delete heading.dataset.i18n;
+      heading.replaceChildren(title);
+    }
+    const title = element('span','title-link');
+    title.append(...heading.childNodes,template.content.cloneNode(true));
+    heading.append(title);
+    const button = title.querySelector('.page-copy');
+    const manual = title.querySelector('.page-manual');
+    button.addEventListener('click', () => sharePage(button));
+    manual.addEventListener('focusout', () => { manual.hidden = true; });
+    manual.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      manual.hidden = true;
+      button.focus({preventScroll:true});
+    });
+  }
+}
+
+// 只分享当前栏目的公开地址。预览参数与登录回调不进入剪贴板。
+async function sharePage(button = slides[idx].querySelector('.page-copy')) {
   const section = SLIDE_KEYS[idx];
   const link = new URL('#' + section, document.querySelector('link[rel="canonical"]').href).href;
-  const menu = document.getElementById('settingsMenu');
-  const container = button?.closest('.page-share') || (menu.open ? menu : document.body);
-  const copied = await copyText(link, container);
-  if (section !== SLIDE_KEYS[idx] || document.querySelector('dialog[open]:not(#settingsMenu,#navDrawer)') ||
-      (button && (!menu.open || !button.offsetWidth))) return;
+  const title = button.closest('.title-link');
+  const copied = await copyText(link,title);
+  if (section !== SLIDE_KEYS[idx] || document.querySelector('dialog[open]') || !button.offsetWidth) return;
+  const manual = title.querySelector('.page-manual');
+  manual.hidden = copied;
   if (copied) {
-    document.querySelectorAll('.page-manual').forEach(field => { field.hidden = true; });
-    if (button) menu.querySelector('.share-result').textContent = t('journal_copied');
-    else toast(t('journal_copied'));
+    toast(t('journal_copied'));
     return;
   }
-
-  if (!button) {
-    openPane('other');
-    button = menu.querySelector('.page-copy');
-  }
-  menu.querySelector('.share-result').textContent = '';
-  const manual = button.closest('.page-share').querySelector('.page-manual');
   const input = manual.querySelector('input');
-  manual.hidden = false;
   input.value = link;
   input.focus();
   input.select();
-  input.scrollIntoView({ block: 'nearest' });
+  input.scrollIntoView({block:'nearest'});
 }
 
 // 只接受固定入口。打开后回到 #home，地址不携带聊天内容，也不触发模型下载。
@@ -554,10 +563,6 @@ function entryFromHash() {
 function initSidebarMotion() {
   const drawer = document.getElementById('navDrawer');
   const side = document.getElementById('sidebar');
-  const toggle = document.getElementById('sidebarToggle');
-  toggle.addEventListener('click', () => {
-    if (!drawer.contains(side)) Motion.pop(toggle.querySelector('.rail-mark'),3);
-  });
   // 横向往左扫收回抽屉，纵向滚动或划过导航不触发。
   let swipe;
   drawer.addEventListener('pointerdown', e => {
@@ -609,10 +614,6 @@ function initNavigation() {
     }
     go(target);
   }
-  for (const logo of document.querySelectorAll('.site-logo')) logo.addEventListener('click', e => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    e.preventDefault(); navigate(0);
-  });
   for (const link of navLinks) {
     link.addEventListener('click', e => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -638,7 +639,6 @@ function initNavigation() {
     for (const dialog of document.querySelectorAll('dialog[open]')) {
       if (!article || !dialog.matches('.reader')) dialog.close();
     }
-    closePopovers();
     const target = entry ? 0 : article?.slide ?? slideFromHash(location.hash);
     go(target < 0 ? idx : target, true);
     if (article) article.open();

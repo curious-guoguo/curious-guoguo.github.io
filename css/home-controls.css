@@ -26,16 +26,11 @@ kbd {
 .slide-body :focus-visible { scroll-margin-block:.25rem; }
 
 /* 控件自身的颜色、字体和动效。首页各区块按文档顺序显示。 */
-.site-logo, .icon-button, .hero-actions button, .greeting, .destination {
+.icon-button, .hero-actions button, .greeting, .destination {
   display: inline-flex; align-items: center; vertical-align: middle; gap: .5em;
   max-inline-size: 100%; overflow-wrap: anywhere;
 }
 
-.site-logo {
-  gap: 10px; text-decoration: none; color: var(--ink);
-  font-size: 1.24em; letter-spacing: -.038em; font-weight: 650; overflow-wrap: anywhere;
-}
-.site-logo img { width: 1.7em; height: 1.7em; transition: transform .4s var(--bounce); }
 /* 只在展示站名时附加标记，复制用户名时保留原文。 */
 .wordmark::after {
   content: "™\FE0E";
@@ -45,7 +40,6 @@ kbd {
   letter-spacing: normal;
   vertical-align: .18em;
 }
-:where(html[data-input="mouse"]) .site-logo:hover img { transform: rotate(-10deg) scale(1.08); }
 .icon-button {
   cursor: pointer; justify-content: center;
   font-size: inherit; width: 2.68em; height: 2.68em; border-radius: 50%;
@@ -60,14 +54,6 @@ kbd {
 }
 .icon-button[hidden], .moon, html[data-theme="light"] .sun { display: none; }
 html[data-theme="light"] .moon { display: block; }
-.popover { position: relative; }
-.credit-notes {
-  position: relative; overflow-wrap: anywhere;
-  border-radius: 25px; border: 1px solid var(--edge); padding: 18px;
-  background: var(--dense); color: var(--ink); box-shadow: var(--glass-shadow), 0 20px 60px #00133524;
-  backdrop-filter: var(--frost); -webkit-backdrop-filter: var(--frost);
-}
-
 .settings-sub button {
   border: 1px solid var(--line); border-radius: 16px; padding: 11px 4px; cursor: pointer;
   font-size: .84rem; color: var(--ink-2); background: var(--surface);
@@ -244,18 +230,9 @@ html[data-theme="light"] .probe[data-charging]::before {
 :where(html[data-input="mouse"]) .destination:hover .corner { color: var(--ink); transform: translate(2px,-2px); }
 
 .home-footer { color:var(--ink-3); font-size:.875em; overflow-wrap:anywhere; }
-.footer-links > :is(button, .bug-report), .credits summary { display:inline-flex; align-items:center; gap:.5em; }
-.footer-links > .bug-report { text-decoration: none; min-height: 28px; }
-.footer-links > :is(button, .bug-report), .credits summary {
-  border: 0; color: inherit; background: none; font: inherit; line-height: 1.5; cursor: pointer;
-}
-:where(html[data-input="mouse"]) .footer-links > :is(button, .bug-report):hover, :where(html[data-input="mouse"]) .credits summary:hover { color: var(--ink); }
 .home-footer .icon { width: 1.3em; height: 1.3em; }
-html:not([data-input="touch"]) :is(#showKeys, #paneHelp) .for-touch,
-html[data-input="touch"] :is(#showKeys, #paneHelp) :not(.for-touch):is(svg, span, kbd),
+html:not([data-input="touch"]) #paneHelp .for-touch,
+html[data-input="touch"] #paneHelp :not(.for-touch):is(svg, span, kbd),
 html[data-input="touch"] .ps-open kbd { display: none; }
-.credit-notes { line-height: 1.9; }
-.credit-notes a { text-decoration: none; color: var(--accent); }
-:where(html[data-input="mouse"]) .credit-notes a:hover { text-decoration: underline; }
 .visit img { height: 16px; width: auto; }
 html[data-theme="light"] .visit img { filter: invert(1); mix-blend-mode: multiply; }

@@ -94,7 +94,7 @@ async function verify(browser, mobile) {
   });
   await check('重新点按当前栏目');
   const reports = await p.locator('a.bug-report').evaluateAll(nodes => nodes.map(n => n.href));
-  assert.equal(reports.length, 3);
+  assert.equal(reports.length, 2);
   const version = await p.evaluate(() => SITE_DATA.version);
   for (const href of reports) {
     assert.equal(href, 'https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&version=' + version);

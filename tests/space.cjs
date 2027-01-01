@@ -62,6 +62,8 @@ const server=http.createServer((req,res)=>{
     });
     await p.click('.app-install');
     assert.equal(await p.evaluate(()=>window.installAttempts),1);
+    assert.equal(await p.locator('#motionSwitch').count(),0);
+    await p.click('#cabinBack');await p.click('[data-cabin=motion]');
     await p.click('#motionSwitch');
     await p.evaluate(()=>Object.defineProperty(DeviceOrientationEvent,'requestPermission',{configurable:true,value:async()=>'denied'}));
     await p.click('#tiltSwitch');
@@ -81,6 +83,8 @@ const server=http.createServer((req,res)=>{
     await p.evaluate(()=>glassQuality.select('lite'));
     await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-depth'));
     await p.evaluate(()=>glassQuality.select('full'));await panel();
+    assert.equal(await p.locator('#motionSwitch').count(),0);
+    await p.click('#cabinBack');await p.click('[data-cabin=motion]');
     await p.click('#motionSwitch');await close();
     await c.setOffline(true);
     await p.reload();await ready();

@@ -24,9 +24,9 @@ async function verify(browser, width, height, theme) {
   await page.waitForSelector('html:not(.starting):not(.first-surface)', {state:'attached'});
   await page.evaluate(() => document.fonts.ready.then(() => true));
   const collect = () => page.evaluate(mobile => {
-    const selectors = [mobile ? '#noteList .note-link' : '#noteList', '.footer-links', '.all-notes', '.destination', '#islandKey', '#askG'];
+    const selectors = [mobile ? '#noteList .note-link' : '#noteList', '.journal-tools .all-notes', '.destination', '#islandKey', '#askG'];
     return selectors.flatMap(sel => [...document.querySelectorAll(sel)].map(e => {
-      const layer = e.matches('.footer-links,.all-notes') ? '::before' : null;
+      const layer = e.matches('.all-notes') ? '::before' : null;
       const c = getComputedStyle(e, layer);
       return {sel, radius:c.borderRadius, image:c.backgroundImage, shadow:c.boxShadow,
         size:[e.offsetWidth,e.offsetHeight], filter:c.backdropFilter};

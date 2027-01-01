@@ -25,7 +25,7 @@ async function check(b, engine) {
       const r=s=>document.querySelector(s).getBoundingClientRect();
       const note=r('.cabin-island');
       return note.left>=0 && note.right<=innerWidth &&
-        ['.topbar','#sidebar','#askG','#islandKey','.hero-title'].every(s=>{
+        ['.mobile-bottom-nav','#sidebar','#askG','#islandKey','.hero-title'].every(s=>{
           const b=r(s);
           return b.right<=note.left+1||b.bottom<=note.top+1||b.left>=note.right-1||b.top>=note.bottom-1;
         });
@@ -64,8 +64,8 @@ async function check(b, engine) {
       await p.click('#islandKey');await p.waitForSelector('#cabin[open]');
       const fit = await p.evaluate(()=>{
         const el=document.querySelector('#cabinBody'),r=document.getElementById('cabin').getBoundingClientRect();
-        const top=document.querySelector('.topbar').getBoundingClientRect().bottom;
-        return [el.scrollWidth-el.clientWidth, r.x===0, Math.abs(top-r.y)<1, Math.abs(r.bottom-innerHeight)<1, Math.abs(r.right-innerWidth)<1];
+        const pill=document.querySelector('.mobile-bottom-nav').getBoundingClientRect();
+        return [el.scrollWidth-el.clientWidth, r.x===0, Math.abs(r.y)<1, r.bottom<=pill.top && r.bottom>=pill.top-24, Math.abs(r.right-innerWidth)<1];
       });
       assert.deepEqual(fit,[0,true,true,true,true],lang+' '+width+' '+JSON.stringify(fit));
       await p.keyboard.press('Escape');

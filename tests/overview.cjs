@@ -1,13 +1,12 @@
-// 从每个页面的侧栏检查同级页面，并检查各页的功能目录。
+// 检查同级页面的统一导航，文章操作集中在标题旁。
 const {chromium}=require('playwright');
 const path=require('node:path'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
 const file=pathToFileURL(path.resolve(__dirname,'../index.html')).href;
 const pages=['home','guestbook','vote','about','arcade','tools','links','secret'];
-const groups=[['search','favorites','guide','model'],['library','notes','letters','write'],
-  ['layout','space','controls','sky'],['badges','machine','roadmap','releases']];
+const labels=['搜索','问小 G','全部','首页','游乐场','百宝箱','友情链接','收藏夹','文章','留言板','打榜','关于我','隐藏关','设置','外观','其他'];
 const nav='#siteNav a:visible';
-const scope='.slide.active .section-directory';
+const scope='#settingsMenu [data-pane=appearance]';
 const slugs=nodes=>nodes.map(n=>n.hash.slice(1)).sort();
 
 async function verify(browser,mobile) {
@@ -20,11 +19,12 @@ async function verify(browser,mobile) {
   page.on('pageerror',e=>errors.push(e.message));
   await page.route(/^https?:/,r=>r.abort());
   await page.addInitScript(()=>{localStorage.site_lang='zh';localStorage.site_glass='full'});
-  const ready=()=>page.waitForSelector('html:not(.starting):not(.first-surface) .slide.active .directory-link');
+  const ready=()=>page.waitForSelector('html:not(.starting):not(.first-surface) .slide.active .journal-tools');
   const use=async locator=> mobile?locator.tap():locator.click();
   const jump=async name=>{
     if(mobile)await use(page.locator('#sidebarOpen'));
     assert.deepEqual(await page.locator(nav).evaluateAll(slugs),pages.slice().sort(),name);
+    assert.deepEqual(await page.locator('.side-scroll :is(button,a)').evaluateAll(ns=>ns.map(n=>n.querySelector('span').textContent.trim())),labels,name);
     await use(page.locator('#siteNav a[href="#'+name+'"]:visible'));
     await page.waitForURL(file+'#'+name);
   };
@@ -57,8 +57,8 @@ async function verify(browser,mobile) {
     for(const [width,height] of [[320,568],[360,640],[375,667],[390,844]]) {
       await page.setViewportSize({width,height});
       const covered=await page.evaluate(()=>{
-        const bottom=innerHeight;
-        const selectors='.hero-actions button, .destination, #askG, #islandKey'+(innerHeight>=640?', .journal-tools button':'');
+        const bottom=document.querySelector('#mobileBottomNav').getBoundingClientRect().top;
+        const selectors='.hero-actions button, .destination, #askG, #islandKey, .journal .journal-tools button';
         return [...document.querySelectorAll(selectors)].filter(el=>{
           el.scrollIntoView({block:'nearest',behavior:'instant'});
           const r=el.getBoundingClientRect();
@@ -74,8 +74,9 @@ async function verify(browser,mobile) {
     await jump(name);
     assert.equal(await page.locator('#siteNav a[aria-current=page]').count(),1);
     assert.equal(await page.getAttribute('#siteNav a[aria-current=page]','href'),'#'+name);
-    assert.deepEqual(await page.locator(scope+' .directory-group:visible').evaluateAll(ns=>ns.map(n=>
-      [...n.querySelectorAll('button')].filter(b=>b.offsetHeight&&b.innerText.trim()).map(b=>b.dataset.feature))),groups,name);
+    assert.equal(await page.locator('.section-directory,.directory-link,.side-quick,#articleBranch').count(),0);
+    assert.deepEqual(await page.locator('.journal-tools [data-article]').first().evaluate(n=>
+      [...n.parentElement.querySelectorAll('[data-article]')].map(btn=>btn.dataset.article)),['notes','letters','library','write']);
     assert.equal(await page.locator('dialog[open]').count(),0,name);
     if(name==='home')assert.deepEqual(await visibleIds(),expected);
     if(['arcade','tools','links'].includes(name)){
@@ -109,10 +110,12 @@ async function verify(browser,mobile) {
   await use(page.locator('#shuffleNotes'));assert.deepEqual(await visibleIds(),expected);
   for(const name of ['tools','links','about','home']){
     await jump(name);
+    if(mobile)await use(page.locator('#sidebarOpen'));
+    await use(page.locator('#appearanceButton'));
     await use(page.locator(scope+' [data-feature=layout]'));
     await page.waitForSelector('#cabin[open][data-page=layout]');
     await page.keyboard.press('Escape');await page.waitForSelector('dialog[open]',{state:'detached'});
-    assert.equal(await page.locator(scope+' [data-feature=layout]:focus').count(),1);
+    assert.equal(await page.locator(mobile?'#sidebarOpen:focus':'#appearanceButton:focus').count(),1);
   }
   for(const lang of ['zh-TW','en','ja','ko','fr','zh']){
     await page.evaluate(s=>applyLanguage(s),lang);
@@ -121,9 +124,10 @@ async function verify(browser,mobile) {
       await page.setViewportSize({width,height});
       const issues=await page.evaluate(()=>{
         const issue=[];
-        const nodes=document.querySelectorAll('.directory-link,.journal-tools button,.note-link,.main-nav a,.side-actions button,.hero-body,.site-logo,.topbar,.home-footer,.hero-actions button');
+        const nodes=document.querySelectorAll('.journal-tools button,.note-link,.side-scroll button,.main-nav a,.hero-body,.mobile-bottom-nav,.home-footer,.hero-actions button');
         for(const n of nodes){
           if(!n.offsetWidth)continue;
+          if(n.closest('#sidebar')&&document.documentElement.hasAttribute('data-rail')) continue;
           const r=n.getBoundingClientRect();
           if(r.left < -1||r.right>innerWidth+1||n.scrollWidth>n.clientWidth+2)issue.push([n.className,n.innerText.slice(0,22),r.x,r.width,n.scrollWidth]);
         }
@@ -134,7 +138,7 @@ async function verify(browser,mobile) {
   }
   assert.deepEqual(errors,[]);
   await page.close();
-  console.log(mobile?'触屏':'桌面','八个栏目、四组功能、六篇文章、合集直达及六种语言通过');
+  console.log(mobile?'触屏':'桌面','八个栏目、16 个入口和四个文章操作、六篇文章、合集直达及六种语言通过');
 }
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});

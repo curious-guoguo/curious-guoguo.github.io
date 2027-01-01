@@ -29,7 +29,8 @@ window.SiteKnowledge=(()=>{
     reading:['在文章里点「稍后读」，就能在阅读中心找到它。这里还可以继续阅读、标为已读或清除进度。','在文章中點「稍後讀」，即可在閱讀中心找到它。這裡還可繼續閱讀、標為已讀或清除進度。','Save an article for later in the reader. In the Reading room you can continue reading, mark it as read or clear progress.','記事で「あとで」を押して保存。読書室で続きから読んだり、既読にしたり、進捗を消したりできます。','글에서 저장을 누르면 독서실에서 다시 볼 수 있어요. 이어 읽거나 읽음으로 표시하고 진도를 지울 수도 있어요.','Sélectionne « À lire » dans un article pour le retrouver dans l’espace lecture. Tu peux reprendre ta lecture, marquer un article comme lu ou effacer ta progression.'],
     reminder:['用这个开关选择下次回来时是否提示新版本。','用這個開關選擇下次回來時是否提示新版本。','Use this switch to show or hide new release notices when you return.','次の訪問時に更新のお知らせを表示するか選べます。','다음 방문 때 업데이트 알림을 받을지 선택하세요.','Cet interrupteur active ou désactive les avis de mise à jour au retour.'],
     remember:['打开开关，首页会显示最近没读完的文章。进度保存在这个浏览器。','開啟開關，首頁會顯示最近沒讀完的文章。進度保存在這個瀏覽器。','Turn this on to see the last unfinished article on Home. Reading progress stays in this browser.','オンにすると読みかけの記事がホームに表示されます。記録はこのブラウザーに保存されます。','켜면 마지막으로 읽던 글이 홈에 표시돼요. 기록은 이 브라우저에만 저장돼요.','Active cette option pour retrouver ta dernière lecture en cours à l’accueil. La progression reste dans ce navigateur.'],
-    controls:['可调玻璃色调、折射和模糊，也可以暂停环境动画。','可調玻璃色調、折射和模糊，也可暫停環境動畫。','Adjust glass tint, refraction and blur, or pause ambient motion.','ガラスの色、屈折、ぼかしを調整したり、背景の動きを止めたりできます。','유리 색상과 굴절, 흐림을 조절하거나 배경 모션을 멈출 수 있어요.','Ajuste la teinte, la réfraction et le flou du verre ou suspends les animations de fond.'],
+    controls:['在「外观」的「玻璃细调」里调整色调、折射、模糊和按钮融合。','在「外觀」的「玻璃微調」中設定色調、折射、模糊與按鈕融合。','Open Glass details to adjust tint, refraction, blur or merging.','ガラスの調整で色、屈折、ぼかしを変更します。','유리 세부 설정에서 색상, 굴절, 흐림을 조정하세요.','Les réglages du verre contrôlent la teinte, la réfraction, le flou et la fusion.'],
+    motion:['可暂停环境动画或启用首页视差。关闭环境动画、使用轻量档或开启系统减少动态时，视差暂停。','可暫停環境動畫或開啟首頁視差。輕量模式、暫停背景或減少動態時，視差會暫停。','Pause ambient motion or enable parallax. Lite mode, paused motion and reduced motion suspend parallax.','背景アニメーションと視差を設定します。','배경 모션과 시차 효과를 설정할 수 있어요.','Réglez les animations de fond et la parallaxe.'],
     badges:['读完文章、对比旧版本或使用天气壁纸可以解锁徽章。','讀完文章、對比舊版本或使用天氣桌布可以解鎖徽章。','Finish an article, compare versions or try a weather wallpaper to earn badges.','記事の読了、バージョンの比較、天気の壁紙の利用でバッジを獲得できます。','글을 끝까지 읽거나 버전을 비교하거나 날씨 배경을 사용해 배지를 받으세요.','Termine un article, compare des versions ou essaie le fond météo pour gagner des badges.'],
     ai:['本地 AI 在浏览器内生成回答。可按需下载或导入 Qwen2.5 0.5B，模型保存在本机。对话不上传，离开即清空。','本機 AI 在瀏覽器內生成回答。可下載或匯入 Qwen2.5 0.5B，模型儲存在本機。對話不會上傳，離開即清空。','Local AI runs Qwen2.5 0.5B in the browser. Download or import it. Chats stay on the device and clear when closed.','Qwen2.5 0.5B をダウンロードまたは読み込み、端末内で処理します。会話は送信されず、閉じると消えます。','Qwen2.5 0.5B 모델을 받거나 불러와 기기에서 실행해요. 대화는 전송하지 않고 나가면 지워요.','Télécharge ou importe Qwen2.5 0.5B pour l’exécuter dans le navigateur. Les échanges restent ici et sont effacés à la fermeture.']
   };
@@ -71,11 +72,12 @@ window.SiteKnowledge=(()=>{
     ['cabin/library',/阅读中心|閱讀中心|稍后读|稍後讀|阅读进度|閱讀進度|收藏.{0,3}文章|文章.{0,3}收藏|reading room|save an? article|読書室|독서실|espace lecture/u],
     ['cabin/favorites',/收藏|星标|星標|置顶|釘選|右键|右鍵|favou?rites?|pin a site|bookmark a site|right.click|お気に入り|즐겨찾기|favoris/u],
     ['cabin/layout',/首页布局|首頁佈局|编辑首页|編輯首頁|自定义首页|home layout|customi[sz]e home/u],
-    ['cabin/controls',/控制中心|环境动画|環境動畫|动效|動效|(?:关|调|停).{0,4}(?:动画|動畫)|折射|透明度|control cent(?:er|re)|ambient motion|コントロールセンター|제어 센터|centre de contrôle/u],
+    ['cabin/motion',/视差|視差|设备倾斜|环境动画|環境動畫|动效|動效|(?:关|调|停).{0,4}(?:动画|動畫)|ambient motion|parallax|시차/u],
+    ['cabin/controls',/控制中心|玻璃细调|玻璃微調|折射|玻璃色调|透明度|control cent(?:er|re)|glass details|コントロールセンター|제어 센터|centre de contrôle/u],
     ['cabin/roadmap',/路线图|路線圖|开发计划|roadmap|feuille de route/u],
     ['cabin/machine',/时光机|時光機|旧版主页|老主页|time machine/u],
     ['cabin/sky',/天气壁纸|天氣桌布|天气背景|天气效果|weather wallpaper/u],
-    ['cabin/space',/安装主页|安装网站|添加到桌面|离线使用|离线打开|视差|視差|install the site|parallax|offline use|オフライン|오프라인|hors ligne/u],
+    ['cabin/space',/安装主页|安装网站|添加到桌面|离线使用|离线打开|install the site|offline use|オフライン|오프라인|hors ligne/u],
     ['cabin/badges',/成就|徽章|badge/u],
     ['write',/投稿|写文章|寫文章|写作|发表文章|submit (?:a |an )?(?:post|article)/u],
     ['letters',/来稿|來稿|reader posts/u],
@@ -107,7 +109,7 @@ window.SiteKnowledge=(()=>{
   }
   const weight=(s,keys)=>keys.reduce((n,k)=>n+(contains(s,k)?Math.min(6,k.length):0),0);
   function create(){
-    const name=document.querySelector('#mobileLogo .wordmark').textContent.trim();
+    const name=document.querySelector('.hero-title .wordmark').textContent.trim();
     const profile=say('profile').replace('{name}',name);
     const identity=say('identity')+profile;
     const domain=document.querySelector('link[rel=canonical]').href;
@@ -141,8 +143,8 @@ window.SiteKnowledge=(()=>{
     };
     const actions={
       search:search.visit,guide:()=>document.getElementById('guideInput')?.focus(),model:()=>GuideAccess.openAI(),
-      remember:focusOption('[data-reading-auto]'),reminder:focusOption('#settingsReminder'),
-      help:()=>showShortcutHelp(),share:()=>sharePage(),
+      pinSidebar:focusOption('#pinSidebar'),remember:focusOption('[data-reading-auto]'),reminder:focusOption('#settingsReminder'),
+      help:()=>showShortcutHelp(),
       bug:()=>{openPane('other');document.querySelector('#settingsMenu .bug-report')?.focus()}
     };
     for(const [area,title,entries] of groups){
@@ -154,21 +156,25 @@ window.SiteKnowledge=(()=>{
         routes.set(ref.id,{area,path,ref,key:normalize(label)});
       }
     }
-    const areaRefs={settings:'settings',appearance:'theme',other:'other-actions'};
+    const share = index.get('share');
+    if (share) routes.set('share',{area:'page',path:t('share_page'),ref:share,key:normalize(share.title)});
+    const areaRefs={articles:'notes',settings:'settings',appearance:'theme',other:'other-actions'};
     const how={
       'home':t('home_layout_help'),
       'search':[touch[1],...hotkeys.slice(2,6)].join('\n'),
       'guide':say('intro'),
       'model':window.GuideModel&&say('ai')+' '+Math.round(GuideModel.size/1e6)+' MB',
       'remember':say('remember'),
+      'pinSidebar':t('sidebar_help'),
       'reminder':say('reminder'),
       'help':(InputMode.touch?touch:hotkeys).join('\n'),
-      'share':hotkeys.find(s=>s.startsWith('C ')),
+      'share':t('share_help'),
       'bug':'GitHub Issues',
       'cabin/favorites':say('favorite'),
       'cabin/library':say('reading'),
       'cabin/layout':t('home_layout_help'),
       'cabin/controls':say('controls'),
+      'cabin/motion':say('motion'),
       'cabin/roadmap':Cabin.detailOf('roadmap'),
       'cabin/machine':window.GuideAccess?.tip?.('history')||Cabin.detailOf('machine'),
       'cabin/space':window.GuideAccess?.tip?.('offline'),
@@ -201,7 +207,7 @@ window.SiteKnowledge=(()=>{
         'cabin/layout':['cabin/favorites'],'cabin/favorites':['cabin/layout'],model:['settings'],
         'cabin/library':['notes'],remember:['cabin/library'],reminder:['releases'],glass:['cabin/controls']};
       const refs=[ref,...(extra[ref.id]||[])];
-      if(ref.id==='share'||ref.id==='bug')refs.unshift('other-actions');
+      if(ref.id==='bug')refs.unshift('other-actions');
       const answer=exact([path,tips].filter(Boolean).join('\n'),refs,path);
       return ref.id==='about'?checked(answer,name):answer;
     }
@@ -358,6 +364,9 @@ window.SiteKnowledge=(()=>{
         answer.refs.push(...exactTitle.map(doc=>({...doc,title:join([doc.title,doc.url])})));
         return answer;
       }
+      // “有哪些文章”问的是文章本身。“文章页有哪些功能”才列出四个操作。
+      if(topic==='notes' && /(?:有哪些|有什么|有什麼|有哪几篇|有哪幾篇|列出|看看|所有|全部)(?:的|站内|本站)?(?:神秘)?文章|(?:文章|手记|手記)(?:列表|清单|清單|有哪些)$|(?:list|show|what|which) .*articles/u.test(q)
+        && !/入口|功能|按钮|按鈕|菜单|選單|板块|板塊|栏目|欄目|features|buttons/u.test(q)) return topicList('notes',null,q);
       const menu=menuAnswer(q);
       if(menu)return {...menu,menu:true};
       if(/(?:ctrl|control|cmd|command|⌘)\s*\+?\s*k\b/u.test(q))return directions(routes.get('search'));

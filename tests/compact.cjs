@@ -1,4 +1,4 @@
-// 鼠标悬停或键盘移入临时展开。图钉记住选择，手机和大触屏可直接点按。
+// 鼠标悬停或键盘移入临时展开。设置记住选择，手机和大触屏可直接点按。
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
@@ -34,16 +34,16 @@ async function verify(browser) {
   await page.emulateMedia({reducedMotion:'reduce'});
   for (const [width,height] of [[320,540],[360,640],[375,667],[390,844],[414,915],[568,320],[600,360],[844,390]]) {
     await page.setViewportSize({width,height});
-    await page.waitForSelector('.topbar #sidebarOpen:visible');
+    await page.waitForSelector('#mobileBottomNav #sidebarOpen:visible');
     await scroll(0);
-    await page.focus('.topbar .section-search');
+    await page.focus('#sidebarOpen');
     let visible = 0;
     for (let i=0; i<21; i++) {
       await page.keyboard.press('Tab');
       const position = await page.evaluate(() => {
         const node = document.activeElement;
         if (!node.closest('.slide.active .slide-body')) return null;
-        return Math.round(innerHeight - node.getBoundingClientRect().bottom);
+        return Math.round(document.getElementById('mobileBottomNav').getBoundingClientRect().top - node.getBoundingClientRect().bottom);
       });
       if (position === null) continue;
       visible++;
@@ -52,13 +52,13 @@ async function verify(browser) {
     assert.ok(visible > 0);
     await page.tap('#sidebarOpen');
     await page.waitForSelector('#navDrawer[open] .main-nav');
-    const cells=await page.locator('#siteNav a,.side-quick button,.side-actions button').evaluateAll(ns=>ns.map(el=>{
+    const cells=await page.locator('.side-scroll :is(button,a)').evaluateAll(ns=>ns.map(el=>{
       el.scrollIntoView({block:'nearest',behavior:'instant'});
       const r=el.getBoundingClientRect();
       return {label:el.innerText.trim(),width:r.width,height:r.height,
         hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
     }));
-    assert.equal(cells.length,15);
+    assert.equal(cells.length,16);
     for (const cell of cells) {
       assert.ok(cell.label && cell.hit && cell.width>=44 && cell.height>=44, JSON.stringify([width,height,cell]));
     }
@@ -67,10 +67,10 @@ async function verify(browser) {
   }
   await page.setViewportSize({width:1366,height:768});
   await page.waitForSelector('body > .sidebar');
-  assert.equal(await page.locator('.side-quick button:visible').count(),4,'大触屏也不需要悬停');
+  assert.equal(await page.locator('.side-scroll :is(button,a):visible').count(),16,'大触屏也不需要悬停');
   await page.close();
 
-  // 首次使用直接展示完整导航，用户可以切换到悬停展开。
+  // 默认每个图标独占一行，只有悬停与键盘焦点才显示名称。
   page=await browser.newPage({viewport:{width:1366,height:768},locale:'zh-CN',reducedMotion:'reduce'});
   page.setDefaultTimeout(18000);
   page.on('pageerror', e=>errors.push(e.message));
@@ -79,64 +79,62 @@ async function verify(browser) {
   const rect=selector=>page.locator(selector).boundingBox();
   const leave=()=>page.mouse.move(1060,15);
   const enter=()=>page.hover('#siteNav a[href="#about"]');
-  assert.equal(await page.locator('#siteNav a span:visible').count(),8);
-  assert.equal(await page.getAttribute('#sidebarToggle','aria-pressed'),'true');
-  await page.click('#sidebarToggle');
+  const entries='.side-scroll :is(button,a)';
+  const state=()=>page.locator(entries).evaluateAll(nodes=>nodes.map(n=>{
+    const icon=n.querySelector('svg').getBoundingClientRect(),r=n.getBoundingClientRect();
+    const label=n.querySelector('span');
+    const style=getComputedStyle(n);
+    return {x:Math.round(icon.x),y:r.y,b:r.bottom,h:r.height,opacity:getComputedStyle(label).opacity,
+      fg:style.color,bg:style.backgroundColor,shadow:style.boxShadow,label:label.textContent.trim()};
+  }));
   await leave();
   await page.waitForSelector('html[data-rail] #sidebar:not([data-peek])');
-  const original=await rect('#sidebar');
-  const deck=await rect('#deck');
-  const row=await rect('#siteNav a[href="#tools"]');
-  assert.ok(original.width>=44 && original.x>=0 && original.y>=0 && original.y+original.height<=768);
-  assert.equal(await page.locator('#siteNav a:visible').count(),8);
-  assert.equal(await page.locator('#siteNav a span:visible').count(),0);
+  const original=await rect('#sidebar'),deck=await rect('#deck'),closed=await state();
+  assert.equal(closed.length,16);
+  assert.equal(original.x,18);assert.equal(original.width,66);
+  assert.equal(await page.locator('#sidebar').evaluate(n=>getComputedStyle(n).borderRadius),'26px');
+  assert.ok(Math.abs(original.y+original.height/2-384)<1);
+  assert.ok(closed.every((c,i)=>c.opacity==='0' && c.x===closed[0].x && c.h>=32 && c.y>=0 && c.b<=768 && (!i||c.y>=closed[i-1].b)));
+  assert.equal(new Set(closed.map(({fg,bg,shadow})=>fg+bg+shadow)).size,1,'没有提前标识选中项');
+  assert.equal(await page.locator('.nav-lens').evaluate(n=>getComputedStyle(n).opacity),'0');
+  assert.equal(await page.locator('#sidebarToggle:visible').count(),0);
   await enter();
-  const expanded=await rect('#sidebar');
-  assert.ok(expanded.width>original.width);
-  assert.equal(await page.locator('.side-quick button:visible').count(),4);
-  assert.equal(await page.locator('#siteNav a span:visible').count(),8);
-  const shifted = await rect('#deck');
-  assert.deepEqual(shifted,deck,'临时查看标签时保持原来的正文宽度和位置');
-  assert.ok(expanded.width>deck.x && expanded.width<deck.width/3);
-  assert.equal((await rect('#siteNav a[href="#tools"]')).y,row.y);
-  await leave();
-  assert.deepEqual(await rect('#sidebar'),original,'移出后收起');
-  await page.reload(); await ready();
+  const expanded=await rect('#sidebar'),shifted=await rect('#deck'),opened=await state();
+  assert.equal(expanded.width,208);assert.equal(expanded.x,18);
+  assert.ok(Math.abs(shifted.x-deck.x-142)<1 && Math.abs(deck.width-shifted.width-142)<1);
+  assert.ok(opened.every((n,i)=>n.opacity==='1'&&n.label&&n.y===closed[i].y&&n.x===closed[i].x),'图标展开时保持原位');
+  assert.equal(opened.filter((r,i)=>i&&r.y-opened[i-1].b>12).length,2);
+  await leave();assert.deepEqual(await rect('#sidebar'),original);assert.deepEqual(await rect('#deck'),deck);
   await page.keyboard.press('Tab');
-  await page.waitForSelector('#sideDirectory:focus');
+  await page.focus('#sideDirectory');
   assert.equal((await rect('#sidebar')).width,expanded.width);
-  await page.click('#sidebarToggle');
+  await page.click('#settingsButton');
+  await page.click('#pinSidebar');
   await leave();
-  assert.equal(await page.getAttribute('#sidebarToggle','aria-pressed'),'true');
+  assert.equal(await page.getAttribute('#pinSidebar','aria-checked'),'true');
   assert.equal(await page.evaluate(()=>localStorage.site_sidebar),'full');
   assert.equal((await rect('#sidebar')).width,expanded.width);
-  assert.ok((await rect('#deck')).x >= expanded.x+expanded.width-1);
-  await page.reload(); await ready();
+  await page.reload();await ready();
   assert.equal(await page.locator('html[data-rail]').count(),0);
-  assert.equal(await page.locator('#siteNav a span:visible').count(),8);
+  assert.equal((await rect('#sidebar')).width,expanded.width);
   await page.click('#siteNav a[href="#tools"]');await page.waitForURL(url+'#tools');
   await page.click('#appearanceButton');await page.waitForSelector('[data-pane=appearance]:visible');
-  await page.keyboard.press('Escape');
-  await page.waitForSelector('#appearanceButton:focus');
-  await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.waitForFunction(()=>!motionQuery.matches);
-  await enter();
-  await page.click('#sidebarToggle');
-  await leave(); await enter();
-  assert.ok(await page.locator('#siteNav a.active span').evaluate(n=>
-    n.getAnimations().some(a=>a.animationName==='side-label')), '展开时播放标签动效');
-  assert.equal(await page.locator('#deck').evaluate(n=>n.getAnimations().length),0,'切换侧栏不应缩放正文');
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await page.waitForFunction(()=>motionQuery.matches && !document.getElementById('deck').getAnimations().length);
-  await leave();
-  assert.equal(await page.evaluate(()=>document.getElementById('deck').getAnimations().length),0);
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForSelector('#navDrawer:modal #settingsMenu[open] [data-pane=appearance]');
+  await page.setViewportSize({width:1366,height:768});
+  await page.waitForSelector('body > #sidebar');
+  await page.click('#settingsButton');await page.click('#pinSidebar');
+  await page.click('#settingsClose');await leave();
   assert.equal(await page.evaluate(()=>localStorage.site_sidebar),'compact');
-  await page.reload();await ready();
-  assert.equal((await rect('#sidebar')).width,original.width);
-  assert.deepEqual(await rect('#deck'),deck);
+  await page.reload();await ready();await leave();
+  assert.deepEqual(await rect('#sidebar'),original);assert.deepEqual(await rect('#deck'),deck);
   assert.equal(await page.getByRole('link',{name:'留言板',exact:true}).count(),1);
   assert.equal(await page.getByRole('button',{name:'其他',exact:true}).count(),1);
-  await page.close();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.mouse.move(original.x+30,original.y+30);
+  await page.waitForFunction(()=>document.querySelector('.page-host').getAnimations().some(a=>a.transitionProperty==='margin-left'||a.transitionProperty==='margin-inline-start'));
+  assert.equal(await page.locator('#deck').evaluate(n=>n.getAnimations().filter(a=>a.effect.getKeyframes().some(k=>k.scale)).length),0);
+  await page.waitForFunction(()=>document.getElementById('sidebar').offsetWidth===208);
   assert.deepEqual(errors,[]);
   console.log('长页阅读、桌面展开和收起、跨屏保持和八种尺寸的焦点安全区通过');
   await page.close();

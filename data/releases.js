@@ -1,6 +1,72 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "7.1.0",
+    "date": "2027-01-02",
+    "text": {
+      "zh": {
+        "title": "侧栏回归单列，手机用底栏",
+        "items": [
+          "电脑左侧保留 16 个图标，鼠标移入或按 Tab 聚焦后显示名称。展开时正文平滑向右移动，也可以在设置中固定展开。",
+          "手机底部可以直接切换首页、留言板和游乐场。点「更多」打开全屏菜单，16 个入口与电脑一致。",
+          "「文章」直接打开目录。首页和目录的标题旁都能打开神秘文章、读者来稿、阅读中心和写文章。",
+          "安装与离线在设置里。天气壁纸、玻璃细调、动效与视差、自定义首页都在外观里。问小 G 可以找到这些入口。",
+          "将鼠标移到页面标题上，就能复制本页链接。触屏上点标题旁的链接图标即可。"
+        ]
+      },
+      "zh-TW": {
+        "title": "單欄導覽，手機下方快速切換",
+        "items": [
+          "電腦左側保留 16 個圖示。移入滑鼠或按 Tab 鍵聚焦後，名稱展開，正文平順往右移。可在設定裡固定展開。",
+          "手機底部可直接前往首頁、留言板與遊樂場。點「更多」開啟全螢幕選單，16 個入口與電腦一致。",
+          "點「文章」可直接看目錄。在首頁和目錄的標題旁可開啟神秘文章、讀者來稿、閱讀中心或寫文章。",
+          "安裝與離線在設定裡。天氣桌布、玻璃微調、動態效果與視差及自訂首頁都在外觀裡。也可以請小 G 帶路。",
+          "將滑鼠移到頁面標題上即可複製本頁連結。觸控螢幕上直接點標題旁的連結圖示。"
+        ]
+      },
+      "en": {
+        "title": "One column on desktop, a bottom bar on mobile",
+        "items": [
+          "All 16 icons stay visible on the left. Hover or press Tab to see their labels as the page moves to the right. You can keep the sidebar open in Settings.",
+          "On a phone, use the bottom bar for Home, Guestbook and Arcade. Tap More to see all 16 shortcuts in a full-screen menu.",
+          "Articles opens the index. The headings on the home page and in the index offer the same four choices for reading and writing.",
+          "Installation and offline access are in Settings. Wallpaper, glass, motion, parallax and home layout are in Appearance. Ask G for directions.",
+          "Hover over a page title to copy its link. On a touchscreen, tap the link icon beside the title."
+        ]
+      },
+      "ja": {
+        "title": "パソコンは縦一列、スマホは下部にナビを配置",
+        "items": [
+          "左側に 16 個のアイコンが並びます。マウスを合わせるか Tab キーで選ぶと、名前が表示され、本文が右に移動します。設定で開いたままにできます。",
+          "スマホでは下部からホーム、掲示板、遊び場に移動できます。「その他」で 16 項目の全画面メニューが開きます。",
+          "「記事」で目次を開けます。ホームと目次には見出しの横に読む・書くための 4 つのボタンがあります。",
+          "インストールとオフラインは設定、壁紙、ガラス、動き、視差、ホームの配置は外観で変更できます。G にも聞けます。",
+          "ページの見出しにマウスを合わせるとリンクをコピーできます。タッチ操作では見出し横のリンクアイコンを押してください。"
+        ]
+      },
+      "ko": {
+        "title": "컴퓨터는 한 열로, 휴대폰은 화면 아래에서",
+        "items": [
+          "왼쪽에 아이콘 16개가 모두 표시됩니다. 마우스를 올리거나 Tab 키를 누르면 이름이 나타나고 본문이 오른쪽으로 이동합니다. 설정에서 펼친 상태로 고정할 수 있습니다.",
+          "휴대폰 하단에서 홈, 방명록, 게임으로 바로 이동할 수 있습니다. 더보기를 누르면 16개 항목이 전체 화면으로 열립니다.",
+          "글을 누르면 목차가 열립니다. 홈과 목차의 제목 옆에는 읽기와 쓰기를 위한 버튼 네 개가 있습니다.",
+          "설치와 오프라인은 설정에서, 배경, 유리 효과, 동작과 시차, 홈 배치는 화면 설정에서 찾을 수 있습니다. G에게 물어봐도 됩니다.",
+          "페이지 제목 위에 마우스를 올려 링크를 복사하세요. 터치 화면에서는 제목 옆 링크 아이콘을 누르세요."
+        ]
+      },
+      "fr": {
+        "title": "Une colonne sur ordinateur, une barre en bas sur mobile",
+        "items": [
+          "Les 16 icônes restent visibles à gauche. Au survol ou avec Tab, les noms apparaissent et la page glisse vers la droite. Le volet peut rester ouvert via les paramètres.",
+          "En bas du téléphone, ouvrez directement l’accueil, le livre d’or ou les jeux. Plus donne accès aux 16 entrées en plein écran.",
+          "Articles ouvre le sommaire. Les quatre commandes de lecture et de rédaction se trouvent à côté du titre, sur l’accueil comme dans le sommaire.",
+          "L’installation et le mode hors ligne se trouvent dans Paramètres. Les fonds, le verre, les animations, la parallaxe et la disposition de l’accueil sont dans Apparence. Petit G peut vous guider.",
+          "Survolez le titre d’une page pour copier son lien. Sur un écran tactile, touchez l’icône de lien à côté du titre."
+        ]
+      }
+    }
+  },
+  {
     "version": "7.0.0",
     "date": "2027-01-01",
     "text": {

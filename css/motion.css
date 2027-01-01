@@ -25,22 +25,19 @@ dialog[data-closing] > * { pointer-events:none; }
   .slide:not(.active) :is(.probe, .orbit)::after, .slide:not(.active) .orbit::before { animation-play-state: paused; }
   .destination-icon { transition: transform .45s var(--bounce-soft); }
   :where(html[data-input="mouse"]) .destination:hover .destination-icon { transform: scale(1.065); }
-  details[open] .credit-notes { animation:menu-in .33s var(--bounce-soft) both; }
   #themeSwitch :is(.sun, .moon) { animation: turn-light .46s var(--bounce-soft); }
   :is(.cat-chip,.ps-filter).on, :is(.shelf-filter,.folder-tab,.tune-option,.reading-actions button,
     .machine-tabs button,.settings-sub button,.guide-options button)[aria-pressed=true],
   .sky-mode[aria-pressed=true] .sky-preview { animation: select-chip .39s ease-out; }
-  .cabin-graphic, .feature-shortcut .cabin-icon, .home-star svg, #featureMenu .icon, .all-notes :is(.icon,.cabin-icon) {
+  .cabin-graphic, .home-star svg, #featureMenu .icon, .all-notes :is(.icon,.cabin-icon) {
     transition: transform .48s var(--bounce);
   }
-  :where(html[data-input="mouse"]) :is(.cabin-tile,.feature-shortcut,.home-star,#featureMenu,.all-notes):hover
+  :where(html[data-input="mouse"]) :is(.cabin-tile,.home-star,#featureMenu,.all-notes):hover
     :is(.cabin-graphic,.cabin-icon,.home-star svg,.icon):not(.cabin-graphic *) { transform:translateY(-2px) rotate(-6deg) scale(1.105); }
   :where(html[data-input="mouse"]) :is(.cabin-tile,.cabin-news,.feature-link,.personal-pin,.cabin-action):hover {
     transform:translateY(-2px); filter:brightness(1.055);
   }
-  :is(.directory-link,.pin-origin,.pin-return,.pin-jump) svg { transition:transform .44s var(--bounce); }
-  :where(html[data-input="mouse"]) .directory-link:hover svg,
-  .directory-link:focus-visible svg { transform:translateY(-1px) rotate(-6deg) scale(1.12); }
+  :is(.pin-origin,.pin-return,.pin-jump) svg { transition:transform .44s var(--bounce); }
   :where(html[data-input="mouse"]) .pin-origin:hover svg { transform:translateX(3px); }
   :where(html[data-input="mouse"]) .pin-return:hover svg { transform:translateY(-2px); }
   :where(html[data-input="mouse"]) .pin-jump:hover svg { transform:translateY(2px); }
@@ -56,14 +53,14 @@ dialog[data-closing] > * { pointer-events:none; }
   .sky-results:not(:empty), .shelf-empty, .mail-empty, .medals-actions:not(:empty) { animation:menu-in .36s var(--bounce-soft); }
   :is(button:not(.probe), .main-nav a, .icon-button, .link-card,
     .vote-card, .destination, .split-item, .boardgames-item, .poki-game, .game-link, .ps-item,
-    .personal-pin, .favorite-open, .collection-link, .guide-choice, a.cabin-action, .bug-report, .credits summary) {
+    .personal-pin, .favorite-open, .collection-link, .guide-choice, a.cabin-action, .bug-report) {
     /* 独立缩放可与上浮、展开和定位动画同时使用。 */
     transition: scale .49s var(--bounce), transform .41s var(--bounce-soft), color .2s,
       border-color .24s, background-color .24s, box-shadow .24s, filter .24s;
   }
   :is(button:enabled, .main-nav a, .icon-button, .link-card:not(.is-split),
     .vote-card, .destination, .split-item, .boardgames-item, .poki-game, .game-link, .ps-item,
-    .personal-pin, .favorite-open, .collection-link, .guide-choice, a.cabin-action, .bug-report, .credits summary):active {
+    .personal-pin, .favorite-open, .collection-link, .guide-choice, a.cabin-action, .bug-report):active {
     scale: .943 .91; transition-duration: .075s; transition-timing-function: ease-out;
   }
   :is(.link-card:not(.is-split), .destination, .cabin-tile, .cabin-switch, .vote-card, .ps-item, .note-link,
@@ -86,7 +83,7 @@ dialog[data-closing] > * { pointer-events:none; }
   88% { transform:scale(1.004,1.011); }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.destination, .vote-card, .link-card, .site-logo img, .boardgames-item, .poki-game):not(#card-april_fool) {
+  :is(.destination, .vote-card, .link-card, .boardgames-item, .poki-game):not(#card-april_fool) {
     transform: none !important;
   }
 }

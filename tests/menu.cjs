@@ -40,7 +40,7 @@ async function run(browser, engine) {
   const names=()=>page.locator('#settingsMenu [data-feature]:visible').evaluateAll(ns=>ns.map(n=>n.dataset.feature));
   await open('settings');
   assert.deepEqual(await groups(),['lang']);
-  assert.deepEqual(await names(),['layout','space','model']);
+  assert.deepEqual(await names(),['space','model']);
   assert.equal(await page.getAttribute('#settingsReminder','aria-checked'),'true');
   await page.tap('#settingsReminder');
   assert.equal(await page.evaluate(()=>localStorage.site_return_notice),'off');
@@ -50,7 +50,7 @@ async function run(browser, engine) {
   await open('appearance');
   assert.equal(await page.innerText('#settingsTitle'),'Apparence');
   assert.deepEqual(await groups(),['theme','wallpaper','glass']);
-  assert.deepEqual(await names(),['controls','sky']);
+  assert.deepEqual(await names(),['sky','controls','motion','layout']);
   await page.tap('#settingsMenu [data-theme="light"]');
   await page.tap('#settingsMenu [data-paper="sunset"]');
   await page.tap('#settingsMenu [data-glass-mode="lite"]');
@@ -58,8 +58,8 @@ async function run(browser, engine) {
   await close();
   await open('other');
   assert.deepEqual(await groups(),[]);
-  assert.deepEqual(await names(),['notes','letters','write','badges','machine','roadmap','releases','credits']);
-  assert.equal(await page.locator('#settingsMenu .page-share :is(button,a):visible').count(),4);
+  assert.deepEqual(await names(),['badges','machine','roadmap','releases','credits']);
+  assert.equal(await page.locator('#settingsMenu .help-links :is(button,a):visible').count(),3);
   await page.tap('#paneHelp');
   await page.waitForSelector('.xk-help[open]');
   assert.equal(await page.locator('dialog[open]').count(),1);

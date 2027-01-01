@@ -175,7 +175,7 @@ test('BUG 反馈与站点版本一致，禁用脚本时仍有入口', () => {
   assert.match(form, /^labels: \["bug"\]/m);
   assert.match(form, /^\s+id: version$/m);
   const links = [...html.matchAll(/<a class="bug-report"[^>]*href="([^"]+)"[^>]*>/g)];
-  assert.equal(links.length, 4);
+  assert.equal(links.length, 3);
   assert.match(html, /<noscript>[\s\S]*?class="bug-report"[\s\S]*?<\/noscript>/);
   for (const [tag, href] of links) {
     const expected = 'https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=';

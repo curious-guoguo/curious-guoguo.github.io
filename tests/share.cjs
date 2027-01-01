@@ -1,4 +1,4 @@
-// 从带临时参数的旧地址进入，验证快捷键和设置仅分享公开栏目，并测试浏览器拒绝复制。
+// 从带临时参数的旧地址进入，验证快捷键和标题悬停仅分享公开栏目，并测试浏览器拒绝复制。
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
@@ -31,14 +31,13 @@ async function check(browser, mobile) {
   });
   await page.goto(origin + '/?from=preview&temporary=1#friends');
   await page.waitForSelector('html:not(.starting)');
-  const panel = '#settingsMenu';
+  const panel = '.slide.active .title-link';
   const click = sel => mobile ? page.tap(sel) : page.click(sel);
   const copy = panel + ' .page-copy';
   const field = panel + ' .page-manual input';
   const key = k => page.keyboard.press(k);
   const show = async () => {
-    if (mobile) await click('#sidebarOpen');
-    await click('#featureMenu');
+    if (!mobile) await page.hover(panel);
     await page.waitForSelector(copy);
   };
   const selected = async () => {
@@ -52,35 +51,27 @@ async function check(browser, mobile) {
     await page.waitForFunction(() => !!window.exampleCopy);
     assert.equal(await page.evaluate(() => window.exampleCopy), link);
     await page.evaluate(() => { window.exampleCopy = ''; });
-    await page.waitForSelector(await page.isVisible(panel) ? '.share-result:not(:empty)' : '.toast.show');
+    await page.waitForSelector('.toast.show');
   };
+  assert.equal(await page.locator('.page-copy').count(),8);
+  assert.equal(await page.$eval(copy,el=>getComputedStyle(el).opacity),mobile?'1':'0');
+  assert.equal(await page.locator('#settingsMenu .page-copy').count(),0);
   await key('c');
   await copied();
   await show();
-  assert.equal((await page.textContent(copy)).trim(), '复制本页链接');
+  assert.equal(await page.getAttribute(copy,'aria-label'), '复制本页链接');
+  assert.equal(await page.$eval(copy,el=>getComputedStyle(el).opacity),'1');
   await click(copy);
   await copied();
-  const status = await page.locator('.share-result');
-  assert.equal(await status.innerText(),'链接已复制');
-  const result = await status.boundingBox(), copyBox = await page.locator(copy).boundingBox();
-  assert.ok(result.y >= copyBox.y + copyBox.height - 1, '复制提示不遮挡分享按钮');
+  assert.match(await page.innerText('.toast.show'),/链接已复制/);
+  assert.equal(await page.locator('dialog[open]').count(),0);
   await page.evaluate(() => { window.refuseCopy = true; });
   await click(copy);
   await selected();
-  if (mobile) {
-    // 手动复制后遍历抽屉底部三个入口，再回到标题栏。反向也不能移到正文。
-    const loop = ['#settingsButton','#appearanceButton','#featureMenu','#settingsBack','#allSections','#settingsClose'];
-    for(const selector of loop) {
-      await key('Tab');
-      await page.waitForSelector(selector+':focus');
-    }
-    for(const selector of loop.slice(0,-1).reverse().concat(field)) {
-      await key('Shift+Tab');
-      await page.waitForSelector(selector+':focus');
-    }
-  }
+  assert.equal(await page.locator('dialog[open]').count(),0);
   await key('Escape');
-  await page.waitForSelector((mobile ? '#sidebarOpen' : '#featureMenu') + ':focus');
+  await page.waitForSelector(copy + ':focus');
+  assert.ok(await page.isHidden(field));
   await key('c');
   await selected();
   await key('Escape');

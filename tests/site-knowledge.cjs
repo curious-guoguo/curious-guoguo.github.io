@@ -36,7 +36,7 @@ const model=process.env.GUIDE_GGUF;
       const chosen=db.lookup('哪款更适合不想上传的照片？',ask('第二个呢？',image.cursor).cursor);
       const about=db.lookup('这是个什么网站？谁做的？'),version=db.lookup('本站当前版本号是什么？');
       const owner=db.lookup('本站站长是谁？'),total=db.lookup('本网站收录了多少个站点？');
-      const name=document.querySelector('#mobileLogo .wordmark').textContent;
+      const name=document.querySelector('.hero-title .wordmark').textContent;
       const accept=SiteKnowledge.supported;
       return {
         identityVerified:[
@@ -59,7 +59,7 @@ const model=process.env.GUIDE_GGUF;
         unrelated:SiteKnowledge.supported(chosen,'还有一个不同的软件。'),
         snake:ask('有什么好玩的贪吃蛇游戏？'),plane:ask('这里有什么飞机游戏？'),
         summary:ask('本站简介'),siteName:ask('这个网站叫什么名字？'),
-        author:document.querySelector('#mobileLogo .wordmark').textContent,version:SITE_DATA.version,
+        author:document.querySelector('.hero-title .wordmark').textContent,version:SITE_DATA.version,
         count,toolsCount:SITE_DATA.cards.tools.length,gameCount:SITE_DATA.cards.arcade.length,notesCount:SITE_DATA.notes.length,
         privateDetails:index.filter(d=>d.id.startsWith('cabin/')&&d.summary).map(d=>d.id),
         cards:index.filter(d=>d.card).length,noteDocs:index.filter(d=>d.section==='articles').length,
@@ -67,7 +67,8 @@ const model=process.env.GUIDE_GGUF;
         about:ask('这是个什么网站？谁做的？'),total:ask('本站一共收录了多少个网站？'),here:ask('我在哪个栏目？'),
         info:ask('用一句话介绍这个网站'),release:ask('这个网站最新版本是多少？'),
         creator:ask('这个网站的站长是谁？'),sections:ask('这个网站有哪些栏目？'),
-        articleList:ask('本站有哪些文章？'),lastPage:ask('第八个呢',ask('这里有哪些栏目').cursor),
+        articleList:ask('本站有哪些文章？'),articleActions:ask('文章页有哪些功能？'),
+        motion:ask('视差在哪？'),install:ask('安装在哪？'),lastPage:ask('第八个呢',ask('这里有哪些栏目').cursor),
         pageIDs:SLIDE_KEYS,
         self:ask('你是谁？'),where:ask('你知道自己现在在哪个网站吗？'),kids,four:ask('第四个呢？',kids.cursor),
         shortcut:ask('全站搜索的快捷键是什么？'),unknown:ask('这里有叫 ZzzzNoSuchTool42 的工具吗？'),
@@ -104,11 +105,15 @@ const model=process.env.GUIDE_GGUF;
     for (const word of ['游乐场','标题旁','全部']) assert.ok(data.jump.direct.includes(word));
     for (const word of ['站点分类','文章','自定义首页']) assert.ok(data.layout.direct.includes(word));
     assert.deepEqual(data.sidebar.ids,['settings','theme','other-actions']);
-    for (const word of ['左上角','设置','外观','其他']) assert.ok(data.sidebar.direct.includes(word));
+    for (const word of ['底部','更多','全屏菜单','标题旁','设置','外观','其他']) assert.ok(data.sidebar.direct.includes(word));
     assert.ok(data.wallpaper.direct.includes('外观'));
-    assert.equal(data.share.ids[0],'other-actions');
+    assert.equal(data.share.ids[0],'share');
     assert.equal(data.lastPage.ids[0],data.pageIDs.at(-1));
     assert.equal(data.articleList.ids.length,data.notesCount);
+    assert.match(data.articleActions.direct,/神秘文章.*读者来稿.*阅读中心.*写文章/);
+    assert.match(data.motion.direct,/外观 → 动效与视差/);
+    assert.match(data.install.direct,/设置 → 安装与离线/);
+    assert.match(data.share.direct,/标题.*链接图标/);
     assert.equal(data.here.ids[0],'tools');assert.match(data.here.direct,/百宝箱/);
     assert.deepEqual(data.one.ids,[data.tools.ids[1]]);assert.match(data.one.facts,/Squoosh/);
     assert.ok(data.next.ids.every(id=>!data.tools.ids.includes(id)));
