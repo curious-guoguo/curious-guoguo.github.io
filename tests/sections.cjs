@@ -33,18 +33,26 @@ async function verify(browser,touch) {
   const use = s => touch?p.tap(s):p.click(s);
   const one = async s => {
     await p.waitForSelector(s);
-    assert.equal(await p.locator('dialog[open]').count(),1,s);
+    const touchPanel = await p.locator('#navDrawer:modal #settingsMenu[open]').count();
+    assert.equal(await p.locator('dialog[open]').count(),1+touchPanel,s);
+    if (touchPanel) assert.equal(await p.locator('#settingsMenu:modal').count(),0,s);
   };
   const close = async () => {
     await p.keyboard.press('Escape');
     await p.waitForSelector('dialog[open]',{state:'detached'});
   };
-  const menu = async () => { if(touch) await use('#sidebarOpen'); };
+  const menu = async () => {
+    if(touch) await use('#sidebarOpen');
+    else await p.hover('#siteNav a[href="#home"]');
+  };
   const open = async () => {
-    await menu(); await use('#featureMenu'); await use('#allSections'); await one(all);
+    await menu(); await use('#sideDirectory'); await one(all);
+    assert.equal(await p.locator('#cabin:modal').count(),touch?1:0);
+    assert.equal(await p.locator('#cabin[data-docked]').count(),touch?0:1);
   };
   await p.goto(site+'#sections');
   await one(all);
+  assert.equal(await p.locator('#cabin[data-docked]').count(),touch?0:1);
   await p.waitForSelector('html:not(.starting):not(.first-surface)');
   for (const lang of ['en','fr','ja','ko','zh-TW','zh']) {
     const result=await p.evaluate(lang=>{

@@ -30,7 +30,7 @@ async function run(browser) {
   assert.equal(await count('.slide'), 8);
   assert.equal(await count('[data-cards] .link-card, .vote-card, .giscus script'), 0);
   const name = 'curious-guoguo';
-  for (const selector of ['.grad', '#siteLogo > span']) {
+  for (const selector of ['.grad', '#mobileLogo .wordmark']) {
     assert.equal(await text(selector), name);
     assert.match(await page.locator(selector).evaluate(el => getComputedStyle(el, '::after').content), /™/);
   }
@@ -64,7 +64,7 @@ async function run(browser) {
         articles: rect('#noteList').bottom
       };
     });
-    assert.equal(layout.gutter, 0, '侧栏紧贴左侧 ' + width);
+    assert.ok(layout.gutter >= 12 && layout.gutter <= 21,'浮动侧边栏留有边距 '+width);
     assert.ok(layout.gapBetween >= 22 && layout.bottom < 1 && layout.top < 1,
       '收藏与文章上下对齐 ' + width + ' ' + JSON.stringify(layout));
     assert.ok(layout.left > 0 && Math.abs(layout.left - layout.right) < 1, '侧栏右侧正文两边留白相等');

@@ -68,15 +68,16 @@ async function check(browser, mobile) {
   await click(copy);
   await selected();
   if (mobile) {
-    // 标题栏的「全部板块」在关闭按钮之前，键盘要能双向循环且不移到背景。
-    await key('Tab');
-    await page.waitForSelector('#allSections:focus');
-    await key('Tab');
-    await page.waitForSelector('#settingsClose:focus');
-    await key('Shift+Tab');
-    await page.waitForSelector('#allSections:focus');
-    await key('Shift+Tab');
-    await page.waitForSelector(field + ':focus');
+    // 手动复制后遍历抽屉底部三个入口，再回到标题栏。反向也不能移到正文。
+    const loop = ['#settingsButton','#appearanceButton','#featureMenu','#settingsBack','#allSections','#settingsClose'];
+    for(const selector of loop) {
+      await key('Tab');
+      await page.waitForSelector(selector+':focus');
+    }
+    for(const selector of loop.slice(0,-1).reverse().concat(field)) {
+      await key('Shift+Tab');
+      await page.waitForSelector(selector+':focus');
+    }
   }
   await key('Escape');
   await page.waitForSelector((mobile ? '#sidebarOpen' : '#featureMenu') + ':focus');

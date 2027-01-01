@@ -350,7 +350,7 @@
     };
   }
   if(window.GuideModel&&window.GuideChat)window.GuideAccess={
-    aiTitle:GuideChat.aiTitle,openAI(){Cabin.show('guide');showLocal?.()}
+    aiTitle:GuideChat.aiTitle,openAI(from){Cabin.show('guide',from);showLocal?.()}
   };
   Cabin.add('guide',{title:()=>say('title'),detail:()=>say('detail'),icon:bubble,color:'#5a55df',
     aliases:['问小 G','小 G 智能助手','小G','助手','向导','問小 G','ask g','guide','assistant'],refresh,build});

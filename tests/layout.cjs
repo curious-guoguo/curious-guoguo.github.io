@@ -31,7 +31,11 @@ async function check(browser, touch) {
     if (touch) await page.tap('#sidebarOpen');
     const link = page.locator('#siteNav a[href="#'+name+'"]');
     if (touch) await link.tap();
-    else await link.click();
+    else {
+      await link.click();
+      // 先让浮动栏收回，再比较同一栏宽下筛选前后的坐标。
+      await page.mouse.move(0,0);
+    }
     await page.waitForURL(file + '#' + name);
     await page.waitForSelector('.slide.active .section-directory');
   };

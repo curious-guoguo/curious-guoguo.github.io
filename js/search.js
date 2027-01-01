@@ -396,8 +396,8 @@ const Search = (() => {
     else Cards.reveal(item);
   }
 
-  function open(query = '') {
-    Sidebar.hide();
+  function open(query = '', from) {
+    if (!from && Sidebar.docked) from = document.querySelector('#sidebar .side-search');
     const current = SLIDE_KEYS[idx];
     scope = SITE_SECTIONS.includes(current) ? current : 'all';
     input.value = query;
@@ -405,14 +405,17 @@ const Search = (() => {
     fitViewport();
     window.visualViewport?.addEventListener('resize', fitViewport);
     buttons.forEach(button => button.setAttribute('aria-expanded', 'true'));
-    dialog.showModal();
+    Sidebar.present(dialog,from);
     alignHighlight();
     filters.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
-  function toggle() {
+  function toggle(event) {
     if (dialog.open) dialog.close();
-    else open();
+    else {
+      const source = event?.currentTarget || document.querySelector('#sidebar:focus-within .side-search');
+      open('',source);
+    }
   }
 
   function filterBy(btn) {

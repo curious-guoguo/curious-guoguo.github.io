@@ -71,6 +71,7 @@ async function check(browser, mobile) {
   for (const [pane,ids] of Object.entries(locations)) for(const id of ids) {
     if (pane==='sidebar') {
       if(mobile) await press('#sidebarOpen');
+      else await page.hover('#sideDirectory');
       await press(id==='search' ? '.side-search' : '.side-quick [data-feature="'+id+'"]');
     } else {
       await openPane(pane);

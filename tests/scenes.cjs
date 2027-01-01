@@ -77,10 +77,12 @@ async function main(browser, engine) {
   await escape();
   await lens('.note-link','preview-rim-0','aurora');
   await settings(true,'Aurora');
-  await lens('.settings-options','popover-rim-0','aurora');
+  // 手机上在抽屉内部换页，整张侧栏共享外沿的折射。
+  await lens('#sidebar','sidebar-rim-0','aurora');
+  assert.equal(await p.locator('#settingsMenu .glass-sample:visible').count(),0);
   await p.tap('#settingsMenu [data-paper=sunset]');
   await paper('sunset');
-  await lens('.settings-options','popover-rim-0','sunset');
+  await lens('#sidebar','sidebar-rim-0','sunset');
   await escape();
   await p.tap('#sidebarOpen');
   await lens('#sidebar','sidebar-rim-0','sunset');

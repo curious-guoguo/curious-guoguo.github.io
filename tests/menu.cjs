@@ -22,10 +22,12 @@ async function run(browser, engine) {
   await page.waitForSelector('html:not(.starting):not(.first-surface)');
 
   const open = async name => {
-    if (!await page.isVisible('#sidebar')) await page.tap('#sidebarOpen');
+    if (!await page.locator('#navDrawer[open]').count()) await page.tap('#sidebarOpen');
     await page.tap('[data-open-pane="'+name+'"]');
     await page.waitForSelector('#settingsMenu[open][data-pane-name="'+name+'"]');
-    assert.equal(await page.locator('dialog[open]').count(),1);
+    assert.equal(await page.locator('#navDrawer:modal #settingsMenu[open]').count(),1);
+    assert.equal(await page.locator('dialog:modal').count(),1);
+    assert.equal(await page.locator('#navDrawer .side-actions button:visible').count(),3);
     assert.equal(await page.locator('#settingsMenu [data-pane]:visible').count(),1);
     assert.equal(await page.locator('[data-pane="'+name+'"]:visible').count(),1);
   };

@@ -35,7 +35,7 @@ async function check(browser, motion) {
   await key('Home');await on('#siteNav a[href="#home"]');
   await key('End');await on('#siteNav a[href="#secret"]');
   await page.focus('#featureMenu');
-  await key('Tab');await on('#siteLogo');
+  await key('Tab');await on('#sideDirectory');
   await key('Shift+Tab');await on('#featureMenu');
   await key('Space');await on('#settingsClose');
   await key('Escape');

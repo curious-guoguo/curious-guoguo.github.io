@@ -288,7 +288,6 @@ function activateSlide(target) {
 function go(target, fromHistory = false) {
   if (!slides[target]) return;
   Sidebar.hide();
-  document.getElementById('settingsMenu').close();
   Cards.closePreview();
   const changed = idx !== target;
   if (changed || slides[target].inert || !slides[target].classList.contains('active')) activateSlide(target);
@@ -305,6 +304,7 @@ function applyLanguage(lang) {
   Sidebar.refresh(i18n[currentLang]);
   const menu = document.getElementById('settingsMenu');
   document.getElementById('settingsClose').setAttribute('aria-label', t('modal_close'));
+  document.getElementById('settingsBack').setAttribute('aria-label', t('settings_back'));
   if (menu.open) document.getElementById('settingsTitle').textContent =
     document.querySelector('[data-open-pane="' + menu.dataset.paneName + '"] span').textContent;
   alignNavigation();
@@ -341,14 +341,13 @@ function updateGlassStatus() {
   }
 }
 
-// 三个入口共用一种对话框。搜索也走这个入口，使语言和外观直接定位到当前选项。
+// 三个分组在同一侧栏切换。搜索结果可以直接定位到选中的选项。
 function openPane(name, group) {
   const dialog = document.getElementById('settingsMenu');
   const source = document.querySelector('[data-open-pane="' + name + '"]');
   if (!source) return;
-  Sidebar.hide();
   closePopovers();
-  if (!dialog.open) (source.closest('#navDrawer') ? document.getElementById('sidebarOpen') : source).focus({preventScroll:true});
+  const changing = dialog.open && dialog.dataset.paneName !== name;
   dialog.dataset.paneName = name;
   for (const pane of dialog.querySelectorAll('[data-pane]')) pane.hidden = pane.dataset.pane !== name;
   document.getElementById('settingsTitle').textContent = source.querySelector('span').textContent;
@@ -356,7 +355,8 @@ function openPane(name, group) {
   document.getElementById('allSections').hidden = name !== 'other' || !window.Cabin;
   dialog.querySelector('.page-manual').hidden = true;
   dialog.querySelector('.share-result').textContent = '';
-  if (!dialog.open) dialog.showModal();
+  Sidebar.present(dialog,source);
+  if (changing) Motion.reveal(dialog.querySelector('[data-pane="'+name+'"]'));
   dialog.querySelector('.settings-scroll').scrollTop = 0;
   const selected = group && dialog.querySelector('[data-group="' + group + '"] [aria-pressed="true"]');
   const focus = selected || document.getElementById('settingsClose');
@@ -396,33 +396,37 @@ function initSettings() {
     group.querySelector('.settings-sub').innerHTML = controls[group.dataset.group]();
   }
   for (const btn of document.querySelectorAll('[data-open-pane]')) {
-    btn.addEventListener('click', () => openPane(btn.dataset.openPane));
-  }
-  Motion.bindDialog(menu, document.getElementById('settingsClose'), () => {
-    // 窗口宽度变化后原按钮可能已隐藏。仅在用户主动关闭时返回当前入口。
-    menu.close();
-    const button = document.getElementById('sidebarOpen');
-    const opener = button.offsetWidth ? button : document.querySelector('[data-open-pane="' + menu.dataset.paneName + '"]');
-    opener?.focus({preventScroll:true});
-  });
-  // 原生模态屏蔽背景。Tab 从末项回到首项，避免手动复制时把焦点交给地址栏。
-  for (const dialog of [menu, document.getElementById('navDrawer')]) {
-    dialog.addEventListener('keydown', e => {
-      if (e.key !== 'Tab' || e.defaultPrevented) return;
-      const nodes = [...dialog.querySelectorAll('a[href], button:enabled, input:enabled')].filter(n=>n.offsetWidth && n.tabIndex >= 0);
-      const edge = nodes[e.shiftKey ? 0 : nodes.length-1];
-      if (edge !== document.activeElement) return;
-      e.preventDefault();
-      nodes[e.shiftKey ? nodes.length-1 : 0]?.focus();
+    btn.setAttribute('aria-expanded','false');
+    btn.addEventListener('click', () => {
+      if (menu.open && menu.dataset.paneName === btn.dataset.openPane) Sidebar.closePanel(true);
+      else openPane(btn.dataset.openPane);
     });
   }
-  document.getElementById('allSections').addEventListener('click', () => window.Cabin?.show());
+  document.getElementById('settingsClose').addEventListener('click', () => Sidebar.closePanel());
+  document.getElementById('settingsBack').addEventListener('click', () => Sidebar.closePanel(true));
+  // 手机抽屉只有一个焦点循环，包含底部三组入口。电脑上 Tab 可以回到页面导航。
+  const drawer = document.getElementById('navDrawer');
+  drawer.addEventListener('keydown', e => {
+    if (e.key !== 'Tab' || e.defaultPrevented) return;
+    const nodes = [...drawer.querySelectorAll('a[href], button:enabled, input:enabled')].filter(n=>n.offsetWidth && n.tabIndex >= 0);
+    if (nodes[e.shiftKey ? 0 : nodes.length-1] !== document.activeElement) return;
+    e.preventDefault();
+    nodes[e.shiftKey ? nodes.length-1 : 0]?.focus();
+  });
+  const directory = document.getElementById('sideDirectory');
+  directory.hidden = !window.Cabin;
+  directory.addEventListener('click', () => {
+    const cabin = document.getElementById('cabin');
+    if (cabin.open && !cabin.dataset.page) Sidebar.closePanel();
+    else window.Cabin?.show('',directory);
+  });
+  document.getElementById('allSections').addEventListener('click', () => window.Cabin?.show('',directory));
   menu.querySelector('.page-copy').addEventListener('click', e => sharePage(e.currentTarget));
   menu.querySelector('.page-share').append(Object.assign(element('p','share-result'), {role:'status'}));
   if (window.showShortcutHelp) {
     const keys = document.getElementById('showKeys').cloneNode(true);
     keys.id = 'paneHelp';
-    keys.addEventListener('click', () => { menu.close(); showShortcutHelp(); });
+    keys.addEventListener('click', () => { Sidebar.hide(); showShortcutHelp(); });
     menu.querySelector('.page-share').prepend(keys);
   }
   new MutationObserver(updateGlassStatus).observe(document.documentElement, {
@@ -515,7 +519,7 @@ async function sharePage(button) {
   const menu = document.getElementById('settingsMenu');
   const container = button?.closest('.page-share') || (menu.open ? menu : document.body);
   const copied = await copyText(link, container);
-  if (section !== SLIDE_KEYS[idx] || document.querySelector('dialog[open]:not(#settingsMenu)') ||
+  if (section !== SLIDE_KEYS[idx] || document.querySelector('dialog[open]:not(#settingsMenu,#navDrawer)') ||
       (button && (!menu.open || !button.offsetWidth))) return;
   if (copied) {
     document.querySelectorAll('.page-manual').forEach(field => { field.hidden = true; });
@@ -540,7 +544,7 @@ async function sharePage(button) {
 
 // 只接受固定入口。打开后回到 #home，地址不携带聊天内容，也不触发模型下载。
 function entryFromHash() {
-  if (location.hash === '#sections' && window.Cabin) return () => Cabin.show();
+  if (location.hash === '#sections' && window.Cabin) return () => Cabin.show('',document.getElementById('sideDirectory'));
   const pane = {'#settings':'settings', '#appearance':'appearance', '#more':'other'}[location.hash];
   if (pane) return () => openPane(pane);
   if(location.hash==='#local-ai')return window.GuideAccess?.openAI;
@@ -552,38 +556,28 @@ function initSidebarMotion() {
   const side = document.getElementById('sidebar');
   const toggle = document.getElementById('sidebarToggle');
   const deck = document.getElementById('deck');
-  let fromWidth;
-  // 记录切换前的可见宽度，连续点击时从回弹途中的位置接着走。
+  // 正文每次只排版一次。光标快速进出时从当前画面续接，固定右沿和菜单按钮的位置。
+  let previousWidth = deck.offsetWidth, viewport = innerWidth;
+  new ResizeObserver(() => {
+    const width = deck.offsetWidth;
+    const before = previousWidth, sameScreen = viewport === innerWidth;
+    previousWidth = width;
+    viewport = innerWidth;
+    if (!sameScreen || !width || before === width || drawer.contains(side) || motionQuery.matches) return;
+    const scale = parseFloat(getComputedStyle(deck).scale) || 1;
+    Motion.play(deck, [
+      {scale:(before * scale / width)+' 1',easing:'cubic-bezier(.22,1.19,.32,1)'},
+      {scale:'1'}
+    ],380);
+  }).observe(deck);
   toggle.addEventListener('click', () => {
-    fromWidth = !drawer.contains(side) && !motionQuery.matches ? side.getBoundingClientRect().width : 0;
-  }, true);
-  toggle.addEventListener('click', () => {
-    if (!fromWidth || drawer.contains(side) || motionQuery.matches) return;
-    Motion.cancel(side);
-    Motion.cancel(deck);
-    const toWidth = side.getBoundingClientRect().width;
-    const distance = fromWidth - toWidth;
-    if (Math.abs(distance) < .5) return;
-    const frames = [
-      {offset:0, delta:distance, easing:'cubic-bezier(.18,.78,.29,1)'},
-      {offset:.62, delta:-distance*.037, easing:'ease-in-out'},
-      {offset:.82, delta:distance*.009, easing:'ease-out'},
-      {offset:1, delta:0}
-    ];
-    // 侧栏与正文共用一条回弹曲线，正文固定右边缘，卡片只重排一次。
-    const width = deck.getBoundingClientRect().width;
-    Motion.play(side, frames.map(({delta,...step}) => ({...step, width:toWidth+delta+'px'})), 370);
-    if (width) Motion.play(deck, frames.map(({delta,...step}) => ({...step, scale:(1-delta/width)+' 1'})), 370);
-    Motion.pop(toggle.querySelector('.rail-mark'), 3);
+    if (!drawer.contains(side)) Motion.pop(toggle.querySelector('.rail-mark'),3);
   });
-  window.addEventListener('resize', () => {
-    Motion.cancel(side);
-    Motion.cancel(deck);
-  });
+  window.addEventListener('resize', () => Motion.cancel(deck));
   // 横向往左扫收回抽屉，纵向滚动或划过导航不触发。
   let swipe;
   drawer.addEventListener('pointerdown', e => {
-    if (!e.isPrimary || e.pointerType === 'mouse' || !side.contains(e.target)) return;
+    if (!e.isPrimary || e.pointerType === 'mouse' || !side.contains(e.target) || e.target.closest('input')) return;
     swipe = {id:e.pointerId, x:e.clientX, y:e.clientY, distance:0};
   });
   drawer.addEventListener('pointermove', e => {

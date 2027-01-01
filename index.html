@@ -47,7 +47,9 @@
   }
   try {
     if (document.documentElement.dataset.glass && localStorage.getItem('site_glass') === 'lite') document.documentElement.dataset.glass = 'lite';
-    if (localStorage.getItem('site_sidebar') === 'compact') document.documentElement.setAttribute('data-rail','');
+    if (localStorage.getItem('site_sidebar') !== 'full' && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      document.documentElement.setAttribute('data-rail','');
+    }
     var prefLang = localStorage.getItem('site_lang');
     if (['zh-TW', 'en', 'ja', 'ko', 'fr'].includes(prefLang)) {
       document.documentElement.classList.add('lang-pending');
@@ -80,10 +82,10 @@
 <link rel="stylesheet" href="css/space.css?v=5.19.0">
 <link rel="stylesheet" href="css/guide.css?v=6.6.1">
 <link rel="stylesheet" href="css/personal.css?v=6.2.3">
-<link rel="stylesheet" href="css/sidebar.css?v=6.7.0">
+<link rel="stylesheet" href="css/sidebar.css?v=6.8.0">
 <link rel="preload" as="script" href="data/sites.js?v=5.0.4" data-site-script>
-<link rel="preload" as="script" href="data/content.js?v=6.7.0" data-site-script>
-<link rel="preload" as="script" href="data/releases.js?v=6.7.0" data-site-script data-optional>
+<link rel="preload" as="script" href="data/content.js?v=6.8.0" data-site-script>
+<link rel="preload" as="script" href="data/releases.js?v=6.8.0" data-site-script data-optional>
 <link rel="preload" as="script" href="data/notes.js?v=6.5.0" data-site-script>
 <link rel="preload" as="script" href="js/core.js?v=6.5.0" data-site-script>
 <link rel="preload" as="script" href="js/background.js?v=6.6.0" data-site-script data-optional>
@@ -91,32 +93,32 @@
 <link rel="preload" as="script" href="js/cards.js?v=6.6.1" data-site-script>
 <link rel="preload" as="script" href="js/collections.js?v=6.6.1" data-site-script>
 <link rel="preload" as="script" href="js/home.js?v=6.1.1" data-site-script>
-<link rel="preload" as="script" href="js/cabin.js?v=6.7.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/search.js?v=6.7.0" data-site-script>
+<link rel="preload" as="script" href="js/cabin.js?v=6.8.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/search.js?v=6.8.0" data-site-script>
 <link rel="preload" as="script" href="js/letters.js?v=6.1.1" data-site-script>
 <link rel="preload" as="script" href="js/journal.js?v=6.6.0" data-site-script>
-<link rel="preload" as="script" href="js/shortcuts.js?v=6.5.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/shortcuts.js?v=6.8.0" data-site-script data-optional>
 <link rel="preload" as="script" href="js/festivals.js?v=5.0.0" data-site-script>
 <link rel="preload" as="script" href="js/local-ai.js?v=6.4.2" data-site-script data-optional>
 <link rel="preload" as="script" href="js/chat.js?v=6.4.2" data-site-script data-optional>
 <link rel="preload" as="script" href="js/guide-context.js?v=6.4.1" data-site-script data-optional>
-<link rel="preload" as="script" href="js/site-knowledge.js?v=6.7.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/guide.js?v=6.7.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/site-knowledge.js?v=6.8.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/guide.js?v=6.8.0" data-site-script data-optional>
 <link rel="preload" as="script" href="js/library.js?v=6.7.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/machine.js?v=6.7.0" data-site-script data-optional>
+<link rel="preload" as="script" href="js/machine.js?v=6.8.0" data-site-script data-optional>
 <link rel="preload" as="script" href="js/sky.js?v=5.17.0" data-site-script data-optional>
 <link rel="preload" as="script" href="js/badges.js?v=5.17.0" data-site-script data-optional>
 <link rel="preload" as="script" href="js/control.js?v=6.5.0" data-site-script data-optional>
 <link rel="preload" as="script" href="js/space.js?v=6.1.1" data-site-script data-optional>
 <link rel="preload" as="script" href="js/personal.js?v=6.6.0" data-site-script data-optional>
 <link rel="preload" as="script" href="js/pinyin.js?v=6.1.0" data-site-script data-optional>
-<link rel="preload" as="script" href="js/app.js?v=6.7.0" data-site-script>
+<link rel="preload" as="script" href="js/app.js?v=6.8.0" data-site-script>
 </head>
 <body>
 <noscript>
   <div style="position:fixed;top:0;left:0;right:0;padding:12px;background:#c33;color:#fff;text-align:center;z-index:99999;font-size:14px;">
     请启用 JavaScript 查看完整主页。
-    <a class="bug-report" style="display:inline-block;white-space:nowrap;color:inherit;padding:5px 8px" href="https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=6.7.0" target="_blank" rel="noopener noreferrer">BUG 反馈</a>
+    <a class="bug-report" style="display:inline-block;white-space:nowrap;color:inherit;padding:5px 8px" href="https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=6.8.0" target="_blank" rel="noopener noreferrer">BUG 反馈</a>
   </div>
 </noscript>
 
@@ -137,23 +139,24 @@
 <dialog id="navDrawer" aria-label="页面导航"></dialog>
 <aside id="sidebar" class="sidebar" aria-label="页面导航">
   <div class="side-head">
-    <a href="#home" class="site-logo" id="siteLogo" aria-label="首页">
-      <img src="logo.svg" alt="" draggable="false" width="38" height="38">
-      <span class="wordmark">curious-guoguo</span>
-    </a>
-    <button type="button" id="sidebarToggle" aria-label="收起侧边栏" aria-controls="siteNav">
-      <svg class="icon rail-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="4"/><path d="M9.5 4v16m6-10-2 2 2 2"/></svg>
+    <button type="button" id="sideDirectory" aria-haspopup="dialog" aria-controls="cabin" aria-expanded="false">
+      <svg class="icon directory-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+      <span data-i18n="all_sections">全部板块</span>
+    </button>
+    <button type="button" id="sidebarToggle" aria-label="固定展开侧边栏" aria-controls="siteNav">
+      <svg class="icon rail-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 3 6 6-4 1-4.5 5.5.5 4L4.5 11l4 .5L14 7l1-4ZM9 15l-6 6"/></svg>
       <svg class="icon close-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
     </button>
   </div>
   <div class="side-scroll">
-    <button class="side-search section-search" type="button" aria-haspopup="dialog" aria-controls="polishSearchDialog">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.4"/><path d="m16 16 5 5"/></svg>
-      <span>全站搜索</span><kbd>/</kbd>
-    </button>
-    <div class="side-quick" role="group"></div>
+    <div class="side-quick" role="group">
+      <button class="side-search section-search" type="button" aria-haspopup="dialog" aria-controls="polishSearchDialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.4"/><path d="m16 16 5 5"/></svg>
+        <span data-i18n="short_search">搜索</span>
+      </button>
+    </div>
     <nav id="siteNav" class="main-nav" aria-label="页面导航">
-      <a href="#home" data-slide="0" aria-keyshortcuts="1">
+      <a id="siteLogo" href="#home" data-slide="0" aria-keyshortcuts="1">
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
         <span data-i18n="nav_home">首页</span>
       </a>
@@ -201,11 +204,12 @@
       </button>
     </div>
   </div>
-</aside>
-
 <dialog id="settingsMenu" aria-labelledby="settingsTitle">
   <div class="settings-options surface">
     <div class="dialog-bar">
+      <button type="button" id="settingsBack" class="dialog-round" aria-label="返回">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>
+      </button>
       <h2 id="settingsTitle">设置</h2>
       <button type="button" id="allSections" aria-haspopup="dialog" aria-controls="cabin" hidden>
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
@@ -243,7 +247,7 @@
         <div class="other-features"></div>
         <h3 class="feature-heading" data-i18n="help_share">帮助与分享</h3>
         <div class="page-share">
-            <a class="bug-report" href="https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=6.7.0" target="_blank" rel="noopener noreferrer">
+            <a class="bug-report" href="https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=6.8.0" target="_blank" rel="noopener noreferrer">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2M6 12a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0zM12 13v8M3 5l4 5M21 5l-4 5M2 13h4m12 0h4M3 21l4-4m10 0 4 4"/></svg>
               <span data-i18n="bug_report">BUG 反馈</span>
             </a>
@@ -261,6 +265,7 @@
     </div>
   </div>
 </dialog>
+</aside>
 
 <main class="deck" id="deck">
 
@@ -356,7 +361,7 @@
             <span data-i18n="home_visit_3">次</span>
           </div>
           <div class="footer-links">
-            <a class="bug-report" href="https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=6.7.0" target="_blank" rel="noopener noreferrer">
+            <a class="bug-report" href="https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=6.8.0" target="_blank" rel="noopener noreferrer">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2M6 12a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0zM12 13v8M3 5l4 5M21 5l-4 5M2 13h4m12 0h4M3 21l4-4m10 0 4 4"/></svg>
               <span data-i18n="bug_report">BUG 反馈</span>
             </a>
@@ -482,6 +487,7 @@
         <li><strong>6.5</strong><span data-i18n="history_sidebar"></span></li>
         <li><strong>6.6</strong><span data-i18n="history_layout"></span></li>
         <li><strong>6.7</strong><span data-i18n="history_sections"></span></li>
+        <li><strong>6.8</strong><span data-i18n="history_floating"></span></li>
       </ol>
     </div>
   </section>
@@ -705,7 +711,7 @@
 </dialog>
 <div class="load-status" id="startupStatus" role="status" hidden>
   <span></span><button type="button" hidden></button>
-  <a class="bug-report" href="https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=6.7.0" target="_blank" rel="noopener noreferrer">BUG 反馈</a>
+  <a class="bug-report" href="https://github.com/curious-guoguo/curious-guoguo.github.io/issues/new?template=bug_report.yml&amp;version=6.8.0" target="_blank" rel="noopener noreferrer">BUG 反馈</a>
 </div>
 <script>
 // 基础导航和留言板随文档到达，主程序继续使用相同的路由和挂载函数。
@@ -750,10 +756,13 @@ const Sidebar = (() => {
   const drawer = document.getElementById('navDrawer');
   const open = document.getElementById('sidebarOpen');
   const toggle = document.getElementById('sidebarToggle');
+  const directory = document.getElementById('sideDirectory');
+  const menu = document.getElementById('settingsMenu');
   const nav = document.getElementById('siteNav');
   const narrow = matchMedia('(max-width: 960px)');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const current = () => nav.querySelector('[aria-current=page]') || nav.querySelector('a');
-  let text;
+  let text, active, trigger;
   function label() {
     const compact = root.hasAttribute('data-rail');
     const name = narrow.matches ? text?.modal_close : compact ? text?.sidebar_expand : text?.sidebar_collapse;
@@ -761,47 +770,129 @@ const Sidebar = (() => {
       toggle.setAttribute('aria-label', name);
       toggle.title = name;
     }
-    if (narrow.matches) toggle.removeAttribute('aria-expanded');
-    else toggle.setAttribute('aria-expanded', String(!compact));
+    if (narrow.matches) toggle.removeAttribute('aria-pressed');
+    else toggle.setAttribute('aria-pressed', String(!compact));
   }
   function refresh(words) {
     text = words;
     for (const node of [side, drawer, nav]) node.setAttribute('aria-label', words.sidebar_title);
     open.setAttribute('aria-label', words.sidebar_open);
     open.title = words.sidebar_open;
-    document.querySelector('.side-search span').textContent = words.search.input;
+    directory.setAttribute('aria-label', words.all_sections);
+    const search = side.querySelector('.side-search');
+    search.setAttribute('aria-label',words.search.input);
+    search.title = words.search.input + ' (/)';
     for (const item of side.querySelectorAll('[data-slide], [data-open-pane]')) {
-      const title = item.querySelector('span').textContent;
-      item.setAttribute('aria-label', title);
-      item.title = title;
+      item.setAttribute('aria-label', item.querySelector('span').textContent);
     }
     label();
   }
+  // 鼠标或键盘移入时显示标签。只有点图钉才写入收放偏好。
+  let heldPointer;
+  function peek(value) {
+    if (!value && heldPointer != null) return;
+    side.toggleAttribute('data-peek', !narrow.matches && value);
+  }
+  fine.addEventListener('change', () => {
+    let auto = true;
+    try { auto = localStorage.getItem('site_sidebar') !== 'full'; } catch {}
+    root.toggleAttribute('data-rail',fine.matches && auto);
+    peek(false);
+    label();
+  });
+  side.addEventListener('pointerenter', e => {
+    if (e.pointerType === 'mouse' && fine.matches) peek(true);
+  });
+  side.addEventListener('pointerleave', () => {
+    if (root.dataset.input !== 'keyboard' || !side.contains(document.activeElement)) peek(false);
+  });
+  side.addEventListener('focusin', () => {
+    if (root.dataset.input === 'keyboard') peek(true);
+  });
+  side.addEventListener('focusout', e => {
+    if (!side.contains(e.relatedTarget) && !side.matches(':hover')) peek(false);
+  });
+  function reveal() {
+    if (!narrow.matches || drawer.open) return;
+    drawer.showModal();
+    open.setAttribute('aria-expanded','true');
+  }
+  function reset() {
+    if (!active) return;
+    active.removeAttribute('data-docked');
+    trigger?.setAttribute('aria-expanded','false');
+    side.removeAttribute('data-docked');
+    active = trigger = null;
+  }
+  function dismiss() {
+    const shown = active;
+    reset();
+    if (shown?.open) shown.close();
+  }
   function hide() {
+    dismiss();
     if (drawer.open) drawer.close();
     open.setAttribute('aria-expanded', 'false');
   }
+  // 按钮与面板一一对应。切换时复用现有控件，选中的页面和正文滚动位置不变。
+  function present(panel, from) {
+    if (panel !== menu && (narrow.matches || !from || !side.contains(from))) {
+      hide();
+      if (!panel.open) panel.showModal();
+      return;
+    }
+    // 从内层功能切回时把焦点还给始终可见的分组按钮。
+    if (menu.contains(from)) from = side.querySelector('[data-open-pane="' + menu.dataset.paneName + '"]');
+    if (active !== panel) dismiss();
+    else trigger?.setAttribute('aria-expanded','false');
+    if (narrow.matches) reveal();
+    active = panel;
+    trigger = from;
+    trigger?.setAttribute('aria-expanded','true');
+    side.dataset.docked = panel.id;
+    panel.setAttribute('data-docked','');
+    if (!panel.open) panel.show();
+  }
+  function restoreFocus(to) {
+    // 常用功能在图标栏收起时不可见。先露出按钮，再交还键盘焦点。
+    if (to?.matches('.quick-link')) peek(true);
+    to?.focus({preventScroll:true});
+  }
+  function closePanel(back = false) {
+    const to = trigger;
+    if (back || !narrow.matches) {
+      dismiss();
+      restoreFocus(to);
+    } else {
+      hide();
+      open.focus({preventScroll:true});
+    }
+  }
   function layout() {
     const focused = document.activeElement;
-    hide();
+    const keepPane = menu.open;
+    if (!keepPane) hide();
+    else if (drawer.open) drawer.close();
+    peek(false);
     if (narrow.matches) {
       drawer.append(side);
-      if (side.contains(focused)) open.focus({preventScroll:true});
+      if (keepPane) reveal();
+      else if (side.contains(focused)) open.focus({preventScroll:true});
     } else {
       drawer.after(side);
-      if (side.contains(focused) || focused === open) current().focus({preventScroll:true});
+      if (!keepPane && (side.contains(focused) || focused === open)) current().focus({preventScroll:true});
     }
+    if (keepPane) (menu.contains(focused) ? focused : document.getElementById('settingsClose')).focus({preventScroll:true});
     label();
   }
   layout();
   narrow.addEventListener('change', layout);
   open.addEventListener('click', () => {
     if (!narrow.matches || drawer.open) return;
-    drawer.showModal();
-    open.setAttribute('aria-expanded', 'true');
-    const active = current();
-    active.focus({preventScroll:true});
-    active.scrollIntoView({block:'nearest', behavior:'instant'});
+    reveal();
+    const target = current();
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'nearest', behavior:'instant'});
   });
   toggle.addEventListener('click', () => {
     if (narrow.matches) return hide();
@@ -810,11 +901,45 @@ const Sidebar = (() => {
     label();
   });
   drawer.addEventListener('click', e => { if (e.target === drawer) hide(); });
-  drawer.addEventListener('close', () => { if (!drawer.open) open.setAttribute('aria-expanded', 'false'); });
+  drawer.addEventListener('close', () => {
+    if (drawer.open) return;
+    if (narrow.matches) dismiss();
+    open.setAttribute('aria-expanded', 'false');
+  });
   side.addEventListener('click', e => {
     if (e.target.closest('a[href^="#"]') && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) hide();
   });
-  return { hide, refresh };
+  document.addEventListener('close', e => {
+    if (active !== e.target || active.open) return;
+    const to = trigger;
+    reset();
+    if (document.activeElement === document.body && !document.querySelector('dialog:modal')) restoreFocus(to);
+  }, true);
+  for (const name of ['pointerdown','focusin']) document.addEventListener(name, e => {
+    if (narrow.matches || side.contains(e.target) || active?.contains(e.target)) return;
+    // 从侧栏直接点击正文时，保持按钮位置到本次点击结束，避免焦点转移令目标移走。
+    if (name === 'pointerdown' && root.hasAttribute('data-rail') && (active || side.hasAttribute('data-peek'))) {
+      heldPointer = e.pointerId;
+      peek(true);
+    }
+    if (active) dismiss();
+  }, true);
+  function releasePointer() {
+    heldPointer = null;
+    if (!side.matches(':hover') && !side.contains(document.activeElement)) peek(false);
+  }
+  for (const name of ['pointerup','pointercancel']) window.addEventListener(name, e => {
+    if (heldPointer === e.pointerId) requestAnimationFrame(() => {
+      if (heldPointer === e.pointerId) releasePointer();
+    });
+  }, true);
+  window.addEventListener('blur', releasePointer);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !active?.open || document.querySelector('dialog:modal:not(#navDrawer)')) return;
+    e.preventDefault();
+    closePanel();
+  }, true);
+  return { hide, refresh, present, closePanel, get docked() { return !!active; } };
 })();
 
 // 状态提示在语言文件出错时也要可用。

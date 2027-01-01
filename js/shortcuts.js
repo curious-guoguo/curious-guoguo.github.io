@@ -68,16 +68,19 @@
     if (event.defaultPrevented || event.isComposing || event.altKey) return;
     const key = event.key.toLowerCase();
     const modal = document.querySelector('dialog[open], .fatal-error-overlay');
+    const side = modal && (modal.id === 'navDrawer' || modal.hasAttribute('data-docked'));
     if (event.ctrlKey || event.metaKey) {
-      if (key === 'k' && (!modal || modal === search)) {
+      if (key === 'k' && (!modal || modal === search || side)) {
         event.preventDefault();
         if (!event.repeat) Search.toggle();
       }
       return;
     }
-    if (modal?.id === 'navDrawer' && /^[1-8]$/.test(key) && !event.shiftKey) {
+    if (side && /^[1-8/]$/.test(key) && !event.shiftKey && !event.target.matches('input, textarea, select, [contenteditable]')) {
       event.preventDefault();
-      if (!event.repeat) go(Number(key)-1);
+      if (event.repeat) return;
+      if (key === '/') Search.toggle();
+      else go(Number(key)-1);
       return;
     }
     if (modal) {

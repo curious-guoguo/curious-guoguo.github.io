@@ -28,7 +28,7 @@ async function verify(browser,touch) {
   await use('.slide.active .section-favorites');
   assert.deepEqual(await address('.favorite-row .collection-link:visible'),desmos);
   await use('.favorite-row [data-act=pin]');
-  await use('#cabinClose');await use('.site-logo:visible');
+  await use('#cabinClose');await use(touch?'#mobileLogo':'#siteLogo');
   await p.waitForURL(file+'#home');
   assert.deepEqual(await address('.pinned-group .collection-link:visible'),desmos);
   await use('.pin-jump');
@@ -47,7 +47,7 @@ async function verify(browser,touch) {
     await p.setViewportSize(viewport);
   }
   await use('.pin-origin');await p.waitForSelector(subject+'.card-highlight:focus');
-  await use('.site-logo:visible');
+  await use(touch?'#mobileLogo':'#siteLogo');
 
   // 用浏览器现有数据格式还原全部合集，夹入一条不在站点清单里的记录。
   const ids=await p.evaluate(()=>{
@@ -127,9 +127,9 @@ async function verify(browser,touch) {
   assert.equal(await at('[data-cat-bar=tools] .cat-chip.on').getAttribute('data-cat'),'all');
   assert.deepEqual(await p.evaluate(()=>Search.suggest('GitHub Pages 官网').slice(0,2).map(x=>x.section).sort()),
     ['circlexhy的主页','kxyjs']);
-  await use('.site-logo:visible');
+  await use(touch?'#mobileLogo':'#siteLogo');
   assert.equal(await search('kxyjs.github.io','GitHub Pages 官网'),'https://kxyjs.github.io');
-  await use('.site-logo:visible');
+  await use(touch?'#mobileLogo':'#siteLogo');
   assert.equal(await search('poki 主站','poki 主站'),'https://poki.com/zh');
   await p.evaluate(()=>applyLanguage('fr'));
   await use('.section-search:visible');

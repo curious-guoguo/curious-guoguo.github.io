@@ -1,6 +1,60 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "6.8.0",
+    "date": "2027-01-01",
+    "text": {
+      "zh": {
+        "title": "侧边栏展开就能用",
+        "items": [
+          "电脑上默认显示一列浮动图标。移入鼠标或用 Tab 聚焦就能展开，正文会让出位置。点图钉可以保持展开。",
+          "顶部「全部板块」直达 34 个入口。搜索、收藏夹、阅读和问小 G 排成一行，下面是八个页面。打开侧栏里的功能后，仍能直接切换页面。",
+          "设置、外观和其他可以在侧栏内切换。手机点左上角打开，点返回箭头回到页面列表。"
+        ]
+      },
+      "zh-TW": {
+        "title": "側邊欄展開就能用",
+        "items": [
+          "電腦上預設顯示一列浮動圖示。移入滑鼠或用 Tab 聚焦即可展開，正文會讓出位置。按圖釘可以保持展開。",
+          "頂端「全部板塊」列出 34 個入口。搜尋、收藏夾、閱讀和問小 G 並排，其下是八個頁面。使用側邊欄功能時仍可直接換頁。",
+          "設定、外觀和其他可在側邊欄內切換。手機點左上角開啟，按返回箭頭回到頁面清單。"
+        ]
+      },
+      "en": {
+        "title": "Everything in the sidebar",
+        "items": [
+          "On a computer, hover over the floating icons or press Tab to expand the sidebar. The page moves aside. Use the pin to keep it open.",
+          "All sections at the top lists 34 destinations. Search, favorites, reading and Ask G sit together above the eight pages. Switch pages while a sidebar panel is open.",
+          "Switch between Settings, Appearance and More within the sidebar. On mobile, tap the top left button to open it and the back arrow to return to the page list."
+        ]
+      },
+      "ja": {
+        "title": "サイドバーからすぐ操作",
+        "items": [
+          "パソコンでは左のアイコンにポインターを合わせるか Tab キーで選択すると、本文が右に寄り、サイドバーが広がります。ピンで固定できます。",
+          "上部の「全セクション」から 34 項目に直接アクセスできます。検索、保存、読書、G への質問の下に 8 ページが並び、パネルを開いたままページを切り替えられます。",
+          "設定、外観、その他はサイドバー内で切り替えられます。スマホは左上から開き、戻る矢印でページ一覧に戻れます。"
+        ]
+      },
+      "ko": {
+        "title": "사이드바에서 바로 사용하기",
+        "items": [
+          "컴퓨터에서는 왼쪽 아이콘 위에 마우스를 올리거나 Tab 키를 누르면 본문이 옆으로 이동하며 사이드바가 열려요. 핀으로 고정할 수 있어요.",
+          "맨 위의 전체 메뉴에서 34개 항목으로 바로 이동해요. 검색, 저장, 독서, G에게 묻기 아래에 8개 페이지가 있어요. 패널을 연 채로 페이지를 바꿀 수 있어요.",
+          "설정, 화면, 기타를 사이드바 안에서 바꿀 수 있어요. 휴대폰에서는 왼쪽 위를 눌러 열고 뒤로 가기 화살표로 페이지 목록에 돌아가세요."
+        ]
+      },
+      "fr": {
+        "title": "Tout dans le volet latéral",
+        "items": [
+          "Sur ordinateur, survolez les icônes ou utilisez la touche Tab pour ouvrir le volet. La page se décale. Cliquez sur l’épingle pour le garder ouvert.",
+          "En haut, Toutes les rubriques réunit 34 accès. La recherche, les favoris, la lecture et Petit G se trouvent au-dessus des huit pages. Changez de page même si le volet est ouvert.",
+          "Passez des paramètres à l’apparence ou aux autres outils dans le volet. Sur mobile, touchez le bouton en haut à gauche pour l’ouvrir et la flèche de retour pour retrouver les pages."
+        ]
+      }
+    }
+  },
+  {
     "version": "6.7.0",
     "date": "2027-01-01",
     "text": {

@@ -95,7 +95,7 @@ window.SiteKnowledge=(()=>{
   }
   const weight=(s,keys)=>keys.reduce((n,k)=>n+(contains(s,k)?Math.min(6,k.length):0),0);
   function create(){
-    const name=document.querySelector('#siteLogo .wordmark').textContent.trim();
+    const name=document.querySelector('#mobileLogo .wordmark').textContent.trim();
     const profile=say('profile').replace('{name}',name);
     const identity=say('identity')+profile;
     const domain=document.querySelector('link[rel=canonical]').href;

@@ -36,7 +36,7 @@ const model=process.env.GUIDE_GGUF;
       const chosen=db.lookup('哪款更适合不想上传的照片？',ask('第二个呢？',image.cursor).cursor);
       const about=db.lookup('这是个什么网站？谁做的？'),version=db.lookup('本站当前版本号是什么？');
       const owner=db.lookup('本站站长是谁？'),total=db.lookup('本网站收录了多少个站点？');
-      const name=document.querySelector('#siteLogo .wordmark').textContent;
+      const name=document.querySelector('#mobileLogo .wordmark').textContent;
       const accept=SiteKnowledge.supported;
       return {
         identityVerified:[
@@ -59,7 +59,7 @@ const model=process.env.GUIDE_GGUF;
         unrelated:SiteKnowledge.supported(chosen,'还有一个不同的软件。'),
         snake:ask('有什么好玩的贪吃蛇游戏？'),plane:ask('这里有什么飞机游戏？'),
         summary:ask('本站简介'),siteName:ask('这个网站叫什么名字？'),
-        author:document.querySelector('#siteLogo .wordmark').textContent,version:SITE_DATA.version,
+        author:document.querySelector('#mobileLogo .wordmark').textContent,version:SITE_DATA.version,
         count,toolsCount:SITE_DATA.cards.tools.length,gameCount:SITE_DATA.cards.arcade.length,notesCount:SITE_DATA.notes.length,
         privateDetails:index.filter(d=>d.id.startsWith('cabin/')&&d.summary).map(d=>d.id),
         cards:index.filter(d=>d.card).length,noteDocs:index.filter(d=>d.section==='articles').length,

@@ -176,7 +176,7 @@ window.Cabin = (() => {
   const shortcuts = {
     model: { title: () => t('model_settings'), detail: () => 'Qwen2.5 · 0.5B',
       icon: 'M10 3l1.5 5.5L17 10l-5.5 1.5L10 17l-1.5-5.5L3 10l5.5-1.5L10 3ZM18 14l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z',
-      color:'#6e55d3', visible: () => !!window.GuideAccess?.openAI, run: () => GuideAccess.openAI() },
+      color:'#6e55d3', visible: () => !!window.GuideAccess?.openAI, run: from => GuideAccess.openAI(from) },
     search: { title: () => t('search').input, detail: () => say('find'),
       icon: 'M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0', color: '#087bc0', run: () => Search.open() },
     notes: { title: () => t('journal_title'), detail: () => t('journal_all').replace('{n}', SITE_DATA.notes.length),
@@ -211,20 +211,22 @@ window.Cabin = (() => {
       for (const line of document.querySelectorAll('.footer-links .thanks')) box.append(line.cloneNode(true));
     }
   });
-  function visit(id) {
-    if (pages.has(id)) return show(id);
-    if (id === 'model') return entry(id)?.run();
+  function visit(id, from) {
+    if (panel.open && id === active && from?.matches('.quick-link[aria-expanded=true]')) return Sidebar.closePanel();
+    if (pages.has(id)) return show(id,from);
+    if (id === 'model') return entry(id)?.run(from);
+    if (id === 'search' && panel.hasAttribute('data-docked')) return Search.open();
     closePopovers();
     Sidebar.hide();
-    settings.close();
     if (panel.open) panel.close();
     entry(id)?.run();
   }
   function shortcut(id, style) {
     const item = entry(id);
-    const node = button('', () => visit(id), style);
+    const node = button('', () => visit(id,node), style);
     node.setAttribute('aria-haspopup','dialog');
     if (pages.has(id)) node.setAttribute('aria-controls', panel.id);
+    if (style === 'quick-link') node.setAttribute('aria-expanded','false');
     node.dataset.feature = id;
     node.style.setProperty('--tile',item.color);
     node.append(icon(item.icon), element('span','feature-label',item.title()));
@@ -489,7 +491,7 @@ window.Cabin = (() => {
     body.scrollTop = 0;
   }
   let homeSource;
-  function show(id = '') {
+  function show(id = '', from) {
     dismiss();
     const last = panel.open ? active : '';
     if (!panel.open) {
@@ -500,14 +502,20 @@ window.Cabin = (() => {
       homeSource = document.activeElement?.closest('[data-entry]')?.dataset.entry;
     }
     closePopovers();
-    Sidebar.hide();
-    settings.close();
     active = pages.has(id) ? id : '';
+    // 从侧栏清单或搜索结果进入另一项功能时，保留侧栏并同步高亮和返回焦点。
+    if (!from && Sidebar.docked) {
+      const group = Object.keys(sidebarTools).find(key => sidebarTools[key].includes(active)) || 'other';
+      if (!active) from = document.getElementById('sideDirectory');
+      else if (direct.includes(active)) from = quick.querySelector('[data-feature="'+active+'"]');
+      else from = document.querySelector('[data-open-pane="'+group+'"]');
+    }
+    if (panel.open && from?.closest('#sidebar')) Sidebar.present(panel,from);
     if (panel.open && last !== active) {
       Motion.changePanel(panel.firstElementChild, body, render, active ? 1 : -1);
     } else {
       render();
-      if (!panel.open) panel.showModal();
+      if (!panel.open) Sidebar.present(panel,from);
     }
     if (last && !active) {
       body.scrollTop = homeScroll;

@@ -36,7 +36,7 @@ async function check(browser, engine) {
     assert.ok(await hit(copy),'复制入口被遮挡 '+w+' × '+h);
     await p.tap(copy);
     await p.waitForFunction(()=>window.testCopy==='https://curious-guoguo.github.io/#home');
-    assert.equal(await p.locator('#sidebarOpen').getAttribute('aria-expanded'),'false');
+    assert.equal(await p.locator('#sidebarOpen').getAttribute('aria-expanded'),'true');
     await p.evaluate(()=>{window.testCopy='';window.blockCopy=true;});
     await p.tap(copy);
     const manual = '#settingsMenu .page-manual input';
@@ -71,7 +71,7 @@ async function check(browser, engine) {
   await p.tap('#sidebarOpen');
   await p.tap('#appearanceButton');
   await p.waitForSelector('#settingsMenu[open] [data-paper]');
-  assert.ok(await p.locator('#settingsMenu').evaluate(d=>d.matches(':modal')));
+  assert.ok(await p.locator('#settingsMenu').evaluate(d=>!d.matches(':modal') && d.closest('#navDrawer').matches(':modal')));
   await p.setViewportSize({width:844,height:390});
   await p.tap('#settingsClose');
   await p.tap('#sidebarOpen');

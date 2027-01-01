@@ -81,7 +81,7 @@ async function verify(browser, touch) {
   const active = '#siteNav a[href="#arcade"]';
   await use(active);
   await page.waitForFunction(()=>document.querySelector('.slide.active .slide-body').scrollTop===0);
-  await use('.site-logo:visible');await page.waitForURL(url+'#home');
+  await use(touch?'#mobileLogo':'#siteLogo');await page.waitForURL(url+'#home');
   await use('.ps-open');await page.fill('.ps-input','Level Devil');
   await use('.ps-item:first-child');
   await page.waitForSelector('.slide.active .game-link:focus');

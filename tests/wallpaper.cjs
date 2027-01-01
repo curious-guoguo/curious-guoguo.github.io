@@ -56,18 +56,17 @@ async function pixels(page, host) {
       return Math.round(total / count * 10) / 10;
     }
     const mid = Math.floor(h / 2);
-    return { edge: average(3, 10, 32, w - 32), middle: average(mid - 2, mid + 3, 32, w - 32),
+    const inset = Math.min(32, Math.floor(w/3));
+    return { edge: average(3, 10, inset, w-inset), middle: average(mid - 2, mid + 3, inset, w-inset),
       corner: average(0, 3, 0, 3, 2) };
   }, [actual, flat, underneath]);
   console.log(host, diff);
   assert.ok(diff.edge > 3 && diff.edge > diff.middle * 2, '折射应集中于边缘');
   if (host === '#sidebar' && page.viewportSize().width > 960) {
-    assert.equal(x, 0, '桌面侧栏与左侧窗口边缘齐平');
-    assert.equal(await layer.evaluate(el => parseFloat(getComputedStyle(el).borderTopLeftRadius)), 0);
-    assert.ok(diff.corner > 2, '直角侧栏的纹理应延伸到边缘');
-  } else {
-    assert.ok(diff.corner < 2, '圆角外不应出现方形图层');
+    assert.ok(x >= 10, '浮动侧栏与窗口间保留间距');
+    assert.ok(await layer.evaluate(el => parseFloat(getComputedStyle(el).borderTopLeftRadius)) >= 20);
   }
+  assert.ok(diff.corner < 2, '圆角外不应出现方形图层');
 }
 
 async function exercise(browser, engine) {
@@ -98,6 +97,10 @@ async function exercise(browser, engine) {
   await page.evaluate(() => window.dispatchEvent(new Event('resize')));
   assert.equal(await page.locator('#settingsMenu .glass-effective').getAttribute('data-state'), 'wallpaper');
   await pixels(page, '#sidebar');
+  await page.hover('#siteNav .active');
+  await page.waitForFunction(()=>document.getElementById('sidebar').offsetWidth>200);
+  await pixels(page, '#sidebar');
+  await page.mouse.move(800,10);
   await pixels(page, '.destination');
   await page.click('#appearanceButton');
   await pixels(page, '.settings-options');
@@ -106,7 +109,8 @@ async function exercise(browser, engine) {
   await page.click('#sidebarOpen');
   await pixels(page, '#sidebar');
   await page.click('#appearanceButton');
-  await pixels(page, '.settings-options');
+  assert.equal(await page.locator('#settingsMenu .glass-sample:visible').count(),0);
+  await pixels(page, '#sidebar');
   await page.keyboard.press('Escape');
   await page.waitForSelector('#sidebarOpen:focus');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
