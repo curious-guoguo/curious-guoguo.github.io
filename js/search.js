@@ -109,6 +109,7 @@ const Search = (() => {
   function refresh() {
     const words = t('search');
     document.querySelector('.ps-open-t').textContent = words.ph;
+    document.querySelector('.ps-short').textContent = words.input;
     for (const button of buttons) {
       button.setAttribute('aria-label', words.input);
       button.setAttribute('aria-keyshortcuts', 'Control+k Meta+k');

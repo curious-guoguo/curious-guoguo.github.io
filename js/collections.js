@@ -65,7 +65,12 @@ const Collections = (() => {
     jump.type = 'button';
     jump.setAttribute('aria-controls', directory.id);
     jump.append(count);
-    bar.append(jump);
+    // 游戏直达属于栏目标题。切换到没有游戏的分类也不会改变筛选按钮的位置。
+    const heading = bar.closest('.slide').querySelector('.sites-heading');
+    if (heading) {
+      heading.querySelector('.game-jump')?.remove();
+      heading.querySelector('.section-favorites').before(jump);
+    } else bar.append(jump);
     const header = element('div','games-heading');
     const title = element('h2','',t('game_jump'));
     title.id = 'gameHeading';

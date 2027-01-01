@@ -254,6 +254,8 @@ window.Cabin = (() => {
         const bar = element('div','sites-heading');
         title.before(bar);
         bar.append(title,shortcut('favorites','feature-link section-favorites'));
+        const jump = bar.closest('.slide').querySelector('.game-jump');
+        if (jump) title.after(jump);
       }
     }
     placeDirectory(document.querySelector('.slide.active') || document.querySelector('.slide.home'));

@@ -9,34 +9,32 @@ const Cards = (() => {
     if (card.iconType === 'email') {
       return document.getElementById('emailIcon').content.cloneNode(true);
     }
-    if (!card.icon) {
-      if (!card.category) return null;
-      const letter = Array.from(tx(card.title).trim())[0] || '·';
-      const tile = element('span', 'card-fb', letter.toUpperCase());
-      tile.style.setProperty('--fb-h', (letter.codePointAt(0)*29)%360);
-      tile.setAttribute('aria-hidden', 'true');
-      return tile;
+    if (!card.icon && !card.category) return null;
+    // 图标请求被取消时，浏览器可能不触发 error。先排好同尺寸的备用图标，
+    // 等真实图标可用再替换，避免离线破图和加载时标题左右跳动。
+    const tile = element('span', card.iconFallback ? 'card-fallback' : 'card-fb', card.iconFallback);
+    tile.setAttribute('aria-hidden', 'true');
+    if (!card.iconFallback) {
+      const label = card.icon ? new URL(card.icon, document.baseURI).hostname.replace(/^www\./, '') : tx(card.title).trim();
+      let hue = 0;
+      for (const ch of label) hue = (hue * 31 + ch.charCodeAt(0)) % 360;
+      tile.style.setProperty('--fb-h', hue);
+      tile.textContent = (Array.from(label)[0] || '·').toUpperCase();
     }
+    if (!card.icon) return tile;
     const iconClass = card.type === 'split' ? 'split-header-icon' : card.iconClass || 'card-favicon';
     const img = element('img', iconClass);
     img.alt = '';
     img.loading = 'lazy';
     img.decoding = 'async';
     if (card.invert) img.classList.add('invert-' + card.invert);
-    img.addEventListener('error', () => {
-      const tile = element('span', card.iconFallback ? 'card-fallback' : 'card-fb', card.iconFallback);
-      tile.setAttribute('aria-hidden', 'true');
-      if (!card.iconFallback) {
-        const host = new URL(img.src).hostname.replace(/^www\./, '');
-        let hue = 0;
-        for (const ch of host) hue = (hue * 31 + ch.charCodeAt(0)) % 360;
-        tile.style.setProperty('--fb-h', hue);
-        tile.textContent = (host[0] || '·').toUpperCase();
-      }
-      img.replaceWith(tile);
+    img.addEventListener('load', () => {
+      if (img.naturalWidth) tile.replaceWith(img);
     }, { once: true });
+    img.addEventListener('error', () => img.remove(), { once: true });
+    tile.append(img);
     img.src = card.icon;
-    return img;
+    return tile;
   }
 
   function shortDescription(text) {
@@ -117,7 +115,9 @@ const Cards = (() => {
         if (!desc) return;
         const previewText = open && (!InputMode.touch || card.classList.contains('split-card'));
         if (card.classList.contains('is-desc-open') === previewText) return;
-        Motion.resize(desc, () => card.classList.toggle('is-desc-open', previewText));
+        const update = () => card.classList.toggle('is-desc-open', previewText);
+        if (InputMode.touch && card.classList.contains('split-card')) Motion.resize(desc, update);
+        else update();
       }
     }
 

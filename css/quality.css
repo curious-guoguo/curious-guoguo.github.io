@@ -40,7 +40,7 @@ html[data-glass="full"] #readFlight {
   background: linear-gradient(135deg, #ffffff30, #b7d8ff18); box-shadow: var(--control-shadow);
 }
 html[data-glass] :is(.footer-links, .timeline, .all-notes) { position: relative; z-index: 0; }
-.footer-links { position: relative; right: 10px; }
+.footer-links { position: relative; padding: 7px 10px; }
 html[data-glass] :is(.footer-links, .timeline, .all-notes)::before {
   content: ""; pointer-events: none; position: absolute; z-index: -1;
   inset: -7px -10px; border-radius: 99px; background: var(--mini); box-shadow: var(--mini-edge);
@@ -48,6 +48,7 @@ html[data-glass] :is(.footer-links, .timeline, .all-notes)::before {
 html[data-glass="full"] :is(.footer-links, .timeline, .all-notes)::before {
   -webkit-backdrop-filter: blur(12px) saturate(132%); backdrop-filter: blur(12px) saturate(132%);
 }
+html[data-glass] .footer-links::before { inset: 0; }
 html[data-glass] .all-notes::before { inset: 0; border-radius: inherit; }
 html[data-glass="full"] .all-notes::before { backdrop-filter: var(--pill-refract, blur(4px) saturate(136%)); }
 html[data-glass] .all-notes { border-radius: 13px; }
@@ -58,11 +59,7 @@ html[data-glass] .timeline::before { inset: -8px -12px -12px; border-radius: 22p
   }
 }
 @media (max-width: 768px) {
-  .footer-links { right: 6px; }
-  html[data-glass] .footer-links::before { inset: -5px -6px; }
-}
-@media (max-width:480px) {
-  .home-footer .footer-links { right: 0; margin-inline-start: 0; }
+  .footer-links { padding: 5px 8px; }
 }
 
 /* 面板已经折射了背景。内部按钮和列表行使用同色的薄玻璃，避免嵌套多层大面积模糊。 */
@@ -484,7 +481,6 @@ html[data-wallpaper]:not([data-theme="light"])[data-glass] .all-notes::before {
 }
 
 @media (max-width: 768px) {
-  .home-footer .footer-links { max-width: calc(100% - 12px); }
   .credit-notes {
     width: min(28em, calc(100vw - 52px));
     max-height: max(90px, calc(100dvh - var(--header-height) - 62px - env(safe-area-inset-bottom, 0px)));

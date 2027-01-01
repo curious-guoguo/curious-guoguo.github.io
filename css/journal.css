@@ -55,6 +55,12 @@
   .note-label { gap: .2em; font-size: .9rem; }
   .note-chevron { display: none; }
 }
+@container page (720px <= width < 855px) {
+  .journal-tools .all-notes { padding-inline: .25em; gap: .35em; font-size: .8rem; }
+  .note-link { padding: .7rem .64rem; gap: .6em; }
+  .note-link .thumb { width: 3.2rem; height: 2.62rem; }
+  .note-label { font-size: .86rem; }
+}
 @media (max-width: 768px) {
   .journal-tools .all-notes { min-height: 42px; }
   #noteList { background: none; box-shadow: none; border: 0; gap: 10px; grid-auto-rows: auto; }
@@ -72,8 +78,8 @@
   }
   .journal-tools .all-notes :is(.icon,.cabin-icon) { width: 19px; height: 19px; }
   #noteList { grid-template-columns: minmax(0,1fr); gap: 9px; }
-  .note-link { gap: .88em; padding: .68em .86em .68em .68em; }
-  .note-link .thumb { width: 4.6em; height: 3.42em; }
+  .note-link { gap: .8em; padding: .56em .8em .56em .6em; }
+  .note-link .thumb { width: 3.85em; height: 2.85em; }
   .note-label { font-size: .94rem; gap: .32em; }
   .note-chevron { display: block; }
 }

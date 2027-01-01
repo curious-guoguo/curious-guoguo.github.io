@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "6.6.1",
+    "date": "2027-01-01",
+    "text": {
+      "zh": {
+        "title": "小窗口也能看全首页",
+        "items": [
+          "窄窗口保留侧栏文字，站点分类和文章并排显示。手机横屏也能在搜索框下方看到三个分类。",
+          "「游戏直达」移到游乐场标题旁。筛选按钮均匀排列，鼠标移到卡片上查看说明时，后面的站点会留在原位。"
+        ]
+      },
+      "zh-TW": {
+        "title": "小視窗也能看清首頁",
+        "items": [
+          "較窄的電腦視窗會保留側欄文字，網站分類和文章並排顯示。手機橫放時，三個分類都在搜尋框下方。",
+          "「遊戲直達」移到遊樂場標題旁。篩選按鈕分行對齊，滑鼠移到卡片上查看說明時，下方的網站會留在原位。"
+        ]
+      },
+      "en": {
+        "title": "A better fit for smaller screens",
+        "items": [
+          "Narrow desktop windows keep the sidebar labels and display categories beside the articles. On phones in landscape, all three categories fit below search.",
+          "Game links now sits next to the Arcade heading. Filter buttons wrap into even rows, and hovering over a card leaves the rows below it in place."
+        ]
+      },
+      "ja": {
+        "title": "小さな画面でも見やすいホームに",
+        "items": [
+          "パソコンのウィンドウを狭くしても、サイドバーの項目名を表示したまま、分類と記事を横に並べます。スマホの横画面では検索欄の下に 3 つの分類が並びます。",
+          "「ゲーム一覧」をページの見出しの横に移動しました。絞り込みボタンは均等に並び、カードにマウスを合わせても下の行は動きません。"
+        ]
+      },
+      "ko": {
+        "title": "작은 화면에서도 보기 편한 홈",
+        "items": [
+          "좁은 데스크톱 창에서도 사이드바에 메뉴 이름이 보이고 사이트 분류와 글이 나란히 표시돼요. 휴대폰을 가로로 놓으면 검색창 아래에 세 분류가 모두 보여요.",
+          "‘게임 바로가기’를 페이지 제목 옆으로 옮겼어요. 필터 버튼을 고르게 배치하고 카드에 마우스를 올려도 아래 행이 움직이지 않게 했어요."
+        ]
+      },
+      "fr": {
+        "title": "Un accueil adapté aux petits écrans",
+        "items": [
+          "Sur ordinateur, les noms du menu restent visibles et les catégories côtoient les articles même dans une fenêtre étroite. Sur mobile en mode paysage, les trois catégories apparaissent sous la recherche.",
+          "Le bouton « Accès aux jeux » se trouve à côté du titre Arcade. Les filtres se répartissent en rangées équilibrées et les cartes restent en place au survol."
+        ]
+      }
+    }
+  },
+  {
     "version": "6.6.0",
     "date": "2027-01-01",
     "text": {

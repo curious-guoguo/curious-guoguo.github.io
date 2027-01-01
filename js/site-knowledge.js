@@ -276,6 +276,10 @@ window.SiteKnowledge=(()=>{
       if(/(?:首页|主頁|首頁|主页)(?:的)?(?:新)?(?:排版|布局|佈局|版面|怎么排|怎麼排|如何排列)|home(?:page)? (?:design|layout)|disposition de l.accueil|ホームの配置|홈 화면 배치/u.test(q)) {
         return exact(t('home_layout_help'),['home','cabin/layout'],t('history_layout'));
       }
+      if (/游戏直达|遊戲直達|game links|ゲーム一覧|게임 바로가기|accès aux jeux/u.test(q) &&
+          /在哪|哪里|哪裡|怎么开|怎么找|找不到|不见|不見|消失|怎麼開|怎麼找|where|find|missing|どこ|見つか|어디|없어|où|trouver|introuvable/u.test(q)) {
+        return exact(t('game_jump_help'),['arcade'],t('game_jump'));
+      }
       const need=needs.find(([re])=>re.test(q));
       if(/^(?:(?:关于|關於)?(?:本网站|本站|这个网站|這個網站|这个站|个人主页)|这是哪里|这里可以干嘛|这是干什么的|你的网站叫什么|你知道你所在的网站吗|我想知道你所在的网站)$/u.test(q)||
         /(?:哪个|什么)网[站页]|所在的网站|網站名稱|网站名|站名|(?:网站|本站|主[页頁])(?:的)?(?:叫|简介|介紹|介绍|基本信息|信息|都有|有什么|有啥|有多大)|这是.{0,10}网站|what (?:web)?site (?:are you|is this)/u.test(q)&&!topic&&!count&&!about&&

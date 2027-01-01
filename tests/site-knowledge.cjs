@@ -51,7 +51,7 @@ const model=process.env.GUIDE_GGUF;
           accept(total,'这个网站收录了 '+count+' 个站点。'),!accept(total,'网站有 12 个站点。')
         ],
         missed,named:named.length,
-        layout:ask('首页的排版是怎样的？'),sidebar:ask('手机怎么打开侧边栏？'),wallpaper:ask('怎么更换壁纸？'),share:ask('怎么复制本页链接？'),
+        layout:ask('首页的排版是怎样的？'),jump:ask('找不到游戏直达按钮，它在哪里？'),sidebar:ask('手机怎么打开侧边栏？'),wallpaper:ask('怎么更换壁纸？'),share:ask('怎么复制本页链接？'),
         chosen:chosen.refs.map(d=>d.id),consistent:SiteKnowledge.supported(chosen,'用 Squoosh 就能在本机压缩。'),
         pick:chosen.pick,choice:SiteKnowledge.chosenCard(chosen,'Squoosh')?.id,
         absent:SiteKnowledge.chosenCard(chosen,'TinyPNG'),cardText:chosen.refs[0]?.summary,
@@ -101,6 +101,7 @@ const model=process.env.GUIDE_GGUF;
     for(const name of data.nav)assert.ok(data.sections.direct.includes(name),name);
     assert.deepEqual(data.sections.ids,data.pageIDs);
     assert.deepEqual(data.layout.ids,['home','cabin/layout']);
+    for (const word of ['游乐场','标题旁','全部']) assert.ok(data.jump.direct.includes(word));
     for (const word of ['站点分类','文章','自定义首页']) assert.ok(data.layout.direct.includes(word));
     assert.deepEqual(data.sidebar.ids,['settings','theme','other-actions']);
     for (const word of ['左上角','设置','外观','其他']) assert.ok(data.sidebar.direct.includes(word));

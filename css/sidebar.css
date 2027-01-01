@@ -1,10 +1,10 @@
 /* 页面和侧栏始终各占自己的宽度。窄屏时只在展开侧栏期间覆盖内容。 */
 :root {
   --side-gap: 0px;
-  --side-width: clamp(216px, 16.7vw, 254px);
+  --side-width: clamp(212px, 16vw, 240px);
   --side-space: calc(var(--side-width) + var(--side-gap) + env(safe-area-inset-left));
 }
-.topbar { display: none; }
+.topbar, .topbar .home-label { display: none; }
 .sidebar {
   position: fixed; z-index: 100; isolation: isolate;
   transform-origin: left center;
@@ -29,7 +29,7 @@
   padding: var(--side-padding) 7px var(--side-padding) 15px;
 }
 .sidebar .site-logo {
-  flex: 1; gap: 7px; font-size: clamp(.92rem, 1.1vw, 1.1rem);
+  flex: 1; gap: 7px; font-size: clamp(.875rem, 1.065vw, 1.01rem);
   line-height: 1.2; min-height: 44px;
 }
 .sidebar .site-logo img { width: 31px; height: 31px; }
@@ -106,7 +106,7 @@ html.starting :is(.section-search,.side-actions) { visibility: hidden; }
 
 /* 收起后不改变顺序。每个图标保留文字名称和悬停提示。 */
 @media (min-width: 961px) {
-  :root { --page-gutter: max(clamp(28px,4vw,78px), (100vw - var(--side-space) - 1440px) / 2); }
+  :root { --page-gutter: max(clamp(20px, 8vw - 60px, 76px), (100vw - var(--side-space) - 1440px) / 2); }
   :root[data-rail] { --side-width: 78px; }
   .deck { margin-left: var(--side-space); width: calc(100% - var(--side-space)); transform-origin: right center; }
   .sidebar {
@@ -129,8 +129,14 @@ html.starting :is(.section-search,.side-actions) { visibility: hidden; }
   [data-rail] .rail-mark { transform: scaleX(-1); }
   [data-rail] .side-scroll :is(a,button) { padding-inline: 0; justify-content: center; }
 }
-@media (min-width:961px) and (max-width:1180px) {
-  :root { --page-gutter: 24px; }
+/* 侧栏和正文同时缩放。中等窗口保留完整的中文栏目名和收起按钮。 */
+@media (min-width:961px) and (max-width:1199px) {
+  :root:not([data-rail]) { --side-width: clamp(168px, 20vw - 24px, 212px); }
+  :root:not([data-rail]) .sidebar { --side-padding: 10px; font-size: .91rem; }
+  .side-head .site-logo { padding-inline-start: 9px; }
+  .sidebar .site-logo .wordmark, .side-search kbd { display: none; }
+  .side-scroll :is(a,button) { gap: 9px; }
+  .side-actions button::after { margin-inline-end: 1px; }
 }
 @media (min-width:961px) and (max-height:725px) {
   .sidebar { --side-row: 42px; --row-gap: 2px; }
@@ -163,6 +169,8 @@ html.starting :is(.section-search,.side-actions) { visibility: hidden; }
   }
   .topbar .site-logo { justify-self: center; font-size: clamp(.94rem,4.65vw,1.23rem); gap: 8px; }
   .topbar .site-logo img { width: 30px; height: 30px; }
+  body:has(.home.active .hero:not([hidden])) #mobileLogo .wordmark { display: none; }
+  body:has(.home.active .hero:not([hidden])) #mobileLogo .home-label { display: inline; font-size: .88em; letter-spacing: 0; }
   .topbar .icon-button { position: relative; width: 44px; height: 44px; }
   .topbar .icon-button .icon { width: 21px; height: 21px; }
   .sidebar {
