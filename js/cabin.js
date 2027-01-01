@@ -1,28 +1,17 @@
-// 首页的时钟胶囊、顶部通知和小 G 的面板共用这一份状态。
+// 功能页、菜单入口、版本提醒和操作反馈。
 window.Cabin = (() => {
   const langs = ['zh', 'zh-TW', 'en', 'ja', 'ko', 'fr'];
   const words = {
-    all: ['全部功能','全部功能','All features','機能一覧','전체 기능','Fonctions'],
     find: ['搜文章、站点或拼音','搜尋文章、站點或拼音','Articles, sites or Pinyin','記事・サイト・ピンイン','글, 사이트, 병음 검색','Articles, sites ou pinyin'],
-    personal: ['我的空间','我的空間','My space','マイスペース','내 공간','Mon espace'],
     reading: ['阅读与写作','閱讀與寫作','Read & write','読む・書く','읽기와 쓰기','Lire et écrire'],
-    appearance: ['外观与设备','外觀與裝置','Appearance & device','外観とデバイス','화면 및 기기','Apparence et appareil'],
     history: ['动态与成就','動態與成就','Updates & badges','お知らせとバッジ','소식과 배지','Actualités et badges'],
     other: ['其他功能','其他功能','More features','その他の機能','기타 기능','Autres fonctions'],
     inbox: ['看看大家写了什么','看看大家寫了什麼','From readers','みんなの投稿','독자들이 쓴 글','Articles des lecteurs'],
     drafts: ['新文章与草稿','新文章與草稿','New posts & drafts','新規作成と下書き','새 글과 초안','Articles et brouillons'],
-    title: ['小 G 的太空舱','小 G 的太空艙','G’s space capsule','小さな G の宇宙船','꼬마 G의 우주선','La capsule de G'],
-    welcome: ['你回来啦！我攒了 {n} 条新消息。','你回來啦！我攢了 {n} 則新消息。','Welcome back! I saved {n} updates for you.','おかえり！お知らせが {n} 件あるよ。','돌아왔구나! 새 소식이 {n}개 있어.','Te revoilà ! J’ai {n} nouveautés pour toi.'],
-    one: ['你回来啦！我攒了 1 条新消息。','你回來啦！我攢了 1 則新消息。','Welcome back! One new update for you.','おかえり！新しいお知らせがあるよ。','돌아왔구나! 새 소식이 하나 있어.','Te revoilà ! J’ai une nouveauté pour toi.'],
-    hello: ['嗨，搭子！我是小 G。','嗨，夥伴！我是小 G。','Hey, space pal! I’m G.','やあ！ぼくは G だよ。','안녕, 우주 친구! 난 꼬마 G야.','Salut, copilote ! Moi, c’est G.'],
-    current: ['你已经跟上小站的最新进度啦。','你已經跟上小站的最新進度啦。','You’re all caught up.','最新情報はすべてチェック済み！','새 소식을 모두 확인했어요.','Tu es à jour.'],
-    since: ['自 {v} 以来','自 {v} 以來','Since {v}','{v} 以降','{v} 이후','Depuis la version {v}'],
-    latest: ['最近更新','最近更新','Latest update','最新の更新','최근 업데이트','Dernière mise à jour'],
-    reminders: ['回来时提醒我有更新','回來時提醒我有更新','Show updates when I return','再訪時に更新をお知らせ','다시 방문할 때 업데이트 알림','M’avertir des nouveautés à mon retour'],
+    reminders: ['版本提醒','版本提醒','Version alerts','バージョン通知','버전 알림','Alertes de version'],
     local: ['只在这个浏览器里记住我的选择。','只在這個瀏覽器裡記住我的選擇。','Preferences stay in this browser.','設定はこのブラウザだけに保存します。','설정은 이 브라우저에만 저장돼요.','Ces réglages restent dans ce navigateur.'],
     back: ['返回','返回','Back','戻る','뒤로','Retour'],
     open: ['查看','查看','View','見る','보기','Voir'],
-    island: ['灵动岛','動態島','Dynamic Island','ダイナミックアイランド','다이내믹 아일랜드','Îlot dynamique']
   };
   const tr = row => row[langs.indexOf(currentLang)] || row[0];
   const say = key => tr(words[key]);
@@ -31,10 +20,7 @@ window.Cabin = (() => {
   const title = document.getElementById('cabinTitle');
   const back = document.getElementById('cabinBack');
   const close = document.getElementById('cabinClose');
-  const jump = element('nav','map-jump');
-  title.after(jump);
-  const key = document.getElementById('islandKey');
-  const count = key.querySelector('.island-count');
+  const alerts = document.querySelector('#settingsMenu .version-notice');
   const pages = new Map();
   const releases = SITE_DATA.releases || [];
   const version = SITE_DATA.version;
@@ -42,8 +28,7 @@ window.Cabin = (() => {
   let previous = safeGet(seenKey);
   let unread = Math.max(0, releases.findIndex(row => row.version === previous));
   let remind = safeGet('site_return_notice') !== 'off';
-  let active = '', started = false, cleanup, homeScroll = 0;
-  const greeting = () => unread ? say(unread === 1 ? 'one' : 'welcome').replace('{n}', unread) : say('hello');
+  let active = '', started = false, cleanup;
 
   function button(label, fn, style = 'cabin-action') {
     const node = element('button', style, label);
@@ -76,10 +61,14 @@ window.Cabin = (() => {
 
   // 新消息来自版本日志。刷新、切换语言和跨标签页打开不会虚增条数。
   function badge() {
-    count.hidden = !unread;
-    count.textContent = unread || '';
-    key.title = say('title') + ' · ' + t('all_sections');
-    key.setAttribute('aria-label', [key.title,unread ? greeting() : say('island')].join(' · '));
+    const log = document.querySelector('.other-features [data-feature="releases"]');
+    if (!log) return;
+    const count = log.querySelector('.version-count') || element('span','version-count');
+    count.hidden = !remind || !unread;
+    count.textContent = count.hidden ? '' : unread;
+    if (!count.parentNode) log.append(count);
+    const name = tx(SITE_DATA.releaseLabels);
+    log.setAttribute('aria-label',count.hidden ? name : name + ' · ' + unread + ' · ' + version);
   }
   function seen() {
     if (!releases.length || releases[0].version !== version) return;
@@ -127,21 +116,16 @@ window.Cabin = (() => {
   function notice(text, open, label) {
     if (document.querySelector('dialog[open]')) return;
     clearTimeout(vanish);
-    // 回访提醒跟随首页时钟。其他提示仍可在任意栏目出现。
-    const inline = open === showChanges && key.getClientRects().length;
-    const host = inline ? key.parentNode : document.body;
-    if (island.parentNode !== host) host.append(island);
     onOpen = open;
     island.hidden = false;
     message.textContent = text;
-    action.textContent = inline ? tx(SITE_DATA.releaseLabels) : label || say('open');
+    action.textContent = label || say('open');
     action.hidden = hide.hidden = !open;
     hide.setAttribute('aria-label', t('modal_close'));
     island.classList.toggle('can-open', !!open);
     island.classList.add('show');
     if (island.animate && !motionQuery.matches) {
-      // 时钟旁只做原地回弹，窄屏起始帧也不会碰到顶部导航。
-      island.animate([{scale:'.74 .8',translate:inline ? '0 0' : '0 -8px',borderRadius:'44px'},
+      island.animate([{scale:'.74 .8',translate:'0 -8px',borderRadius:'44px'},
         {scale:'1.028 1.06',offset:.66},{scale:'1',translate:'0 0'}],
         {duration:410,easing:'cubic-bezier(.2,.75,.3,1)'});
     }
@@ -158,7 +142,7 @@ window.Cabin = (() => {
     if (e.key === 'Escape' && onOpen) dismiss();
   });
 
-  // 主入口只分配一次。完整清单和小 G 都读取实际可用的功能。
+  // 主入口只分配一次。小 G 通过各分组查询真实入口。
   const settings = document.getElementById('settingsMenu');
   const quick = document.getElementById('sidebar');
   const direct = ['guide','favorites'];
@@ -196,7 +180,18 @@ window.Cabin = (() => {
     aliases: ['致谢','致謝','credits','thanks'],
     icon: 'M12 21C9 18 2 14 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6-7 10-10 13Z',
     build(box) {
-      for (const line of document.querySelectorAll('.credit-source .thanks')) box.append(line.cloneNode(true));
+      const marks = [
+        'M5 18v-5m7 5V6m7 12V9M2 21h20',
+        'M6 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0 0v8m0 6a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm12-11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0 0c0 6-10 0-12 5',
+        'M9 19H8l-5 3 1-6a9 9 0 1 1 5 3ZM8 10h8m-8 4h4'
+      ];
+      const list = element('div','credit-list');
+      for (const [i,line] of document.querySelectorAll('.credit-source .thanks').entries()) {
+        const card = line.cloneNode(true);
+        if (marks[i]) card.prepend(icon(marks[i]));
+        list.append(card);
+      }
+      box.append(list);
     }
   });
   function visit(id, from) {
@@ -274,7 +269,10 @@ window.Cabin = (() => {
     const switches = settings.querySelector('.settings-switches');
     switches.replaceChildren();
     if (window.Library) switches.append(Library.rememberSwitch());
-    if (releases.length) switches.append(reminder('settingsReminder'));
+    if (releases.length) {
+      alerts.replaceChildren(reminder('settingsReminder'));
+      alerts.hidden = false;
+    }
     for (const heading of document.querySelectorAll('[data-feature-group]')) {
       heading.textContent = say(heading.dataset.featureGroup);
     }
@@ -282,38 +280,11 @@ window.Cabin = (() => {
       const item = entry(node.dataset.feature);
       if (!item) { node.hidden = true; continue; }
       node.hidden = false;
-      node.title = item.title();
-      node.setAttribute('aria-label',node.title);
-      node.querySelector('.feature-label').textContent = node.title;
+      node.dataset.hint = item.title();
+      node.setAttribute('aria-label',node.dataset.hint);
+      node.querySelector('.feature-label').textContent = node.dataset.hint;
     }
-  }
-  function tile(id) {
-    const item = entry(id);
-    const node = button('', () => visit(id), 'cabin-tile');
-    if (pages.has(id)) node.dataset.cabin = id;
-    else {
-      node.dataset.actionId = id;
-      node.setAttribute('aria-haspopup','dialog');
-    }
-    node.style.setProperty('--tile',item.color);
-    const art = element('span','cabin-graphic');
-    art.append(icon(item.icon));
-    const label = element('span','tile-text');
-    label.append(element('strong','',item.title()), element('small','',item.detail()));
-    node.append(art,label);
-    return node;
-  }
-  function news() {
-    const notes = button('', showChanges, 'cabin-news');
-    notes.dataset.actionId = 'releases';
-    notes.setAttribute('aria-haspopup','dialog');
-    const head = element('span','cabin-caption', tx(SITE_DATA.releaseLabels) + ' · ' + version);
-    head.append(icon('M9 5l7 7-7 7'));
-    notes.append(head);
-    for (const row of releases.slice(0, Math.max(1,Math.min(3,unread)))) {
-      notes.append(element('strong','',tx(row.text).title));
-    }
-    return notes;
+    badge();
   }
   // 原生页面、选项和开关从各自的真实入口取名。这里不复制表单或已选的值。
   function sections() {
@@ -324,7 +295,7 @@ window.Cabin = (() => {
     const choices = pane => [...settings.querySelectorAll('[data-pane="'+pane+'"] .settings-group:not([hidden])')]
       .map(node => ({id:node.dataset.group, label:node.querySelector('h3 span').textContent, node, pane}));
     const switches = [...settings.querySelectorAll('.settings-switches button')].map(node => ({
-      id:node.id ? 'reminder' : 'remember', label:node.textContent, toggle:true
+      id:'remember', label:node.textContent, toggle:true
     }));
     if(matchMedia('(min-width:961px) and (hover:hover) and (pointer:fine)').matches) {
       switches.push({id:'pinSidebar',label:t('sidebar_expand'),toggle:true});
@@ -337,6 +308,7 @@ window.Cabin = (() => {
       ['appearance',t('settings_theme'),[...choices('appearance'),...features(sidebarTools.appearance)]],
       ['other',t('nav_other'),[
         ...features(otherGroups().flatMap(([,ids])=>ids)),
+        ...(releases.length ? [{id:'reminder',label:say('reminders'),toggle:true}] : []),
         ...(help ? [{id:'help',label:t(InputMode.touch?'touch_label':'shortcuts_label'),node:help}] : []),
         ...features(['credits']),
         {id:'bug',label:t('bug_report'),node:settings.querySelector('.bug-report')}
@@ -362,7 +334,7 @@ window.Cabin = (() => {
       const aliases = {model:['模型管理','管理模型','本地ai','本機ai','localai'], favorites:['收藏夹','收藏夾'],
         layout:['首页布局','首頁佈局'],controls:['控制中心','玻璃色调','模糊','折射'],motion:['视差','視差','动画','動畫','动效','動效'],space:['安装','安裝','离线','離線','install','offline'],
         notes:['文章目录','文章目錄'], library:['稍后读','稍後讀'], help:['快捷键','快捷鍵','玩法'],
-        reminder:['回访提醒','回訪提醒'], remember:['阅读位置','閱讀位置']};
+        reminder:['版本提醒','更新提醒','回访提醒','回訪提醒','版本更新提醒','版本通知'], remember:['阅读位置','閱讀位置']};
       const matches = [];
       for (const [area,name,rows] of programs) for (const row of rows) {
         for (const label of [row.label,...(aliases[row.id]||[])]) {
@@ -380,128 +352,60 @@ window.Cabin = (() => {
       if (match) return {area:match[0],text:sectionText(match[0])};
     }
   }
-  function mapButton(row) {
-    const {id,node,pane,label} = row;
-    if (row.feature) return id === 'releases' ? news() : tile(id);
-    if (id === 'pinSidebar') {
-      const pin=toggle(label,!document.documentElement.hasAttribute('data-rail'),value=>Sidebar.setPinned(value));
-      pin.id='mapPinSidebar';
-      return pin;
-    }
-    if (row.toggle) return id === 'reminder' ? reminder('cabinReminder') : Library.rememberSwitch();
-    const control = id === 'bug' ? node.cloneNode(true) : button('', () => {
-      panel.close();
-      if (pane) openPane(pane,id);
-      else if (row.page) node.click();
-      else if (id === 'help') showShortcutHelp();
-    },'map-link');
-    control.className = 'map-link';
-    const svg = node.querySelector(id === 'help' && InputMode.touch ? 'svg.for-touch' : 'svg');
-    control.replaceChildren(svg.cloneNode(true),element('span','',label));
-    if (row.page && node.hasAttribute('aria-current')) control.setAttribute('aria-current','page');
-    if (pane || id === 'help') control.setAttribute('aria-haspopup','dialog');
-    return control;
-  }
-  function home() {
-    const groups = sections();
-    title.prepend(mini.cloneNode());
-    if (unread) {
-      const hello = element('div','cabin-intro');
-      hello.append(element('strong','',greeting()),element('p','',say('since').replace('{v}',previous)));
-      body.append(hello);
-    }
-    jump.setAttribute('aria-label',t('all_sections'));
-    for (const [key, name, rows] of groups) {
-      const block = element('section','cabin-group');
-      block.dataset.area = key;
-      const grid = element('div','cabin-grid');
-      const heading = element('h3','feature-heading',name);
-      heading.tabIndex = -1;
-      heading.id = 'area-' + key;
-      const skip = button(name, () => {
-        heading.focus({preventScroll:true});
-        heading.scrollIntoView({block:'start',behavior:'instant'});
-        Motion.reveal(heading);
-      }, 'map-skip');
-      skip.setAttribute('aria-controls',heading.id);
-      jump.append(skip);
-      for (const row of rows) {
-        const control = mapButton(row);
-        control.dataset.entry = row.id;
-        if (row.toggle) control.title = say('local');
-        grid.append(control);
-      }
-      block.append(heading,grid);
-      body.append(block);
-    }
-  }
   function reminder(id) {
     const control = toggle(say('reminders'), remind, value => {
       setReminder(value);
       safeSet('site_return_notice', value ? 'on':'off');
     });
     control.id = id;
+    control.dataset.hint = say('local');
     return control;
   }
   function setReminder(value) {
     remind = value;
-    for (const control of document.querySelectorAll('#settingsReminder, #cabinReminder')) {
-      control.setAttribute('aria-checked', String(value));
-    }
+    document.getElementById('settingsReminder')?.setAttribute('aria-checked', String(value));
+    badge();
   }
   function render() {
     cleanup?.();
     cleanup = null;
     body.replaceChildren();
-    jump.replaceChildren();
     panel.dataset.page = active;
     const page = pages.get(active);
-    title.textContent = page ? page.title() : t('all_sections');
-    back.hidden = !page;
+    title.textContent = page.title();
+    back.hidden = !parentLink;
     close.setAttribute('aria-label',t('modal_close'));
     back.setAttribute('aria-label',say('back'));
-    if (page) cleanup = page.build(body);
-    else home();
+    cleanup = page.build(body);
     body.scrollTop = 0;
   }
-  let homeSource;
-  function show(id = '', from) {
+  // 只有从某一组里进入功能时才显示返回键，回到使用过的入口。
+  let parentLink = null;
+  function show(id, from) {
+    if (!pages.has(id)) return;
     dismiss();
     const last = panel.open ? active : '';
-    if (!panel.open) {
-      homeScroll = 0;
-      homeSource = null;
-    } else if (!last) {
-      homeScroll = body.scrollTop;
-      homeSource = document.activeElement?.closest('[data-entry]')?.dataset.entry;
-    }
-    active = pages.has(id) ? id : '';
-    // 从侧栏清单或搜索结果进入另一项功能时，保留侧栏并同步高亮和返回焦点。
+    active = id;
+    parentLink = from?.closest('[data-pane]') ? from : null;
     if (!from && Sidebar.docked) {
       const group = Object.keys(sidebarTools).find(key => sidebarTools[key].includes(active)) || 'other';
-      if (!active) from = document.getElementById('sideDirectory');
-      else if (active === 'library') from = document.getElementById('sideArticles');
+      if (active === 'library') from = document.getElementById('sideArticles');
       else if (direct.includes(active)) from = quick.querySelector('[data-feature="'+active+'"]');
       else from = document.querySelector('[data-open-pane="'+group+'"]');
     }
     panel.dataset.page = active;
     if (panel.open && from?.closest('#sidebar')) Sidebar.present(panel,from);
     if (panel.open && last !== active) {
-      Motion.changePanel(panel.firstElementChild, body, render, active ? 1 : -1);
+      Motion.changePanel(panel.firstElementChild, body, render, 1);
     } else {
       render();
       if (!panel.open) Sidebar.present(panel,from);
     }
-    if (last && !active) {
-      body.scrollTop = homeScroll;
-      const source = body.querySelector('[data-entry="' + (homeSource || last) + '"]') || close;
-      source.focus({preventScroll:true});
-      source.scrollIntoView({block:'nearest'});
-    } else (active ? back : close).focus({preventScroll:true});
+    (parentLink ? back : close).focus({preventScroll:true});
     window.checkGlass?.();
   }
   function refresh() {
-    badge();
+
     for (const page of pages.values()) page.refresh?.();
     if (!mounted) mountShortcuts();
     labelShortcuts();
@@ -511,34 +415,33 @@ window.Cabin = (() => {
   function start() {
     if (started) return;
     started = true;
-    key.disabled = false;
     if (!previous && releases.length && releases[0].version === version) seen();
-    if (!unread || !remind || safeGet('site_prompted_version') === version) return;
-    setTimeout(() => {
-      if (!unread || !remind || idx !== 0 || document.hidden || island.classList.contains('show') ||
-          document.querySelector('dialog[open],details[open]')) return;
-      if (safeGet('site_prompted_version') === version) return;
-      safeSet('site_prompted_version', version);
-      notice(greeting(), showChanges);
-    }, 950);
   }
-  key.addEventListener('click', () => show());
   Motion.bindDialog(panel,close);
-  back.addEventListener('click', () => show());
+  back.addEventListener('click', () => {
+    const source = parentLink;
+    if (!source) return;
+    openPane(source.closest('[data-pane]').dataset.pane);
+    source.focus({preventScroll:true});
+    source.scrollIntoView({block:'nearest'});
+  });
   panel.addEventListener('close', () => {
     if (panel.open) return;
     cleanup?.(); cleanup = null;
-    body.replaceChildren(); jump.replaceChildren(); active = '';
+    body.replaceChildren(); active = ''; parentLink = null;
   });
   window.addEventListener('storage', e => {
     if (e.key === 'site_return_notice') setReminder(e.newValue !== 'off');
     else if (e.key === seenKey && e.newValue === version) { unread = 0; badge(); dismiss(); }
-    else return;
-    if (panel.open && !active) render();
   });
   function search(add) {
-    add('cabin',t('all_sections'),[say('title'),t('side_label'),t('settings_label'),t('settings_theme'),t('nav_other')].join(' · '), '#allSections svg', () => show(),
-      [say('island'),say('title'),'所有板块','全部板塊','所有功能','板块清单','站点地图','全部栏目','site map','sections','小 G','灵动岛','太空舱','dynamic island','通知','全部功能','all features']);
+    if (releases.length) add('reminder',say('reminders'),t('nav_other')+' · '+tx(SITE_DATA.releaseLabels),
+      '#featureMenu svg', () => {
+        openPane('other');
+        const control = document.getElementById('settingsReminder');
+        control.focus({preventScroll:true});
+        control.scrollIntoView({block:'nearest'});
+      },['版本提醒','更新提醒','更新通知','回访提醒','version alerts','update reminders']);
     for (const [id,page] of pages) {
       if (page.visible && !page.visible()) continue;
       add('cabin/'+id,page.title(),page.detail(),() => icon(page.icon),() => show(id),page.aliases || []);

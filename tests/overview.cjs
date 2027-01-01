@@ -4,7 +4,7 @@ const path=require('node:path'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
 const file=pathToFileURL(path.resolve(__dirname,'../index.html')).href;
 const pages=['home','guestbook','vote','about','arcade','tools','links','secret'];
-const labels=['搜索','问小 G','全部','首页','游乐场','百宝箱','友情链接','收藏夹','文章','留言板','打榜','关于我','隐藏关','设置','外观','其他'];
+const labels=['搜索','问小 G','首页','游乐场','百宝箱','友情链接','收藏夹','文章','留言板','打榜','关于我','隐藏关','设置','外观','其他'];
 const nav='#siteNav a:visible';
 const scope='#settingsMenu [data-pane=appearance]';
 const slugs=nodes=>nodes.map(n=>n.hash.slice(1)).sort();
@@ -138,7 +138,7 @@ async function verify(browser,mobile) {
   }
   assert.deepEqual(errors,[]);
   await page.close();
-  console.log(mobile?'触屏':'桌面','八个栏目、16 个入口和四个文章操作、六篇文章、合集直达及六种语言通过');
+  console.log(mobile?'触屏':'桌面','八个栏目、15 个入口和四个文章操作、六篇文章、合集直达及六种语言通过');
 }
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});

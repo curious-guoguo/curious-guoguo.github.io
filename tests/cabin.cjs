@@ -10,77 +10,65 @@ async function check(b, engine) {
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   await p.route(/^https?:/,r=>r.abort());
-  const ready = () => p.waitForSelector('html:not(.starting) #islandKey:enabled');
+  const ready = () => p.waitForSelector('html:not(.starting):not(.first-surface) #islandKey');
   await p.goto(home+'#home'); await ready();
   const versions = await p.evaluate(()=>SITE_DATA.releases.map(r=>r.version));
   assert.equal(await p.evaluate(()=>localStorage.site_seen_version), versions[0]);
-  assert.ok(await p.isHidden('.island-count'));
+  const open = async () => {
+    if (p.viewportSize().width<=960) await p.click('#sidebarOpen');
+    await p.click('#featureMenu');
+    await p.waitForSelector('#settingsMenu[open] [data-pane=other] #settingsReminder');
+  };
+  const close = async () => {
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('dialog[open]',{state:'detached'});
+  };
+  const log='.other-features [data-feature=releases]';
+  assert.ok(await p.isHidden('.version-count'));
   await p.evaluate(v=>localStorage.site_seen_version=v,versions[3]);
-  await p.reload(); await ready();
-  await p.waitForSelector('.cabin-island.show .island-view');
-  assert.equal(await p.innerText('.island-message'),'你回来啦！我攒了 3 条新消息。');
-  for (const width of [1360,390,320]) {
-    await p.setViewportSize({width,height:width>768?840:720});
-    const clear=await p.evaluate(()=>{
-      const r=s=>document.querySelector(s).getBoundingClientRect();
-      const note=r('.cabin-island');
-      return note.left>=0 && note.right<=innerWidth &&
-        ['.mobile-bottom-nav','#sidebar','#askG','#islandKey','.hero-title'].every(s=>{
-          const b=r(s);
-          return b.right<=note.left+1||b.bottom<=note.top+1||b.left>=note.right-1||b.top>=note.bottom-1;
-        });
-    });
-    assert.ok(clear,'更新提醒不能遮住导航、问小 G 或时钟 '+width);
-    if(width<=390) {
-      await p.setViewportSize({width,height:844});
-      assert.ok(await p.evaluate(()=>{
-        const clock=document.getElementById('islandKey').getBoundingClientRect();
-        const update=document.querySelector('.cabin-island').getBoundingClientRect();
-        return update.left>clock.right && update.top<clock.bottom;
-      }),'回访提醒与时钟同行 '+width);
-    }
-  }
-  await p.setViewportSize({width:1360,height:840});
-  await p.click('.island-hide');
-  assert.equal(await p.innerText('.island-count'),'3');
-  await p.reload(); await ready(); await p.waitForTimeout(1200);
-  assert.equal(await p.locator('.cabin-island.show').count(),0);
-  await p.click('#islandKey'); await p.waitForSelector('#cabin[open]');
-  assert.equal(await p.locator('.cabin-news strong').count(),3);
-  await p.click('.cabin-news'); await p.waitForSelector('#releaseDialog[open]');
+  await p.reload(); await ready(); await p.waitForTimeout(1350);
+  assert.equal(await p.locator('.cabin-island.show,#islandKey [class^=island],.greeting-line button').count(),0);
+  assert.ok(await p.locator('#islandKey').evaluate(el=>!el.getAttribute('data-hint')&&!el.getAttribute('role')&&el.tabIndex<0));
+  await p.click('#islandKey');
+  assert.equal(await p.locator('dialog[open]').count(),0);
+  await open();
+  assert.equal(await p.innerText(log+' .version-count'),'3');
+  assert.equal(await p.locator('#settingsReminder').count(),1);
+  await p.click('#settingsReminder'); assert.equal(await p.evaluate(()=>localStorage.site_return_notice),'off');
+  assert.ok(await p.isHidden(log+' .version-count'));
+  await close();await p.reload();await ready();await open();
+  assert.ok(await p.isHidden(log+' .version-count'));
+  assert.equal(await p.getAttribute('#settingsReminder','aria-checked'),'false');
+  await p.click('#settingsReminder');
+  assert.equal(await p.innerText(log+' .version-count'),'3');
+  await p.click(log); await p.waitForSelector('#releaseDialog[open]');
   assert.equal(await p.evaluate(()=>localStorage.site_seen_version),versions[0]);
-  await p.keyboard.press('Escape'); await p.waitForSelector('.island-count',{state:'hidden'});
-  await p.click('#islandKey'); await p.click('#cabinReminder');
-  assert.equal(await p.getAttribute('#cabinReminder','aria-checked'),'false');
-  await p.evaluate(v=>{localStorage.site_seen_version=v;localStorage.removeItem('site_prompted_version')},versions[1]);
-  await p.reload(); await ready(); await p.waitForTimeout(1200);
-  assert.equal(await p.locator('.cabin-island.show').count(),0);
-  assert.equal(await p.innerText('.island-count'),'1');
+  await close();await open();assert.ok(await p.isHidden('.version-count'));await close();
   await p.emulateMedia({reducedMotion:'reduce'});
-  for (const lang of ['zh','fr','ko','en','ja','zh-TW']) {
+  await p.evaluate(v=>localStorage.site_seen_version=v,versions[1]);
+  await p.reload();await ready();
+  for (const lang of ['zh','zh-TW','en','ko','fr','ja']) {
     await p.evaluate(l=>applyLanguage(l),lang);
-    for (const [width,height] of [[320,568],[568,320],[390,844]]) {
+    for(const [width,height] of [[320,568],[568,320],[390,844]]) {
       await p.setViewportSize({width,height});
-      await p.click('#islandKey');await p.waitForSelector('#cabin[open]');
-      const fit = await p.evaluate(()=>{
-        const el=document.querySelector('#cabinBody'),r=document.getElementById('cabin').getBoundingClientRect();
-        const pill=document.querySelector('.mobile-bottom-nav').getBoundingClientRect();
-        return [el.scrollWidth-el.clientWidth, r.x===0, Math.abs(r.y)<1, r.bottom<=pill.top && r.bottom>=pill.top-24, Math.abs(r.right-innerWidth)<1];
-      });
-      assert.deepEqual(fit,[0,true,true,true,true],lang+' '+width+' '+JSON.stringify(fit));
-      await p.keyboard.press('Escape');
+      await open();
+      assert.equal(await p.innerText(log+' .version-count'),'1');
+      const fit=await p.locator('#settingsMenu').evaluate(el=>
+        [...el.querySelectorAll('[data-pane=other] button, .settings-scroll')].every(n=>n.scrollWidth<=n.clientWidth+1));
+      assert.ok(fit,lang+' '+width);
+      await close();
     }
   }
-  await p.evaluate(()=>{applyLanguage('zh'); Search.open('灵动岛')});
-  await p.click('[data-local="cabin"]');
-  await p.waitForSelector('#cabin[open]');
-  await p.keyboard.press('Escape');
+  await p.evaluate(()=>{applyLanguage('zh'); Search.open('版本提醒')});
+  await p.click('[data-local="reminder"]');
+  await p.waitForSelector('#settingsMenu[open] [data-pane=other] #settingsReminder:focus');
+  await close();
   await p.evaluate(()=>toast('ok'));
   await p.waitForSelector('.toast.show');
   assert.equal(await p.innerText('.island-message'),'ok');
   assert.deepEqual(errors,[]);
   await p.close();
-  console.log(engine,'回访、关闭提醒、3 条消息、读后清零、六语横竖屏和搜索通过');
+  console.log(engine,'问候与时间、其他里的版本提醒、读后清零、六语横竖屏、搜索通过');
 }
 (async()=>{
   for(const engine of process.argv.length>2?process.argv.slice(2):['chromium']){

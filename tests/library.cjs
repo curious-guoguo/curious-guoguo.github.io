@@ -5,9 +5,13 @@ async function run(browser,engine) {
   const p=await c.newPage(),err=[];
   p.on('pageerror',e=>err.push(e.message));p.setDefaultTimeout(14000);
   await c.route(/^https?:/,r=>r.abort());
-  const ready=()=>p.waitForSelector('html:not(.starting) #islandKey:enabled');
+  const ready=()=>p.waitForSelector('html:not(.starting) #islandKey');
   const close=()=>p.keyboard.press('Escape');
-  const open=async id=>{await p.click('#islandKey');await p.click('[data-cabin="'+id+'"]')};
+  const open=async id=>{
+    if (id==='library') return p.tap('#homeLibrary');
+    await p.tap('#sidebarOpen'); await p.tap('#featureMenu');
+    await p.tap('#settingsMenu [data-feature="'+id+'"]');
+  };
   const ids=()=>p.locator('.note-link[data-recommended]').evaluateAll(els=>els.map(el=>el.dataset.id));
   await p.goto(url+'#home');await ready();
   await p.evaluate(()=>localStorage.site_reading_v1=JSON.stringify({
@@ -43,7 +47,7 @@ async function run(browser,engine) {
   assert.equal(await p.locator('.shelf-row').count(),1);
   await p.tap('#cabinBody .cabin-switch');
   assert.equal(await p.evaluate(()=>localStorage.site_reading_auto),'off');
-  await p.tap('#cabinBack'); await p.tap('[data-cabin=roadmap]');
+  await close(); await open('roadmap');
   assert.equal(await p.locator('.plan-step').count(),12);
   const live=await p.locator('.plan-step[data-state="0"] small').allTextContents();
   const planned=await p.locator('.plan-step[data-state="2"] small').allTextContents();

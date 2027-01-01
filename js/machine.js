@@ -73,7 +73,8 @@
     ["6.7.0","6.7.0"],
     ["6.8.0","6.8.0"],
     ["7.0.0","7.0.0"],
-    ["7.1.0","7.1.0"]
+    ["7.1.0","7.1.0"],
+    ["7.2.0","7.2.0"]
   ];
   const count = shots.length;
   const words = {
@@ -110,8 +111,8 @@
   }
   function glyph(key, d, fn) {
     const b = button('',fn,'cabin-round dialog-round');
-    b.title = say(key);
-    b.setAttribute('aria-label',b.title);
+    b.dataset.hint = say(key);
+    b.setAttribute('aria-label',b.dataset.hint);
     b.append(icon(d));
     return b;
   }
@@ -205,8 +206,8 @@
       const i = shots.findIndex(row => row[0] === v);
       if (i < 0) continue;
       const pin = button(v.replace(/\.0$/, ''), () => select(i),'machine-mark');
-      pin.title = label(i) + ' · ' + caption(i);
-      pin.setAttribute('aria-label',pin.title);
+      pin.dataset.hint = label(i) + ' · ' + caption(i);
+      pin.setAttribute('aria-label',pin.dataset.hint);
       pin.dataset.index = i;
       pins.push(pin);
       marks.append(pin);

@@ -5,7 +5,7 @@
     backdrop.style.filter = level === 1 ? '' : 'brightness(' + level + ')';
   };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const selector = '.destination, .hero-actions button, .icon-button, .sidebar, .illustration, .recovery, .recovery nav a, .recovery .zero';
+  const selector = '.destination, .hero-actions button, .icon-button, .sidebar, .illustration, .recovery nav a, .recovery .zero';
   const extras = '.link-card, .vote-card, .note-link, .all-notes, .release, .directory-entry, .ps-item, .boardgames-item, .poki-game, .split-item, .cat-chip, .ps-filter, .settings-sub button, .project-actions button, .history-meta button';
   const detailed = () => document.documentElement.dataset.glass === 'full' && !document.documentElement.hasAttribute('data-still');
   let frame, current;
@@ -39,6 +39,9 @@
   document.addEventListener('pointerout', e => {
     if (current && !current.contains(e.relatedTarget)) clear();
   }, { passive: true });
+  window.addEventListener('blur', clear);
+  document.addEventListener('visibilitychange', clear);
+  document.addEventListener('pointercancel', clear);
   // 按下时，侧栏和卡片的高光落在实际触点。
   document.addEventListener('pointerdown', e => {
     if (reduce.matches || !e.isPrimary || e.button !== 0) return;
@@ -268,7 +271,7 @@ const glassProjection = (() => {
       observer.observe(node);
     });
   }
-  // 正文页直接显示壁纸。只在较小的控件和侧栏上采样，避免重绘全屏位移图。
+  // 正文共用一片玻璃底板。只在控件和侧栏上采样，避免逐帧重绘整屏位移图。
   observe('.sidebar', 'sidebar-rim', 68, 5);
   observe('.guest-actions', 'guest-rim', 40, 3);
   observe('.halo', 'orb-rim', 96, .75);
@@ -300,7 +303,6 @@ const glassProjection = (() => {
     narrow.addEventListener('change', syncPreviews);
     syncPreviews();
   }
-  observe('.recovery', 'return-rim', 68, 5);
   observe('.recovery nav a', 'route-rim', 33, 1.65);
   observe('.recovery .zero', 'zero-rim', 48, 1.25);
   const reusable = [
@@ -368,7 +370,7 @@ const glassProjection = (() => {
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const selector = '.destination, .hero-actions button, .icon-button, .sidebar, ' +
-    '.link-card, .vote-card, .note-link, .cat-chip, .guest-actions, .page-copy, .help-links .bug-report, .illustration .probe, .recovery, .recovery nav a, .recovery .zero';
+    '.link-card, .vote-card, .note-link, .cat-chip, .guest-actions, .page-copy, .help-links .bug-report, .illustration .probe, .recovery nav a, .recovery .zero';
   const light = document.createElement('div');
   light.className = 'contact-light';
   const reflection = document.createElement('span');

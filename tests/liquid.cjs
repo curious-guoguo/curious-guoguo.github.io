@@ -18,7 +18,8 @@ async function check(browser) {
   const open = async () => {
     await page.tap('#sidebarOpen');
     await page.waitForSelector('#navDrawer[open] #siteNav');
-    await page.waitForFunction(() => !document.getElementById('sidebar').getAnimations().some(a=>a.playState==='running'));
+    // 手机菜单的展开动画裁切的是外层 dialog。内部网格可能已经排好但仍在裁切区之外。
+    await page.waitForFunction(() => !document.getElementById('navDrawer').getAnimations().some(a=>a.playState==='running'));
   };
   await open();
   const session = await page.context().newCDPSession(page);
@@ -40,6 +41,7 @@ async function check(browser) {
   assert.equal(await page.locator('#siteNav .nav-lens:visible').count(),0);
   for(const end of ['touchCancel','touchEnd']){
     await rail.evaluate(n=>{n.scrollTop=0});
+    await page.waitForFunction(()=>document.querySelector('.side-scroll').contains(document.elementFromPoint(155,370)));
     await send('touchStart',{x:155,y:370});
     for(const y of [344,295,255,201,164]) await send('touchMove',{x:155,y});
     await send(end);

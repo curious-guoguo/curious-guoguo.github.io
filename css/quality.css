@@ -182,9 +182,6 @@ html[data-glass="full"] :is(.cat-chip,.toast,.history-meta button,.note-action,.
   -webkit-backdrop-filter: blur(4px) saturate(136%);
   backdrop-filter: var(--pill-refract, blur(4px) saturate(136%));
 }
-html[data-glass="full"] #navDrawer[open]::backdrop {
-  -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
-}
 html[data-refraction="wallpaper"][data-glass="full"] dialog .glass-sample {
   --rim-mask: linear-gradient(#000, transparent 54px, transparent calc(100% - 54px), #000),
     linear-gradient(to right, #000, transparent 54px, transparent calc(100% - 54px), #000);

@@ -11,12 +11,12 @@ async function run(name){
     const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(16000);
     await p.route(/^https?:/,route=>route.abort());
     await p.addInitScript(()=>localStorage.site_glass='full');
-    const ready=()=>p.waitForSelector('html:not(.starting):not(.first-surface) #islandKey:enabled');
+    const ready=()=>p.waitForSelector('html:not(.starting):not(.first-surface) #islandKey');
     await p.goto(url);await ready();
     const tab=(group,value)=>p.click('[data-tune="'+group+'"] [data-value="'+value+'"]');
     const fill=(id,value)=>p.locator('#tune-'+id).evaluate((e,n)=>{e.value=n;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change'))},value);
     const bend=()=>p.evaluate(()=>{const map=document.querySelector('[id^="card-rim"] feDisplacementMap');return map ? +map.getAttribute('scale') / +map.getAttribute('data-normal'):null});
-    const open=async()=>{await p.click('#islandKey');await p.click('[data-cabin="controls"]')};
+    const open=async()=>{await p.click('#appearanceButton');await p.click('#settingsMenu [data-feature="controls"]')};
     const close=()=>p.keyboard.press('Escape');
     const bridge=async(sel)=>{
       const boxes=await p.locator(sel+' > button').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().toJSON()).filter(b=>b.width));
@@ -46,12 +46,12 @@ async function run(name){
     await p.click('#tune-join');
     await p.waitForSelector('.lens-join',{state:'detached'});
     assert.equal(await p.locator('#tune-calm').count(),0);
-    await p.click('#cabinBack');await p.click('[data-cabin=motion]');
+    await p.click('#cabinBack');await p.click('#settingsMenu [data-feature=motion]');
     await p.click('#tune-calm');
     assert.equal(await p.locator('.bg-base').evaluate(e=>getComputedStyle(e,'::after').animationPlayState),'paused');
     await p.click('#tune-calm');
     assert.equal(await p.locator('.bg-base').evaluate(e=>getComputedStyle(e,'::after').animationPlayState),'running');
-    await p.click('#cabinBack');await p.click('[data-cabin=controls]');
+    await p.click('#cabinBack');await p.click('#settingsMenu [data-feature=controls]');
     await tab('quality','lite');
     assert.equal(await p.getAttribute('html','data-glass'),'lite');
     assert.ok(await p.locator('#tune-bend').isDisabled());

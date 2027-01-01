@@ -24,7 +24,7 @@ async function check(browser,engine) {
   };
   const action=id=>p.locator('.guide-turn').last().locator('[data-guide-action="'+id+'"]').first();
   await p.goto(home+'#home');await ready();
-  await p.click('#islandKey');await p.click('[data-cabin=guide]');
+  await p.click('#sideGuide');
   assert.equal(await p.innerText('#cabinTitle'),'问小 G');
   await p.click('[data-guide-action=prompt-resume]');
   assert.equal(await action('article').textContent(),await p.evaluate(()=>tx(SITE_DATA.notes.find(n=>n.id==='draw').text).title));
@@ -56,7 +56,7 @@ async function check(browser,engine) {
   await send('怎么调液态玻璃？');
   assert.match(await p.locator('.guide-reply').last().innerText(),/完整/);
   await action('controls').click();await p.waitForSelector('#cabin[data-page=controls]');
-  await p.click('#cabinBack');await p.click('[data-cabin=guide]');
+  await close();await open();
   assert.equal(await p.locator('.guide-turn').count(),0);
   await send('网站有多少个站点？');
   const totals=await p.evaluate(()=>SITE_ENTRIES.length);

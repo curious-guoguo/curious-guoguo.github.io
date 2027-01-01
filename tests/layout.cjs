@@ -128,7 +128,7 @@ async function check(browser, touch) {
   await go('links');
   assert.equal(await page.locator('.slide.active .section-directory,.slide.active .directory-link').count(),0);
   if (touch) await page.tap('#sidebarOpen');
-  assert.equal(await page.locator('.side-scroll :is(a,button):visible').count(),16);
+  assert.equal(await page.locator('.side-scroll :is(a,button):visible').count(),15);
   if (touch) await page.tap('#sidebarToggle');
   assert.deepEqual(errors,[]);
   await page.close();

@@ -46,7 +46,7 @@
   function refresh() {
     label.textContent = say('title');
     launch.setAttribute('aria-label',say('title'));
-    launch.title = say('detail');
+    launch.dataset.hint = say('detail');
   }
   refresh();
   document.querySelector('.home .illustration').append(launch);
@@ -57,6 +57,7 @@
     bored:'M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3Z'};
   const compact = text => text.normalize('NFKC').trim().toLowerCase().replace(/[?？!！。.,，~～]+$/gu,'').trim();
   const topics = [
+    ['bottom',/底栏|底欄|底列|底部(?:的)?(?:导航|圖示|图标|菜单|菜单栏)|手机.{0,8}(?:横滑|横向拖|图标没有字|文字不见)|bottom (?:navigation|bar|tabs?)|tab bar|下部のバー|下のバー|하단 (?:탭|막대)|barre (?:du bas|inférieure)/],
     ['sidebar',/侧边栏|侧栏|側邊欄|側欄|快捷栏|导航栏|導航欄|切换页面|切換頁面|怎么换页|设置在哪|設定在哪|其他入口|\bsidebar\b|switch pages|サイドバー|사이드바|volet latéral/],
     ['sites',/(?:多少|几个|幾個).*(?:站点|站點|网站|網站)|(?:站点|站點|网站|網站).*(?:数量|數量|多少)|how many sites|サイト数|사이트 몇|combien de sites/],
     ['resume',/接着读|接著讀|读到哪|讀到哪|没读完|未读完|繼續看|繼續讀|继续(阅读|看|读)|续读|再開|続き|이어 읽|continue reading|resume reading|reprendre/],
@@ -155,9 +156,9 @@
         const el=action('prompt-'+key,name,()=>askGuide(name));
         el.prepend(icon(path));return el;
       };
-      const directory=action('prompt-sections',t('all_sections'),()=>askGuide(t('all_sections')));
-      directory.prepend(icon('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'));
-      return [directory,prompt('article'),...(window.GuideContext?[quick('images','M4 4h16v16H4zM4 15l5-5 6 6 3-3 2 2M15 8h.1'),quick('game',labels.bored)]:[]),
+      const preferences=action('settings',t('settings_label'),leave(()=>openPane('settings')));
+      preferences.prepend(icon('M4 7h5m4 0h7M4 17h9m4 0h3M13 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0'));
+      return [preferences,prompt('article'),...(window.GuideContext?[quick('images','M4 4h16v16H4zM4 15l5-5 6 6 3-3 2 2M15 8h.1'),quick('game',labels.bored)]:[]),
         prompt(window.Library?.recent()?'resume':'machine'),prompt('glass')];
     }
     function settings(kind) {
@@ -198,7 +199,7 @@
       }
       const buttons=match.refs.map(({id,title,visit})=>{
         if(id==='model'&&chat)return action('local-ai',title,chat.showAI);
-        const key={cabin:'all-sections','other-actions':'other',releases:'news'}[id]||id.replace(/^cabin\//u,'');
+        const key={'other-actions':'other',releases:'news'}[id]||id.replace(/^cabin\//u,'');
         const stay=id.startsWith('cabin')||id==='guide';
         return action(key,title,stay?visit:leave(visit));
       });
@@ -224,17 +225,17 @@
         const match=knowledge.lookup(question,null,false);
         const ref=match.refs[0];
         const preferGuide=['theme','paper','glass','post','bug','resume','bored','article','night'].includes(key);
-        const directory=match.menu&&match.refs.some(d=>d.id==='cabin');
+        const directory=match.menu;
         const specific=match.refs.length===1&&ref.id.startsWith('note/');
         const shortcut=['reminder','remember','model'].includes(ref?.id);
         if(match.direct&&!match.unknown&&(!preferGuide||directory||specific||shortcut))return fromSite(match);
       }else if(!follow&&!recommend){
         const location=Cabin.sectionAnswer(question);
-        if(location)return [location.text,action('all-sections',t('all_sections'),()=>Cabin.show())];
+        if(location)return [location.text];
       }
       switch (key) {
+        case 'bottom': return [t('bottom_help')];
         case 'sidebar': return [t('sidebar_help'),
-          action('all-sections',t('all_sections'),()=>Cabin.show()),
           action('settings',t('settings_label'),leave(()=>openPane('settings'))),
           action('appearance',t('settings_theme'),leave(()=>openPane('appearance'))),
           action('other',t('nav_other'),leave(()=>openPane('other')))];

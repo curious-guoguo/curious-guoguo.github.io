@@ -58,7 +58,7 @@ async function verify(browser) {
       return {label:el.innerText.trim(),width:r.width,height:r.height,
         hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
     }));
-    assert.equal(cells.length,16);
+    assert.equal(cells.length,15);
     for (const cell of cells) {
       assert.ok(cell.label && cell.hit && cell.width>=44 && cell.height>=44, JSON.stringify([width,height,cell]));
     }
@@ -67,7 +67,7 @@ async function verify(browser) {
   }
   await page.setViewportSize({width:1366,height:768});
   await page.waitForSelector('body > .sidebar');
-  assert.equal(await page.locator('.side-scroll :is(button,a):visible').count(),16,'大触屏也不需要悬停');
+  assert.equal(await page.locator('.side-scroll :is(button,a):visible').count(),15,'大触屏也不需要悬停');
   await page.close();
 
   // 默认每个图标独占一行，只有悬停与键盘焦点才显示名称。
@@ -90,7 +90,7 @@ async function verify(browser) {
   await leave();
   await page.waitForSelector('html[data-rail] #sidebar:not([data-peek])');
   const original=await rect('#sidebar'),deck=await rect('#deck'),closed=await state();
-  assert.equal(closed.length,16);
+  assert.equal(closed.length,15);
   assert.equal(original.x,18);assert.equal(original.width,66);
   assert.equal(await page.locator('#sidebar').evaluate(n=>getComputedStyle(n).borderRadius),'26px');
   assert.ok(Math.abs(original.y+original.height/2-384)<1);
@@ -106,7 +106,7 @@ async function verify(browser) {
   assert.equal(opened.filter((r,i)=>i&&r.y-opened[i-1].b>12).length,2);
   await leave();assert.deepEqual(await rect('#sidebar'),original);assert.deepEqual(await rect('#deck'),deck);
   await page.keyboard.press('Tab');
-  await page.focus('#sideDirectory');
+  await page.focus('#sideGuide');
   assert.equal((await rect('#sidebar')).width,expanded.width);
   await page.click('#settingsButton');
   await page.click('#pinSidebar');

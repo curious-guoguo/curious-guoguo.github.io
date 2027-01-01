@@ -72,7 +72,7 @@ async function run(browser) {
     assert.ok(layout.left > 0 && Math.abs(layout.left - layout.right) < 1, '侧栏右侧正文两边留白相等');
     assert.ok(layout.gap > 0 && layout.overflow <= 1 && layout.articles <= height + 1, '首页六篇文章布局 ' + width + ' ' + JSON.stringify(layout));
     assert.equal(await count('.home-footer .directory-link'),0);
-    assert.equal(await count('.side-tools > button, #siteNav > :is(a,button), .side-actions > button'),16);
+    assert.equal(await count('.side-tools > button, #siteNav > :is(a,button), .side-actions > button'),15);
     assert.equal(await count('.journal-tools [data-article]:visible'),4);
   }
   assert.match(await text('.collection-total'), new RegExp(totals[0]));
@@ -92,7 +92,7 @@ async function run(browser) {
   // 推荐不应排除任何文章。目录仍用于按分类阅读。
   assert.equal(await count('.note-link'), 6);
   assert.equal(await text('#allNotes span'), '神秘文章');
-  assert.equal(await page.getAttribute('#allNotes','title'),'全部 6 篇');
+  assert.equal(await page.getAttribute('#allNotes','data-hint'),'全部 6 篇');
   assert.equal(await count('.journal a, .reader a, .project a'), 0);
   const homeOrbit = () => page.locator('.illustration .orbit').evaluate(el => getComputedStyle(el).transform);
   const initialOrbit = await homeOrbit();

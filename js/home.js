@@ -83,9 +83,9 @@ const Home = (() => {
     }
     document.querySelector('.collection-total').textContent = [words.sum, SITE_ENTRIES.length, words.all].join(' ');
     dice.querySelector('span').textContent = words.rnd;
-    dice.title = words.hint;
+    dice.dataset.hint = words.hint;
     probe.setAttribute('aria-label', t('probe_label'));
-    probe.title = t('probe_label');
+    probe.dataset.hint = t('probe_label');
     tick();
   }
 

@@ -116,7 +116,7 @@ const Search = (() => {
       button.setAttribute('aria-label', words.input);
       button.setAttribute('aria-keyshortcuts', 'Control+k Meta+k');
       button.setAttribute('aria-expanded', String(dialog.open));
-      button.title = words.input;
+      button.dataset.hint = words.input;
     }
     dialog.setAttribute('aria-label', words.dialog);
     input.placeholder = words.ph + (window.Pinyin && currentLang.startsWith('zh') ? ' · 拼音 lyb' : '');
@@ -124,12 +124,12 @@ const Search = (() => {
     list.setAttribute('aria-label', words.input);
     filters.setAttribute('aria-label', words.dialog);
     close.setAttribute('aria-label', words.close);
-    close.title = words.close;
+    close.dataset.hint = words.close;
     clear.textContent = words.clear;
     prev.setAttribute('aria-label', words.prev);
     next.setAttribute('aria-label', words.next);
-    prev.title = words.prev;
-    next.title = words.next;
+    prev.dataset.hint = words.prev;
+    next.dataset.hint = words.next;
     prev.setAttribute('aria-keyshortcuts', 'PageUp');
     next.setAttribute('aria-keyshortcuts', 'PageDown');
     catalog = SITE_ENTRIES.map(({ section, card }) => {

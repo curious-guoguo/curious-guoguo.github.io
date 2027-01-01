@@ -33,8 +33,8 @@ const server=http.createServer((req,res)=>{
     p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(18000);
     await p.addInitScript(()=>{localStorage.site_glass='full';localStorage.site_lang='zh'});
     await p.goto(url+'#home');
-    const ready=()=>p.waitForSelector('html:not(.starting):not(.first-surface) #islandKey:enabled');
-    const panel=async()=>{await p.click('#islandKey');await p.click('[data-cabin=space]')};
+    const ready=()=>p.waitForSelector('html:not(.starting):not(.first-surface) #islandKey');
+    const panel=async()=>{await p.click('#settingsButton');await p.click('#settingsMenu [data-feature=space]')};
     const close=()=>p.keyboard.press('Escape');
     await ready();await panel();
     const version=await p.evaluate(()=>SITE_DATA.version);
@@ -63,11 +63,11 @@ const server=http.createServer((req,res)=>{
     await p.click('.app-install');
     assert.equal(await p.evaluate(()=>window.installAttempts),1);
     assert.equal(await p.locator('#motionSwitch').count(),0);
-    await p.click('#cabinBack');await p.click('[data-cabin=motion]');
+    await p.click('#appearanceButton');await p.click('#settingsMenu [data-feature=motion]');
     await p.click('#motionSwitch');
     await p.evaluate(()=>Object.defineProperty(DeviceOrientationEvent,'requestPermission',{configurable:true,value:async()=>'denied'}));
     await p.click('#tiltSwitch');
-    await p.waitForFunction(()=>document.querySelector('.app-motion').innerText.includes('未收到'));
+    await p.waitForFunction(()=>document.getElementById('motionStatus').innerText.includes('未收到'));
     await p.evaluate(()=>Object.defineProperty(DeviceOrientationEvent,'requestPermission',{configurable:true,value:async()=>'granted'}));
     await p.click('#tiltSwitch');await close();
     await p.evaluate(()=>{
@@ -84,7 +84,7 @@ const server=http.createServer((req,res)=>{
     await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-depth'));
     await p.evaluate(()=>glassQuality.select('full'));await panel();
     assert.equal(await p.locator('#motionSwitch').count(),0);
-    await p.click('#cabinBack');await p.click('[data-cabin=motion]');
+    await p.click('#appearanceButton');await p.click('#settingsMenu [data-feature=motion]');
     await p.click('#motionSwitch');await close();
     await c.setOffline(true);
     await p.reload();await ready();

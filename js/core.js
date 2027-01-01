@@ -28,9 +28,91 @@ const InputMode = (() => {
         (!event.isComposing && !event.target.matches?.('input, textarea, select'))) select('keyboard');
   }, true);
   return {
+    get keyboard() { return root.dataset.input === 'keyboard'; },
     get mouse() { return root.dataset.input === 'mouse'; },
     get touch() { return root.dataset.input === 'touch'; }
   };
+})();
+
+// 全站共用一个不可点击的提示层，脱离滚动容器和按钮动画。
+// 隐藏时取消尚未显示的提示，鼠标点击后的焦点不能把它重新打开。
+(() => {
+  const hint = document.createElement('div');
+  hint.id = 'hoverHint';
+  hint.setAttribute('role','tooltip');
+  hint.hidden = true;
+  document.body.append(hint);
+  let anchor, timer, keyboard, pendingRect;
+  function clear() {
+    if (!anchor) return;
+    clearTimeout(timer);
+    hint.hidden = true;
+    pendingRect = null;
+    if (anchor.getAttribute('aria-describedby') === hint.id) anchor.removeAttribute('aria-describedby');
+    anchor = null;
+  }
+  function show() {
+    if (!anchor?.isConnected || !anchor.getClientRects().length ||
+        (keyboard ? document.activeElement !== anchor : !anchor.matches(':hover')) ||
+        anchor.closest('[hidden],[inert],dialog:not([open])')) return clear();
+    const r = anchor.getBoundingClientRect();
+    pendingRect = null;
+    const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    if (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw || getComputedStyle(anchor).visibility !== 'visible') return clear();
+    const label = anchor.dataset.hint || anchor.getAttribute('aria-label');
+    if (!label) return clear();
+    hint.textContent = label;
+    hint.hidden = false;
+    const gap = 9, w = hint.offsetWidth, h = hint.offsetHeight;
+    const x = r.left + (r.width - w)/2;
+    const y = r.top - h >= 2*gap ? r.top - h - gap : r.bottom + gap;
+    hint.style.left = Math.round(Math.max(gap,Math.min(x,vw-w-gap))) + 'px';
+    hint.style.top = Math.round(Math.max(gap,Math.min(y,vh-h-gap))) + 'px';
+    if (keyboard && anchor.getAttribute('aria-label') !== label && !anchor.hasAttribute('aria-describedby')) {
+      anchor.setAttribute('aria-describedby',hint.id);
+    }
+  }
+  function start(e) {
+    const key = e.type === 'focusin';
+    if (key ? InputMode.keyboard : e.pointerType === 'mouse' && InputMode.mouse && !e.buttons) {
+      const next = e.target.closest('[data-hint],button[aria-label],a[aria-label]');
+      if (anchor === next && keyboard === key) return;
+      clear();
+      // 侧栏展开时已显示名称；文字按钮只显示额外说明。
+      if (!next || next.closest('#sidebar,#mobileBottomNav') || next.matches(':disabled')) return;
+      const text = next.textContent.trim();
+      if (text && (!next.dataset.hint || text === next.dataset.hint)) return;
+      anchor = next;
+      keyboard = key;
+      pendingRect = anchor.getBoundingClientRect();
+      timer = setTimeout(show,key ? 320 : 230);
+    } else if (!key) clear();
+  }
+  document.addEventListener('pointerover',start,true);
+  document.addEventListener('focusin',start,true);
+  document.addEventListener('pointerout',e => {
+    if (!e.relatedTarget || (anchor && !anchor.contains(e.relatedTarget))) clear();
+  },true);
+  document.addEventListener('pointermove',e => {
+    if (anchor && (keyboard || !anchor.contains(e.target))) clear();
+  },{capture:true,passive:true});
+  // 浏览器聚焦或定位到按钮时，较早的滚动通知可能在新指针事件后才送达。
+  // 如果按钮没有移动，只保留仍在等待的提示。已出现的提示在滚动时立即关闭。
+  document.addEventListener('scroll',() => {
+    if (anchor && pendingRect && hint.hidden) {
+      const rect = anchor.getBoundingClientRect();
+      if (rect.x === pendingRect.x && rect.y === pendingRect.y) return;
+    }
+    clear();
+  },{capture:true,passive:true});
+  for (const type of ['pointercancel','pointerdown','keydown','focusout','close','visibilitychange']) {
+    document.addEventListener(type,clear,{capture:true,passive:true});
+  }
+  for (const type of ['blur','pagehide','resize','hashchange']) window.addEventListener(type,clear);
+  window.visualViewport?.addEventListener('resize',clear);
+  const changes = new MutationObserver(clear);
+  changes.observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-rail']});
+  for (const panel of document.querySelectorAll('dialog')) changes.observe(panel,{attributes:true,attributeFilter:['open']});
 })();
 
 function element(tag, className, text) {
@@ -254,8 +336,6 @@ function applyLanguageText(lang) {
     el.alt = t(el.getAttribute('data-i18n-alt'));
   });
 
-  const trap = document.getElementById('trapCard');
-  if (trap) trap.setAttribute('aria-label', t('trap_hint'));
   updateThemeLabel();
   updateLangButtons(lang);
   syncGiscusLang();
@@ -298,7 +378,7 @@ function updateThemeLabel() {
   const button = document.getElementById('themeSwitch');
   const label = t(resolveTheme(themePreference) === 'light' ? 'theme_dark' : 'theme_light');
   button.setAttribute('aria-label', label);
-  button.title = label + ' (T)';
+  button.dataset.hint = label + ' (T)';
 }
 function applyTheme(pref) {
   if (pref !== 'auto' && pref !== 'light' && pref !== 'dark') pref = 'dark';

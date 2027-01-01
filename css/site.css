@@ -308,11 +308,18 @@ a.link-card .link-title::after {
 .vote-card .vote-info:only-child { padding-top: 0; }
 .vote-name { font-size: 1.25rem; font-weight: 700; color: var(--ink); letter-spacing: .02em; }
 .vote-btn {
-  font-size: .9rem; padding: .72rem 1.08rem; border-radius: 12px;
+  font-size: .9rem; padding: .72rem 1.08rem; border-radius: 99px;
   background: linear-gradient(130deg,#3778f6,#3858d9); border: 1px solid #ffffff52; box-shadow: 0 4px 12px -5px #1d52da69;
   color: white; white-space: nowrap; transition: border-color .25s;
 }
 :where(html[data-input="mouse"]) .vote-card:hover .vote-btn { border-color: var(--accent); }
+
+/* 把少量独立操作放到可视区中间。内容超过一屏时由自动外边距退让，顶部仍能滚到。 */
+.slide-body > .vote-grid,
+.slide-body > #otherContainer:has(#festival-cards-holder:empty),
+.slide-body > [data-cards=links] { margin-block:auto; }
+/* 保留网格自适应宽度，单独显示时让标题位于按钮中央。 */
+#otherContainer:has(#festival-cards-holder:empty) #trapLabel { justify-content:center; text-align:center; }
 
 /* =========================================================
    报错层 & 节日特效
@@ -632,6 +639,15 @@ html[data-theme="light"] .poki-game-tile {
 }
 @container friends (min-width: 665.01px) {
   [data-cards="links"] .saved-slot .link-card { padding-right: 60px; }
+  [data-cards="links"] .saved-slot .link-card { min-height:clamp(104px,16dvh,188px); padding-left:clamp(22px,2.5cqw,42px); }
+  [data-cards="links"] :is(.card-fb,.split-header-icon,.card-fallback,.card-favicon) {
+    width:52px; height:52px; flex-basis:52px; font-size:1.3rem; border-radius:16px;
+  }
+  [data-cards="links"] :is(.link-title,.split-title) { font-size:1.15rem; }
+  [data-cards="links"] :is(.link-title,.desc) { padding-inline-start:66px; }
+  [data-cards="links"] .friend-domain,[data-cards="links"].card-container .link-card .split-item {
+    min-height:48px; font-size:.92rem; border-radius:16px;
+  }
   [data-cards="links"] .saved-slot .split-card {
     display: grid; grid-template-columns: minmax(190px,1fr) minmax(0,1.72fr); align-items: center;
   }

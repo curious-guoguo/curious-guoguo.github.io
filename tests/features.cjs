@@ -19,7 +19,6 @@ const externalPanels = {
   write: '.reader[open] #letterBody',
   releases: '#releaseDialog[open] .release'
 };
-const entry = id => '#cabinBody [data-cabin="'+id+'"], #cabinBody [data-action-id="'+id+'"]';
 async function check(browser, mobile) {
   const page = await browser.newPage({
     viewport: mobile ? {width:375,height:667} : {width:1366,height:850},
@@ -43,33 +42,29 @@ async function check(browser, mobile) {
     await page.waitForSelector('#settingsMenu[open][data-pane-name="'+pane+'"]');
   };
 
-  // 首页和文章目录共用同样的四个写作与阅读操作，导航始终保留十六个主入口。
-  await press('#islandKey');
-  assert.equal(await page.locator('.cabin-group').count(),5);
+  // 首页和文章目录共用四个操作，侧栏每项有单独图标，页面清单按实际分组生成。
   for (const lang of ['zh','zh-TW','en','ja','ko','fr','zh']) {
     const [hub,drawer,labels,fit] = await page.evaluate(lang=>{
       applyLanguage(lang);
-      const names=s=>[...document.querySelectorAll(s)].map(el=>el.dataset.feature||el.dataset.cabin||el.dataset.actionId);
       const rail=[...document.querySelectorAll('.side-scroll :is(a,button)')];
-      const labels=rail.length===16 && rail.every(n=>n.querySelector('svg')&&n.querySelector('span').textContent.trim()) &&
+      const labels=rail.length===15 && rail.every(n=>n.querySelector('svg')&&n.querySelector('span').textContent.trim()) &&
         !document.querySelector('.section-directory,.side-quick,.footer-links') &&
         [...document.querySelectorAll('.journal [data-article]')].every(n=>{
           const same=document.querySelector('#readerSections [data-article="'+n.dataset.article+'"]');
           return same && same.querySelector('span').textContent===n.querySelector('span').textContent;
         });
-      const fit=[...document.querySelectorAll('#cabinBody,.cabin-grid,.cabin-tile')].every(el=>el.clientWidth+1>=el.scrollWidth);
-      return [names('#cabinBody .cabin-grid :is([data-action-id],[data-cabin])'),
+      const fit=[...document.querySelectorAll('.journal [data-article]')].every(el=>el.clientWidth+1>=el.scrollWidth);
+      return [Cabin.sections().flatMap(([,,items])=>items.filter(n=>n.feature).map(n=>n.id)),
         [...document.querySelectorAll('.journal [data-article]')].map(n=>n.dataset.article),labels,fit];
     },lang);
     assert.deepEqual(hub,Object.values(locations).flat(),lang);
     assert.deepEqual(drawer,locations.articles,lang);
     assert.ok(labels && fit,lang);
   }
-  await close();
   for (const [pane,ids] of Object.entries(locations)) for(const id of ids) {
     if (pane==='sidebar') {
       if(mobile) await press('#sidebarOpen');
-      else await page.hover('#sideDirectory');
+      else await page.hover('#sideGuide');
       await press(id==='search' ? '.side-search' : '#sidebar [data-feature="'+id+'"]');
     } else if (pane==='articles') {
       if (mobile) await press('#sidebarOpen');
@@ -91,7 +86,7 @@ async function check(browser, mobile) {
     }
     await close();
   }
-  for(const [selector,id] of [['#islandKey',''],['.home-star','favorites'],['#homeLibrary','library'],['#homeWrite','write']]){
+  for(const [selector,id] of [['.home-star','favorites'],['#homeLibrary','library'],['#homeWrite','write']]){
     await press(selector);
     await page.waitForSelector(externalPanels[id]||'#cabin[open][data-page="'+id+'"]');
     await close();
@@ -115,13 +110,12 @@ async function check(browser, mobile) {
   assert.equal(await page.locator('#islandKey:visible,#homeLibrary:visible,.home-star:visible').count(),0);
   await openPane('other');await press('#settingsMenu [data-feature=roadmap]');
   await press('#cabinBack');
-  const scroll=await page.locator('#cabinBody').evaluate(el=>el.scrollTop=el.scrollHeight);
-  const top=await page.locator('#cabinBody').evaluate(el=>el.scrollTop);
-  if (mobile) assert.ok(top>0 && top<scroll);
-  await press(entry('roadmap'));
+  await page.waitForSelector('#settingsMenu[open] [data-feature=roadmap]:focus');
+  assert.equal(await page.getAttribute('#settingsMenu','data-pane-name'),'other');
+  await press('#settingsMenu [data-feature=credits]');
   await press('#cabinBack');
-  assert.ok(await page.locator('[data-cabin=roadmap]:focus').count());
-  assert.ok(Math.abs(await page.locator('#cabinBody').evaluate(el=>el.scrollTop)-top)<=1);
+  await page.waitForSelector('#settingsMenu[open] [data-feature=credits]:focus');
+  assert.equal(await page.locator('#settingsMenu [data-feature]:visible').count(),5);
   await close();
   for(const index of [1,2,3,4,5,6,7,0]) {
     await page.evaluate(i=>go(i),index);
@@ -155,11 +149,11 @@ async function motion(browser){
   }
   const result=await p.evaluate(()=>{
     const $=s=>document.querySelector(s);
-    $('#islandKey').click();
+    $('#sideGuide').click();
     const opening=$('.cabin-panel').getAnimations().find(a=>a.animationName==='enter-view');
     const overshoot=opening?.effect.getKeyframes().some(f=>f.translate?.includes('-2px'));
     const oldWidth=$('.cabin-panel').getBoundingClientRect().width;
-    $('[data-cabin=layout]').click();
+    Cabin.show('layout');
     const aligned=Math.abs($('.cabin-panel').getBoundingClientRect().width-oldWidth)<2;
     const slide=$('#cabinBody').getAnimations().some(a=>a.effect.getKeyframes().some(f=>f.translate));
     $('[data-module=hero] [data-step=down]').click();
@@ -169,8 +163,7 @@ async function motion(browser){
   assert.deepEqual(result,{overshoot:true,slide:true,moved:true,aligned:true});
   await p.evaluate(()=>{
     for(let i=0;i<6;i++){
-      document.getElementById('cabinBack').click();
-      document.querySelector('[data-cabin=layout]').click();
+      Cabin.show('controls'); Cabin.show('layout');
     }
     document.getElementById('cabinClose').click();
   });
@@ -189,10 +182,10 @@ async function motion(browser){
   });
   assert.equal(flash,false);
   await p.waitForFunction(()=>location.hash==='#home');
-  await p.evaluate(()=>Cabin.show());
+  await p.evaluate(()=>Cabin.show('controls'));
   await p.emulateMedia({reducedMotion:'reduce'});
   const quiet=await p.evaluate(()=>{
-    document.querySelector('[data-cabin=layout]').click();
+    Cabin.show('layout');
     document.querySelector('[data-module=hero] [data-step=up]').click();
     const moving=document.querySelector('.cabin-panel').getAnimations({subtree:true}).filter(a=>a.effect.getTiming().duration>2);
     document.getElementById('cabinClose').click();
@@ -208,6 +201,6 @@ async function motion(browser){
     await check(browser,false);
     await check(browser,true);
     await motion(browser);
-    console.log('电脑和手机 16 个导航入口与独立设置、外观、其他、六语标签、隐藏模块、返回焦点、回弹和减少动态效果通过');
+    console.log('电脑和手机 15 个导航入口与独立设置、外观、其他、六语标签、隐藏模块、返回焦点、回弹和减少动态效果通过');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

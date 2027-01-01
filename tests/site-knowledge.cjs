@@ -51,7 +51,7 @@ const model=process.env.GUIDE_GGUF;
           accept(total,'这个网站收录了 '+count+' 个站点。'),!accept(total,'网站有 12 个站点。')
         ],
         missed,named:named.length,
-        layout:ask('首页的排版是怎样的？'),jump:ask('找不到游戏直达按钮，它在哪里？'),sidebar:ask('手机怎么打开侧边栏？'),wallpaper:ask('怎么更换壁纸？'),share:ask('怎么复制本页链接？'),
+        layout:ask('首页的排版是怎样的？'),jump:ask('找不到游戏直达按钮，它在哪里？'),sidebar:ask('手机怎么打开侧边栏？'),bar:ask('手机底栏怎么没文字了？'),wallpaper:ask('怎么更换壁纸？'),share:ask('怎么复制本页链接？'),
         chosen:chosen.refs.map(d=>d.id),consistent:SiteKnowledge.supported(chosen,'用 Squoosh 就能在本机压缩。'),
         pick:chosen.pick,choice:SiteKnowledge.chosenCard(chosen,'Squoosh')?.id,
         absent:SiteKnowledge.chosenCard(chosen,'TinyPNG'),cardText:chosen.refs[0]?.summary,
@@ -104,6 +104,7 @@ const model=process.env.GUIDE_GGUF;
     assert.deepEqual(data.layout.ids,['home','cabin/layout']);
     for (const word of ['游乐场','标题旁','全部']) assert.ok(data.jump.direct.includes(word));
     for (const word of ['站点分类','文章','自定义首页']) assert.ok(data.layout.direct.includes(word));
+    for(const word of ['四个图标','向页面顶部滚动','松手切页','取消','更多'])assert.ok(data.bar.direct.includes(word),word);
     assert.deepEqual(data.sidebar.ids,['settings','theme','other-actions']);
     for (const word of ['底部','更多','全屏菜单','标题旁','设置','外观','其他']) assert.ok(data.sidebar.direct.includes(word));
     assert.ok(data.wallpaper.direct.includes('外观'));
@@ -172,7 +173,7 @@ const model=process.env.GUIDE_GGUF;
     assert.match(await submit('文章怎么收藏'),/阅读中心.*稍后读/s);
     assert.match(await submit('手机怎么收藏网站？'),/右键.*手机直接点星标/);
     assert.match(await submit('本地 AI 怎么用'),/设置 → 本地 AI 模型/);
-    assert.match(await submit('怎么关闭更新提醒'),/设置 → 回来时提醒我有更新/);
+    assert.match(await submit('怎么关闭更新提醒'),/其他 → 版本提醒/);
     await turn.locator('[data-guide-action=reminder]').tap();
     await p.waitForSelector('#settingsMenu[open] #settingsReminder:focus');
     assert.equal(await p.locator('#settingsReminder').getAttribute('aria-checked'),'true');

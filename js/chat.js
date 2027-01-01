@@ -81,7 +81,7 @@ window.GuideChat = (() => {
       el.dataset.chat=key;
       if(paths[key])el.append(icon(paths[key]));
       if(!iconOnly)el.append(element('span','',name));
-      else {el.title=name;el.setAttribute('aria-label',name)}
+      else {el.dataset.hint=name;el.setAttribute('aria-label',name)}
       return el;
     }
     const local=control('guide',()=>switchTo('guide'),'guide-mode');
@@ -116,7 +116,7 @@ window.GuideChat = (() => {
     download.rel='noopener noreferrer';
     download.referrerPolicy='no-referrer';
     download.textContent=say('source')+' ↗';
-    download.title=model.file;
+    download.dataset.hint=model.file;
     const license=externalLink('model-file','assets/ai/LICENCE.txt');
     license.rel='noopener noreferrer';
     license.textContent=say('license')+' ↗';
@@ -164,8 +164,8 @@ window.GuideChat = (() => {
       field.setAttribute('aria-label',field.placeholder);
       field.readOnly=generating;
       send.disabled=generating?false:!field.value.trim();
-      send.title=generating?say('stop'):sendName;
-      send.setAttribute('aria-label',send.title);
+      send.dataset.hint=generating?say('stop'):sendName;
+      send.setAttribute('aria-label',send.dataset.hint);
       if(send.classList.contains('guide-stop')!==generating){
         send.classList.toggle('guide-stop',generating);
         send.replaceChildren(icon(generating?paths.stop:paths.send));

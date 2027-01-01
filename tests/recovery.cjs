@@ -43,9 +43,10 @@ async function run(browser, name) {
     assert.equal(response.status(), 404);
     await page.waitForSelector('html[lang="' + language + '"][data-glass="' + mode + '"]');
     assert.equal((await page.locator('html').getAttribute('data-theme')) === 'light', theme === 'light');
+    assert.equal(await page.locator('main').evaluate(el=>getComputedStyle(el).boxShadow),'none');
     if (mode === 'full') {
-      if (name === 'chromium') await page.waitForFunction(() => getComputedStyle(document.querySelector('main')).backdropFilter.includes('url('));
-      else await page.waitForSelector('main > .glass-sample');
+      if (name === 'chromium') await page.waitForFunction(() => getComputedStyle(document.querySelector('#suggestion')).backdropFilter.includes('url('));
+      else await page.waitForSelector('#suggestion > .glass-sample');
     } else assert.equal(await page.locator('.glass-sample:visible').count(), 0);
     const primary = page.locator('#suggestion');
     assert.equal((await primary.textContent()).trim(), label);

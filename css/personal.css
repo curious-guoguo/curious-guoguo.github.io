@@ -1,9 +1,6 @@
 /* 收藏键与站点链接各自获得焦点，任何卡片都不嵌套交互控件。 */
 .saved-slot { position:relative; min-width:0; }
 .saved-slot .link-title, .saved-slot .split-header { padding-right:26px; }
-@media(hover:hover) and (pointer:fine) {
-  html:not([data-input=touch]) .saved-slot:has(> .save-site[aria-pressed=false]):not(:hover):not(:focus-within) :is(.link-title,.split-header) { padding-right:0; }
-}
 .saved-slot .link-title::after { display:none !important; }
 .personal-icon,.home-star,.save-site,.personal-pin,.favorite-open,.pin-heading,.personal-link,.folder-tab {
   display:inline-flex; align-items:center; justify-content:center; gap:.45em;

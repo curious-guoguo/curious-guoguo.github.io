@@ -32,9 +32,9 @@ dialog[data-closing] > * { pointer-events:none; }
   .cabin-graphic, .home-star svg, #featureMenu .icon, .all-notes :is(.icon,.cabin-icon) {
     transition: transform .48s var(--bounce);
   }
-  :where(html[data-input="mouse"]) :is(.cabin-tile,.home-star,#featureMenu,.all-notes):hover
+  :where(html[data-input="mouse"]) :is(.home-star,#featureMenu,.all-notes):hover
     :is(.cabin-graphic,.cabin-icon,.home-star svg,.icon):not(.cabin-graphic *) { transform:translateY(-2px) rotate(-6deg) scale(1.105); }
-  :where(html[data-input="mouse"]) :is(.cabin-tile,.cabin-news,.feature-link,.personal-pin,.cabin-action):hover {
+  :where(html[data-input="mouse"]) :is(.feature-link,.personal-pin,.cabin-action):hover {
     transform:translateY(-2px); filter:brightness(1.055);
   }
   :is(.pin-origin,.pin-return,.pin-jump) svg { transition:transform .44s var(--bounce); }
@@ -42,10 +42,6 @@ dialog[data-closing] > * { pointer-events:none; }
   :where(html[data-input="mouse"]) .pin-return:hover svg { transform:translateY(-2px); }
   :where(html[data-input="mouse"]) .pin-jump:hover svg { transform:translateY(2px); }
   :where(html[data-input="mouse"]) :is(.collection-link,.game-link):hover { transform:translateY(-2px); }
-  .cabin-group { animation: menu-in .39s var(--bounce-soft) backwards; }
-  .cabin-group:nth-of-type(2) { animation-delay:32ms; }
-  .cabin-group:nth-of-type(3) { animation-delay:64ms; }
-  .cabin-group:nth-of-type(4) { animation-delay:96ms; }
   .split-header::after { transition:transform .42s var(--bounce); }
   .personal-row { transition:scale .36s var(--bounce),box-shadow .18s; }
   .personal-row.is-moving { scale:1.018; }
@@ -61,12 +57,12 @@ dialog[data-closing] > * { pointer-events:none; }
   :is(button:enabled, .main-nav a, .icon-button, .link-card:not(.is-split),
     .vote-card, .destination, .split-item, .boardgames-item, .poki-game, .game-link, .ps-item,
     .personal-pin, .favorite-open, .collection-link, .guide-choice, a.cabin-action, .bug-report):active {
-    scale: .943 .91; transition-duration: .075s; transition-timing-function: ease-out;
+    scale: .973 .964; transition-duration: .085s; transition-timing-function: ease-out;
   }
-  :is(.link-card:not(.is-split), .destination, .cabin-tile, .cabin-switch, .vote-card, .ps-item, .note-link,
-    .directory-entry, .shelf-open, .cabin-news, .mail-row):active { scale:.979 .948; }
-  :is(button:enabled.icon-button, button:enabled.dialog-round, button:enabled.save-site, button:enabled.personal-icon):active { scale: .86 .81; }
-
+  :is(.link-card:not(.is-split), .destination, .cabin-switch, .vote-card, .ps-item, .note-link,
+    .directory-entry, .shelf-open, .mail-row):active { scale:.987 .976; }
+  :is(button:enabled.icon-button, button:enabled.dialog-round, button:enabled.save-site, button:enabled.personal-icon):active { scale: .938 .923; }
+  html body .cabin-switch:active { scale:1; }
 }
 @keyframes unfold {
   from { clip-path: inset(0 0 85% 83% round 32px); transform: translateY(-14px) scale(.85); }

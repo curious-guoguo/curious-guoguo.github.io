@@ -373,7 +373,7 @@ window.Pinyin = (() => {
     guestbook:'留言板', glass:'液态玻璃', releases:'更新日志', notes:'神秘文章',
     letters:'读者来稿', write:'新建文章 投稿 写文章', about:'关于我', home:'首页',
     links:'友情链接 友链', vote:'打榜', wallpaper:'壁纸 背景', arcade:'游乐场', tools:'百宝箱',
-    cabin:'太空舱 灵动岛', 'cabin/guide':'小G 问小G 智能助手', 'cabin/machine':'小站时光机 时光机',
+    'cabin/guide':'小G 问小G 智能助手', 'cabin/machine':'小站时光机 时光机',
     'cabin/favorites':'收藏夹 个人收藏夹 我的收藏', 'cabin/layout':'自定义首页 首页布局',
     'cabin/library':'阅读中心', 'cabin/roadmap':'路线图 开发计划', 'cabin/badges':'成就 徽章',
     'cabin/controls':'控制中心 玻璃细调', 'cabin/sky':'天气壁纸', 'cabin/space':'离线 安装', 'cabin/motion':'动效 视差 空间视差 环境动画'

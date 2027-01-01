@@ -27,7 +27,7 @@ async function exercise(name){
       }
       return r.abort();
     });
-    const ready=()=>p.waitForSelector('html:not(.starting) #islandKey:enabled');
+    const ready=()=>p.waitForSelector('html:not(.starting) #islandKey');
     const show=id=>p.evaluate(id=>Cabin.show(id),id);
     const close=()=>p.keyboard.press('Escape');
     const mode=m=>p.click('.sky-mode[data-mode="'+m+'"]');

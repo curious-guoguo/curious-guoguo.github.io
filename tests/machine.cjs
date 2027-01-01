@@ -22,10 +22,10 @@ async function check(name) {
     });
     page.setDefaultTimeout(12000);
     await page.goto(url+'#home');
-    await page.waitForSelector('#islandKey:enabled');
+    await page.waitForSelector('#islandKey');
     assert.equal(requests.length,0);
-    await page.click('#islandKey');
-    await page.click('[data-cabin="machine"]');
+    await page.click('#featureMenu');
+    await page.click('#settingsMenu [data-feature=machine]');
     const ready=()=>page.waitForFunction(()=>{
       const active=[...document.querySelectorAll('.machine-view img:not([hidden])')];
       const expected=document.querySelector('.machine-split')?.hidden?1:2;

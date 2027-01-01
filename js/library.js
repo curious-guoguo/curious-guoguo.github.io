@@ -139,7 +139,7 @@ if (window.Cabin) window.Library = (() => {
     if(e.key==='site_reading_auto')setRemember(e.newValue!=='off');
   });
 
-  // 阅读中心、设置和全部板块共用同一个阅读偏好。
+  // 阅读中心和设置共用同一个阅读偏好。
   function setRemember(value) {
     remember = value;
     for (const row of document.querySelectorAll('[data-reading-auto]')) {

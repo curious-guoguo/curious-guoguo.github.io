@@ -26,9 +26,9 @@
   if (theme === 'auto') system.addEventListener('change', applyTheme);
 </script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/material.css?v=7.1.0">
-<link rel="stylesheet" href="css/quality.css?v=7.1.0">
-<link rel="stylesheet" href="css/palette.css?v=7.1.0">
+<link rel="stylesheet" href="css/material.css?v=7.2.0">
+<link rel="stylesheet" href="css/quality.css?v=7.2.0">
+<link rel="stylesheet" href="css/palette.css?v=7.2.0">
 <style>
   * { box-sizing: border-box; }
   body {
@@ -47,12 +47,10 @@
   a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
   a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   .recovery {
-    position: relative; isolation: isolate; width: min(34rem, 100%); min-width: 0;
-    padding: clamp(20px, 5vw, 36px); text-align: center; border-radius: 28px;
-    border: 1px solid var(--panel-stroke); background: var(--panel-fill); box-shadow: var(--panel-shadow);
-    -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost);
+    position: relative; width: min(48rem, 100%); min-width: 0;
+    padding: clamp(16px, 4vw, 32px); text-align: center;
   }
-  .brand, .all { display: inline-flex; align-items: center; gap: .55em; min-height: 44px; border-radius: 10px; }
+  .brand { display: inline-flex; align-items: center; gap: .55em; min-height: 44px; border-radius: 10px; }
   .brand { font-weight: 680; font-size: 1.06rem; letter-spacing: -.03em; }
   .brand::before { content: ""; width: 28px; height: 28px; background: url("logo.svg") center / contain no-repeat; }
   .code {
@@ -75,33 +73,29 @@
   nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 1.4rem; }
   nav a {
     position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center;
-    min-height: 46px; border-radius: 14px; padding: 7px 9px; text-wrap: balance; overflow-wrap: anywhere;
-    border: 1px solid var(--line); background: var(--surface); font-weight: 590; font-size: .9rem;
+    min-height: 50px; border-radius: 25px; padding: 7px 9px; text-wrap: balance; overflow-wrap: anywhere;
+    background: var(--panel-fill); box-shadow: var(--mini-edge); font-weight: 590; font-size: .95rem;
   }
   nav .primary { grid-column: 1/-1; background: var(--blue); color: white; gap: 8px; min-height: 50px; }
   .primary svg { flex: none; }
-  .all { margin-top: 10px; padding-inline: 10px; font-size: .9rem; color: var(--accent); font-weight: 600; }
-  html[data-glass="full"] :is(.recovery, .zero, nav a) {
+  html[data-glass="full"] :is(.zero, nav a) {
     -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--refract, var(--frost));
   }
   @media (max-width: 520px) {
     nav { grid-template-columns: repeat(2, minmax(0,1fr)); margin-top: 1rem; gap: 7px; }
-    .recovery { padding: 14px 16px 9px; border-radius: 22px; }
+    .recovery { padding: 12px 2px; }
     .code { margin: .1em 0; }
     nav a { font-size: .85rem; }
     p { font-size: .9rem; }
-    .all { margin-top: 5px; }
   }
   @media (max-height: 500px) and (min-width: 521px) {
     .code { font-size: 4rem; margin: 0; }
     .recovery { padding: 7px 20px; }
     h1 { font-size: 1.32rem; margin-bottom: .2rem; }
     nav { gap: 6px; margin-top: .6rem; }
-    .all { margin-top: 0; }
   }
   @media (hover: hover) and (pointer: fine) {
     nav a:hover { border-color: var(--accent); filter: brightness(1.07); }
-    .all:hover { background: var(--surface-hover); }
   }
   @media (prefers-reduced-motion: no-preference) {
     .recovery { animation: arrive .46s var(--bounce-soft); }
@@ -137,7 +131,6 @@
       <a href="#tools">百宝箱</a>
       <a href="#arcade">游乐场</a>
     </nav>
-    <a class="all" href="#sections">全部板块</a>
   </main>
 <script>
   // 即使首页脚本或站点数据临时不可用，也保留独立的返回入口。
@@ -173,8 +166,6 @@
     document.querySelector('h1').textContent = title;
     document.getElementById('hint').textContent = route ? recognized : fallback;
     document.querySelector('nav').setAttribute('aria-label', navigation);
-    const directory = { 'zh-CN':'全部板块', 'zh-TW':'全部板塊', en:'All sections', ja:'全セクション', ko:'전체 메뉴', fr:'Toutes les rubriques' };
-    document.querySelector('.all').textContent = directory[lang];
     const first = document.getElementById('suggestion');
     const target = route || 'home';
     first.setAttribute('href', '#' + target);
@@ -186,7 +177,7 @@
     });
   })();
 </script>
-<script defer src="js/quality.js?v=7.1.0"></script>
-<script defer src="js/background.js?v=7.1.0"></script>
+<script defer src="js/quality.js?v=7.2.0"></script>
+<script defer src="js/background.js?v=7.2.0"></script>
 </body>
 </html>

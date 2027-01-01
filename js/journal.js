@@ -274,8 +274,8 @@ const Journal = (() => {
   function renderPicks(animate = false) {
     if (!featured.length) pickArticles();
     shuffleNotes.hidden = notes.length <= 3;
-    shuffleNotes.title = t('journal_more');
-    shuffleNotes.setAttribute('aria-label', shuffleNotes.title);
+    shuffleNotes.dataset.hint = t('journal_more');
+    shuffleNotes.setAttribute('aria-label', shuffleNotes.dataset.hint);
     const order = [...featured, ...notes.map((_, i) => i).filter(i => !featured.includes(i))];
     list.replaceChildren(...order.map(index => {
       const note = notes[index];
@@ -312,15 +312,15 @@ const Journal = (() => {
   });
 
   function refresh() {
-    homeWrite.querySelector('span').textContent = homeWrite.title = t('letters').write;
-    homeWrite.setAttribute('aria-label', homeWrite.title);
+    homeWrite.querySelector('span').textContent = homeWrite.dataset.hint = t('letters').write;
+    homeWrite.setAttribute('aria-label', homeWrite.dataset.hint);
     close.setAttribute('aria-label', t('modal_close'));
-    indexButton.title = t('journal_index');
-    indexButton.setAttribute('aria-label', indexButton.title);
-    copy.title = t('journal_copy');
-    copy.setAttribute('aria-label', copy.title);
+    indexButton.dataset.hint = t('journal_index');
+    indexButton.setAttribute('aria-label', indexButton.dataset.hint);
+    copy.dataset.hint = t('journal_copy');
+    copy.setAttribute('aria-label', copy.dataset.hint);
     url.setAttribute('aria-label', t('journal_manual'));
-    allNotes.title = t('journal_all').replace('{n}', notes.length);
+    allNotes.dataset.hint = t('journal_all').replace('{n}', notes.length);
     refreshScope();
     renderPicks();
     const entries = [];

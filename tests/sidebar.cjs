@@ -35,32 +35,32 @@ async function verify(browser,touch) {
     assert.equal(await p.locator('#siteNav a:visible').count(),touch?0:8);
   };
   await p.goto(site+'#home');
-  await wait('html:not(.starting):not(.first-surface) #islandKey:enabled');
+  await wait('html:not(.starting):not(.first-surface) #islandKey');
   if (!touch) {
     // 直接点折叠态图标的中心，不能依赖 Playwright 等待悬停动画结束。
     await p.mouse.move(1100,20);
-    const rect = await p.locator('#sideDirectory').boundingBox();
+    const rect = await p.locator('#sideGuide').boundingBox();
     assert.ok(await p.locator('#siteNav a span').evaluateAll(ns=>ns.every(n=>getComputedStyle(n).opacity==='0')));
     assert.ok(rect.width>=44 && rect.height>=34);
     await p.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
-    await wait('#cabin[data-docked][open] [data-entry]');
-    assert.equal(await p.locator('#cabin [data-entry]').count(),35);
-    await selected('#sideDirectory');
+    await wait('#cabin[data-docked][open][data-page=guide] #guideInput');
+    await selected('#sideGuide');
+    assert.equal(await p.locator('#cabinBack:visible').count(),0);
     for (const name of panes) await switchPane(name);
-    await use('#allSections');
-    await selected('#sideDirectory');
+    assert.equal(await p.locator('#allSections,#sideDirectory,.cabin-grid').count(),0);
     await p.emulateMedia({reducedMotion:'reduce'});
     await p.waitForFunction(()=>motionQuery.matches);
-    await use('#cabin [data-entry=search]');
+    await use('.side-search');
     await wait('#polishSearchDialog[open][data-docked]');
     await selected('.side-search');
     await p.fill('.ps-input','致谢');
     await use('.ps-item[data-local="cabin/credits"]');
     await wait('#cabin[open][data-docked][data-page=credits]');
     await selected(trigger('other'));
-    await use('#cabinBack'); await selected('#sideDirectory');
-    await use('#cabin [data-entry=library]'); await selected(quick('library'));
-    await use('#cabinBack'); await selected('#sideDirectory');
+    assert.ok(await p.isHidden('#cabinBack'));
+    await switchPane('other'); await use('#settingsMenu [data-feature=roadmap]');
+    await use('#cabinBack'); await selected(trigger('other'));
+    await wait('#settingsMenu [data-feature=roadmap]:focus');
     for(const name of ['favorites','library','guide','search']) {
       const action = name==='search'?'.side-search':quick(name);
       const panel = name==='search'?'#polishSearchDialog':'#cabin[data-page="'+name+'"]';
@@ -91,10 +91,10 @@ async function verify(browser,touch) {
     assert.equal(await p.isVisible(pane('other')),true,'页面不能因为误触空白处而消失');
     await use('#settingsClose'); await idle();
     assert.equal(await p.getAttribute('#siteNav [aria-current]','href'),'#about');
-    await p.goto(site+'#sections'); await wait('#cabin[open][data-docked]');
-    await selected('#sideDirectory'); await press('Escape'); await idle();
-    await wait('#sideDirectory:focus');
-    // 键盘归还焦点后直接按住时钟，松手之前按钮不能移开。
+    await use('#siteNav [href="#home"]'); await p.waitForURL(site+'#home');
+    await p.mouse.move(800,100); await p.waitForSelector('#sidebar:not([data-peek])');
+    await p.emulateMedia({reducedMotion:'reduce'});
+    // 问候和时间始终是普通文本。
     const clock = p.locator('#islandKey');
     await clock.hover();
     const box = await clock.boundingBox();
@@ -102,8 +102,8 @@ async function verify(browser,touch) {
     await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     assert.equal((await clock.boundingBox()).x,box.x);
     await p.mouse.up();
-    await wait('#cabin[open][data-docked]:not(:modal) [data-entry]');
-    await press('Escape'); await idle();
+    await idle();
+    assert.ok(await clock.evaluate(n=>n.tagName==='DIV'&&n.tabIndex<0&&!n.hasAttribute('aria-haspopup')));
   } else {
     for (const [width,height] of [[390,844],[320,568],[568,320]]) {
       await p.setViewportSize({width,height});
@@ -112,7 +112,7 @@ async function verify(browser,touch) {
       await use('#settingsBack');
       await wait('#navDrawer:modal #siteNav');
       assert.equal(await p.locator('dialog[open]').count(),1);
-      assert.equal(await p.locator('.side-scroll :is(a,button):visible').count(),16);
+      assert.equal(await p.locator('.side-scroll :is(a,button):visible').count(),15);
       const key = width===320?'about':'tools';
       await use('#siteNav [href="#'+key+'"]'); await p.waitForURL(site+'#'+key); await idle();
       await use('#sidebarOpen'); await switchPane('appearance');

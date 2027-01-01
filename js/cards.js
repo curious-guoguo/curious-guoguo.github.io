@@ -151,6 +151,12 @@ const Cards = (() => {
     document.addEventListener('pointerout', e => {
       if (!InputMode.touch && e.pointerType === 'mouse') leave(e);
     });
+    function clearPreview() {
+      if (active && !tapped) show(null);
+    }
+    window.addEventListener('blur', clearPreview);
+    document.addEventListener('visibilitychange',clearPreview);
+    document.addEventListener('pointercancel',clearPreview);
     // 轻触和搜索定位也会移动焦点。触屏只在一次完整点击后切换合集。
     document.addEventListener('focusin', e => { if (!InputMode.touch) enter(e); });
     document.addEventListener('focusout', e => { if (!InputMode.touch) leave(e); });

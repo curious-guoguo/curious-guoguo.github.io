@@ -1,6 +1,72 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "7.2.0",
+    "date": "2027-01-02",
+    "text": {
+      "zh": {
+        "title": "页面铺满，操作更清楚",
+        "items": [
+          "页面和工具铺满侧栏右侧的空间，去掉正文外框。友情链接使用更宽松的卡片，其他按钮和图标沿用原有尺寸。",
+          "侧栏和手机全屏菜单保留相同的 15 个入口。首页问候和时钟只显示文字。",
+          "手机底栏向下滚动时只留四个图标，向上滚动恢复文字。横向拖动玻璃选中块，松手切页，拖出底栏可取消。",
+          "在「其他」里打开版本提醒，更新日志会标出未读数量。",
+          "移开鼠标、切换窗口或滚动页面时收起悬停提示。手机底栏突出当前页，触屏可直接收藏和复制链接。"
+        ]
+      },
+      "zh-TW": {
+        "title": "頁面鋪滿，操作更清楚",
+        "items": [
+          "頁面和工具填滿側邊欄右側的空間，移除內文外框。友情連結的卡片更寬敞，其他按鈕和圖示沿用原有尺寸。",
+          "側邊欄與手機全螢幕選單都有 15 個入口。首頁問候和時鐘只顯示文字。",
+          "手機底列向下捲動時只留四個圖示，向上捲動恢復文字。橫向拖曳玻璃選取區，放開切換頁面，拖出底列即可取消。",
+          "在「其他」開啟版本提醒，更新日誌會標出未讀數量。",
+          "移開滑鼠、切換視窗或捲動頁面時隱藏提示。手機底列標示目前頁面，觸控可直接收藏和複製連結。"
+        ]
+      },
+      "en": {
+        "title": "Full-width pages and simpler navigation",
+        "items": [
+          "Pages and tools fill the area beside the sidebar without an outer frame. Friend links have roomier cards. Other controls and icons keep their familiar sizes.",
+          "The sidebar and full-screen mobile menu each have 15 entries. The greeting and clock now show text only.",
+          "Scroll down to condense the tab bar to four icons. Scroll up to restore the labels. Drag across the bar and release to switch tabs, or drag away to cancel.",
+          "Enable version alerts in Other to see an unread count on the release log.",
+          "Tooltips close when you move away, scroll, or switch windows. The mobile tab bar highlights the active page. Tap to save a favorite or copy a link."
+        ]
+      },
+      "ja": {
+        "title": "広いページとシンプルな操作",
+        "items": [
+          "ページとツールがサイドバーの右側いっぱいに広がり、外枠がなくなりました。相互リンクのカードはゆったりと、他のボタンやアイコンは従来のサイズで表示します。",
+          "サイドバーとスマホの全画面メニューには同じ15項目があります。ホームの挨拶と時計は表示専用です。",
+          "下にスクロールすると下部のバーは4つのアイコンだけになり、上に戻すと文字が再表示されます。横にドラッグして指を離すと切り替わり、バーの外で離すとキャンセルできます。",
+          "「その他」でバージョン通知をオンにすると、更新履歴に未読件数を表示します。",
+          "マウスを離したとき、スクロール時、ウィンドウ切り替え時にヒントを閉じます。スマホの下部に現在のページを表示し、タップでお気に入り登録やリンクのコピーができます。"
+        ]
+      },
+      "ko": {
+        "title": "넓어진 페이지와 간단한 탐색",
+        "items": [
+          "페이지와 도구가 바깥 테두리 없이 사이드바 오른쪽을 채웁니다. 친구 링크 카드에 여유를 더하고 다른 버튼과 아이콘은 기존 크기를 유지합니다.",
+          "사이드바와 휴대폰 전체 화면 메뉴는 15개 항목을 공유합니다. 홈의 인사말과 시계는 텍스트만 표시합니다.",
+          "아래로 스크롤하면 하단에 아이콘 네 개만 남고 위로 스크롤하면 이름이 다시 표시됩니다. 가로로 드래그한 뒤 손을 떼면 탭이 바뀌고 바깥에서 떼면 취소됩니다.",
+          "기타 메뉴에서 버전 알림을 켜면 업데이트 기록에 읽지 않은 항목 수가 표시됩니다.",
+          "포인터를 옮기거나 스크롤하거나 창을 바꾸면 도움말이 사라집니다. 모바일 하단 막대는 현재 페이지를 강조하며 터치로 즐겨찾기 추가와 링크 복사가 가능합니다."
+        ]
+      },
+      "fr": {
+        "title": "Des pages plus larges et une navigation simplifiée",
+        "items": [
+          "Les pages et les outils occupent tout l’espace à droite du volet, sans cadre extérieur. Les fiches des sites amis sont plus spacieuses. Les autres boutons et icônes gardent leur taille.",
+          "Le volet et le menu mobile plein écran affichent les mêmes 15 entrées. Le message de bienvenue et l’heure sont en texte simple.",
+          "Faites défiler vers le bas pour ne garder que les quatre icônes. Remontez pour revoir les libellés. Faites glisser le doigt sur la barre et relâchez pour changer de page ou sortez de la barre pour annuler.",
+          "Activez les alertes de version dans Autres pour afficher le nombre de nouveautés non lues dans le journal.",
+          "Les infobulles se ferment dès que vous quittez la commande, changez de fenêtre ou faites défiler la page. La barre mobile indique la page active. Touchez les icônes pour ajouter un favori ou copier un lien."
+        ]
+      }
+    }
+  },
+  {
     "version": "7.1.0",
     "date": "2027-01-02",
     "text": {

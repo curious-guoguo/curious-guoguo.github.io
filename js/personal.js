@@ -32,6 +32,7 @@ window.Personal = (() => {
     down:['下移','下移','Move down','下へ','아래로','Descendre'],
     sort:['拖动排序，或使用上下箭头。','拖曳排序，或使用上下箭頭。','Drag to arrange or use the arrow buttons.','ドラッグまたは上下ボタンで並べ替えます。','드래그하거나 위아래 버튼으로 정렬하세요.','Faites glisser ou utilisez les flèches.'],
     none:['悬停或用 Tab 选中卡片后点星标，也可以右键选择「收藏」。触屏上直接点星标。','懸停或用 Tab 選取卡片後按星號，也可以按右鍵選擇「收藏」。觸控螢幕可直接點星號。','Hover or focus a card to reveal its star, or right-click and choose Save. On touch screens, tap the star.','カードにマウスを重ねるか Tab で選び、星を押します。右クリックの「追加」も使えます。タッチ画面では星をタップします。','카드에 마우스를 올리거나 Tab으로 선택한 다음 별을 누르세요. 오른쪽 클릭 후 저장해도 됩니다. 터치 화면에서는 별을 바로 누르세요.','Survolez une carte ou sélectionnez-la avec Tab pour voir son étoile. Un clic droit permet aussi de l’ajouter. Sur écran tactile, touchez l’étoile.'],
+    touchSave:['轻点网站右上角的星标，就能在这里找到它。','點一下網站右上角的星號，就能在這裡找到它。','Tap the star on a site to save it here.','サイトの右上の星をタップすると、ここに保存されます。','사이트 오른쪽 위의 별을 누르면 여기에 저장됩니다.','Touchez l’étoile d’un site pour le retrouver ici.'],
     empty:['在「全部」中选一项，移入这个文件夹。','在「全部」中選一項，移入這個資料夾。','Choose an item in All and move it here.','「すべて」から項目をここへ移動できます。','전체에서 항목을 선택해 여기로 옮기세요.','Déplacez un favori ici depuis « Tous ».'],
     local:['只保存在当前浏览器。','只儲存在目前瀏覽器。','Saved only in this browser.','このブラウザ内だけに保存します。','이 브라우저에만 저장돼요.','Stocké uniquement dans ce navigateur.'],
     temporary:['存储不可用，这次更改只在当前页面有效。','儲存無法使用，此變更僅在本頁有效。','Storage unavailable. Changes last until reload.','保存できません。再読み込みで元に戻ります。','저장할 수 없어요. 새로고침하면 사라집니다.','Stockage indisponible. Modifications temporaires.'],
@@ -102,7 +103,7 @@ window.Personal = (() => {
   shortcuts.append(total,homeStar);
   function command(label,fn,art,style='personal-icon') {
     const b=button('',fn,style);
-    b.setAttribute('aria-label',label); b.title=label; b.append(icon(paths[art]));
+    b.setAttribute('aria-label',label); b.dataset.hint=label; b.append(icon(paths[art]));
     return b;
   }
   function launch(id,style) {
@@ -185,7 +186,7 @@ window.Personal = (() => {
     mini.hidden=!nodes.hero.hidden;
     mini.replaceChildren(button(say('layout'),()=>Cabin.show('layout')),
       button(Cabin.titleOf('guide')||'G',()=>Cabin.show('guide')),button(t('search').input,()=>Search.open()));
-    homeStar.title=say('favorites');
+    homeStar.dataset.hint=say('favorites');
     homeStar.querySelector('.home-star-name').textContent=tr(['收藏夹','收藏夾','Favorites','お気に入り','즐겨찾기','Favoris']);
     homeStar.setAttribute('aria-label',say('favorites')+' · '+state.items.length);
     homeStar.classList.toggle('has-items',!!state.items.length);
@@ -199,7 +200,7 @@ window.Personal = (() => {
   function mark(b) {
     const id=b.dataset.saveSite, saved=!!find(id);
     const label=say(saved?'remove':'save')+' · '+title(id);
-    b.title=label; b.setAttribute('aria-label',label); b.setAttribute('aria-pressed',saved);
+    b.dataset.hint=label; b.setAttribute('aria-label',label); b.setAttribute('aria-pressed',saved);
   }
   function makeStar(id) {
     const b=command('',()=>{
@@ -496,7 +497,7 @@ window.Personal = (() => {
       list.replaceChildren();
       if(!shown.length){
         const message=element('div','favorites-empty');
-        message.append(icon(paths.star),element('p','',say(!state.items.length?'none':'empty')));
+        message.append(icon(paths.star),element('p','',say(state.items.length ? 'empty' : InputMode.touch ? 'touchSave' : 'none')));
         if(!state.items.length) {
           for (const id of SITE_SECTIONS) message.append(button(t('nav_'+id),()=>{
             panel.close();go(SLIDE_KEYS.indexOf(id));

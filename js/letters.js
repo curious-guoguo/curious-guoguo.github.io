@@ -56,7 +56,7 @@ const ReaderMail = (() => {
     return el;
   }
   function iconButton(el, label) {
-    el.title = label;
+    el.dataset.hint = label;
     el.setAttribute('aria-label',label);
   }
   function localize() {

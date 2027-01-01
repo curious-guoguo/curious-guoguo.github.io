@@ -43,12 +43,10 @@ function playSprings(i, filterOnly = false) {
   const start = document.timeline.currentTime;
   visible.forEach(({ el }, index) => {
     const motion = el.animate([
-      { ...fade(.28), translate: '0 19px', scale: '.974 .945', easing: 'cubic-bezier(.16,.72,.26,1)' },
-      { ...fade(1), translate: '0 -3.5px', scale: '1.008 1.018', offset: .53, easing: 'ease-in-out' },
-      { ...fade(1), translate: '0 1.2px', scale: '.998 .994', offset: .76, easing: 'ease-out' },
-      { ...fade(1), translate: '0 -.45px', scale: '1.001 1.002', offset: .90, easing: 'ease-in-out' },
-      { ...fade(1), translate: '0 0', scale: '1' }
-    ], { duration: filterOnly ? 410 : 520, delay: Math.min(index * (i ? 12 : 24), 108), fill: 'backwards' });
+      { ...fade(.38), translate: '0 13px', easing: 'cubic-bezier(.17,.67,.28,1)' },
+      { ...fade(1), translate: '0 -1.6px', offset: .65, easing: 'ease-in-out' },
+      { ...fade(1), translate: '0 0' }
+    ], { duration: filterOnly ? 290 : 370, delay: Math.min(index * (i ? 8 : 16), 68), fill: 'backwards' });
     if (start != null) motion.startTime = start;
     springs.add(motion);
     motion.onfinish = motion.oncancel = () => springs.delete(motion);
@@ -88,15 +86,14 @@ const alignNavigation = (() => {
     if (!animate || !start.height || motionQuery.matches) return;
     const dy = start.top + start.height / 2 - (bar.top + y + height / 2);
     const sign = Math.sign(dy);
-    const stretch = Math.min(.44, Math.abs(dy) / 380);
+    const stretch = Math.min(.25, Math.abs(dy) / 530);
     Motion.play(lens, [
       {translate:'0 '+dy+'px', scale:'1 '+(start.height/height), easing:'cubic-bezier(.35,0,.57,.58)'},
-      {translate:'0 '+dy*.52+'px', scale:'.95 '+(1+stretch), offset:.32, easing:'cubic-bezier(.17,.68,.24,1)'},
+      {translate:'0 '+dy*.52+'px', scale:'1.025 '+(1+stretch), offset:.32, easing:'cubic-bezier(.17,.68,.24,1)'},
       {translate:'0 '+(-sign*4)+'px', scale:'1.022 .91', offset:.65, easing:'ease-in-out'},
       {translate:'0 '+sign+'px', scale:'.992 1.04', offset:.84, easing:'ease-out'},
       {translate:'0 0', scale:'1'}
     ], 405);
-    Motion.pop(active.querySelector('svg'), 5);
   }
   const resize = new ResizeObserver(() => {
     nav.classList.toggle('can-slide', getComputedStyle(nav).display !== 'grid' &&
@@ -298,8 +295,8 @@ function applyLanguage(lang) {
   cancelSprings();
   applyLanguageText(lang);
   for (const button of document.querySelectorAll('.page-copy')) {
-    button.title = t('share_page');
-    button.setAttribute('aria-label', button.title);
+    button.dataset.hint = t('share_page');
+    button.setAttribute('aria-label', button.dataset.hint);
   }
   updateGlassStatus();
   Sidebar.refresh(i18n[currentLang]);
@@ -346,7 +343,6 @@ function openPane(name, group) {
   for (const pane of dialog.querySelectorAll('[data-pane]')) pane.hidden = pane.dataset.pane !== name;
   document.getElementById('settingsTitle').textContent = source.querySelector('span').textContent;
   document.getElementById('themeSwitch').hidden = name !== 'appearance';
-  document.getElementById('allSections').hidden = name !== 'other' || !window.Cabin;
   Sidebar.present(dialog,source);
   if (changing) Motion.reveal(dialog.querySelector('[data-pane="'+name+'"]'));
   dialog.querySelector('.settings-scroll').scrollTop = 0;
@@ -418,16 +414,8 @@ function initSettings() {
     e.preventDefault();
     nodes[e.shiftKey ? nodes.length-1 : 0]?.focus();
   });
-  const directory = document.getElementById('sideDirectory');
-  directory.hidden = !window.Cabin;
   document.getElementById('sideFavorites').hidden = !window.Cabin?.titleOf('favorites');
   document.getElementById('sideGuide').hidden = !window.Cabin?.titleOf('guide');
-  directory.addEventListener('click', () => {
-    const cabin = document.getElementById('cabin');
-    if (cabin.open && !cabin.dataset.page) Sidebar.closePanel();
-    else window.Cabin?.show('',directory);
-  });
-  document.getElementById('allSections').addEventListener('click', () => window.Cabin?.show('',directory));
   initPageLinks();
   menu.querySelector('#paneHelp').hidden = !window.showShortcutHelp;
   new MutationObserver(updateGlassStatus).observe(document.documentElement, {
@@ -553,12 +541,194 @@ async function sharePage(button = slides[idx].querySelector('.page-copy')) {
 
 // 只接受固定入口。打开后回到 #home，地址不携带聊天内容，也不触发模型下载。
 function entryFromHash() {
-  if (location.hash === '#sections' && window.Cabin) return () => Cabin.show('',document.getElementById('sideDirectory'));
   const pane = {'#settings':'settings', '#appearance':'appearance', '#more':'other'}[location.hash];
   if (pane) return () => openPane(pane);
   if(location.hash==='#local-ai')return window.GuideAccess?.openAI;
   if(location.hash==='#ask-g'&&document.getElementById('askG'))return ()=>Cabin.show('guide');
 }
+
+// 底栏只有一片活动玻璃。拖动期间仅预览，抬手后仍由原来的入口负责导航。
+function initMobileBar() {
+  const bar = document.getElementById('mobileBottomNav');
+  const cells = [...bar.querySelectorAll('a,button')];
+  const lens = element('i','tab-glass');
+  const mobile = matchMedia('(max-width:960px)');
+  const drawer = document.getElementById('navDrawer');
+  lens.setAttribute('aria-hidden','true');
+  bar.append(lens);
+  bar.classList.add('has-glass');
+  let gesture, preview, suppress = false, scroller, last = 0, distance = 0;
+  const position = i => { lens.style.translate = (i*100)+'% 0'; };
+  function follow() {
+    if (gesture?.sliding) return;
+    const index = cells.findIndex(cell => cell.classList.contains('active'));
+    position(Math.max(0,index));
+  }
+  function reset() {
+    scroller = null;
+    distance = last = 0;
+    bar.removeAttribute('data-compact');
+    follow();
+  }
+  new MutationObserver(() => {
+    if (gesture) finish();
+    reset();
+  }).observe(document.getElementById('deck'),{subtree:true,attributes:true,attributeFilter:['inert']});
+  // 只接收当前正文的纵向滚动。顶部回拉、底部回弹或横向滚动不改变底栏。
+  function onScroll(e) {
+    const node = e.target;
+    if (!mobile.matches || gesture || drawer.open || !node.closest?.('.page-host') ||
+        !node.closest('.slide.active,dialog[open]') || node.closest('[inert]') ||
+        node.matches('input,textarea,select') || node.scrollHeight <= node.clientHeight+2) return;
+    const y = Math.min(node.scrollHeight-node.clientHeight,Math.max(0,node.scrollTop));
+    if (scroller !== node) {
+      scroller = node;
+      last = 0;
+      distance = 0;
+    }
+    const delta = y-last;
+    last = y;
+    if (!delta && y > 0) return;
+    if (Math.sign(delta) !== Math.sign(distance)) distance = 0;
+    distance += delta;
+    if (y <= 8 || distance < -10) bar.removeAttribute('data-compact');
+    else if (y > 32 && distance > 24) bar.setAttribute('data-compact','');
+  }
+  document.addEventListener('scroll',onScroll,{capture:true,passive:true});
+  bar.addEventListener('focusin',() => {
+    if (document.documentElement.dataset.input === 'keyboard') bar.removeAttribute('data-compact');
+  });
+  bar.addEventListener('pointerdown',e => {
+    if (!e.isPrimary || e.button || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || gesture) return;
+    suppress = false;
+    gesture = {id:e.pointerId,x:e.clientX,y:e.clientY};
+    bar.setAttribute('data-holding','');
+  });
+  bar.addEventListener('dragstart',e => { if (gesture) e.preventDefault(); });
+  function slide(x) {
+    gesture.x = x;
+    const {left,width} = cells[0].getBoundingClientRect();
+    if (!width) return;
+    const i = Math.min(cells.length-1,Math.max(0,(x-left)/width-.5));
+    position(i);
+    const cell = cells[Math.round(i)];
+    if (preview !== cell) {
+      preview?.removeAttribute('data-preview');
+      preview = cell;
+      cell.setAttribute('data-preview','');
+    }
+  }
+  // 手指按下时底栏可能还在收放。即使手指停住，也要按这一帧的图标位置对齐。
+  new ResizeObserver(() => {
+    if (gesture?.sliding) slide(gesture.x);
+  }).observe(bar);
+  bar.addEventListener('pointermove',e => {
+    if (e.pointerId !== gesture?.id) return;
+    if (!gesture.sliding) {
+      const dx = Math.abs(e.clientX-gesture.x), dy = Math.abs(e.clientY-gesture.y);
+      if (dy > 8 && dy > dx) return finish();
+      if (dx < 6) return;
+      gesture.sliding = true;
+      bar.setPointerCapture(e.pointerId);
+      bar.setAttribute('data-sliding','');
+    }
+    slide(e.clientX);
+  });
+  function finish(e) {
+    if (!gesture || (e && gesture.id !== e.pointerId)) return;
+    const {id,sliding} = gesture;
+    const box = bar.getBoundingClientRect();
+    const inside = e?.type === 'pointerup' && e.clientX >= box.left && e.clientX <= box.right &&
+      e.clientY >= box.top && e.clientY <= box.bottom;
+    if (sliding && inside) slide(e.clientX);
+    const choice = preview;
+    gesture = preview = null;
+    suppress = sliding || !inside;
+    choice?.removeAttribute('data-preview');
+    bar.removeAttribute('data-sliding');
+    bar.removeAttribute('data-holding');
+    if (bar.hasPointerCapture(id)) bar.releasePointerCapture(id);
+    if (sliding && inside && choice) choice.click();
+    follow();
+  }
+  // 拖动产生的兼容 click 不应触发第二次跳转，键盘和无障碍激活不受影响。
+  bar.addEventListener('click',e => {
+    if (!suppress || !e.detail) return;
+    suppress = false;
+    e.preventDefault();
+    e.stopPropagation();
+  },true);
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    bar.addEventListener(type,e => { if (type !== 'lostpointercapture' || e.target === bar) finish(e); });
+  }
+  bar.addEventListener('pointerleave',e => { if (gesture && !gesture.sliding && e.pointerType === 'mouse') finish(); });
+  document.addEventListener('keydown',e => { if (e.key === 'Escape') finish(); });
+  document.addEventListener('visibilitychange',() => { if (document.hidden) finish(); });
+  window.addEventListener('blur',() => finish());
+  // 手机浏览器收起地址栏也会触发 resize。宽度不变时不打断拖动或展开底栏。
+  let lastWidth = innerWidth;
+  window.addEventListener('resize',() => {
+    if (innerWidth === lastWidth) return;
+    lastWidth = innerWidth;
+    finish();
+    reset();
+  });
+  // 页面或工具切换后恢复文字。仅更换选项时保持正文滚动位置。
+  const panels = new MutationObserver(reset);
+  for (const panel of document.querySelectorAll('dialog:not(#navDrawer)')) {
+    panels.observe(panel,{attributes:true,attributeFilter:['open','data-page']});
+  }
+  follow();
+}
+
+// 换语言、字体、窗口宽度时按实际按钮重新定位；连续点击从当前画面衔接。
+function initGlassControls() {
+  for (const group of document.querySelectorAll('.settings-group:not([data-group=wallpaper]) .settings-sub,.side-actions')) {
+    const actions = group.classList.contains('side-actions');
+    const selected = actions ? 'aria-expanded' : 'aria-pressed';
+    const lens = element('i','choice-glass');
+    lens.setAttribute('aria-hidden','true');
+    group.append(lens);
+    group.classList.add('has-choice');
+    function align(move) {
+      const cell = group.querySelector('button['+selected+'=true]');
+      if (!cell?.offsetWidth || (actions && !group.closest('#navDrawer'))) {
+        Motion.cancel(lens);
+        lens.hidden = true;
+        return;
+      }
+      const x = cell.offsetLeft, y = cell.offsetTop, w = cell.offsetWidth, h = cell.offsetHeight;
+      if (!lens.hidden && x === lens.offsetLeft && y === lens.offsetTop && w === lens.offsetWidth && h === lens.offsetHeight) return;
+      const from = lens.getBoundingClientRect();
+      Motion.cancel(lens);
+      lens.hidden = false;
+      Object.assign(lens.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+      if (!move || !from.width || motionQuery.matches) return;
+      const to = lens.getBoundingClientRect();
+      const dx = from.x-to.x+(from.width-to.width)/2, dy = from.y-to.y+(from.height-to.height)/2;
+      Motion.play(lens,[
+        { translate:dx+'px '+dy+'px',scale:(from.width/w)+' '+(from.height/h),easing:'cubic-bezier(.28,0,.52,.68)' },
+        { translate:dx*.57+'px '+dy*.57+'px',scale:'1.12 1.05',offset:.32,easing:'cubic-bezier(.14,.67,.27,1)' },
+        { translate:-Math.sign(dx)*2+'px '+(-Math.sign(dy)*1.4)+'px',scale:'1.018 .98',offset:.72,easing:'ease-out' },
+        { translate:'0 0',scale:'1' }
+      ],390);
+    }
+    const size = new ResizeObserver(() => align(false));
+    size.observe(group);
+    for (const cell of group.querySelectorAll('button')) size.observe(cell);
+    new MutationObserver(() => align(true)).observe(group,{subtree:true,attributes:true,attributeFilter:[selected]});
+    align(false);
+  }
+  const timers = new WeakMap();
+  document.addEventListener('click',e => {
+    const knob = e.target.closest?.('.cabin-switch')?.querySelector('i');
+    if (!knob || motionQuery.matches) return;
+    clearTimeout(timers.get(knob));
+    knob.setAttribute('data-moving','');
+    timers.set(knob,setTimeout(()=>knob.removeAttribute('data-moving'),165));
+  },true);
+}
+
 
 function initSidebarMotion() {
   const drawer = document.getElementById('navDrawer');
@@ -606,6 +776,8 @@ function initSidebarMotion() {
 
 function initNavigation() {
   initSidebarMotion();
+  initMobileBar();
+  initGlassControls();
   function navigate(target) {
     if (idx === target) {
       const body = slides[target].querySelector('.slide-body');

@@ -34,7 +34,7 @@ async function verify(browser,viewport) {
         const box=node.getBoundingClientRect();
         return ['top','bottom','left','right'].every(key=>Math.abs(box[key]-host[key])<1.5);
       };
-      const nav=document.querySelector(innerWidth<=960?'#sidebarOpen':'#sideDirectory');
+      const nav=document.querySelector(innerWidth<=960?'#sidebarOpen':'#sideGuide');
       const r=nav.getBoundingClientRect();
       const hit=nav.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
       deck.querySelector('.ps-open').focus({preventScroll:true});

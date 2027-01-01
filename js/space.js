@@ -186,11 +186,19 @@
     const sensor=toggle(say('tilt'),tilt,allow);
     sensor.id='tiltSwitch';
     const detail=element('p','cabin-hint');
+    detail.id='motionStatus';
+    detail.setAttribute('role','status');
+    sensor.setAttribute('aria-describedby',detail.id);
     const view=element('div','app-motion');
-    view.append(motion,element('p','cabin-hint',say('pointer')),sensor,detail);
     const pause=window.GlassMotion?.toggle();
-    if (pause) box.append(pause);
-    box.append(view);
+    const mark=(button,path)=>{
+      button.prepend(Cabin.icon(path));
+      view.append(button);
+    };
+    if (pause) mark(pause,'M9 8v8m6-8v8m7-4a10 10 0 1 0-20 0 10 10 0 1 0 20 0');
+    mark(motion,'m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5');
+    mark(sensor,'M7 3h10v18H7zM12 18h.1M3 8a12 12 0 0 0 0 8M21 8a12 12 0 0 1 0 8');
+    box.append(view,element('p','cabin-hint',say('pointer')),detail);
     notify=()=>{
       if (pause) pause.setAttribute('aria-checked',String(root.hasAttribute('data-still')));
       motion.setAttribute('aria-checked',String(enabled));

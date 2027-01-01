@@ -41,9 +41,7 @@ async function run(browser, engine) {
   await open('settings');
   assert.deepEqual(await groups(),['lang']);
   assert.deepEqual(await names(),['space','model']);
-  assert.equal(await page.getAttribute('#settingsReminder','aria-checked'),'true');
-  await page.tap('#settingsReminder');
-  assert.equal(await page.evaluate(()=>localStorage.site_return_notice),'off');
+  assert.equal(await page.locator('[data-pane=settings] #settingsReminder').count(),0);
   await page.tap('#settingsMenu [data-lang="fr"]');
   assert.equal(await page.innerText('#settingsTitle'),'Paramètres');
   await close();
@@ -57,6 +55,9 @@ async function run(browser, engine) {
   assert.deepEqual(await page.evaluate(()=>[localStorage.site_theme,localStorage.site_wallpaper,localStorage.site_glass]),['light','sunset','lite']);
   await close();
   await open('other');
+  assert.equal(await page.getAttribute('#settingsReminder','aria-checked'),'true');
+  await page.tap('#settingsReminder');
+  assert.equal(await page.evaluate(()=>localStorage.site_return_notice),'off');
   assert.deepEqual(await groups(),[]);
   assert.deepEqual(await names(),['badges','machine','roadmap','releases','credits']);
   assert.equal(await page.locator('#settingsMenu .help-links :is(button,a):visible').count(),3);
@@ -65,14 +66,14 @@ async function run(browser, engine) {
   assert.equal(await page.locator('dialog[open]').count(),1);
   await page.keyboard.press('Escape');
   await page.waitForSelector('dialog[open]',{state:'detached'});
-  await page.tap('#islandKey');
-  assert.equal(await page.getAttribute('#cabinReminder','aria-checked'),'false');
-  await page.tap('#cabinReminder');
-  await page.tap('#cabinClose');
-  await page.waitForSelector('dialog[open]',{state:'detached'});
+  await open('other');
+  assert.equal(await page.getAttribute('#settingsReminder','aria-checked'),'false');
+  await page.tap('#settingsReminder');
+  await close();
   await page.setViewportSize({width:568,height:320});
-  await open('settings');
+  await open('other');
   assert.equal(await page.getAttribute('#settingsReminder','aria-checked'),'true');
+  await open('settings');
   await page.tap('#settingsMenu [data-lang="zh"]');
   await close();
   // 同一帧替换面板，下一帧只能留下最后一次指定的内容。
