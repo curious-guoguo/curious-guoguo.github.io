@@ -5,13 +5,20 @@ const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
 const url = pathToFileURL(path.resolve(__dirname,'../index.html')).href + '#home';
 const expected = [
-  'guide','search','favorites','badges',
+  'search','favorites','guide','model',
   'library','notes','letters','write',
-  'controls','layout','sky','space',
-  'machine','roadmap','releases'
+  'layout','space','controls','sky',
+  'badges','machine','roadmap','releases'
 ];
+const locations = {
+  sidebar:['search','favorites','library','guide'],
+  settings:['layout','space','model'],
+  appearance:['controls','sky'],
+  other:['notes','letters','write','badges','machine','roadmap','releases','credits']
+};
 const externalPanels = {
   search: '.search-dialog[open] .ps-input',
+  model: '#cabin[open][data-page=guide] #guideSetup [data-chat=choose]',
   notes: '.reader[open] #noteDirectory',
   letters: '.reader[open] #mailDesk[data-view=letters]',
   write: '.reader[open] #letterBody',
@@ -54,17 +61,18 @@ async function check(browser, mobile) {
         return !!label && (el.dataset.feature==='releases' ? document.querySelector('.cabin-caption').textContent.startsWith(label) : item?.textContent===label);
       });
       const fit=[...document.querySelectorAll('#cabinBody,.cabin-grid,.cabin-tile')].every(el=>el.clientWidth+1>=el.scrollWidth);
-      return [names('#cabinBody .cabin-grid button'),names('.section-directory [data-feature]'),labels,fit];
+      return [names('#cabinBody .cabin-grid :is([data-action-id],[data-cabin])'),names('.section-directory [data-feature]'),labels,fit];
     },lang);
-    assert.deepEqual(hub,expected,lang);
+    assert.deepEqual(hub,Object.values(locations).flat(),lang);
     assert.deepEqual(drawer,expected,lang);
     assert.ok(labels && fit,lang);
   }
   await close();
-  for (const id of expected) {
-    if (id === 'search') await press('.section-search:visible');
-    else {
-      const pane = ['layout','space'].includes(id) ? 'settings' : ['controls','sky'].includes(id) ? 'appearance' : 'other';
+  for (const [pane,ids] of Object.entries(locations)) for(const id of ids) {
+    if (pane==='sidebar') {
+      if(mobile) await press('#sidebarOpen');
+      await press(id==='search' ? '.side-search' : '.side-quick [data-feature="'+id+'"]');
+    } else {
       await openPane(pane);
       await press('#settingsMenu [data-feature="'+id+'"]:visible');
     }
@@ -83,7 +91,7 @@ async function check(browser, mobile) {
     await page.waitForSelector(externalPanels[id]||'#cabin[open][data-page="'+id+'"]');
     await close();
   }
-  for (const [pane,expected] of [['settings',['layout','space']],['appearance',['controls','sky']]]) {
+  for (const [pane,expected] of [['settings',locations.settings],['appearance',locations.appearance]]) {
     await openPane(pane);
     assert.deepEqual(await page.locator('#settingsMenu .settings-shortcuts button:visible').evaluateAll(a=>a.map(n=>n.dataset.feature)),expected);
     if (pane==='settings') await close();
@@ -195,6 +203,6 @@ async function motion(browser){
     await check(browser,false);
     await check(browser,true);
     await motion(browser);
-    console.log('电脑和手机 15 个直达入口与独立设置、外观、其他、六语标签、隐藏模块、返回焦点、回弹和减少动态效果通过');
+    console.log('电脑和手机 16 个页尾入口与独立设置、外观、其他、六语标签、隐藏模块、返回焦点、回弹和减少动态效果通过');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -68,8 +68,13 @@ async function check(browser, mobile) {
   await click(copy);
   await selected();
   if (mobile) {
+    // 标题栏的「全部板块」在关闭按钮之前，键盘要能双向循环且不移到背景。
+    await key('Tab');
+    await page.waitForSelector('#allSections:focus');
     await key('Tab');
     await page.waitForSelector('#settingsClose:focus');
+    await key('Shift+Tab');
+    await page.waitForSelector('#allSections:focus');
     await key('Shift+Tab');
     await page.waitForSelector(field + ':focus');
   }

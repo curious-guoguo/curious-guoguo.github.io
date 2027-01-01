@@ -53,11 +53,11 @@ async function verify(browser) {
     assert.ok(visible > 0);
     await page.tap('#sidebarOpen');
     await page.waitForSelector('#navDrawer[open] .main-nav');
-    const cells=await page.locator('#siteNav a,.side-actions button').evaluateAll(ns=>ns.map(el=>{
+    const cells=await page.locator('#siteNav a,.side-quick button,.side-actions button').evaluateAll(ns=>ns.map(el=>{
       const r=el.getBoundingClientRect();
       return {label:el.innerText.trim(),width:r.width,height:r.height,top:r.top,bottom:r.bottom};
     }));
-    assert.equal(cells.length,11);
+    assert.equal(cells.length,14);
     assert.ok(await page.locator('.side-scroll').evaluate(el=>el.scrollHeight<=el.clientHeight+1),
       width+'×'+height+' 侧栏需要额外滚动');
     for (const cell of cells) {
@@ -78,7 +78,7 @@ async function verify(browser) {
   assert.ok(compact.width < initial.width/2 && compact.width>=56);
   assert.ok((await page.locator('#deck').boundingBox()).width > before.width+100);
   assert.equal(await page.getAttribute('#sidebarToggle','aria-expanded'),'false');
-  assert.equal(await page.locator('#siteNav a:visible,.side-actions button:visible').count(),11);
+  assert.equal(await page.locator('#siteNav a:visible,.side-quick button:visible,.side-actions button:visible').count(),14);
   assert.equal(await page.getByRole('link',{name:'留言板',exact:true}).count(),1);
   assert.equal(await page.getByRole('button',{name:'其他',exact:true}).count(),1);
   await page.reload(); await ready();

@@ -122,7 +122,7 @@ async function check(browser, touch) {
   }
   await go('links');
   const footer = page.locator('.slide.active .section-directory');
-  assert.equal(await footer.locator('button:visible').count(),15);
+  assert.equal(await footer.locator('button:visible').count(),16);
   if (!touch) {
     await resize([1440,900]);
     const r = await footer.boundingBox();

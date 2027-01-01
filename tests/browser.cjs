@@ -69,7 +69,7 @@ async function run(browser) {
       '收藏与文章上下对齐 ' + width + ' ' + JSON.stringify(layout));
     assert.ok(layout.left > 0 && Math.abs(layout.left - layout.right) < 1, '侧栏右侧正文两边留白相等');
     assert.ok(layout.gap > 0 && layout.overflow <= 1 && layout.articles <= height + 1, '首页六篇文章布局 ' + width + ' ' + JSON.stringify(layout));
-    assert.equal(await count('.home-footer .directory-link'),15);
+    assert.equal(await count('.home-footer .directory-link'),16);
   }
   assert.match(await text('.collection-total'), new RegExp(totals[0]));
   assert.ok(await page.locator('.illustration img').evaluate(img => img.naturalWidth > 0));
@@ -225,7 +225,7 @@ async function run(browser) {
   await click('.ps-open');
   assert.equal(await count('.ps-input:focus'), 1);
   const articles = await page.evaluate(() => SITE_DATA.notes.length);
-  const localPages = 30; // 包含独立的设置、外观、其他和本地 AI 等入口
+  const localPages = 31; // 包含设置、外观、其他、致谢和本地 AI 等可搜索入口
   const games = await page.evaluate(() => SITE_DATA.bloxdGames.length + SITE_DATA.pokiGames.length + SITE_DATA.boardGames.length);
   const children = await page.evaluate(() => SITE_SECTIONS.map(key =>
     SITES[key].flatMap(card => card.items || []).filter(item => item.url).length));

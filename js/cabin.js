@@ -4,11 +4,10 @@ window.Cabin = (() => {
   const words = {
     all: ['全部功能','全部功能','All features','機能一覧','전체 기능','Fonctions'],
     find: ['搜文章、站点或拼音','搜尋文章、站點或拼音','Articles, sites or Pinyin','記事・サイト・ピンイン','글, 사이트, 병음 검색','Articles, sites ou pinyin'],
-    settings: ['小站与设置','小站與設定','Site & settings','サイトと設定','사이트와 설정','Site et réglages'],
     personal: ['我的空间','我的空間','My space','マイスペース','내 공간','Mon espace'],
     reading: ['阅读与写作','閱讀與寫作','Read & write','読む・書く','읽기와 쓰기','Lire et écrire'],
     appearance: ['外观与设备','外觀與裝置','Appearance & device','外観とデバイス','화면 및 기기','Apparence et appareil'],
-    history: ['小站动态','小站動態','Site updates','サイトの歩み','사이트 소식','Vie du site'],
+    history: ['动态与成就','動態與成就','Updates & badges','お知らせとバッジ','소식과 배지','Actualités et badges'],
     other: ['其他功能','其他功能','More features','その他の機能','기타 기능','Autres fonctions'],
     inbox: ['看看大家写了什么','看看大家寫了什麼','From readers','みんなの投稿','독자들이 쓴 글','Articles des lecteurs'],
     drafts: ['新文章与草稿','新文章與草稿','New posts & drafts','新規作成と下書き','새 글과 초안','Articles et brouillons'],
@@ -32,6 +31,8 @@ window.Cabin = (() => {
   const title = document.getElementById('cabinTitle');
   const back = document.getElementById('cabinBack');
   const close = document.getElementById('cabinClose');
+  const jump = element('nav','map-jump');
+  title.after(jump);
   const key = document.getElementById('islandKey');
   const count = key.querySelector('.island-count');
   const pages = new Map();
@@ -77,8 +78,8 @@ window.Cabin = (() => {
   function badge() {
     count.hidden = !unread;
     count.textContent = unread || '';
-    key.title = say('title');
-    key.setAttribute('aria-label', [say('title'),unread ? greeting() : say('island')].join(' · '));
+    key.title = say('title') + ' · ' + t('all_sections');
+    key.setAttribute('aria-label', [key.title,unread ? greeting() : say('island')].join(' · '));
   }
   function seen() {
     if (!releases.length || releases[0].version !== version) return;
@@ -157,19 +158,25 @@ window.Cabin = (() => {
     if (e.key === 'Escape' && onOpen) dismiss();
   });
 
-  // 目录和侧边栏共享这份清单。未加载的可选功能不生成空入口。
+  // 主入口只分配一次。完整清单和小 G 都读取实际可用的功能。
   const settings = document.getElementById('settingsMenu');
-  const sidebarTools = { settings:['layout','space'], appearance:['controls','sky'] };
-  const separate = new Set(['search', ...Object.values(sidebarTools).flat()]);
+  const quick = document.querySelector('.side-quick');
+  const direct = ['favorites','library','guide'];
+  const sidebarTools = { settings:['layout','space','model'], appearance:['controls','sky'] };
+  const writing = ['notes','letters','write'];
+  const updates = ['badges','machine','roadmap','releases'];
+  const otherGroups = () => {
+    const assigned = new Set([...direct, ...Object.values(sidebarTools).flat(), ...updates, 'credits']);
+    const extra = [...pages.keys()].filter(id => !assigned.has(id));
+    return [['reading',writing],['history',updates],['other',extra]]
+      .map(([name,ids])=>[name,ids.filter(entry)]).filter(([,ids])=>ids.length);
+  };
   let mounted = false;
   const directory = element('nav', 'section-directory');
-  const groups = [
-    ['personal', ['guide', 'search', 'favorites', 'badges']],
-    ['reading', ['library', 'notes', 'letters', 'write']],
-    ['appearance', ['controls', 'layout', 'sky', 'space']],
-    ['history', ['machine', 'roadmap', 'releases']]
-  ];
   const shortcuts = {
+    model: { title: () => t('model_settings'), detail: () => 'Qwen2.5 · 0.5B',
+      icon: 'M10 3l1.5 5.5L17 10l-5.5 1.5L10 17l-1.5-5.5L3 10l5.5-1.5L10 3ZM18 14l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z',
+      color:'#6e55d3', visible: () => !!window.GuideAccess?.openAI, run: () => GuideAccess.openAI() },
     search: { title: () => t('search').input, detail: () => say('find'),
       icon: 'M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0', color: '#087bc0', run: () => Search.open() },
     notes: { title: () => t('journal_title'), detail: () => t('journal_all').replace('{n}', SITE_DATA.notes.length),
@@ -185,13 +192,28 @@ window.Cabin = (() => {
     const item = pages.get(id) || shortcuts[id];
     return item && (!item.visible || item.visible()) ? item : null;
   }
+  // 页尾按主题横向对齐，保留常用的重复入口。
   function catalog() {
-    const assigned = new Set(groups.flatMap(([, ids]) => ids));
-    const other = [...pages.keys()].filter(id => !assigned.has(id));
-    return [...groups, ['other', other]].map(([name, ids]) => [name, ids.filter(entry)]).filter(([,ids]) => ids.length);
+    const groups = [
+      ['personal',['search','favorites','guide','model']],
+      ['reading',['library',...writing]],
+      ['appearance',['layout','space','controls','sky']],
+      ['history',updates],
+      ...otherGroups().filter(([name]) => name === 'other')
+    ];
+    return groups.map(([name,ids])=>[name,ids.filter(entry)]).filter(([,ids])=>ids.length);
   }
+  pages.set('credits', {
+    title: () => t('credits_label'), detail: () => 'saobby · GitHub · giscus', color: '#c94162',
+    aliases: ['致谢','致謝','credits','thanks'],
+    icon: 'M12 21C9 18 2 14 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6-7 10-10 13Z',
+    build(box) {
+      for (const line of document.querySelectorAll('.footer-links .thanks')) box.append(line.cloneNode(true));
+    }
+  });
   function visit(id) {
     if (pages.has(id)) return show(id);
+    if (id === 'model') return entry(id)?.run();
     closePopovers();
     Sidebar.hide();
     settings.close();
@@ -205,8 +227,13 @@ window.Cabin = (() => {
     if (pages.has(id)) node.setAttribute('aria-controls', panel.id);
     node.dataset.feature = id;
     node.style.setProperty('--tile',item.color);
-    node.append(icon(item.icon), element('span','feature-label'));
+    node.append(icon(item.icon), element('span','feature-label',item.title()));
     return node;
+  }
+  function readingLinks() {
+    const row = element('div','shelf-links');
+    for (const id of writing.filter(entry)) row.append(shortcut(id,'feature-link'));
+    return row;
   }
   function mountShortcuts() {
     mounted = true;
@@ -214,6 +241,18 @@ window.Cabin = (() => {
     for (const [pane, ids] of Object.entries(sidebarTools)) {
       const row = settings.querySelector('[data-tools="' + pane + '"]');
       for (const id of ids.filter(entry)) row.append(shortcut(id, 'feature-link' + (id === 'controls' ? ' control-launch' : '')));
+    }
+    for (const id of direct.filter(entry)) quick.append(shortcut(id,'quick-link'));
+    const credits = shortcut('credits', 'feature-link');
+    credits.id = 'paneCredits';
+    settings.querySelector('.bug-report').before(credits);
+    for (const [group,ids] of otherGroups()) {
+      const section = element('section','other-group');
+      const heading = element('h3','feature-heading');
+      heading.dataset.featureGroup = group;
+      section.append(heading);
+      for (const id of ids) section.append(shortcut(id,'feature-link'));
+      other.append(section);
     }
     for (const [group, ids] of catalog()) {
       const column = element('section', 'directory-group');
@@ -232,14 +271,6 @@ window.Cabin = (() => {
         } else column.append(shortcut(id, 'directory-link'));
       }
       directory.append(column);
-      const rest = ids.filter(id => !separate.has(id));
-      if (!rest.length) continue;
-      const section = element('section', 'other-group');
-      const heading = element('h3','feature-heading');
-      heading.dataset.featureGroup = group;
-      section.append(heading);
-      for (const id of rest) section.append(shortcut(id,'feature-link'));
-      other.append(section);
     }
     const log = document.querySelector('.history-meta .show-releases');
     for (const id of ['machine','roadmap']) if (entry(id)) log.before(shortcut(id, 'open-' + id));
@@ -267,12 +298,11 @@ window.Cabin = (() => {
   }
   function labelShortcuts() {
     directory.setAttribute('aria-label',say('all'));
-    if (releases.length) {
-      const control = reminder('settingsReminder');
-      const old = document.getElementById(control.id);
-      if (old) old.replaceWith(control);
-      else settings.querySelector('[data-pane=settings]').append(control);
-    }
+    quick.setAttribute('aria-label',t('side_quick'));
+    const switches = settings.querySelector('.settings-switches');
+    switches.replaceChildren();
+    if (window.Library) switches.append(Library.rememberSwitch());
+    if (releases.length) switches.append(reminder('settingsReminder'));
     for (const heading of document.querySelectorAll('[data-feature-group]')) {
       heading.textContent = say(heading.dataset.featureGroup);
     }
@@ -282,7 +312,8 @@ window.Cabin = (() => {
       node.hidden = false;
       node.title = item.title();
       node.setAttribute('aria-label',node.title);
-      node.querySelector('.feature-label').textContent = node.title;
+      node.querySelector('.feature-label').textContent = node.classList.contains('quick-link')
+        ? t('short_' + node.dataset.feature) : node.title;
     }
   }
   function tile(id) {
@@ -313,22 +344,120 @@ window.Cabin = (() => {
     }
     return notes;
   }
+  // 原生页面、选项和开关从各自的真实入口取名。这里不复制表单或已选的值。
+  function sections() {
+    const features = ids => ids.filter(entry).map(id => ({id, label:entry(id).title(), feature:true}));
+    const links = [...document.querySelectorAll('#siteNav a')].map(node => ({
+      id:node.hash.slice(1), label:node.querySelector('span').textContent, node, page:true
+    }));
+    const choices = pane => [...settings.querySelectorAll('[data-pane="'+pane+'"] .settings-group:not([hidden])')]
+      .map(node => ({id:node.dataset.group, label:node.querySelector('h3 span').textContent, node, pane}));
+    const switches = [...settings.querySelectorAll('.settings-switches button')].map(node => ({
+      id:node.id ? 'reminder' : 'remember', label:node.textContent, toggle:true
+    }));
+    const help = settings.querySelector('#paneHelp');
+    return [
+      ['sidebar',t('side_label'),[...links,...features(['search',...direct])]],
+      ['settings',t('settings_label'),[...choices('settings'),...features(sidebarTools.settings),...switches]],
+      ['appearance',t('settings_theme'),[...choices('appearance'),...features(sidebarTools.appearance)]],
+      ['other',t('nav_other'),[
+        ...features(otherGroups().flatMap(([,ids])=>ids)),
+        ...(help ? [{id:'help',label:t(InputMode.touch?'touch_label':'shortcuts_label'),node:help}] : []),
+        ...features(['credits']),
+        {id:'bug',label:t('bug_report'),node:settings.querySelector('.bug-report')},
+        {id:'share',label:t('share_page'),node:settings.querySelector('.page-copy')}
+      ]]
+    ];
+  }
+  function sectionText(area) {
+    return sections().filter(([key])=>!area || key===area)
+      .map(([,name,rows])=>name+' · '+rows.map(row=>row.label).join(' / ')).join('\n');
+  }
+  // 只回答菜单和位置问题。仅传递公开名称，不读取开关值、个人收藏或阅读记录。
+  function sectionAnswer(text) {
+    const q = text.normalize('NFKC').toLowerCase().replace(/[「」“”《》？?！!。]/gu,'').trim();
+    if (/(?:全部|所有|完整|全站)(?:的)?(?:版块|板[块塊]|功能|入口|栏目|欄目)|(?:板块|版块|板塊|栏目)(?:清单|清單|列表|目录|怎么分)|站点地图|網站地圖|all (?:sections|features)|site ?map|全セクション|전체 메뉴|toutes les rubriques/u.test(q)) {
+      return {area:'all',text:sectionText()};
+    }
+    const ask = /有哪些|有什么|有啥|有哪|有什麼|里面|裡面|列出|包含|有幾項|what.*(?:in|under)|一覧|목록|contient/u.test(q);
+    const where = /在哪|哪里|哪裡|怎么找|怎麼找|如何找到|放在|在什么位置|在哪个菜单|怎么打开|where|どこ|어디|où/u.test(q);
+    if (!ask && !where) return;
+    const programs = sections();
+    if (where) {
+      const key = q.replace(/\s+/g,'');
+      const aliases = {model:['模型管理','管理模型','本地ai','本機ai','localai'], favorites:['收藏夹','收藏夾'],
+        notes:['文章目录','文章目錄'], library:['稍后读','稍後讀'], help:['快捷键','快捷鍵','玩法'],
+        reminder:['回访提醒','回訪提醒'], remember:['阅读位置','閱讀位置'],share:['分享页面','分享頁面']};
+      const matches = [];
+      for (const [area,name,rows] of programs) for (const row of rows) {
+        for (const label of [row.label,...(aliases[row.id]||[])]) {
+          const term = label.toLowerCase().replace(/\s+/g,'');
+          if (key.includes(term)) matches.push({area,name,row,size:term.length});
+        }
+      }
+      const match = matches.sort((a,b)=>b.size-a.size)[0];
+      if (match && !/哪篇|文章里|文章中|游戏直达|遊戲直達/u.test(q)) {
+        return {area:match.area,text:match.name+' → '+match.row.label};
+      }
+    }
+    if (ask) {
+      const match = programs.find(([,name])=>q.includes(name.toLowerCase()));
+      if (match) return {area:match[0],text:sectionText(match[0])};
+    }
+  }
+  function mapButton(row) {
+    const {id,node,pane,label} = row;
+    if (row.feature) return id === 'releases' ? news() : tile(id);
+    if (row.toggle) return id === 'reminder' ? reminder('cabinReminder') : Library.rememberSwitch();
+    const control = id === 'bug' ? node.cloneNode(true) : button('', () => {
+      panel.close();
+      if (pane) openPane(pane,id);
+      else if (row.page) node.click();
+      else if (id === 'share') sharePage();
+      else if (id === 'help') showShortcutHelp();
+    },'map-link');
+    control.className = 'map-link';
+    const svg = node.querySelector(id === 'help' && InputMode.touch ? 'svg.for-touch' : 'svg');
+    control.replaceChildren(svg.cloneNode(true),element('span','',label));
+    if (row.page && node.hasAttribute('aria-current')) control.setAttribute('aria-current','page');
+    if (pane || id === 'help') control.setAttribute('aria-haspopup','dialog');
+    return control;
+  }
   function home() {
-    const hello = element('div','cabin-intro');
-    const line = element('div');
-    line.append(element('strong','',greeting()),
-      element('p','',unread ? say('since').replace('{v}',previous) : say('current')));
-    hello.append(mini.cloneNode(),line);
-    body.append(hello);
-    for (const [group, ids] of catalog()) {
+    const groups = sections();
+    const total = groups.reduce((sum,[,,rows])=>sum+rows.length,0);
+    title.prepend(mini.cloneNode());
+    title.append(element('span','map-total',String(total)));
+    if (unread) {
+      const hello = element('div','cabin-intro');
+      hello.append(element('strong','',greeting()),element('p','',say('since').replace('{v}',previous)));
+      body.append(hello);
+    }
+    jump.setAttribute('aria-label',t('side_quick'));
+    for (const [key, name, rows] of groups) {
       const block = element('section','cabin-group');
+      block.dataset.area = key;
       const grid = element('div','cabin-grid');
-      for (const id of ids) grid.append(id === 'releases' ? news() : tile(id));
-      block.append(element('h3','feature-heading',say(group)),grid);
+      const heading = element('h3','feature-heading',name);
+      heading.tabIndex = -1;
+      heading.id = 'area-' + key;
+      heading.append(element('span','map-count',String(rows.length)));
+      const skip = button(name, () => {
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:'start',behavior:'instant'});
+        Motion.pop(heading.querySelector('.map-count'),4);
+      }, 'map-skip');
+      skip.setAttribute('aria-controls',heading.id);
+      jump.append(skip);
+      for (const row of rows) {
+        const control = mapButton(row);
+        control.dataset.entry = row.id;
+        if (row.toggle) control.title = say('local');
+        grid.append(control);
+      }
+      block.append(heading,grid);
       body.append(block);
     }
-    if (!releases.length) return;
-    body.append(reminder('cabinReminder'),element('p','cabin-hint',say('local')));
   }
   function reminder(id) {
     const control = toggle(say('reminders'), remind, value => {
@@ -348,9 +477,10 @@ window.Cabin = (() => {
     cleanup?.();
     cleanup = null;
     body.replaceChildren();
+    jump.replaceChildren();
     panel.dataset.page = active;
     const page = pages.get(active);
-    title.textContent = page ? page.title() : say('title');
+    title.textContent = page ? page.title() : t('all_sections');
     back.hidden = !page;
     close.setAttribute('aria-label',t('modal_close'));
     back.setAttribute('aria-label',say('back'));
@@ -358,11 +488,17 @@ window.Cabin = (() => {
     else home();
     body.scrollTop = 0;
   }
+  let homeSource;
   function show(id = '') {
     dismiss();
     const last = panel.open ? active : '';
-    if (!panel.open) homeScroll = 0;
-    else if (!last) homeScroll = body.scrollTop;
+    if (!panel.open) {
+      homeScroll = 0;
+      homeSource = null;
+    } else if (!last) {
+      homeScroll = body.scrollTop;
+      homeSource = document.activeElement?.closest('[data-entry]')?.dataset.entry;
+    }
     closePopovers();
     Sidebar.hide();
     settings.close();
@@ -375,7 +511,7 @@ window.Cabin = (() => {
     }
     if (last && !active) {
       body.scrollTop = homeScroll;
-      const source = body.querySelector('[data-cabin="' + last + '"]') || close;
+      const source = body.querySelector('[data-entry="' + (homeSource || last) + '"]') || close;
       source.focus({preventScroll:true});
       source.scrollIntoView({block:'nearest'});
     } else (active ? back : close).focus({preventScroll:true});
@@ -409,7 +545,7 @@ window.Cabin = (() => {
   panel.addEventListener('close', () => {
     if (panel.open) return;
     cleanup?.(); cleanup = null;
-    body.replaceChildren(); active = '';
+    body.replaceChildren(); jump.replaceChildren(); active = '';
   });
   window.addEventListener('storage', e => {
     if (e.key === 'site_return_notice') setReminder(e.newValue !== 'off');
@@ -418,14 +554,14 @@ window.Cabin = (() => {
     if (panel.open && !active) render();
   });
   function search(add) {
-    add('cabin',say('title'),say('all'), '#featureMenu svg', () => show(),
-      [say('island'),'小 G','灵动岛','太空舱','dynamic island','通知','全部功能','all features']);
+    add('cabin',t('all_sections'),[say('title'),t('side_label'),t('settings_label'),t('settings_theme'),t('nav_other')].join(' · '), '#allSections svg', () => show(),
+      [say('island'),say('title'),'所有板块','全部板塊','所有功能','板块清单','站点地图','全部栏目','site map','sections','小 G','灵动岛','太空舱','dynamic island','通知','全部功能','all features']);
     for (const [id,page] of pages) {
       if (page.visible && !page.visible()) continue;
       add('cabin/'+id,page.title(),page.detail(),() => icon(page.icon),() => show(id),page.aliases || []);
     }
   }
-  return { tr, button, toggle, icon, panel, show, notice, seen, start, refresh, search, placeDirectory,
+  return { tr, button, toggle, icon, panel, show, notice, seen, start, refresh, search, placeDirectory, sectionText, sectionAnswer, readingLinks,
     titleOf(id) { return pages.get(id)?.title(); },
     detailOf(id) { return pages.get(id)?.detail(); },
     add(id,page) { pages.set(id,page); } };

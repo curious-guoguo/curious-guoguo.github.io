@@ -4,8 +4,8 @@ const path=require('node:path'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
 const file=pathToFileURL(path.resolve(__dirname,'../index.html')).href;
 const pages=['home','guestbook','vote','about','arcade','tools','links','secret'];
-const groups=[['guide','search','favorites','badges'],['library','notes','letters','write'],
-  ['controls','layout','sky','space'],['machine','roadmap','releases']];
+const groups=[['search','favorites','guide','model'],['library','notes','letters','write'],
+  ['layout','space','controls','sky'],['badges','machine','roadmap','releases']];
 const nav='#siteNav a:visible';
 const scope='.slide.active .section-directory';
 const slugs=nodes=>nodes.map(n=>n.hash.slice(1)).sort();

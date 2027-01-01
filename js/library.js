@@ -136,8 +136,25 @@ if (window.Cabin) window.Library = (() => {
   document.addEventListener('visibilitychange',()=>{if(document.hidden)commit()});
   window.addEventListener('storage',e=>{
     if(e.key===key) {restore();decorate();syncActions()}
-    if(e.key==='site_reading_auto')remember=e.newValue!=='off';
+    if(e.key==='site_reading_auto')setRemember(e.newValue!=='off');
   });
+
+  // 阅读中心、设置和全部板块共用同一个阅读偏好。
+  function setRemember(value) {
+    remember = value;
+    for (const row of document.querySelectorAll('[data-reading-auto]')) {
+      row.setAttribute('aria-checked',String(remember));
+    }
+    Journal.resetPicks();
+  }
+  function rememberSwitch() {
+    const row = toggle(word('remember'),remember,value=>{
+      setRemember(value);
+      safeSet('site_reading_auto',value?'on':'off');
+    });
+    row.dataset.readingAuto = '';
+    return row;
+  }
 
   function build(box) {
     let filter = 'all';
@@ -196,9 +213,7 @@ if (window.Cabin) window.Library = (() => {
       b.dataset.filter=type;
       filters.append(b);
     }
-    const autosave = toggle(word('remember'),remember,value=>{
-      remember=value;safeSet('site_reading_auto',value?'on':'off');Journal.resetPicks();render();
-    });
+    const autosave = rememberSwitch();
     const reset=button(word('reset'),()=>{
       const cancel=button(word('no'),()=>{erase.replaceChildren(reset);reset.focus()});
       const ok=button(word('yes'),()=>{
@@ -209,13 +224,13 @@ if (window.Cabin) window.Library = (() => {
       cancel.focus();
     });
     erase.append(reset);
-    box.append(summary,filters,list,autosave,info,erase);
+    box.append(summary,Cabin.readingLinks(),filters,list,autosave,info,erase);
     render();
   }
   Cabin.add('library',{title:()=>word('title'),detail:()=>word('done')+' '+countRead()+' / '+ids.length,
     icon:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',color:'#1767ee',build,
     aliases:['稍后读','收藏文章','阅读进度','继续阅读','閱讀中心','reading','bookmarks']});
-  return {start, end, started, decorate, recent, countRead};
+  return {start, end, started, decorate, recent, countRead, rememberSwitch};
 })();
 
 // 路线图逐项核对发布记录，保留改期的计划。访客主动点击才会前往 GitHub。

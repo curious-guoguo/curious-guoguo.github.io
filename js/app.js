@@ -353,6 +353,7 @@ function openPane(name, group) {
   for (const pane of dialog.querySelectorAll('[data-pane]')) pane.hidden = pane.dataset.pane !== name;
   document.getElementById('settingsTitle').textContent = source.querySelector('span').textContent;
   document.getElementById('themeSwitch').hidden = name !== 'appearance';
+  document.getElementById('allSections').hidden = name !== 'other' || !window.Cabin;
   dialog.querySelector('.page-manual').hidden = true;
   dialog.querySelector('.share-result').textContent = '';
   if (!dialog.open) dialog.showModal();
@@ -415,6 +416,7 @@ function initSettings() {
       nodes[e.shiftKey ? nodes.length-1 : 0]?.focus();
     });
   }
+  document.getElementById('allSections').addEventListener('click', () => window.Cabin?.show());
   menu.querySelector('.page-copy').addEventListener('click', e => sharePage(e.currentTarget));
   menu.querySelector('.page-share').append(Object.assign(element('p','share-result'), {role:'status'}));
   if (window.showShortcutHelp) {
@@ -537,7 +539,10 @@ async function sharePage(button) {
 }
 
 // 只接受固定入口。打开后回到 #home，地址不携带聊天内容，也不触发模型下载。
-function guideEntry() {
+function entryFromHash() {
+  if (location.hash === '#sections' && window.Cabin) return () => Cabin.show();
+  const pane = {'#settings':'settings', '#appearance':'appearance', '#more':'other'}[location.hash];
+  if (pane) return () => openPane(pane);
   if(location.hash==='#local-ai')return window.GuideAccess?.openAI;
   if(location.hash==='#ask-g'&&document.getElementById('askG'))return ()=>Cabin.show('guide');
 }
@@ -651,16 +656,16 @@ function initNavigation() {
   function followAddress() {
     // 页面切换后不能让原来的弹窗继续挡住内容。
     const article = Journal.route();
-    const guide = guideEntry();
+    const entry = entryFromHash();
     for (const dialog of document.querySelectorAll('dialog[open]')) {
       if (!article || !dialog.matches('.reader')) dialog.close();
     }
     closePopovers();
-    const target = guide ? 0 : article?.slide ?? slideFromHash(location.hash);
+    const target = entry ? 0 : article?.slide ?? slideFromHash(location.hash);
     go(target < 0 ? idx : target, true);
     if (article) article.open();
     else updateDocumentTitle();
-    guide?.();
+    entry?.();
   }
   // 返回时先同步栏目和阅读器。随后到达的同一次 hashchange 不能关闭刚打开的面板。
   let restoredAddress;
@@ -683,8 +688,8 @@ function init() {
   initSettings();
   initNavigation();
   const article = Journal.route();
-  const guide = guideEntry();
-  const target = guide ? 0 : article?.slide ?? slideFromHash(location.hash);
+  const entry = entryFromHash();
+  const target = entry ? 0 : article?.slide ?? slideFromHash(location.hash);
   const saved = Number(safeGet('site_slide'));
   const start = target >= 0 ? target : slides[saved] ? saved : 0;
   applyTheme(themePreference);
@@ -696,6 +701,6 @@ function init() {
   if (new URLSearchParams(location.search).has('giscus')) mountGiscus();
   document.fonts.ready.then(updateReadingBar);
   window.Cabin?.start();
-  guide?.();
+  entry?.();
 }
 

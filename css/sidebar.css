@@ -16,7 +16,7 @@
   -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost);
   color: var(--ink); font-size: clamp(.94rem, 1.055vw, 1.07rem);
   --side-padding: clamp(12px, 1.06vw, 17px);
-  --side-row: clamp(44px, 5.9dvh, 56px);
+  --side-row: clamp(44px, 5.45dvh, 56px);
   --row-gap: clamp(2px, calc(2dvh - 11px), 7px);
 }
 .sidebar :is(a,button) {
@@ -57,7 +57,7 @@
 .side-scroll .side-search {
   font-size: .92em; color: var(--ink-2); gap: 10px;
   border: 1px solid var(--line); background: var(--surface); border-radius: 13px;
-  margin: 0 0 clamp(8px,1.85dvh,22px);
+  margin: 0 0 clamp(8px,1.05dvh,14px);
 }
 .side-search kbd { margin-left: auto; padding: 2px 7px; background: var(--surface); }
 .main-nav,.side-actions { display: flex; flex-direction: column; gap: var(--row-gap); flex: none; }
@@ -138,15 +138,19 @@ html.starting :is(.section-search,.side-actions) { visibility: hidden; }
   .side-scroll :is(a,button) { gap: 9px; }
   .side-actions button::after { margin-inline-end: 1px; }
 }
-@media (min-width:961px) and (max-height:725px) {
+@media (min-width:961px) and (max-width:1059px) {
+  .side-actions button::after { display:none; }
+}
+@media (min-width:961px) and (max-height:764px) {
   .sidebar { --side-row: 42px; --row-gap: 2px; }
   .side-head { padding-block: 6px; }
   .side-scroll .side-search { margin-bottom: 8px; }
   .main-nav { margin-bottom: 9px; }
   .side-actions { padding-top: 8px; }
 }
-@media (min-width:961px) and (max-height:655px) and (pointer:fine) {
-  .sidebar { --side-row: 38px; --row-gap: 1px; }
+@media (min-width:961px) and (max-height:694px) and (pointer:fine) {
+  .sidebar { --side-row: clamp(34px,8dvh - 12px,40px); --row-gap: 1px; }
+  .side-scroll :is(a,button) { padding-block: 5px; }
 }
 @media (pointer:coarse) { .sidebar { --side-row: 44px; } }
 
@@ -176,7 +180,7 @@ html.starting :is(.section-search,.side-actions) { visibility: hidden; }
   .sidebar {
     inset: max(9px, env(safe-area-inset-top)) auto max(9px, env(safe-area-inset-bottom)) max(9px, env(safe-area-inset-left));
     width: min(310px, calc(100vw - 50px - env(safe-area-inset-left)));
-    --side-row: clamp(44px, 6.2dvh, 55px); --side-padding: 12px;
+    --side-row: clamp(44px, 5.8dvh, 55px); --side-padding: 12px;
     border-radius: 24px; background: var(--dense); font-size: 1rem;
   }
   body > .sidebar { display: none; }
@@ -184,7 +188,13 @@ html.starting :is(.section-search,.side-actions) { visibility: hidden; }
   .side-head { padding: 9px 12px 9px 20px; }
   #sidebarToggle { border-radius: 50%; width: 44px; height: 44px; background: var(--surface); }
   #sidebarToggle .close-mark { display: block; }
-  #sidebarToggle .rail-mark, .side-scroll .side-search { display: none; }
+  #sidebarToggle .rail-mark, .side-scroll .side-search :is(span,kbd) { display: none; }
+  .side-head .site-logo { margin-inline-end: 54px; min-width: 0; }
+  .side-head .wordmark { font-size: .91rem; white-space: nowrap; }
+  .sidebar .side-scroll .side-search {
+    position:absolute; top:9px; right:62px; width:44px; height:44px; min-height:44px;
+    justify-content:center; padding:0; border-radius:50%; border:0; margin:0;
+  }
   .side-scroll :is(a,button) { gap: 14px; padding-inline: 18px; }
   .side-scroll { touch-action: pan-y pinch-zoom; }
   .slide:not(.home) .slide-body,.slide .hero-body {
@@ -219,13 +229,91 @@ html.starting :is(.section-search,.side-actions) { visibility: hidden; }
 @media (max-width:355px) {
   :root { --page-gutter: 14px; }
   .sidebar .site-logo { font-size: .94rem; }
+  .side-head .wordmark { display:none; }
 }
 @media (max-width:529px) and (max-height:640px) {
   .side-head { padding-block: 4px; }
+  .sidebar .side-scroll .side-search { top:4px; }
   .main-nav { margin-bottom: 6px; }
-  .side-actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding-top: 7px; }
-  .side-scroll .side-actions button { flex-direction: column; padding: 6px 1px; gap: 5px; font-size: .82rem; text-align: center; }
+}
+
+/* 常用功能和切页分开，数字快捷键仍和下面八个页面逐个对应。 */
+.side-quick {
+  flex: none; display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: clamp(4px,.44vw,8px); margin-bottom: clamp(10px,1.7dvh,18px);
+}
+.side-quick:empty { display: none; }
+.side-scroll .quick-link {
+  flex-direction: column; justify-content: center; min-height: 54px;
+  gap: 5px; padding: 7px 1px; font-size: .8rem; font-weight: 580;
+  text-align: center; line-height: 1.2; border: 1px solid var(--panel-stroke);
+  border-radius: 13px; background: color-mix(in srgb,var(--surface) 74%,transparent);
+}
+.quick-link .cabin-icon {
+  flex: none; width: 20px; height: 20px;
+  color: color-mix(in srgb,var(--tile) 36%,white);
+}
+.quick-link[data-feature=favorites] .cabin-icon { color: #ffce62; }
+html[data-theme=light] .quick-link .cabin-icon { color: var(--tile); }
+html[data-theme=light] .quick-link[data-feature=favorites] .cabin-icon { color: #ac6500; }
+html[data-input=mouse] .side-scroll .quick-link:hover { background-color: var(--surface-hover); }
+html.starting .side-quick { visibility: hidden; }
+@media (prefers-reduced-motion:no-preference) {
+  .quick-link .cabin-icon { transition: transform .43s var(--bounce); }
+  html[data-input=mouse] .quick-link:hover .cabin-icon { transform: translateY(-1px) scale(1.12); }
+  .quick-link:active .cabin-icon { transform: scale(.86); }
+}
+@media (min-width:961px) and (max-width:1199px) {
+  .side-scroll .quick-link { font-size: .74rem; }
+}
+@media (min-width:961px) and (max-height:680px) {
+  .side-scroll .quick-link { min-height: 46px; padding-block: 4px; gap: 3px; }
+  .side-quick { margin-bottom: 7px; }
+}
+@media (min-width:961px) and (max-height:710px) and (pointer:coarse) {
+  :root:not([data-rail]) .side-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .side-scroll .side-actions button { flex-direction:column; gap:4px; padding:5px 0; text-align:center; font-size:.75rem; }
+  .side-actions button::after { display:none; }
+}
+@media (min-width:961px) {
+  [data-rail] .sidebar { --side-row: clamp(30px,6.5dvh - 9px,50px); --row-gap: clamp(1px,1dvh - 5px,2px); }
+  [data-rail] .side-quick { grid-template-columns: 1fr; margin-bottom: 8px; gap: var(--row-gap); }
+  [data-rail] .side-scroll .quick-link {
+    min-height: var(--side-row); padding-block: 4px; border: none; background: none;
+  }
+  [data-rail] .side-scroll :is(a,button) { padding-block: 4px; }
+  [data-rail] .side-scroll .side-search { margin-bottom: 8px; }
+}
+@media (max-width:960px) {
+  .side-quick { gap: 8px; }
+  .side-scroll .quick-link { font-size: .87rem; padding-inline: 3px; }
+}
+@media (max-width:960px) and (max-height:730px) {
+  .side-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding-top: 8px; }
+  .side-scroll .side-actions button { flex-direction:column; justify-content:center; gap:5px; padding:6px 1px; font-size:.82rem; text-align:center; }
   .side-actions button::after { display: none; }
+  .side-quick { margin-bottom: 8px; }
+}
+@media (max-width:529px) and (max-height:590px) {
+  .main-nav { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:4px; }
+  .main-nav a { gap: 7px; padding-inline: 9px; font-size: .92rem; }
+  .side-scroll .side-actions button { min-height: 54px; }
+}
+@media (min-width:530px) and (max-width:960px) and (max-height:610px) {
+  /* 横屏把常用功能放在标志与关闭键之间，给四行页面留出完整的触控区域。 */
+  .side-head .wordmark { display:none; }
+  .side-head { padding-inline-start:12px; }
+  .side-head .site-logo { flex:none; width:44px; justify-content:center; }
+  .side-head #sidebarToggle { margin-inline-start:auto; }
+  .sidebar .side-scroll .side-search { top:4px; }
+  .side-quick { position:absolute; inset:4px 114px auto 62px; margin:0; }
+  .side-scroll .quick-link, .side-scroll .side-actions button { flex-direction:row; gap:6px; min-height:44px; padding-block:3px; }
+  .side-scroll .quick-link { font-size:.85rem; }
+  .side-scroll .side-actions button { font-size:.9rem; }
+}
+@media (forced-colors:active) {
+  .side-scroll .quick-link { border:1px solid ButtonText; }
+  .quick-link .cabin-icon { color: ButtonText; }
 }
 
 /* 同一套面板和按钮承载语言、外观与其他工具。 */
@@ -261,9 +349,27 @@ html.starting :is(.section-search,.side-actions) { visibility: hidden; }
   min-height: 46px; font-size: .9rem; text-wrap: balance; overflow-wrap: anywhere;
 }
 .settings-shortcuts { gap: 8px; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
-#settingsReminder {
-  margin-top: 12px; cursor: pointer; color: inherit; font-size: .94rem;
-  border-top: 1px solid var(--line); padding-block: 13px 0;
+#allSections {
+  flex: none; display:inline-flex; align-items:center; gap:7px; margin-inline-end:4px;
+  border:0; color:var(--accent); background:none; cursor:pointer; min-height:44px;
+  font:inherit; font-weight:600; font-size:.9rem; padding-inline:8px; border-radius:12px;
+}
+#allSections[hidden] { display:none; }
+#allSections svg { width:1.1em; height:1.1em; }
+html[data-input=mouse] #allSections:hover { background:var(--surface-hover); }
+.settings-switches:not(:empty) { margin-top:16px; border-top:1px solid var(--line); padding-top:5px; }
+.settings-switches .cabin-switch { min-height:46px; padding-block:8px; cursor:pointer; color:inherit; font:inherit; font-size:.94rem; }
+[data-pane="other"] > .feature-heading { font-size:.93rem; color:var(--ink); margin:18px 0 9px; letter-spacing:.02em; }
+.page-share > :is(#paneHelp,#paneCredits,.page-copy,.bug-report) {
+  text-align:start; justify-content:flex-start; font-size:.9rem; font-weight:600;
+  gap:9px; padding:8px 13px; border-radius:15px; min-height:46px; min-width:0;
+  overflow-wrap:anywhere; line-height:1.32; border:0; color:var(--ink);
+}
+.page-share > :is(button,a) :is(.cabin-icon,.icon) { width:18px; height:18px; flex:none; color:var(--accent); }
+.page-share :is(.page-manual,.share-result) { grid-column:1/-1; }
+@media (max-width:480px) {
+  #allSections { font-size:.8rem; padding-inline:4px; gap:5px; line-height:1.2; max-width:56%; }
+  .page-share > :is(#paneHelp,#paneCredits,.page-copy,.bug-report) { font-size:.85rem; padding:9px; gap:6px; }
 }
 .other-group {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
@@ -280,7 +386,6 @@ html[data-theme=light] .other-group .feature-link .cabin-icon { color: var(--til
 @media (max-width:480px) {
   .settings-scroll { padding: 15px; }
   .other-group .feature-link { font-size: .85rem; padding: 9px; gap: 6px; }
-  .page-share > :is(.page-copy, .bug-report, #paneHelp) { padding-inline: 10px; font-size: .81rem; }
 }
 @media (max-width:540px) {
   .other-group:has(.feature-link:nth-child(4):last-child) .feature-link { flex-direction: column; padding: 9px 4px; gap: 6px; }

@@ -64,21 +64,21 @@ const Search = (() => {
     page('lang', t('settings_lang'), LANGS.map(lang=>lang.label).join(' · '),
       '#settingsMenu [data-group="lang"] h3 svg', () => revealAppearance('lang'),
       ['language', ...Object.values(i18n).map(dict=>dict.settings_lang)]);
-    page('theme', t('settings_theme'), ['theme_auto', 'theme_light', 'theme_dark'].map(t).join(' · '),
+    page('theme', t('settings_theme'), ['theme_label', 'theme_auto', 'theme_light', 'theme_dark'].map(t).join(' · '),
       '#settingsMenu [data-group="theme"] h3 svg', () => revealAppearance('theme'),
       ['theme', ...Object.values(i18n).map(dict=>dict.settings_theme)]);
     page('wallpaper', t('settings_wallpaper'), ['paper_tide', 'paper_aurora', 'paper_sunset'].map(t).join(' · '),
       '#settingsMenu [data-group="wallpaper"] h3 svg', () => revealAppearance('wallpaper'),
       ['background', '背景', ...Object.values(i18n).flatMap(dict =>
         [dict.settings_wallpaper, dict.paper_tide, dict.paper_aurora, dict.paper_sunset])]);
-    page('settings', t('settings_label'), t('settings_lang') + ' · ' + t('sidebar_title'),
+    page('settings', t('settings_label'), window.Cabin?.sectionText('settings') || t('settings_lang'),
       '#settingsButton svg', () => openPane('settings'), ['设置','設定','settings', 'preferences']);
-    page('other-actions', t('nav_other'), t('share_page') + ' · ' + t('bug_report'),
+    page('other-actions', t('nav_other'), window.Cabin?.sectionText('other') || t('share_page') + ' · ' + t('bug_report'),
       '#featureMenu svg', () => openPane('other'), ['其他','分享','反馈','share','feedback',t('share_page'),t('bug_report')]);
     window.Cabin?.search(page);
     if(window.GuideAccess?.openAI){
       page('guide-ai',GuideAccess.aiTitle(),'Qwen2.5 · 0.5B','#askG svg',GuideAccess.openAI,
-        ['本地ai','本地模型','离线ai','本機模型','本機ai','local ai','qwen','小g对话','qwen2.5']);
+        [t('model_settings'),'管理模型','模型管理','下载模型','导入模型','管理本地模型','本地ai','本地模型','离线ai','本機模型','本機ai','local ai','qwen','小g对话','qwen2.5']);
     }
     SITE_DATA.notes.forEach((note, index) => {
       const { title, caption, paragraphs } = tx(note.text);
@@ -397,6 +397,7 @@ const Search = (() => {
   }
 
   function open(query = '') {
+    Sidebar.hide();
     const current = SLIDE_KEYS[idx];
     scope = SITE_SECTIONS.includes(current) ? current : 'all';
     input.value = query;

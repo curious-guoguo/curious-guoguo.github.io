@@ -203,9 +203,17 @@
         return [say('choose'),action('local-ai',GuideChat.aiTitle(),chat.showAI)];
       }
       context?.reset();
+      const location = !follow && Cabin.sectionAnswer(question);
+      if (location) {
+        const area = location.area;
+        const showAll = action('all-sections',t('all_sections'),()=>Cabin.show());
+        const source = document.querySelector('[data-open-pane="'+area+'"] span');
+        return [location.text, ...(source ? [action(area,source.textContent,leave(()=>openPane(area)))] : []), showAll];
+      }
       const key = follow?'article':intent(question);
       switch (key) {
         case 'sidebar': return [t('sidebar_help'),
+          action('all-sections',t('all_sections'),()=>Cabin.show()),
           action('settings',t('settings_label'),leave(()=>openPane('settings'))),
           action('appearance',t('settings_theme'),leave(()=>openPane('appearance'))),
           action('other',t('nav_other'),leave(()=>openPane('other')))];

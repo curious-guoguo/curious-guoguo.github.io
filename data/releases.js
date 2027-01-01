@@ -1,6 +1,60 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "6.7.0",
+    "date": "2027-01-01",
+    "text": {
+      "zh": {
+        "title": "按用途找板块",
+        "items": [
+          "侧边栏可以直接打开收藏夹、阅读中心和问小 G。八个页面的顺序和数字快捷键保持不变。",
+          "在「设置」里管理本地 AI 模型和阅读位置。「外观」单独保留，文章投稿、成就、版本记录、帮助与分享集中在「其他」。",
+          "点首页时钟或「其他」里的「全部板块」查看所有入口，点名称就能过去。"
+        ]
+      },
+      "zh-TW": {
+        "title": "按用途找板塊",
+        "items": [
+          "側邊欄可直接開啟收藏夾、閱讀中心和問小 G。八個頁面的順序和數字快捷鍵維持不變。",
+          "「設定」可管理本機 AI 模型和閱讀位置。「外觀」保留獨立入口，寫作、成就、版本記錄、說明與分享都在「其他」。",
+          "點首頁時鐘或「其他」中的「全部板塊」查看清單，點選名稱即可前往。"
+        ]
+      },
+      "en": {
+        "title": "Find everything by section",
+        "items": [
+          "Open favorites, the reading room or Ask G from the sidebar. All eight pages keep their original order and number keys.",
+          "Manage your local AI model and reading position in Settings. Appearance stays separate. Other groups writing, badges, updates, help and sharing.",
+          "Select the clock on Home or All sections under Other to open the complete list. Choose any entry to go there."
+        ]
+      },
+      "ja": {
+        "title": "セクションを探しやすく",
+        "items": [
+          "サイドバーからお気に入り、読書室、G への質問を開けます。8 ページの順番と数字キーはそのままです。",
+          "「設定」でローカル AI と読書位置を管理できます。「外観」は独立したまま、執筆、バッジ、更新、ヘルプと共有は「その他」にまとめました。",
+          "ホームの時計か「その他」の「全セクション」で一覧を開き、項目を選ぶと移動できます。"
+        ]
+      },
+      "ko": {
+        "title": "메뉴를 용도별로 정리했어요",
+        "items": [
+          "사이드바에서 즐겨찾기, 독서실과 G에게 묻기를 바로 열어요. 8개 페이지 순서와 숫자 단축키는 그대로예요.",
+          "설정에서 로컬 AI와 읽은 위치를 관리해요. 화면은 독립 메뉴로 두고 글쓰기, 배지, 업데이트, 도움말과 공유는 기타에 모았어요.",
+          "홈의 시계나 기타의 전체 메뉴를 누르고 원하는 항목으로 이동하세요."
+        ]
+      },
+      "fr": {
+        "title": "Des rubriques faciles à retrouver",
+        "items": [
+          "Les favoris, la lecture et G sont accessibles dans le volet latéral. Les huit pages gardent leur ordre et leurs raccourcis numériques.",
+          "Paramètres réunit le modèle local et la mémorisation de la lecture. Apparence reste distinct. Autres regroupe rédaction, badges, nouveautés, aide et partage.",
+          "Cliquez sur l’horloge d’accueil ou sur Toutes les rubriques dans Autres pour accéder directement à chaque élément."
+        ]
+      }
+    }
+  },
+  {
     "version": "6.6.1",
     "date": "2027-01-01",
     "text": {

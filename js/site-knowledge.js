@@ -269,6 +269,11 @@ window.SiteKnowledge=(()=>{
       const topic=topics.find(([,re])=>re.test(q))?.[0];
       const about=/站长|站長|作者|谁做|誰做|谁建|谁开发|谁搭建|谁创建|谁写|誰寫|谁的|创始人|维护者|主人|关于我|關於我|owner|creator|author|who (?:made|built|created)|誰が|누가|qui a créé/u.test(q);
       if(!local&&/^(?:请|请你|帮我|麻烦|能不能|能|请帮我|请给我|可以帮我|我想让你)?(?:写一|翻译(?:这|下|一下|成|为|[:： ])|把.+翻译|取一个|写个|写代码|讲个|编个|生成一|讲一个|write |translate |tell me a |écris |traduis )/u.test(q))return plain;
+      const location = Cabin.sectionAnswer(q);
+      if (location) {
+        const target = {settings:'settings',appearance:'theme',other:'other-actions'}[location.area];
+        return exact(location.text,target?[target,'cabin']:['cabin'],t('all_sections'),location.text.split('\n'));
+      }
       if(/什么版本|什麼版本|当前版本|最新版本|版本号|版本號|上一版|上一个版本|更新日志|更新日誌|最近更新|这次更新|更新了|新功能|什么变化|changelog|site version|current version|latest (?:version|release|update)|what.s new|バージョン|버전|mise à jour/u.test(q)||local&&/更新|版本|version|\d+\.\d+\.\d+/u.test(q)||/^v?\d+\.\d+\.\d+$/u.test(q))return release(q);
       if (/侧边栏|侧栏|側邊欄|側欄|快捷栏|導航欄|导航栏|切换页面|切換頁面|怎么换页|设置在哪|設定在哪|其他入口|\bsidebar\b|switch pages|サイドバー|사이드바|volet latéral/u.test(q)) {
         return exact(t('sidebar_help'),['settings','theme','other-actions'],t('sidebar_title'));
