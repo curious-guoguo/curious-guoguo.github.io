@@ -1,4 +1,4 @@
-// 从浮动图标直接操作，包含鼠标刚移入便点击的情况。手机只用轻触。
+// 从折叠侧栏直接操作，包含鼠标刚移入便点击的情况。手机只用轻触。
 const assert = require('node:assert/strict');
 const engines = require('playwright');
 const path = require('node:path');
@@ -18,7 +18,7 @@ async function verify(browser,touch) {
   const errors = [];
   p.on('pageerror',e=>errors.push(e.message));
   await p.route(/^https?:/i,r=>r.abort());
-  await p.addInitScript(()=>{ localStorage.site_lang='zh'; localStorage.site_return_notice='off'; });
+  await p.addInitScript(()=>{ localStorage.site_lang='zh'; localStorage.site_return_notice='off'; localStorage.site_sidebar='compact'; });
   const wait = selector=>p.waitForSelector(selector);
   const idle = ()=>p.waitForSelector('dialog[open]',{state:'detached'});
   const use = s=>touch?p.tap(s):p.click(s);
@@ -40,7 +40,8 @@ async function verify(browser,touch) {
     // 直接点折叠态图标的中心，不能依赖 Playwright 等待悬停动画结束。
     await p.mouse.move(1100,20);
     const rect = await p.locator('#sideDirectory').boundingBox();
-    assert.equal(await p.locator('#sidebar').evaluate(n=>n.offsetWidth),66);
+    assert.equal(await p.locator('#siteNav a span:visible').count(),0);
+    assert.ok(rect.width>=44 && rect.height>=44);
     await p.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
     await wait('#cabin[data-docked][open] [data-entry]');
     assert.equal(await p.locator('#cabin [data-entry]').count(),34);
@@ -85,7 +86,9 @@ async function verify(browser,touch) {
     await use('#siteNav [href="#tools"]'); await p.waitForURL(site+'#tools'); await idle();
     await switchPane('appearance'); await press('4');
     await p.waitForURL(site+'#about'); await idle();
-    await switchPane('other'); await p.mouse.click(1200,18); await idle();
+    await switchPane('other'); await p.mouse.click(710,8);
+    assert.equal(await p.isVisible(pane('other')),true,'页面不能因为误触空白处而消失');
+    await use('#settingsClose'); await idle();
     assert.equal(await p.getAttribute('#siteNav [aria-current]','href'),'#about');
     await p.goto(site+'#sections'); await wait('#cabin[open][data-docked]');
     await selected('#sideDirectory'); await press('Escape'); await idle();
@@ -98,7 +101,7 @@ async function verify(browser,touch) {
     await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     assert.equal((await clock.boundingBox()).x,box.x);
     await p.mouse.up();
-    await wait('#cabin:modal [data-entry]');
+    await wait('#cabin[open][data-docked]:not(:modal) [data-entry]');
     await press('Escape'); await idle();
   } else {
     for (const [width,height] of [[390,844],[320,568],[568,320]]) {

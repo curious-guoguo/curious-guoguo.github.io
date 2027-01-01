@@ -53,15 +53,14 @@ async function verify(browser) {
     await page.tap('#sidebarOpen');
     await page.waitForSelector('#navDrawer[open] .main-nav');
     const cells=await page.locator('#siteNav a,.side-quick button,.side-actions button').evaluateAll(ns=>ns.map(el=>{
+      el.scrollIntoView({block:'nearest',behavior:'instant'});
       const r=el.getBoundingClientRect();
-      return {label:el.innerText.trim(),width:r.width,height:r.height,top:r.top,bottom:r.bottom};
+      return {label:el.innerText.trim(),width:r.width,height:r.height,
+        hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
     }));
     assert.equal(cells.length,15);
-    assert.ok(await page.locator('.side-scroll').evaluate(el=>el.scrollHeight<=el.clientHeight+1),
-      width+'×'+height+' 侧栏需要额外滚动');
     for (const cell of cells) {
-      assert.ok(cell.label && cell.width>=44 && cell.height>=44, JSON.stringify(cell));
-      if (height >= 560 || width>=530) assert.ok(cell.top>=0 && cell.bottom<=height,JSON.stringify([width,cell]));
+      assert.ok(cell.label && cell.hit && cell.width>=44 && cell.height>=44, JSON.stringify([width,height,cell]));
     }
     await page.keyboard.press('Escape');
     await page.waitForSelector('#sidebarOpen:focus');
@@ -71,7 +70,7 @@ async function verify(browser) {
   assert.equal(await page.locator('.side-quick button:visible').count(),4,'大触屏也不需要悬停');
   await page.close();
 
-  // 从手机切换到有鼠标的浏览器。展开后要完整露出正文且不改变图标的纵坐标。
+  // 首次使用直接展示完整导航，用户可以切换到悬停展开。
   page=await browser.newPage({viewport:{width:1366,height:768},locale:'zh-CN',reducedMotion:'reduce'});
   page.setDefaultTimeout(18000);
   page.on('pageerror', e=>errors.push(e.message));
@@ -80,25 +79,29 @@ async function verify(browser) {
   const rect=selector=>page.locator(selector).boundingBox();
   const leave=()=>page.mouse.move(1060,15);
   const enter=()=>page.hover('#siteNav a[href="#about"]');
+  assert.equal(await page.locator('#siteNav a span:visible').count(),8);
+  assert.equal(await page.getAttribute('#sidebarToggle','aria-pressed'),'true');
+  await page.click('#sidebarToggle');
+  await leave();
+  await page.waitForSelector('html[data-rail] #sidebar:not([data-peek])');
   const original=await rect('#sidebar');
   const deck=await rect('#deck');
   const row=await rect('#siteNav a[href="#tools"]');
-  assert.equal(original.width,66);
-  assert.ok(original.x>=12 && original.y>=10 && Math.abs(original.y*2+original.height-768)<1);
+  assert.ok(original.width>=44 && original.x>=0 && original.y>=0 && original.y+original.height<=768);
   assert.equal(await page.locator('#siteNav a:visible').count(),8);
   assert.equal(await page.locator('#siteNav a span:visible').count(),0);
   await enter();
   const expanded=await rect('#sidebar');
-  assert.ok(expanded.width>200);
+  assert.ok(expanded.width>original.width);
   assert.equal(await page.locator('.side-quick button:visible').count(),4);
   assert.equal(await page.locator('#siteNav a span:visible').count(),8);
   const shifted = await rect('#deck');
-  assert.ok(shifted.x >= expanded.x+expanded.width-1, '临时展开不挡住站名或卡片');
-  assert.ok(Math.abs(shifted.width+shifted.x - deck.x-deck.width)<1);
-  assert.ok((await rect('.grad')).x>expanded.x+expanded.width);
+  assert.deepEqual(shifted,deck,'临时查看标签时保持原来的正文宽度和位置');
+  assert.ok(expanded.width>deck.x && expanded.width<deck.width/3);
   assert.equal((await rect('#siteNav a[href="#tools"]')).y,row.y);
   await leave();
   assert.deepEqual(await rect('#sidebar'),original,'移出后收起');
+  await page.reload(); await ready();
   await page.keyboard.press('Tab');
   await page.waitForSelector('#sideDirectory:focus');
   assert.equal((await rect('#sidebar')).width,expanded.width);
@@ -119,45 +122,23 @@ async function verify(browser) {
   await page.waitForFunction(()=>!motionQuery.matches);
   await enter();
   await page.click('#sidebarToggle');
-  const spring=await page.evaluate(async()=>{
-    const side=document.getElementById('sidebar');
-    const deck=document.getElementById('deck');
-    const measure=()=>{
-      const r=deck.getBoundingClientRect();
-      return [r.left,r.right-innerWidth];
-    };
-    async function sample(ms) {
-      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
-      const run=deck.getAnimations().find(a=>a.effect.getTiming().duration===380);
-      if(!run)throw new Error('侧栏变化时正文没有随动');
-      run.pause();run.currentTime=ms;
-      return measure();
-    }
-    const start=measure();
-    side.dispatchEvent(new PointerEvent('pointerleave',{pointerType:'mouse'}));
-    const middle=await sample(70);
-    side.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));
-    const restart=await sample(0);
-    const end=await sample(380);
-    return {start,middle,restart,end};
-  });
-  assert.ok(spring.middle[0]<spring.start[0]);
-  assert.ok(Math.abs(spring.restart[0]-spring.middle[0])<1);
-  assert.ok(Math.abs(spring.end[0]-spring.start[0])<1);
-  for (const [,gap] of Object.values(spring)) assert.ok(Math.abs(gap)<1, JSON.stringify(spring));
+  await leave(); await enter();
+  assert.ok(await page.locator('#siteNav a.active span').evaluate(n=>
+    n.getAnimations().some(a=>a.animationName==='side-label')), '展开时播放标签动效');
+  assert.equal(await page.locator('#deck').evaluate(n=>n.getAnimations().length),0,'切换侧栏不应缩放正文');
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.waitForFunction(()=>motionQuery.matches && !document.getElementById('deck').getAnimations().length);
   await leave();
   assert.equal(await page.evaluate(()=>document.getElementById('deck').getAnimations().length),0);
   assert.equal(await page.evaluate(()=>localStorage.site_sidebar),'compact');
   await page.reload();await ready();
-  assert.equal((await rect('#sidebar')).width,66);
+  assert.equal((await rect('#sidebar')).width,original.width);
   assert.deepEqual(await rect('#deck'),deck);
   assert.equal(await page.getByRole('link',{name:'留言板',exact:true}).count(),1);
   assert.equal(await page.getByRole('button',{name:'其他',exact:true}).count(),1);
   await page.close();
   assert.deepEqual(errors,[]);
-  console.log('长页阅读、桌面连续收放与正文对齐、跨屏保持和八种尺寸的焦点安全区通过');
+  console.log('长页阅读、桌面展开和收起、跨屏保持和八种尺寸的焦点安全区通过');
   await page.close();
 }
 

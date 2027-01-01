@@ -1,0 +1,210 @@
+/* 页面与各功能视图共用右侧的可用空间。 */
+body { display:flex; }
+.page-host { position:relative; flex:1; min-inline-size:0; min-block-size:0; }
+.deck { width:100%; height:100%; }
+.topbar, .topbar .home-label { display:none; }
+.sidebar {
+  position:relative; z-index:100; isolation:isolate; flex:none;
+  display:flex; flex-direction:column; min-block-size:0;
+  max-inline-size:40vw; color:var(--ink); background:var(--glass);
+  border:1px solid var(--edge); box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:var(--frost); backdrop-filter:var(--frost);
+  --side-stroke:inset 0 1px 0 #ffffff2b,0 5px 14px -9px #11245266;
+}
+.side-head { flex:none; }
+.side-scroll { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.sidebar :is(.side-head,.side-scroll) :is(a,button) {
+  display:flex; align-items:center; inline-size:100%; min-block-size:44px;
+  padding:.4rem .75rem; border:0; border-radius:.75rem;
+  color:var(--ink-2); background:none; cursor:pointer; font:inherit;
+  text-align:start; text-decoration:none; overflow-wrap:anywhere;
+  -webkit-tap-highlight-color:transparent;
+}
+.sidebar :is(.side-head,.side-scroll) :is(button,a) > span { padding-inline-start:.5em; }
+:is(.side-head,.side-scroll) .icon, .side-quick .cabin-icon {
+  width: 20px; height: 20px; flex: none;
+}
+#sideDirectory { color:var(--ink); font-weight:650; }
+.sidebar .side-head #sideDirectory[hidden], html.starting #sideDirectory { visibility: hidden; }
+#sidebarToggle .rail-mark { width: 18px; height: 18px; }
+#sidebarToggle[aria-pressed="true"] .rail-mark { fill: currentColor; color: var(--accent); }
+#sidebarToggle .close-mark { display:none; }
+.side-quick .cabin-icon { color: color-mix(in srgb,var(--tile) 30%,var(--ink)); }
+.side-quick [data-feature=favorites] .cabin-icon { color: #ffcf6a; }
+html[data-theme=light] .side-quick .cabin-icon { color: var(--tile); }
+html[data-theme=light] .side-quick [data-feature=favorites] .cabin-icon { color:#ad6b06; }
+.main-nav {
+  position: relative; isolation: isolate;
+  -webkit-user-select: none; user-select: none;
+  --nav-shadow: var(--side-stroke);
+}
+.main-nav.can-slide { touch-action: pan-x pinch-zoom; }
+.main-nav .nav-lens {
+  position: absolute; z-index: -1; left: 0; right: 0; pointer-events: none;
+  border-radius: 14px;
+}
+.main-nav:not(.has-lens) .nav-lens { display: none; }
+.main-nav.sliding,.main-nav.sliding a { cursor: grabbing; }
+.sidebar .main-nav a.active,.sidebar .main-nav.sliding a.preview {
+  color: var(--ink); font-weight: 690;
+}
+.sidebar .main-nav.sliding a:not(.preview) { color: var(--ink-2); }
+.sidebar .main-nav:not(.has-lens) a.active,
+html .main-nav .nav-lens, html[data-theme=light] .main-nav .nav-lens {
+  background: linear-gradient(120deg,#7cb9ff47,#ad9cff32);
+  border: 1px solid #cbdeff33; box-shadow: var(--side-stroke);
+}
+html[data-theme=light] :is(.main-nav .nav-lens,.main-nav:not(.has-lens) a.active) {
+  background: linear-gradient(120deg,#91beff55,#9686ff38);
+  border-color: #5a8aff3d;
+}
+.sidebar .main-nav:not(.has-lens) a.active { border: 0; }
+html[data-input=mouse] .sidebar .side-head button:hover,
+html[data-input=mouse] .sidebar .side-scroll button:hover,
+html[data-input=mouse] .sidebar .main-nav:not(.sliding) a:not(.active):hover {
+  background-color: var(--surface-hover); color: var(--ink);
+}
+#sidebar :is(.side-head,.side-scroll) button[aria-expanded=true] {
+  color: var(--ink); background: var(--surface-hover); box-shadow: var(--side-stroke);
+}
+#sidebar :is(.side-head,.side-scroll) :is(a,button):focus-visible,
+html[data-input=keyboard] #sidebar :is(.side-head,.side-scroll) :is(a,button):focus,
+#sidebarOpen:focus-visible,html[data-input=keyboard] #sidebarOpen:focus {
+  outline: 2px solid var(--accent); outline-offset: -2px;
+}
+html.starting :is(.section-search,.side-actions,.side-quick) { visibility: hidden; }
+
+
+/* 导航的展开、固定、触摸与键盘状态。高光由实际按钮边界决定。 */
+@media (min-width:961px) {
+  :root[data-rail] .sidebar:not([data-peek],[data-docked]) :is(.side-head,.side-scroll) :is(button,a) > span { display:none; }
+  .sidebar .main-nav a::after {
+    content:attr(aria-keyshortcuts); color:var(--ink-3); font-size:.8em; padding-inline-start:1em;
+  }
+  :root[data-rail] .sidebar:not([data-peek],[data-docked]) .main-nav a::after { display:none; }
+  html[data-theme=light] .sidebar:is([data-peek],[data-docked]) { background:linear-gradient(155deg,#fffffff9,#eaf2fffe); }
+  html[data-theme=dark] .sidebar:is([data-peek],[data-docked]) { background:var(--dense); }
+  @media (pointer:coarse) { #sidebarToggle { display:none; } }
+  @media (prefers-reduced-motion:no-preference) {
+    .sidebar:is([data-peek],[data-docked]) :is(.side-head,.side-scroll) button span,
+    .sidebar:is([data-peek],[data-docked]) .main-nav a span {
+      animation: side-label .26s var(--bounce-soft) both;
+    }
+    @keyframes side-label { from { opacity:0; transform:translateX(-6px) } }
+  }
+}
+/* 手机将同一套导航移进原生对话框，允许长菜单滚动。 */
+#navDrawer {
+  background: #030d295c; overscroll-behavior: contain; overflow: hidden;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+#navDrawer[open] { display: flex; touch-action: pan-y pinch-zoom; }
+@media (max-width:960px) {
+  body { flex-direction:column; }
+  .topbar { display:block; padding-top:env(safe-area-inset-top); }
+  .topbar .icon-button { min-width:44px; min-height:44px; }
+  body > .sidebar { display:none; }
+  #navDrawer .sidebar { width:calc(100% - 2rem); max-inline-size:none; background-color:color-mix(in srgb,var(--panel) 94%,transparent); }
+  #sidebarToggle .close-mark { display:block; }
+  #sidebarToggle .rail-mark { display:none; }
+  #sidebar[data-docked] > .side-head, #sidebar[data-docked] .side-scroll > :is(.side-quick,.main-nav) { display:none; }
+  #sidebar[data-docked] .side-actions button { display:inline-flex; width:auto; }
+}
+@media (forced-colors:active) {
+  .side-scroll .quick-link { border:1px solid ButtonText; }
+}
+
+/* 设置、外观和其他共用页面上的分组控件。 */
+#settingsMenu[open] { display:flex; flex-direction:column; }
+#settingsMenu #settingsBack { display:none; }
+#settingsMenu .settings-options {
+  position:relative; isolation:isolate; display:flex; flex-direction:column; min-height:0;
+  height:auto; width:100%; max-height:100%; color:var(--ink);
+}
+.settings-scroll { min-height:0; overflow:auto; }
+@media (max-width:960px) {
+  #settingsMenu[open] { position:static; flex:1; height:auto; min-height:0; }
+  #settingsMenu[open] .settings-options {
+    border:0; box-shadow:none; background:transparent; height:100%;
+    backdrop-filter:none; -webkit-backdrop-filter:none;
+  }
+  #settingsMenu .settings-options .glass-sample { display:none; }
+  #settingsMenu .dialog-bar { padding-inline:9px; gap:6px; }
+  #settingsMenu #settingsBack { display:grid; }
+  #settingsMenu .settings-scroll { padding:15px; }
+  #settingsMenu #allSections { font-size:.79rem; gap:4px; padding-inline:5px; max-width:43%; }
+  @media (max-width:360px) {
+    #settingsMenu #allSections { min-width:44px; justify-content:center; }
+    #settingsMenu #allSections span {
+      position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+    }
+    #settingsMenu #allSections svg { width:18px; height:18px; }
+    #settingsMenu .page-share > :is(#paneHelp,#paneCredits,.page-copy,.bug-report) {
+      padding-inline:6px; gap:4px; font-size:.8rem; text-wrap:balance;
+    }
+  }
+}
+#settingsTitle { flex: 1; min-width: 0; }
+.settings-options .dialog-round[hidden], .settings-options [data-pane][hidden],
+.settings-shortcuts:empty, .share-result:empty { display: none; }
+.settings-scroll { padding: 19px 22px 22px; scroll-padding-block: 10px; }
+.settings-group + .settings-group { margin-top: 20px; }
+.settings-group h3,.other-group .feature-heading {
+  display: flex; align-items: center; gap: 7px;
+  font-size: .93rem; font-weight: 600; color: var(--ink); margin: 0 0 9px;
+}
+.settings-group h3 svg { color: var(--accent); }
+.settings-sub { display:flex; flex-wrap:wrap; gap:.5em; }
+.settings-sub button { min-width:44px; max-width:100%; padding-inline:.65em; }
+.settings-sub button,.settings-shortcuts .feature-link,.other-group .feature-link {
+  min-height: 46px; max-width:100%; font-size: .9rem; text-wrap: balance; overflow-wrap: anywhere;
+}
+.settings-shortcuts { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
+#allSections {
+  flex: none; display:inline-flex; align-items:center; gap:7px; margin-inline-end:4px;
+  border:0; color:var(--accent); background:none; cursor:pointer; min-height:44px;
+  font:inherit; font-weight:600; font-size:.9rem; padding-inline:8px; border-radius:12px;
+}
+#allSections[hidden] { display:none; }
+#allSections svg { width:1.1em; height:1.1em; }
+html[data-input=mouse] #allSections:hover { background:var(--surface-hover); }
+.settings-switches:not(:empty) { margin-top:16px; border-top:1px solid var(--line); padding-top:5px; }
+.settings-switches .cabin-switch { min-height:46px; padding-block:8px; cursor:pointer; color:inherit; font:inherit; font-size:.94rem; }
+[data-pane="other"] > .feature-heading { font-size:.93rem; color:var(--ink); margin:18px 0 9px; letter-spacing:.02em; }
+.page-share > :is(#paneHelp,#paneCredits,.page-copy,.bug-report) {
+  text-align:start; justify-content:flex-start; font-size:.9rem; font-weight:600;
+  gap:9px; padding:8px 13px; border-radius:15px; min-height:46px; min-width:0;
+  overflow-wrap:anywhere; line-height:1.32; border:0; color:var(--ink);
+}
+.page-share > :is(button,a) :is(.cabin-icon,.icon) { width:18px; height:18px; flex:none; color:var(--accent); }
+.other-group .feature-link .cabin-icon { color: color-mix(in srgb, var(--tile) 28%, white); }
+html[data-theme=light] .other-group .feature-link .cabin-icon { color: var(--tile); }
+.page-share #paneHelp kbd { display: none; }
+.share-result { text-align: center; color: var(--ink); width: 100%; font-size: .87rem; }
+@media (prefers-reduced-motion:no-preference) {
+  .main-nav.sliding a { scale: 1; }
+  .main-nav.sliding .nav-lens { scale: 1.025 1.06; }
+  .side-scroll :is(a,button) .icon { transition: transform .42s var(--bounce); }
+  :where(html[data-input=mouse]) .side-scroll :is(a,button):hover .icon { transform: scale(1.1); }
+  .side-scroll :is(a,button):active .icon { transform: scale(.89); }
+  #navDrawer[open] .sidebar { animation: side-in .43s var(--bounce-soft); }
+  #navDrawer[open] { animation: side-dim .24s ease-out; }
+  @keyframes side-in { from { transform: translateX(calc(-100% - 24px)); } }
+  @keyframes side-dim { from { background-color: transparent; } }
+  @supports (transition-behavior: allow-discrete) {
+    #navDrawer:not([open]) {
+      transition: opacity .17s ease-in, display .18s allow-discrete, overlay .18s allow-discrete;
+      opacity: 0; pointer-events: none;
+    }
+    #navDrawer:not([open]) .sidebar {
+      translate: -104% 0; transition: translate .18s ease-in;
+    }
+  }
+}
+@media (prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active) {
+  html .sidebar,html[data-theme] .sidebar:is([data-peek],[data-docked]),#navDrawer .sidebar,#settingsMenu .settings-options { background: var(--panel); border:1px solid currentColor; }
+  #siteNav a.active { text-decoration: underline; text-underline-offset: 3px; }
+  #siteNav .nav-lens { background: var(--surface-hover); box-shadow: none; }
+  #siteNav a.active, .other-group .feature-link .cabin-icon { color: var(--ink); }
+  #siteNav a.active::before { content:""; width:4px; height:50%; background:currentColor; position:absolute; left:4px; border-radius:4px; }
+}

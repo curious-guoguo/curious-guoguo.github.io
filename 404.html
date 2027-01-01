@@ -3,127 +3,123 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#081937">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1021">
+<meta name="color-scheme" content="dark light">
 <title>404 · 这页不在站里 | curious-guoguo</title>
 <base href="/">
-<link id="material" rel="stylesheet" blocking="render">
-<link id="quality" rel="stylesheet" blocking="render">
-<noscript><link rel="stylesheet" href="css/material.css?v=6.6.0"></noscript>
 <script>
-  // 深层错误地址从站点根目录解析。双击预览时，页面和栏目都指向同级的首页。
+  // 深层地址使用站点根目录。直接打开本地文件时，返回同级的首页。
   if (location.protocol === 'file:') document.querySelector('base').href = new URL('index.html', location.href).href;
-  document.getElementById('material').href = 'css/material.css?v=6.6.0';
-  document.getElementById('quality').href = 'css/quality.css?v=6.7.0';
   function safeGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
+  const root = document.documentElement;
   const system = matchMedia('(prefers-color-scheme: light)');
-  const paper = safeGet('site_wallpaper');
-  if (paper === 'aurora' || paper === 'sunset') document.documentElement.dataset.wallpaper = paper;
   const theme = safeGet('site_theme');
+  const paper = safeGet('site_wallpaper');
+  if (paper === 'aurora' || paper === 'sunset') root.dataset.wallpaper = paper;
   function applyTheme() {
     const light = theme === 'light' || (theme === 'auto' && system.matches);
-    if (light) document.documentElement.dataset.theme = 'light';
-    else document.documentElement.removeAttribute('data-theme');
-    document.querySelector('meta[name="theme-color"]').content = light ? '#ddecff' : '#081937';
+    root.dataset.theme = light ? 'light' : 'dark';
+    document.querySelector('meta[name="theme-color"]').content = light ? '#f5f7ff' : '#0b1021';
   }
   applyTheme();
   if (theme === 'auto') system.addEventListener('change', applyTheme);
 </script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/material.css?v=7.0.0">
+<link rel="stylesheet" href="css/quality.css?v=7.0.0">
+<link rel="stylesheet" href="css/palette.css?v=7.0.0">
 <style>
   * { box-sizing: border-box; }
   body {
-    margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; isolation: isolate;
-    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-             max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    display: grid; place-items: center; isolation: isolate; margin: 0;
+    min-height: 100vh; min-height: 100dvh;
+    padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+             max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    color: var(--ink); -webkit-font-smoothing: antialiased;
+    background-color: var(--canvas, #0b1021); color: var(--ink); -webkit-font-smoothing: antialiased;
   }
+  .starfield {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: url("assets/stars.svg") 50% 30% / 650px 480px; opacity: .34;
+  }
+  html[data-theme="light"] .starfield { filter: invert(.72); opacity: .2; }
   a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-  main {
-    width: min(36rem, 100%); text-align: center; padding: clamp(22px, 5vw, 42px);
-    border-radius: clamp(28px, 6vw, 42px); border: 1px solid var(--edge); background: var(--glass);
-    -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); box-shadow: var(--glass-shadow);
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .recovery {
+    position: relative; isolation: isolate; width: min(34rem, 100%); min-width: 0;
+    padding: clamp(20px, 5vw, 36px); text-align: center; border-radius: 28px;
+    border: 1px solid var(--panel-stroke); background: var(--panel-fill); box-shadow: var(--panel-shadow);
+    -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost);
   }
-  .brand {
-    display: inline-flex; align-items: center; gap: 9px; border-radius: 10px;
-    font-weight: 700; font-size: 1.1rem; letter-spacing: -.035em;
-  }
-  .brand::before { content: ""; width: 30px; height: 30px; background: url("logo.svg") center / contain no-repeat; }
+  .brand, .all { display: inline-flex; align-items: center; gap: .55em; min-height: 44px; border-radius: 10px; }
+  .brand { font-weight: 680; font-size: 1.06rem; letter-spacing: -.03em; }
+  .brand::before { content: ""; width: 28px; height: 28px; background: url("logo.svg") center / contain no-repeat; }
   .code {
-    display: flex; justify-content: center; align-items: center; gap: .04em; margin: .15em 0;
-    font: 700 clamp(5rem, 24vw, 9rem)/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-variant-numeric: tabular-nums;
+    display: flex; justify-content: center; align-items: center; gap: .03em; margin: .12em 0;
+    font: 720 clamp(4.8rem, 22vw, 8.5rem)/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--accent);
   }
   .zero {
-    position: relative; width: 1em; aspect-ratio: 1; color: transparent; border-radius: 50%;
-    border: 1px solid var(--line); box-shadow: var(--glass-shadow);
-    background: radial-gradient(ellipse at 27% 8%, #fff8, #b8eeff1c 26%, #2684ff1a 68%, #8aabff55);
+    position: relative; aspect-ratio: 1; width: 1em; color: transparent; border-radius: 50%;
+    border: 1px solid var(--line); background: radial-gradient(circle at 30% 16%, #d0d6ff40, #818cff12 64%, #8e99ff30);
   }
   .zero::before {
-    content: ""; position: absolute; inset: -3%;
+    content: ""; position: absolute; inset: -4%;
     background: url("assets/probe-face.svg") 33.333333% center / 400% 100% no-repeat,
                 url("assets/little-g.webp") center / contain no-repeat;
-    filter: drop-shadow(0 7px 6px #10255133);
+    filter: drop-shadow(0 6px 8px #0b10213d);
   }
-  h1 { font-size: clamp(1.4rem, 5.6vw, 2rem); margin: 0 0 .65rem; }
-  p { margin: auto; max-width: 29em; font-size: .96rem; line-height: 1.65; color: var(--ink-2); text-wrap: balance; }
-  nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 1.45rem; }
+  h1 { font-size: clamp(1.38rem, 5.6vw, 2rem); margin: 0 0 .5rem; text-wrap: balance; }
+  p { margin: auto; font-size: .94rem; line-height: 1.6; color: var(--ink-2); text-wrap: balance; }
+  nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 1.4rem; }
   nav a {
-    display: flex; align-items: center; justify-content: center; text-wrap: balance;
-    min-height: 46px; border-radius: 99px; padding: 7px 10px; overflow-wrap: anywhere;
-    border: 1px solid var(--edge); background: var(--glass); font-weight: 600; font-size: .91rem;
-    box-shadow: var(--control-shadow);
+    position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center;
+    min-height: 46px; border-radius: 14px; padding: 7px 9px; text-wrap: balance; overflow-wrap: anywhere;
+    border: 1px solid var(--line); background: var(--surface); font-weight: 590; font-size: .9rem;
   }
-  nav .primary { grid-column: 1/-1; background: var(--blue); color: #fff; box-shadow: var(--blue-shadow); gap: 8px; min-height: 50px; }
+  nav .primary { grid-column: 1/-1; background: var(--blue); color: white; gap: 8px; min-height: 50px; }
   .primary svg { flex: none; }
-  .recovery, nav a { position: relative; isolation: isolate; }
-  .recovery, .zero, nav a { --fallback: blur(12px) saturate(140%); }
-  nav a, .zero { --fallback: blur(5px) saturate(138%); }
+  .all { margin-top: 10px; padding-inline: 10px; font-size: .9rem; color: var(--accent); font-weight: 600; }
   html[data-glass="full"] :is(.recovery, .zero, nav a) {
-    -webkit-backdrop-filter: var(--fallback);
-    backdrop-filter: var(--refract, var(--fallback));
+    -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--refract, var(--frost));
   }
-  .recovery.lit { box-shadow: var(--glass-shadow), inset 0 1px 2px #fff9; }
-  .recovery nav a::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-    background: radial-gradient(ellipse 115px 50px at var(--gx, -150px) var(--gy, 0), #e4fbff44, transparent);
-  }
-  .recovery nav a:active::after { background: radial-gradient(ellipse 100px 60px at var(--contact-x,50%) var(--contact-y,50%), #fff6, transparent); }
   @media (max-width: 520px) {
-    nav { grid-template-columns: repeat(2, minmax(0,1fr)); margin-top: 1.2rem; gap: 8px; }
-    main { padding: 22px 18px; }
-    .code { margin: .13em 0; }
-    h1 { font-size: 1.32rem; }
-    nav a { font-size: .86rem; }
+    nav { grid-template-columns: repeat(2, minmax(0,1fr)); margin-top: 1rem; gap: 7px; }
+    .recovery { padding: 14px 16px 9px; border-radius: 22px; }
+    .code { margin: .1em 0; }
+    nav a { font-size: .85rem; }
     p { font-size: .9rem; }
+    .all { margin-top: 5px; }
   }
-  @media (max-height: 490px) and (min-width: 521px) {
-    .code { font-size: 4.8rem; }
-    main { padding: 15px 24px; }
-    h1 { font-size: 1.35rem; margin-bottom: .35rem; }
-    nav { margin-top: .75rem; gap: 7px; }
+  @media (max-height: 500px) and (min-width: 521px) {
+    .code { font-size: 4rem; margin: 0; }
+    .recovery { padding: 7px 20px; }
+    h1 { font-size: 1.32rem; margin-bottom: .2rem; }
+    nav { gap: 6px; margin-top: .6rem; }
+    .all { margin-top: 0; }
   }
   @media (hover: hover) and (pointer: fine) {
-    nav a:hover { border-color: var(--accent); filter: brightness(1.08); }
+    nav a:hover { border-color: var(--accent); filter: brightness(1.07); }
+    .all:hover { background: var(--surface-hover); }
   }
   @media (prefers-reduced-motion: no-preference) {
-    main { animation: reveal .52s var(--bounce-soft); }
+    .recovery { animation: arrive .46s var(--bounce-soft); }
     .zero::before { animation: drift 6s ease-in-out infinite; }
     a { transition: transform .32s var(--bounce), border-color .2s, filter .2s; }
-    a:active { transform: scale(.94); transition-duration: .1s; }
-    @keyframes reveal { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+    a:active { transform: scale(.96); transition-duration: .09s; }
+    @keyframes arrive { from { opacity: .5; transform: translateY(12px) scale(.98); } }
     @keyframes drift { 50% { transform: translateY(-4px) rotate(4deg); } }
   }
   @media (forced-colors: active) {
     .zero { color: CanvasText; border: none; }
-    .zero::before { display: none; }
+    .zero::before, .starfield { display: none; }
   }
 </style>
 </head>
 <body>
   <div class="bg-base" aria-hidden="true"></div>
+  <div class="starfield" aria-hidden="true"></div>
   <main class="recovery">
     <a class="brand" href="#home">curious-guoguo</a>
     <div class="code" aria-hidden="true">4<span class="zero">0</span>4</div>
@@ -132,7 +128,7 @@
     <nav aria-label="站内导航">
       <a class="primary" id="suggestion" href="#home">
         <span>首页</span>
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
       </a>
       <a href="#guestbook">留言板</a>
       <a href="#notes">神秘文章</a>
@@ -141,6 +137,7 @@
       <a href="#tools">百宝箱</a>
       <a href="#arcade">游乐场</a>
     </nav>
+    <a class="all" href="#sections">全部板块</a>
   </main>
 <script>
   // 即使首页脚本或站点数据临时不可用，也保留独立的返回入口。
@@ -176,6 +173,8 @@
     document.querySelector('h1').textContent = title;
     document.getElementById('hint').textContent = route ? recognized : fallback;
     document.querySelector('nav').setAttribute('aria-label', navigation);
+    const directory = { 'zh-CN':'全部板块', 'zh-TW':'全部板塊', en:'All sections', ja:'全セクション', ko:'전체 메뉴', fr:'Toutes les rubriques' };
+    document.querySelector('.all').textContent = directory[lang];
     const first = document.getElementById('suggestion');
     const target = route || 'home';
     first.setAttribute('href', '#' + target);
@@ -187,7 +186,7 @@
     });
   })();
 </script>
-<script defer src="js/quality.js?v=5.15.1"></script>
-<script defer src="js/background.js?v=6.6.0"></script>
+<script defer src="js/quality.js?v=7.0.0"></script>
+<script defer src="js/background.js?v=7.0.0"></script>
 </body>
 </html>

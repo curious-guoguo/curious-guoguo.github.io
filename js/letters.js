@@ -209,7 +209,6 @@ const ReaderMail = (() => {
     drafts.set(item.id,item);
   }
   function discard(error) {
-    if (!confirm(word('confirm'))) return;
     try {
       if (editing.raw != null) {
         if (localStorage.getItem(draftPrefix+editing.id)!==editing.raw) throw Error('changed');
@@ -385,6 +384,8 @@ const ReaderMail = (() => {
       download.disabled=!(title.value || body.value);
     }
     function save() {
+      confirmRemove.hidden=true;
+      remove.setAttribute('aria-expanded','false');
       if (editing.title!==title.value || editing.body!==body.value) {
         editing.title=title.value;
         editing.body=body.value;
@@ -407,14 +408,39 @@ const ReaderMail = (() => {
     }
     title.addEventListener('input',save);
     body.addEventListener('input',save);
-    const remove=button(word('remove'),()=>discard(warning),'quiet danger');
+    const confirmRemove=element('section','mail-confirm draft-remove');
+    confirmRemove.id='draftRemove';
+    confirmRemove.hidden=true;
+    const remove=button(word('remove'),()=>{
+      confirmRemove.hidden=false;
+      remove.setAttribute('aria-expanded','true');
+      confirmRemove.scrollIntoView({block:'nearest'});
+      keep.focus({preventScroll:true});
+    },'quiet danger');
+    remove.id='discardDraft';
+    remove.setAttribute('aria-controls',confirmRemove.id);
+    remove.setAttribute('aria-expanded','false');
+    const keep=button(word('edit'),()=>{
+      confirmRemove.hidden=true;
+      remove.setAttribute('aria-expanded','false');
+      remove.focus();
+    },'quiet');
+    const erase=button(word('remove'),()=>discard(warning),'danger');
+    const question=element('p','',word('confirm'));
+    question.id='deleteQuestion';
+    confirmRemove.setAttribute('aria-labelledby',question.id);
+    keep.setAttribute('aria-describedby',question.id);
+    confirmRemove.append(question,tools(keep,erase));
+    confirmRemove.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&!e.isComposing){e.preventDefault(); e.stopPropagation(); keep.click();}
+    });
     const download=button(word('download'),exportDraft,'quiet');
     const next=button(word('preview'),preview,'primary');
     next.id='previewLetter';
     const extras=tools(download,remove);
     const create=button(word('newDraft'),()=>Journal.openMail('write',{fresh:true}),'quiet');
     const nav=tools(create,next);
-    desk.replaceChildren(sheet,warning,nav,note,extras);
+    desk.replaceChildren(sheet,warning,nav,note,extras,confirmRemove);
     reflect();
     desk.scrollTop=0;
     if (resume && selection) {

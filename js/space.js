@@ -21,7 +21,7 @@
   };
   const say=k=>tr(words[k]);
   const root=document.documentElement, home=document.querySelector('.home');
-  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const reduced=motionQuery;
   const standalone=matchMedia('(display-mode: standalone)');
   const key='site_parallax', secure=window.isSecureContext&&/^https?:$/.test(location.protocol);
   let enabled=safeGet(key)==='on', active=false, tilt=false, first, pending, timer, request=0, error=false;

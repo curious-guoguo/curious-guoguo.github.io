@@ -1,6 +1,72 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "7.0.0",
+    "date": "2027-01-01",
+    "text": {
+      "zh": {
+        "title": "首页换新，侧边栏常开",
+        "items": [
+          "首页把问候、时钟、小 G 和搜索放在一起。往下看，三个站点分类并排，六篇文章都能直接打开。",
+          "电脑上默认显示八个页面的名称，也可以开启自动收起。手机点左上角打开侧边栏，向左滑动收起。设置、外观和其他各有入口。",
+          "搜索、文章、问小 G 和其他工具都在正文区打开。手机上，设置和外观使用整屏，输入时会给键盘让出位置。",
+          "鼠标移到站点上或用 Tab 聚焦，就会看到收藏星标。也可以右键收藏。触屏上直接点星标即可。",
+          "问小 G「怎么换壁纸？」或「哪里有图片压缩工具？」，点回答下方的按钮就能前往。"
+        ]
+      },
+      "zh-TW": {
+        "title": "首頁換新，側邊欄常開",
+        "items": [
+          "首頁把問候、時鐘、小 G 和搜尋放在一起。下方並排列出三個網站分類，六篇文章都能直接開啟。",
+          "電腦上預設顯示八個頁面的名稱，也可以開啟自動收合。手機點左上角展開側邊欄，向左滑動收合。設定、外觀和其他各有入口。",
+          "搜尋、文章、問小 G 和其他工具都在內容區開啟。手機上的設定和外觀會佔滿畫面，輸入時會為鍵盤留出空間。",
+          "將滑鼠移到網站上或按 Tab 選取，就會看到收藏星號。也可以按右鍵收藏。觸控螢幕上直接點星號即可。",
+          "問小 G「怎麼換桌布？」或「哪裡有圖片壓縮工具？」，點回答下方的按鈕就能前往。"
+        ]
+      },
+      "en": {
+        "title": "A new home page and an open sidebar",
+        "items": [
+          "The clock, greeting, G and search are together at the top. Below them you can open any of the three site categories or six articles.",
+          "All eight page names stay visible on desktop unless you turn on auto-collapse. On mobile, tap the top left button to open the sidebar and swipe left to close it. Settings, Appearance and Other each have a button.",
+          "Search, articles, Ask G and other tools now fill the main area. On phones, settings and appearance use the full screen, and input fields stay above the keyboard.",
+          "Hover over a site or use Tab to reveal the star. You can also right-click to save a favorite. On a touchscreen, tap the star directly.",
+          "Ask G how to change the wallpaper or where to find an image compressor. Use the buttons below the answer to go straight there."
+        ]
+      },
+      "ja": {
+        "title": "ホームを一新し、サイドバーを常時表示",
+        "items": [
+          "ホームの上部に挨拶、時計、G、検索をまとめました。その下にある3つのサイト分類と6本の記事は、どれも直接開けます。",
+          "パソコンでは8つのページ名を常に表示します。自動で折りたたむこともできます。スマホでは左上をタップして開き、左にスワイプして閉じます。設定・外観・その他にはそれぞれ専用のボタンがあります。",
+          "検索や記事、G への質問、各ツールがメイン領域に開きます。スマホでは設定と外観が全画面になり、入力欄はキーボードの上に表示されます。",
+          "サイトにポインターを合わせるか、Tab キーで選ぶと星が表示されます。右クリックでもお気に入りに追加できます。タッチ画面では星を直接タップしてください。",
+          "G に壁紙の変更方法や画像圧縮ツールの場所を聞いてみてください。回答の下のボタンから直接移動できます。"
+        ]
+      },
+      "ko": {
+        "title": "새 홈 화면과 항상 열려 있는 사이드바",
+        "items": [
+          "홈 상단에 인사말과 시계, G, 검색을 모았어요. 그 아래에서 사이트 분류 세 가지와 글 여섯 편을 바로 열 수 있어요.",
+          "컴퓨터에서는 기본으로 여덟 페이지의 이름이 모두 보여요. 자동 접기도 켤 수 있어요. 휴대폰에서는 왼쪽 위를 눌러 사이드바를 열고 왼쪽으로 밀어 닫으세요. 설정, 화면, 기타에는 각각 버튼이 있어요.",
+          "검색, 글, G에게 물어보기와 다른 도구가 본문 영역에 열려요. 휴대폰에서는 설정과 테마가 전체 화면으로 열리고 입력란은 키보드 위에 표시돼요.",
+          "사이트에 마우스를 올리거나 Tab 키로 선택하면 별이 나타나요. 마우스 오른쪽 버튼으로도 즐겨찾기에 추가할 수 있어요. 터치 화면에서는 별을 바로 누르세요.",
+          "G에게 배경을 바꾸는 방법이나 이미지 압축 도구의 위치를 물어보세요. 답변 아래 버튼을 누르면 바로 이동해요."
+        ]
+      },
+      "fr": {
+        "title": "Un nouvel accueil et un volet toujours ouvert",
+        "items": [
+          "L’accueil regroupe le message de bienvenue, l’horloge, Petit G et la recherche. Juste en dessous, vous pouvez ouvrir chacune des trois catégories de sites et chacun des six articles.",
+          "Sur ordinateur, les huit pages restent visibles, sauf si vous activez le repli automatique. Sur mobile, touchez le bouton en haut à gauche pour ouvrir le volet et balayez vers la gauche pour le fermer. Paramètres, Apparence et Autres ont chacun leur bouton.",
+          "La recherche, les articles, les échanges avec G et les autres outils occupent toute la zone de lecture. Sur mobile, les réglages et l’apparence passent en plein écran et le champ de saisie reste au-dessus du clavier.",
+          "Survolez un site ou sélectionnez-le avec Tab pour faire apparaître l’étoile. Un clic droit permet aussi de l’ajouter aux favoris. Sur écran tactile, touchez directement l’étoile.",
+          "Demandez à Petit G comment changer le fond d’écran ou où trouver un outil pour compresser une image. Les boutons sous sa réponse vous y conduisent."
+        ]
+      }
+    }
+  },
+  {
     "version": "6.8.0",
     "date": "2027-01-01",
     "text": {

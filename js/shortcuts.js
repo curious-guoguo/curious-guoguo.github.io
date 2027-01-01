@@ -16,7 +16,7 @@
     help.querySelector('.xk-rows').replaceChildren(...words.rows.flatMap(([key, label]) => [
       element('span', 'xk-k', key), element('span', 'xk-d', label)
     ]));
-    help.showModal();
+    Sidebar.present(help);
   }
 
   function moveFocus(event) {
@@ -76,6 +76,7 @@
       }
       return;
     }
+    if (modal === help && key === '?' && !event.repeat) { dismissHelp(); return; }
     if (side && /^[1-8/]$/.test(key) && !event.shiftKey && !event.target.matches('input, textarea, select, [contenteditable]')) {
       event.preventDefault();
       if (event.repeat) return;
@@ -83,10 +84,7 @@
       else go(Number(key)-1);
       return;
     }
-    if (modal) {
-      if (modal === help && key === '?' && !event.repeat) dismissHelp();
-      return;
-    }
+    if (modal) return;
     const target = event.target;
     if (target.matches?.('input, textarea, select') || target.isContentEditable) return;
     if (!event.repeat) checkEgg(key);

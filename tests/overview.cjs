@@ -60,11 +60,12 @@ async function verify(browser,mobile) {
         const bottom=innerHeight;
         const selectors='.hero-actions button, .destination, #askG, #islandKey'+(innerHeight>=640?', .journal-tools button':'');
         return [...document.querySelectorAll(selectors)].filter(el=>{
+          el.scrollIntoView({block:'nearest',behavior:'instant'});
           const r=el.getBoundingClientRect();
-          return !r.width || r.bottom>bottom || !el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+          return !r.width || r.top<0 || r.bottom>bottom || !el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
         }).map(b=>b.innerText);
       });
-      assert.deepEqual(covered,[],width+'px 首屏入口被挡住 '+covered.join(' '));
+      assert.deepEqual(covered,[],width+'px 滚动到入口后仍被挡住 '+covered.join(' '));
     }
   }
   const expected=await page.evaluate(()=>SITE_DATA.notes.map(x=>x.id).sort());

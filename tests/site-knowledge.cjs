@@ -133,12 +133,48 @@ const model=process.env.GUIDE_GGUF;
         const ask=key=>db.lookup(SiteKnowledge.say(key));
         const image=ask('imageAsk'),title=ask('aboutAsk');
         const next=db.lookup(q,image.cursor);
-        return [title.refs.some(d=>d.id==='about'),image.refs.some(d=>d.title==='Squoosh'),!!image.refs[1]&&next.refs[0]?.id===image.refs[1].id];
+        const where=Cabin.tr(['{}在哪里？','{}在哪裡？','Where is {}?','{}はどこ？','{} 어디 있어요?','Où est {} ?']);
+        const missed=[];
+        for(const [,area,items] of Cabin.sections())for(const {id,label} of items){
+          for(const prompt of [label,where.replace('{}',label)]){
+            const result=db.lookup(prompt);
+            if(!result.direct?.includes(area+' → '+label)||
+               !result.refs.some(ref=>(ref.id===id||ref.id==='cabin/'+id)&&typeof ref.visit==='function'))missed.push(prompt);
+          }
+        }
+        for(const doc of Search.guideIndex()){
+          if(doc.section!=='pages'&&!db.lookup(doc.title).refs.some(ref=>ref.id===doc.id))missed.push(doc.id);
+        }
+        return {missed,ok:title.refs.some(d=>d.id==='about')&&image.refs.some(d=>d.title==='Squoosh')&&!!image.refs[1]&&next.refs[0]?.id===image.refs[1].id};
       },{lang,q});
-      assert.ok(out.every(Boolean),lang+' '+out);
+      assert.deepEqual(out.missed,[],lang+' '+out.missed);
+      assert.ok(out.ok,lang);
     }
+    // 在未下载模型的默认向导里使用同一套资料。提问不会代替用户切换开关。
+    await p.evaluate(()=>{applyLanguage('zh');Cabin.show('guide')});
+    const turn=p.locator('.guide-turn').last();
+    const submit=async question=>{
+      await p.fill('#guideInput',question);
+      await p.press('#guideInput','Enter');
+      return turn.locator('.guide-reply > p').textContent();
+    };
+    assert.match(await submit('介绍一下百宝箱'),/侧边栏 → 百宝箱.*图像设计/s);
+    assert.match(await submit('这个网站有哪些功能？'),/侧边栏.*设置.*外观.*其他/s);
+    assert.match(await submit('这里有贪吃蛇吗'),/slither\.io/);
+    assert.match(await submit('tanchishe'),/slither\.io/);
+    assert.match(await submit('找压缩图片的工具'),/Squoosh/);
+    assert.match(await submit('第二个呢？'),/TinyPNG/);
+    assert.match(await submit('文章怎么收藏'),/阅读中心.*稍后读/s);
+    assert.match(await submit('手机怎么收藏网站？'),/右键.*手机直接点星标/);
+    assert.match(await submit('本地 AI 怎么用'),/设置 → 本地 AI 模型/);
+    assert.match(await submit('怎么关闭更新提醒'),/设置 → 回来时提醒我有更新/);
+    await turn.locator('[data-guide-action=reminder]').tap();
+    await p.waitForSelector('#settingsMenu[open] #settingsReminder:focus');
+    assert.equal(await p.locator('#settingsReminder').getAttribute('aria-checked'),'true');
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('#settingsMenu[open]',{state:'detached'});
     assert.equal(await p.evaluate(()=>typeof window.createGuideEngine),'undefined');
-    console.log('六语入口与序号追问通过，未加载推理引擎');
+    console.log('六语页面、站点和操作定位、默认向导和序号追问通过，未加载推理引擎');
     if(model){
       await p.evaluate(()=>{applyLanguage('zh');Cabin.show('guide')});
       const input='#guideInput';
@@ -174,7 +210,7 @@ const model=process.env.GUIDE_GGUF;
       await ask('第二个呢？');assert.match(await reply(),/TinyPNG/);
       for(const [width,height] of [[320,568],[393,852],[393,394],[670,320]]){
         await p.setViewportSize({width,height});
-        await p.waitForFunction(()=>Math.abs(parseFloat(getComputedStyle(document.getElementById('cabin')).getPropertyValue('--guide-height'))-innerHeight)<2);
+        await p.waitForFunction(()=>Math.abs(parseFloat(getComputedStyle(document.getElementById('cabin')).getPropertyValue('--visible-height'))-innerHeight)<2);
         assert.ok(await p.evaluate(()=>{
           const send=document.querySelector('.guide-send').getBoundingClientRect();
           const input=document.getElementById('guideInput').getBoundingClientRect();

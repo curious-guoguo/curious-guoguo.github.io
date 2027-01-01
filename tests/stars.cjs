@@ -19,6 +19,12 @@ async function run(browser,touch) {
   const label=page.locator('[data-site-id="'+id+'"].link-card');
   const star=page.locator('[data-save-site="'+id+'"]');
   const other=page.locator('[data-save-site="tools/IT-Tools"]');
+  const menu=page.locator('.site-context[role=menu]');
+  const action=menu.locator('[role=menuitem]').first();
+  const active=el=>el===document.activeElement;
+  const native=(el,touch)=>el.dispatchEvent(new PointerEvent('contextmenu',{
+    bubbles:true,cancelable:true,button:2,pointerType:touch?'touch':'mouse',shiftKey:!touch
+  }));
   const off=[0,false,false],on=[1,true,false],saved=[1,true,true];
   const moveOff=()=>page.mouse.move(1,1);
   const state=async expected=>assert.deepEqual(await star.evaluate(visual),expected);
@@ -45,6 +51,8 @@ async function run(browser,touch) {
   const labelBefore=await label.locator('.link-title').evaluate(size);
   if(touch){
     await state(on);
+    assert.ok(await label.evaluate(native,true),'长按保留系统菜单');
+    assert.equal(await menu.count(),0);
     assert.ok((await star.evaluate(size)).every(n=>n>=44));
     assert.ok(await page.locator('.slide.active .link-card[data-cat] .desc').evaluateAll(nodes=>
       nodes.length>0 && nodes.every(n=>n.innerText===n.dataset.full && n.scrollWidth<=n.clientWidth+1 && n.scrollHeight<=n.clientHeight+1)));
@@ -60,6 +68,36 @@ async function run(browser,touch) {
     assert.equal(await label.evaluate(el=>el.classList.contains('is-desc-open')),false);
     await state(on);
   }else{
+    await moveOff();await state(off);
+    assert.ok(await label.evaluate(native,false),'Shift + 右键保留系统菜单');
+    await label.click({button:'right'});
+    assert.equal(await action.innerText(),'收藏');
+    assert.ok(await action.evaluate(active));
+    assert.equal(await menu.locator('a').getAttribute('href'),await label.getAttribute('href'));
+    assert.equal(await menu.getAttribute('aria-label'),'Photopea');
+    assert.ok(await menu.evaluate(node=>{
+      const r=node.getBoundingClientRect(),parent=node.closest('.saved-slot')?.getBoundingClientRect();
+      return !!parent&&r.left>=parent.left-1&&r.right<=parent.right+1&&r.top>=parent.top-1&&r.bottom<=parent.bottom+1;
+    }),'右键功能保持在原卡片内');
+    await page.keyboard.press('ArrowUp');
+    assert.equal(await menu.locator(':focus').innerText(),'个人收藏夹');
+    await page.keyboard.press('Escape');
+    assert.ok(await label.evaluate(active));
+    assert.equal(await menu.count(),0);
+    await page.keyboard.press('Shift+F10');
+    assert.ok(await action.evaluate(active));
+    await page.keyboard.press('Enter');await state(saved);
+    await label.click({button:'right'});
+    assert.equal(await action.innerText(),'取消收藏');
+    await action.click();
+    assert.equal(await star.getAttribute('aria-pressed'),'false');
+    await page.locator('.island-view').click();await state(saved);
+    // 筛选移出卡片后，在收藏夹删除该站点。重新显示时不能保留过期的星标。
+    await page.click('[data-cat-bar=tools] [data-cat=dev]');
+    assert.equal(await star.count(),0);
+    await page.click('.slide.active .section-favorites');
+    await page.click('.favorite-row [data-act=remove]');await page.click('#cabinClose');
+    await page.click('[data-cat-bar=tools] [data-cat=all]');
     await moveOff();await state(off);
     await label.hover();await state(on);
     assert.deepEqual(await other.evaluate(visual),off);
@@ -77,6 +115,12 @@ async function run(browser,touch) {
     await state(on);await page.mouse.move(10,20);await state(off);
     const group=page.locator('.link-card[data-site-id="tools/Desmos"]');
     const second=page.locator('[data-save-site="tools/Desmos"]');
+    const child=group.locator('a.split-item').first();
+    await child.click({button:'right'});
+    assert.equal(await menu.getAttribute('aria-label'),'Desmos');
+    assert.equal(await menu.locator('a').getAttribute('href'),await child.getAttribute('href'));
+    await page.mouse.click(1,1);
+    assert.equal(await menu.count(),0);
     await group.hover();await second.click();await moveOff();
     assert.deepEqual(await second.evaluate(visual),saved);
     assert.ok(await group.locator('.split-item').first().isVisible());
@@ -92,8 +136,37 @@ async function run(browser,touch) {
     await star.click();await moveOff();await page.waitForTimeout(450);await state(off);
   }
   assert.deepEqual(await label.locator('.link-title').evaluate(size),labelBefore);
+  // 直接在侧栏保存站点或整组合集，使用当前文件夹；每次搜索都不改变原页。
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const use=s=>touch?page.tap(s):page.click(s);
+  if(touch)await use('#sidebarOpen');
+  await use('.side-quick [data-feature=favorites]');
+  await use('.folder-tools button:first-child');
+  await page.fill('.folder-name','常用');
+  await use('.folder-edit .cabin-primary');
+  const query=page.locator('.favorite-query');
+  const hit=page.locator('.favorite-hit').first();
+  await query.fill('zonghegongjuxiang');
+  assert.match(await hit.innerText(),/综合工具箱/);
+  await query.fill('poki 主站');
+  assert.match(await hit.innerText(),/poki/);
+  if (touch) await hit.tap();
+  else { await page.keyboard.press('ArrowDown');assert.ok(await hit.evaluate(active));await page.keyboard.press('Enter'); }
+  assert.equal(await query.inputValue(),'');
+  assert.equal(await page.locator('.favorite-row[data-site-id="arcade/poki"]').count(),1);
+  await query.fill('poki');
+  assert.ok(await hit.isDisabled());
+  await page.keyboard.press('Escape');
+  assert.equal(await query.inputValue(),'');
+  assert.ok(await query.isVisible());
+  await query.fill('photopea');
+  await page.keyboard.press('Enter');
+  assert.equal(await star.getAttribute('aria-pressed'),'true');
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.site_personal_v1).items
+    .filter(x=>x.folder==='常用').map(x=>x.id)),['arcade/poki','tools/Photopea']);
+  await use('#cabinClose');
   assert.equal(page.url(),url);assert.equal(page.context().pages().length,1);assert.deepEqual(errors,[]);
-  await page.close();console.log(touch?'手机直接点星标与卡片一次跳转通过':'悬停、常亮、移除、键盘、混合输入和合集卡片星标通过');
+  await page.close();console.log(touch?'手机直接点星标、长按与卡片一次跳转通过':'悬停、右键、撤销、筛选同步、键盘、混合输入和合集卡片星标通过');
 }
 (async()=>{
  const b=await chromium.launch({channel:'chrome'});

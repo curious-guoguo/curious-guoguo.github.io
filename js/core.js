@@ -95,28 +95,18 @@ const Motion = (() => {
     ], 370, delay);
   }
 
-  // 切换太空舱页时，让玻璃从旧边界收放到新边界。只读两次布局，不逐帧改宽高。
+  // 内容页共用同一个版心，切换时只移动内容，不缩放文字和导航。
   function changePanel(surface, body, render, side) {
-    if (!enabled()) return render();
-    const old = surface.getBoundingClientRect();
     render();
-    const w = surface.offsetWidth, h = surface.offsetHeight;
-    if (!w || !h || !old.width || !old.height) return;
-    // 面板从原来边界开始，文字和按钮反向缩放，避免窄面板切换到宽目录时被拉扁。
-    const sx = old.width/w, sy = old.height/h;
+    if (!enabled()) return;
     const frames = [
-      [0, 1, 0, 20], [.12, .52, .32, 11], [.26, .19, .8, 3],
-      [.45, 0, 1, -2], [.59, -.045, 1, -1], [.81, .012, 1, .5], [1, 0, 1, 0]
-    ].map(([offset, remaining, opacity, dx]) => {
-      const axis = start => 1 + (start-1) * remaining;
-      return {offset, opacity, dx, x:axis(sx), y:axis(sy)};
-    });
-    play(surface, frames.map(({offset,x,y}) => ({offset, transform:'scale('+x+','+y+')'})), 390);
-    const content = frames.map(({offset,opacity,x,y,dx}) => ({
-      offset, opacity, scale:(1/x)+' '+(1/y), translate:(dx*side)+'px 0'
-    }));
-    play(body,content,390);
-    play(surface.querySelector('.cabin-bar'),content,390);
+      {opacity:.32,translate:(16*side)+'px 0',easing:'cubic-bezier(.17,.69,.23,1)'},
+      {opacity:1,translate:(-2.4*side)+'px 0',offset:.6,easing:'ease-in-out'},
+      {translate:(.7*side)+'px 0',offset:.8,easing:'ease-out'},
+      {translate:'0 0'}
+    ];
+    play(body,frames,340);
+    play(surface.querySelector('.cabin-bar'),frames,340);
   }
 
   function resize(el, update) {
@@ -157,7 +147,7 @@ const Motion = (() => {
     }
   }
 
-  // 只有主动关窗走收起动画。跳转、替换面板和历史导航仍然同步交给原生 dialog。
+  // 主动返回时淡出，跳转和历史导航则立即切换。
   function bindDialog(dialog, close, commit = () => dialog.close()) {
     const surface = dialog.firstElementChild;
     function dismiss() {
@@ -166,9 +156,9 @@ const Motion = (() => {
       dialog.setAttribute('data-closing','');
       const fade = play(dialog, [{opacity:1},{opacity:0}], 155);
       play(surface, [
-        {scale:'1',translate:'0 0',easing:'ease-out'},
-        {scale:'1.012 1.008',translate:'0 -1px',offset:.23,easing:'ease-in'},
-        {scale:'.943 .91',translate:'0 12px'}
+        {translate:'0 0',easing:'ease-out'},
+        {translate:'0 -1px',offset:.23,easing:'ease-in'},
+        {translate:'0 9px'}
       ], 155);
       const finish = () => {
         if (!dialog.hasAttribute('data-closing')) return;
@@ -179,7 +169,6 @@ const Motion = (() => {
     }
     dialog.addEventListener('close', () => { dialog.removeAttribute('data-closing'); });
     close.addEventListener('click', dismiss);
-    dialog.addEventListener('click', e => { if (e.target === dialog) dismiss(); });
     dialog.addEventListener('cancel', e => { e.preventDefault(); dismiss(); });
     return dismiss;
   }
@@ -285,7 +274,7 @@ function resolveTheme(pref) {
 let themeChange;
 function toggleTheme() {
   const next = resolveTheme(themePreference) === 'light' ? 'dark' : 'light';
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!document.startViewTransition || motionQuery.matches) {
     applyTheme(next);
     return;
   }
@@ -322,7 +311,7 @@ function applyTheme(pref) {
   else document.documentElement.removeAttribute('data-theme');
 
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', resolved === 'light' ? '#ddecff' : '#081937');
+  if (meta) meta.setAttribute('content', resolved === 'light' ? '#f5f7ff' : '#0b1021');
 
   updateThemeLabel();
   updateThemeButtons(pref);

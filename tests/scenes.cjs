@@ -50,6 +50,13 @@ async function main(browser, engine) {
       return field?.dataset.size?.startsWith(e.offsetWidth + '/' + e.offsetHeight + '/');
     }, {selector,id,scene});
   };
+  async function appearance(scene) {
+    await lens('#sidebar','sidebar-rim-0',scene);
+    const surface=await p.locator('.settings-options').boundingBox();
+    const body=await p.locator('.page-host').boundingBox();
+    assert.deepEqual(surface,body);
+    assert.equal(await p.locator('#settingsMenu .glass-sample:visible').count(),0);
+  }
   async function settings(mobile, label='壁纸') {
     await p.keyboard.press('Control+k');
     await p.fill('.ps-input', label);
@@ -61,10 +68,10 @@ async function main(browser, engine) {
   await ready();
   await paper('tide');
   await settings(false);
-  await lens('.settings-options','popover-rim-0','tide');
+  await appearance('tide');
   await p.click('#settingsMenu [data-paper="aurora"]');
   await paper('aurora');
-  await lens('.settings-options','popover-rim-0','aurora');
+  await appearance('aurora');
   assert.equal(await p.evaluate(()=>localStorage.site_wallpaper),'aurora');
   assert.equal(await p.locator('[data-paper=aurora][aria-pressed=true]').count(),1);
   await escape();
@@ -115,7 +122,7 @@ async function main(browser, engine) {
     const r = el.getBoundingClientRect(), c = el.closest('.settings-scroll').getBoundingClientRect();
     return r.top>=c.top-1 && r.bottom<=c.bottom+1;
   }));
-  await lens('.settings-options','popover-rim-0','sunset');
+  await appearance('sunset');
   await p.click('#settingsMenu [data-paper=tide]');
   await paper('tide');
   await p.click('#settingsMenu [data-paper=sunset]');

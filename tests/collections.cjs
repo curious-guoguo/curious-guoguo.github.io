@@ -71,8 +71,9 @@ async function verify(browser,touch) {
         go(SLIDE_KEYS.indexOf(name));
         source.push(...links('.slide.active .split-item[href],.slide.active .game-link'));
       }
-      source.sort();go(0);Cabin.show('favorites');
+      source.sort();go(0);
       for(const scope of ['.pinned-collections','.favorite-row']){
+        if(scope==='.favorite-row')Cabin.show('favorites');
         const subset=links(scope+' .collection-link');
         if(JSON.stringify(subset)!==JSON.stringify(source))bad.push([lang,scope,'links',subset.length,source.length]);
         for(const el of document.querySelectorAll(scope+' .collection-link')){

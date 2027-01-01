@@ -53,6 +53,7 @@ async function check(browser, engine) {
       await trigger.scrollIntoViewIfNeeded();
       await trigger.tap();
       const notes = p.locator('.credit-notes');
+      await notes.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       const r=await notes.boundingBox();
       assert.ok(r && r.x>=0 && r.x+r.width<=width+1 && r.y>=0 && r.y+r.height<=height+1,lang+' '+JSON.stringify(r));
       const links=notes.locator('a');

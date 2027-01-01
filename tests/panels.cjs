@@ -1,117 +1,117 @@
-// 对话框顶层和普通页内控件的背景采样边界不同。测试比较真实像素，不以 CSS.supports 代替成像。
-const assert = require('node:assert/strict');
-const path = require('node:path');
-const { pathToFileURL } = require('node:url');
-const engines = require('playwright');
-const url = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
-
-async function checkGlass(page, selector) {
-  const pane = page.locator(selector);
-  await pane.waitFor({state:'visible'});
-  await page.waitForFunction(sel => {
-    const el = document.querySelector(sel);
-    const layer = el.querySelector('.glass-sample');
-    const value = layer ? layer.style.filter : getComputedStyle(el).backdropFilter;
-    const id = value?.match(/#(dialog-rim-\d+)/)?.[1];
-    if (!id || (layer && !layer.style.getPropertyValue('--wave-image'))) return false;
-    const frame = document.getElementById(id)?.firstElementChild?.dataset.size;
-    return frame?.startsWith(el.offsetWidth + '/' + el.offsetHeight + '/');
-  }, selector);
-  const box = await pane.boundingBox();
-  const clip = { x: Math.ceil(box.x), y: Math.ceil(box.y), width: Math.floor(box.width)-1, height: Math.floor(box.height)-1 };
-  const shot = async () => {
-    await page.waitForTimeout(180);
-    return (await page.screenshot({clip})).toString('base64');
-  };
-  const lens = await shot();
-  const change = n => pane.evaluate((el, scale) => {
-    const layer = el.querySelector('.glass-sample');
-    const value = layer ? layer.style.filter : getComputedStyle(el).backdropFilter;
-    const id = value.match(/#(dialog-rim-\d+)/)[1];
-    const map = document.getElementById(id).lastElementChild;
-    const old = map.getAttribute('scale');
-    map.setAttribute('scale', scale);
-    return old;
-  }, n);
-  const original = await change(0);
-  const flat = await shot();
-  await change(original);
-  const diff = await page.evaluate(async frames => {
-    const c = document.createElement('canvas');
-    const context = c.getContext('2d', {willReadFrequently:true});
-    const rgb = [];
-    for (const src of frames) {
-      const img = new Image();
-      img.src = 'data:image/png;base64,' + src;
-      await img.decode();
-      c.width = img.naturalWidth;
-      c.height = img.naturalHeight;
-      context.drawImage(img,0,0);
-      rgb.push(context.getImageData(0,0,c.width,c.height).data);
-    }
-    const stripe = (y, h) => {
-      let delta = 0, n = 0;
-      for (let row=y;row<y+h;row++) for (let x=36;x<c.width-36;x++) {
-        const i = 4*(row*c.width+x);
-        for (let j=i;j<i+3;j++) { delta += Math.abs(rgb[0][j]-rgb[1][j]); n++; }
-      }
-      return +(delta/n).toFixed(2);
-    };
-    return [stripe(3,10),stripe(Math.floor(c.height/2),5)];
-  }, [lens,flat]);
-  console.log(selector, Math.round(box.width), Math.round(box.height), '边缘与中央的平均变化', diff);
-  assert.ok(diff[0]>2 && diff[0]>diff[1]*2, '面板边缘应有实际的折射，文字区域不发生偏移');
-}
-
-async function check(browser,engine) {
-  const p=await browser.newPage({viewport:{width:1220,height:800},reducedMotion:'reduce'});
-  p.setDefaultTimeout(13000);
-  const errors = [];
+// 功能页填满正文而不盖住导航。只有手机侧栏使用浏览器的模态层。
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const engines=require('playwright');
+const url=pathToFileURL(path.resolve(__dirname,'../index.html')).href;
+async function verify(browser,viewport) {
+  const touch=viewport.width<=960;
+  const p=await browser.newPage({viewport,hasTouch:touch,isMobile:touch&&browser.browserType().name()!=='firefox',reducedMotion:'reduce',locale:'zh-CN'});
+  const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
-  await p.route(/^https?:/,r=>r.abort());
-  await p.addInitScript(()=>{localStorage.site_lang='zh';localStorage.site_glass='full';localStorage.site_theme='dark';});
+  p.on('dialog',d=>{errors.push('出现原生确认框 '+d.type());d.dismiss()});
+  p.setDefaultTimeout(12000);
+  await p.route(/^https?:/i,r=>r.abort());
+  await p.addInitScript(()=>{
+    localStorage.site_return_notice='off';localStorage.site_lang='zh';
+    localStorage.site_theme='dark';localStorage.site_glass='full';
+  });
+  const use=s=>touch?p.tap(s):p.click(s);
+  const key=k=>p.keyboard.press(k);
+  const idle=async()=>{
+    await p.waitForSelector('dialog[open]',{state:'detached'});
+    assert.ok(await p.locator('#deck').evaluate(el=>!el.inert&&getComputedStyle(el).visibility==='visible'));
+  };
+  const close=async()=>{await key('Escape');await idle()};
+  const menu=async s=>{if(touch)await use('#sidebarOpen');await use(s)};
+  const check=async selector=>{
+    await p.waitForSelector(selector+'[open][data-docked]');
+    const state=await p.locator(selector).evaluate(el=>{
+      const host=document.querySelector('.page-host').getBoundingClientRect();
+      const deck=document.querySelector('#deck');
+      const first=el.firstElementChild;
+      const fills=node=>{
+        const box=node.getBoundingClientRect();
+        return ['top','bottom','left','right'].every(key=>Math.abs(box[key]-host[key])<1.5);
+      };
+      const nav=document.querySelector(innerWidth<=960?'#sidebarOpen':'#sideDirectory');
+      const r=nav.getBoundingClientRect();
+      const hit=nav.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      deck.querySelector('.ps-open').focus({preventScroll:true});
+      return {count:document.querySelectorAll('dialog[open]').length,
+        integrated:el.parentElement.classList.contains('page-host')&&!el.matches(':modal'),
+        panel:fills(el),content:fills(first),navigation:hit,
+        hidden:deck.inert&&!deck.contains(document.activeElement)&&getComputedStyle(deck).visibility==='hidden',
+        readable:getComputedStyle(first).boxShadow==='none'&&parseFloat(getComputedStyle(first).borderRadius)===0,
+        samples:el.querySelectorAll(':scope > * > .glass-sample').length,
+        fits:el.scrollWidth<=el.clientWidth+1&&first.scrollWidth<=first.clientWidth+1};
+    });
+    assert.deepEqual(state,{count:1,integrated:true,panel:true,content:true,navigation:true,hidden:true,
+      readable:true,samples:0,fits:true},selector+' '+JSON.stringify(state));
+  };
+  const mockKeyboard=async selector=>{
+    const remaining=viewport.height<450?176:344;
+    await p.focus(selector);
+    const result=await p.evaluate(({remaining,selector})=>{
+      const v=visualViewport,offset=15;
+      Object.defineProperty(v,'height',{value:remaining,configurable:true});
+      Object.defineProperty(v,'offsetTop',{value:offset,configurable:true});
+      v.dispatchEvent(new Event('resize'));
+      const input=document.querySelector(selector);
+      const r=input.getBoundingClientRect();
+      const log=document.querySelector(selector==='#guideInput'?'.guide-log':'.ps-list');
+      const result={visible:r.top>=offset-1&&r.bottom<=remaining+offset+1,space:log.clientHeight>35,
+        usable:input.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+      delete v.height;delete v.offsetTop;v.dispatchEvent(new Event('resize'));
+      return result;
+    },{remaining,selector});
+    assert.deepEqual(result,{visible:true,space:true,usable:true},selector+' 键盘弹起 '+JSON.stringify(result));
+  };
   await p.goto(url+'#home');
-  await p.waitForSelector('html:not(.first-surface):not(.starting)');
-  // Chrome 采样真实页面。其他浏览器则以与壁纸同源的光带进行折射。
-  const stripes='repeating-linear-gradient(32deg,#030a22 0 20px,#ffffff 20px 40px)';
-  if(engine==='chromium'){
-    await p.evaluate(bg=>{
-      const pattern=document.createElement('div');
-      pattern.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:50000;background:'+bg;
-      document.body.append(pattern);
-    },stripes);
-  } else await p.addStyleTag({content:'.bg-base::after{background-image:'+stripes+'!important}'});
-  const key=name=>p.keyboard.press(name);
-  await key('Control+k');
-  await checkGlass(p,'.ps-box');
+  await p.waitForSelector('html:not(.first-surface):not(.starting) #askG');
+  for(const button of ['#settingsButton','#appearanceButton','#featureMenu']){
+    await menu(button);
+    if(touch){
+      await p.waitForSelector('#navDrawer:modal #settingsMenu[open]');
+      const box=await p.locator('#settingsMenu').boundingBox();
+      assert.ok(box.width>=viewport.width*.88&&box.height>=viewport.height*.76,JSON.stringify(box));
+      assert.equal(await p.locator('#settingsMenu:modal').count(),0);
+    }else await check('#settingsMenu');
+    await close();
+  }
+  await use('#askG');await check('#cabin');
+  await p.fill('#guideInput','准备提问');
+  if(touch){
+    await mockKeyboard('#guideInput');
+    await use('#sidebarOpen');await use('#sidebarToggle');
+    await check('#cabin');
+    assert.equal(await p.inputValue('#guideInput'),'准备提问');
+  }
+  await menu('.side-search');
+  await check('#polishSearchDialog');
+  if(touch)await mockKeyboard('.ps-input');
   await p.fill('.ps-input','液态玻璃');
-  await checkGlass(p,'.ps-box');
-  await key('Escape');
-  await p.click('.slide.active .show-releases');
-  await checkGlass(p,'.release-panel');
-  await key('Escape');
-  await key('?');
-  await checkGlass(p,'.xk-panel');
-  await key('Escape');
-  await p.setViewportSize({width:390,height:844});
-  await p.click('#allNotes');
-  await checkGlass(p,'.reader-page');
-  await key('Escape');
-  await p.waitForURL(url+'#home');
-  await p.waitForSelector('dialog[open]',{state:'detached'});
-  await key('Control+k');
-  await checkGlass(p,'.ps-box');
-  await p.evaluate(()=>window.glassQuality.select('lite'));
-  assert.equal(await p.locator('dialog[open] .glass-sample:visible').count(),0);
-  assert.doesNotMatch(await p.locator('.ps-box').evaluate(e=>getComputedStyle(e).backdropFilter || ''),/dialog-rim/);
+  await check('#polishSearchDialog');
+  await close();
+  await menu('.side-quick [data-feature=favorites]');await check('#cabin');
+  await menu('.side-quick [data-feature=library]');await check('#cabin');
+  await close();
+  await use('#allNotes');await check('.reader');
+  await close();await p.waitForURL(url+'#home');
+  await use('.slide.active .show-releases');await check('#releaseDialog');await close();
+  await key('?');await check('.xk-help');await close();
+  await menu('#siteNav a[href="#arcade"]');await p.waitForURL(url+'#arcade');
+  await use('[data-cards=arcade] [data-action=poki]');await check('.boardgames-overlay');
+  await menu('#siteNav a[href="#about"]');await p.waitForURL(url+'#about');await idle();
   assert.deepEqual(errors,[]);
+  console.log(viewport,'主页面、侧栏、阅读、搜索、游戏、帮助和问答页面均未被遮挡');
   await p.close();
 }
 (async()=>{
   const requested=process.argv.slice(2);
   for(const engine of requested.length?requested:['chromium']){
-    console.log('检查',engine);
-    const browser=await engines[engine].launch({headless:true,...(engine==='chromium'?{channel:'chrome'}:{})});
-    try{await check(browser,engine);}finally{await browser.close();}
+    const browser=await engines[engine].launch(engine==='chromium'?{channel:'chrome'}:{});
+    try {for(const [width,height] of [[1280,720],[390,844],[568,320]])await verify(browser,{width,height})}
+    finally {await browser.close()}
   }
-})().catch(e=>{console.error(e);process.exitCode=1;});
+})().catch(e=>{console.error(e);process.exitCode=1});

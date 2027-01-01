@@ -62,11 +62,11 @@ async function pixels(page, host) {
   }, [actual, flat, underneath]);
   console.log(host, diff);
   assert.ok(diff.edge > 3 && diff.edge > diff.middle * 2, '折射应集中于边缘');
-  if (host === '#sidebar' && page.viewportSize().width > 960) {
-    assert.ok(x >= 10, '浮动侧栏与窗口间保留间距');
-    assert.ok(await layer.evaluate(el => parseFloat(getComputedStyle(el).borderTopLeftRadius)) >= 20);
-  }
-  assert.ok(diff.corner < 2, '圆角外不应出现方形图层');
+  if (host === '#sidebar') {
+    assert.equal(x,0,'侧栏与窗口齐边');
+    assert.equal(await layer.evaluate(el => parseFloat(getComputedStyle(el).borderTopLeftRadius)),0);
+    assert.ok(Math.abs((await layer.boundingBox()).height-page.viewportSize().height)<2);
+  } else assert.ok(diff.corner < 2, '圆角外不应出现方形图层');
 }
 
 async function exercise(browser, engine) {
@@ -103,7 +103,8 @@ async function exercise(browser, engine) {
   await page.mouse.move(800,10);
   await pixels(page, '.destination');
   await page.click('#appearanceButton');
-  await pixels(page, '.settings-options');
+  assert.equal(await page.locator('#settingsMenu .glass-sample:visible').count(),0);
+  assert.equal((await page.locator('.settings-options').boundingBox()).height,800);
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click('#sidebarOpen');

@@ -134,7 +134,7 @@ const ReleaseNotes = (() => {
   }
   function open() {
     render();
-    panel.showModal();
+    Sidebar.present(panel);
     window.Cabin?.seen();
     list.scrollTop = 0;
   }

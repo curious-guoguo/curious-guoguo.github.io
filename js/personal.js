@@ -9,8 +9,11 @@ window.Personal = (() => {
     folders:['文件夹','資料夾','Folders','フォルダー','폴더','Dossiers'],
     folder:['文件夹名称','資料夾名稱','Folder name','フォルダー名','폴더 이름','Nom du dossier'],
     add:['新建文件夹','新增資料夾','New folder','新規作成','새 폴더','Nouveau dossier'],
+    find:['搜索站点并收藏','搜尋站點並收藏','Find a site to save','サイトを検索して追加','사이트 검색 및 저장','Rechercher un site à ajouter'],
     save:['收藏','收藏','Save','追加','저장','Ajouter'],
     remove:['取消收藏','取消收藏','Remove favorite','お気に入りから外す','즐겨찾기 해제','Retirer des favoris'],
+    open:['在新标签页打开','在新分頁開啟','Open in new tab','新しいタブで開く','새 탭에서 열기','Ouvrir dans un nouvel onglet'],
+    copy:['复制链接','複製連結','Copy link','リンクをコピー','링크 복사','Copier le lien'],
     done:['已收藏','已收藏','Saved','追加しました','저장됨','Ajouté'],
     removed:['已取消收藏','已取消收藏','Removed','削除しました','삭제됨','Retiré'],
     undo:['撤销','復原','Undo','戻す','실행 취소','Annuler'],
@@ -28,7 +31,7 @@ window.Personal = (() => {
     up:['上移','上移','Move up','上へ','위로','Monter'],
     down:['下移','下移','Move down','下へ','아래로','Descendre'],
     sort:['拖动排序，或使用上下箭头。','拖曳排序，或使用上下箭頭。','Drag to arrange or use the arrow buttons.','ドラッグまたは上下ボタンで並べ替えます。','드래그하거나 위아래 버튼으로 정렬하세요.','Faites glisser ou utilisez les flèches.'],
-    none:['鼠标移到卡片上或用 Tab 选中，再点星标。触屏上直接点星标。','將滑鼠移到卡片上或用 Tab 選取，再按星號。觸控螢幕可直接點星號。','Hover or focus a card to reveal its star. On a touch screen, tap the star directly.','カードにマウスを重ねるか、Tab キーで選んで星を押します。タッチ画面ではそのまま星をタップできます。','카드에 마우스를 올리거나 Tab으로 선택한 다음 별을 누르세요. 터치 화면에서는 별을 바로 누르세요.','Survolez la carte ou sélectionnez-la avec Tab pour voir son étoile. Sur un écran tactile, touchez directement l’étoile.'],
+    none:['悬停或用 Tab 选中卡片后点星标，也可以右键选择「收藏」。触屏上直接点星标。','懸停或用 Tab 選取卡片後按星號，也可以按右鍵選擇「收藏」。觸控螢幕可直接點星號。','Hover or focus a card to reveal its star, or right-click and choose Save. On touch screens, tap the star.','カードにマウスを重ねるか Tab で選び、星を押します。右クリックの「追加」も使えます。タッチ画面では星をタップします。','카드에 마우스를 올리거나 Tab으로 선택한 다음 별을 누르세요. 오른쪽 클릭 후 저장해도 됩니다. 터치 화면에서는 별을 바로 누르세요.','Survolez une carte ou sélectionnez-la avec Tab pour voir son étoile. Un clic droit permet aussi de l’ajouter. Sur écran tactile, touchez l’étoile.'],
     empty:['在「全部」中选一项，移入这个文件夹。','在「全部」中選一項，移入這個資料夾。','Choose an item in All and move it here.','「すべて」から項目をここへ移動できます。','전체에서 항목을 선택해 여기로 옮기세요.','Déplacez un favori ici depuis « Tous ».'],
     local:['只保存在当前浏览器。','只儲存在目前瀏覽器。','Saved only in this browser.','このブラウザ内だけに保存します。','이 브라우저에만 저장돼요.','Stocké uniquement dans ce navigateur.'],
     temporary:['存储不可用，这次更改只在当前页面有效。','儲存無法使用，此變更僅在本頁有效。','Storage unavailable. Changes last until reload.','保存できません。再読み込みで元に戻ります。','저장할 수 없어요. 새로고침하면 사라집니다.','Stockage indisponible. Modifications temporaires.'],
@@ -43,10 +46,16 @@ window.Personal = (() => {
     pin:'M15 3l6 6m-1-1-6 6v4L6 10h4l6-6M3 21l7-7',
     up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',remove:'M6 6l12 12M6 18 18 6',
     grip:'M5 8h14M5 13h14M5 18h14',
+    search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
+    open:'M6 18 18 6M7 6h11v11',
+    copy:'M9 9h11v12H9zM5 15H3V3h11v2',
     grid:'M3 4h18v6H3zM3 14h7v6H3zM14 14h7v6h-7z'
   };
   const catalog = new Map(SITE_ENTRIES.map(it=>[it.id,it]));
   const byCard = new Map(SITE_ENTRIES.map(it=>[it.card,it]));
+  // 筛选会暂时把卡片移出 DOM。每个站点只保留最近一次渲染的星标，同步这些未显示的卡片。
+  const stars=new Map();
+  let closeMenu;
   const key='site_personal_v1', blocks=['hero','pins','collection','journal'];
   const empty=()=>({folders:[],items:[],order:blocks.slice(),hide:[]});
   const validName = name => typeof name==='string' && name===name.trim() && name.length>0 &&
@@ -70,6 +79,7 @@ window.Personal = (() => {
   }
   let state=read(), stored=true;
   const find = id=>state.items.find(item=>item.id===id);
+  const save = (id,folder='')=>state.items.push({id,pin:false,folder});
   const title = id=>tx(catalog.get(id).card.title);
   const home = document.querySelector('.home-content');
   const nodes = Object.fromEntries(blocks.map(id=>[id,home.querySelector('.'+id)]));
@@ -103,7 +113,7 @@ window.Personal = (() => {
       Cards.reveal(entry);
     },style);
     link.dataset.siteId=id;
-    link.append(element('span','',title(id)),icon(direct?'M6 18 18 6M7 6h11v11':'M9 5l7 7-7 7'));
+    link.append(element('span','',title(id)),icon(direct?paths.open:'M9 5l7 7-7 7'));
     return link;
   }
   function childLinks(id,links) {
@@ -152,6 +162,7 @@ window.Personal = (() => {
     return jump;
   }
   function renderHome() {
+    closeMenu?.();
     const pinned=state.items.filter(it=>it.pin);
     const pinList=element('div','personal-pins-list');
     const heading=element('h2','',say('groups'));
@@ -171,11 +182,6 @@ window.Personal = (() => {
       if (node.nextElementSibling!==next) home.insertBefore(node,next);
       next=node;
     }
-    // 只在相邻时并排，保留自定义顺序和键盘焦点的先后关系。
-    const visible=state.order.filter(id=>!nodes[id].hidden);
-    const left=visible.indexOf('collection'), right=visible.indexOf('journal');
-    home.dataset.pair=left>=0 && right>=0 && Math.abs(left-right)===1
-      ? visible[Math.min(left,right)] : '';
     mini.hidden=!nodes.hero.hidden;
     mini.replaceChildren(button(say('layout'),()=>Cabin.show('layout')),
       button(Cabin.titleOf('guide')||'G',()=>Cabin.show('guide')),button(t('search').input,()=>Search.open()));
@@ -184,7 +190,7 @@ window.Personal = (() => {
     homeStar.setAttribute('aria-label',say('favorites')+' · '+state.items.length);
     homeStar.classList.toggle('has-items',!!state.items.length);
     homeStar.lastChild.textContent=state.items.length||'';
-    for (const b of document.querySelectorAll('[data-save-site]')) mark(b);
+    for (const b of stars.values()) mark(b);
   }
   function commit() {
     try {localStorage.setItem(key,JSON.stringify(state));stored=true;} catch {stored=false;}
@@ -200,8 +206,8 @@ window.Personal = (() => {
       const old=find(id);
       const at=state.items.indexOf(old);
       if (old) state.items.splice(at,1);
-      else state.items.push({id,pin:false,folder:''});
-      commit(); mark(b);
+      else save(id);
+      commit();
       Motion.pop(b.querySelector('svg'),old ? -9 : 15);
       if (panel.open) return;
       if (!stored) return Cabin.notice(say('temporary'));
@@ -209,11 +215,12 @@ window.Personal = (() => {
       Cabin.notice(say('removed')+' · '+title(id),()=>{
         if (!find(id)) {
           if(!state.folders.includes(old.folder)) old.folder='';
-          state.items.splice(at,0,old); commit(); mark(b);
+          state.items.splice(at,0,old); commit();
         }
       },say('undo'));
     },'star','save-site');
     b.dataset.saveSite=id;
+    stars.set(id,b);
     mark(b); return b;
   }
   function wrap(card,node) {
@@ -224,6 +231,83 @@ window.Personal = (() => {
     box.append(node,makeStar(item.id));
     return box;
   }
+
+  // 右键与键盘共用同一个菜单。收藏整组时展示组名，子链接始终打开或复制所选的具体地址。
+  function showMenu(event) {
+    const slot=event.target.closest?.('.saved-slot');
+    if (!slot || event.defaultPrevented) return;
+    event.preventDefault();
+    if (slot.querySelector('.site-context')) return closeMenu?.(true);
+    closeMenu?.();
+    const star=slot.querySelector('[data-save-site]');
+    const id=star.dataset.saveSite;
+    const source=event.target.closest('.save-site,.split-item,.link-card') || slot.firstElementChild;
+    const url=source.href || catalog.get(id).card.url;
+    const menu=element('div','site-context');
+    menu.setAttribute('role','menu');
+    menu.setAttribute('aria-label',title(id));
+    menu.append(element('strong','',title(id)));
+    const controller=new AbortController();
+    const {signal}=controller;
+    const close=closeMenu=(restore=false)=>{
+      controller.abort();
+      menu.remove();
+      closeMenu=null;
+      if (restore) source.focus({preventScroll:true});
+    };
+    const items=[];
+    function option(label,art,run) {
+      const item=run ? button('',run,'site-option') : externalLink('site-option',url);
+      item.setAttribute('role','menuitem');
+      item.tabIndex=-1;
+      item.append(icon(paths[art]),element('span','',say(label)));
+      item.addEventListener('click',()=>close(true),true);
+      items.push(item); menu.append(item);
+    }
+    option(find(id)?'remove':'save','star',()=>star.click());
+    if (url) {
+      option('open','open');
+      option('copy','copy',()=>copyLink(url));
+    }
+    option('favorites','grid',openFavorites);
+    // 在原卡片的位置显示操作。长名称和多语言按钮允许换行，不覆盖相邻站点。
+    const back=button('',()=>close(true),'site-dismiss');
+    back.setAttribute('aria-label',t('modal_close'));
+    back.tabIndex=-1;
+    back.append(icon('M6 6l12 12M6 18L18 6'));
+    menu.append(back);
+    slot.append(menu);
+    items[0].focus({preventScroll:true});
+    menu.scrollIntoView({block:'nearest',behavior:'instant'});
+    Motion.reveal(menu);
+    const outside=e=>{if (!menu.contains(e.target)) close()};
+    for (const event of ['pointerdown','focusin']) {
+      document.addEventListener(event,outside,{capture:true,signal});
+    }
+    for (const event of ['blur','resize','popstate','hashchange']) {
+      window.addEventListener(event,()=>close(),{signal});
+    }
+    menu.addEventListener('keydown',e=>{
+      if (e.key==='Tab') return close(true);
+      const index=items.indexOf(e.target), n=items.length;
+      const next={ArrowUp:(index+n-1)%n,ArrowLeft:(index+n-1)%n,ArrowDown:(index+1)%n,ArrowRight:(index+1)%n,Home:0,End:n-1}[e.key];
+      if (next!==undefined) items[next].focus();
+      else if (e.key==='Escape') close(true);
+      else if (e.key===' ') e.target.click();
+      else if (e.key==='Enter') return;
+      else return close(true);
+      e.preventDefault();
+      e.stopPropagation();
+    });
+  }
+  document.addEventListener('contextmenu',e=>{
+    // 触屏长按、选择文字和 Shift + 右键保留系统菜单。
+    if (e.shiftKey || e.pointerType==='touch' || InputMode.touch || window.getSelection()?.toString()) return;
+    showMenu(e);
+  });
+  document.addEventListener('keydown',e=>{
+    if (e.key==='ContextMenu' || (e.shiftKey && e.key==='F10')) showMenu(e);
+  });
   // 手柄直接支持触摸和鼠标。上移、下移按钮提供等价的键盘入口。
   function sorter(list,items,move) {
     const rows=[...list.children];
@@ -290,6 +374,19 @@ window.Personal = (() => {
   function buildFavorites(box) {
     let filter=null, pending, undo;
     const strip=element('div','personal-filters');
+    const finder=element('div','favorite-finder');
+    const field=element('label','favorite-field');
+    const query=element('input','favorite-query');
+    query.type='search';query.autocomplete='off';
+    query.placeholder=say('find');
+    query.setAttribute('aria-label',query.placeholder);
+    field.append(icon(paths.search),query);
+    const hits=element('div','favorite-hits');
+    const status=element('span','favorite-status');
+    status.setAttribute('role','status');
+    hits.id='favoriteHits';
+    query.setAttribute('aria-controls',hits.id);
+    finder.append(field,status,hits);
     const actions=element('div','folder-tools');
     const editor=element('form','folder-edit');
     const flash=element('div','personal-flash'); flash.setAttribute('role','status');
@@ -297,8 +394,50 @@ window.Personal = (() => {
     const list=element('div','personal-list');
     const privacy=element('p','cabin-hint');
     const editHome=button(say('layout'),()=>Cabin.show('layout'),'personal-link');
-    box.append(strip,actions,editor,flash,intro,list,privacy,editHome);
+    box.append(strip,finder,actions,editor,flash,intro,list,privacy,editHome);
     const options=()=>['',...state.folders];
+    // 不离开收藏夹也能保存到当前文件夹。合集的子项指回所属站点，不重复收藏。
+    function suggest() {
+      hits.replaceChildren();
+      status.textContent='';
+      if (!query.value.trim()) return;
+      for (const {card,title:matched} of Search.sites(query.value)) {
+        const {id,section}=byCard.get(card);
+        const name=title(id);
+        const item=button('',()=>{
+          if (find(id)) return;
+          save(id,filter||'');
+          query.value='';
+          commit();draw();
+          flash.textContent=(stored?say('done')+' · '+name:say('temporary'));
+          if (!InputMode.touch) query.focus({preventScroll:true});
+        },'favorite-hit');
+        item.disabled=!!find(id);
+        const info=element('span','',name);
+        info.append(element('small','',matched===name?t('nav_'+section):matched));
+        item.append(info,icon(paths.star),element('span','',say(item.disabled?'done':'save')));
+        hits.append(item);
+      }
+      status.textContent=hits.childElementCount ? t('search').tip.replace('{n}',hits.childElementCount) : t('search').none;
+      if (!hits.childElementCount) hits.append(element('p','personal-note',t('search').none));
+    }
+    query.addEventListener('input',()=>{
+      if (!flash.querySelector('button')) flash.replaceChildren();
+      suggest();
+    });
+    finder.addEventListener('keydown',e=>{
+      if (!query.value || e.isComposing) return;
+      if (e.key==='Escape') {
+        query.value='';suggest();query.focus();
+      } else if (e.key==='Enter' && e.target===query) {
+        if (!e.repeat) hits.querySelector('button:first-child:enabled')?.click();
+      } else if (e.key==='ArrowDown' || e.key==='ArrowUp') {
+        const rows=[query,...hits.querySelectorAll('button:enabled')];
+        const i=rows.indexOf(e.target);
+        rows[(i+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length].focus();
+      } else return;
+      e.preventDefault();e.stopPropagation();
+    });
     function drawTabs() {
       strip.replaceChildren();
       for(const name of [null,...options()]) {
@@ -351,6 +490,7 @@ window.Personal = (() => {
     function draw(focus,act) {
       const scroll=box.scrollTop;
       drawTabs();
+      suggest();
       const shown=state.items.filter(it=>filter===null || it.folder===filter);
       intro.textContent=shown.length>1?say('sort'):'';
       list.replaceChildren();

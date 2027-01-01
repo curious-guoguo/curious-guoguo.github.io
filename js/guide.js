@@ -114,15 +114,6 @@
     const hint = element('p','cabin-hint guide-hint',say('local'));
     form.append(field,send);
     box.append(log,form,hint);
-    const viewport = window.visualViewport;
-    const fit = () => {
-      const h = viewport?.height || innerHeight;
-      panel.style.setProperty('--guide-height',Math.floor(h)+'px');
-      panel.style.setProperty('--guide-top',(viewport?.offsetTop || 0)+'px');
-    };
-    fit();
-    viewport?.addEventListener('resize',fit);
-    viewport?.addEventListener('scroll',fit);
     const leave = fn => () => { panel.close(); fn(); };
     const action = (name,label,fn) => {
       const el = button(label,fn,'guide-choice');
@@ -163,8 +154,10 @@
         const el=action('prompt-'+key,name,()=>askGuide(name));
         el.prepend(icon(path));return el;
       };
-      return [prompt('article'),...(window.GuideContext?[quick('images','M4 4h16v16H4zM4 15l5-5 6 6 3-3 2 2M15 8h.1'),quick('game',labels.bored)]:[]),
-        prompt(window.Library?.recent()?'resume':'machine'),prompt('glass'),prompt('bored')];
+      const directory=action('prompt-sections',t('all_sections'),()=>askGuide(t('all_sections')));
+      directory.prepend(icon('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'));
+      return [directory,prompt('article'),...(window.GuideContext?[quick('images','M4 4h16v16H4zM4 15l5-5 6 6 3-3 2 2M15 8h.1'),quick('game',labels.bored)]:[]),
+        prompt(window.Library?.recent()?'resume':'machine'),prompt('glass')];
     }
     function settings(kind) {
       const theme = kind === 'theme';
@@ -194,8 +187,22 @@
       return [group,result];
     }
 
-    let chat;
+    let chat,knowledge;
     const context=window.GuideContext?.create({action,ask:askGuide,leave,compact,read,prompt,settings,option});
+    // 未加载模型时也使用同一份站内资料。打开入口、切换模式等动作都只由读者点击触发。
+    function fromSite(match){
+      if(context&&match.cursor&&!match.cursor.all){
+        const hits=knowledge.entries(match.cursor).map(d=>({...d,section:d.label}));
+        if(hits.length)return context.results(hits,match.direct);
+      }
+      const buttons=match.refs.map(({id,title,visit})=>{
+        if(id==='model'&&chat)return action('local-ai',title,chat.showAI);
+        const key={cabin:'all-sections','other-actions':'other',releases:'news'}[id]||id.replace(/^cabin\//u,'');
+        const stay=id.startsWith('cabin')||id==='guide';
+        return action(key,title,stay?visit:leave(visit));
+      });
+      return [match.direct,...buttons];
+    }
     function answer(question) {
       const follow=context?.follow(question);
       if(Array.isArray(follow))return follow;
@@ -203,21 +210,34 @@
         return [say('choose'),action('local-ai',GuideChat.aiTitle(),chat.showAI)];
       }
       context?.reset();
-      const location = !follow && Cabin.sectionAnswer(question);
-      if (location) {
-        const area = location.area;
-        const showAll = action('all-sections',t('all_sections'),()=>Cabin.show());
-        const source = document.querySelector('[data-open-pane="'+area+'"] span');
-        return [location.text, ...(source ? [action(area,source.textContent,leave(()=>openPane(area)))] : []), showAll];
-      }
       const key = follow?'article':intent(question);
+      // 首页给出的六语示例是明确的操作请求，避免把随机推荐误当成同名文章或游戏。
+      const example = compact(question);
+      if (!follow && context && ['images','game'].some(id=>compact(GuideContext.say(id))===example)) {
+        const batch=context.search(question);
+        if (batch) return batch;
+      }
+      const recommend = key==='article' && example===compact(say('article'));
+      if(!follow&&!recommend&&window.SiteKnowledge){
+        knowledge??=SiteKnowledge.create();
+        const match=knowledge.lookup(question,null,false);
+        const ref=match.refs[0];
+        const preferGuide=['theme','paper','glass','post','bug','resume','bored','article','night'].includes(key);
+        const directory=match.menu&&match.refs.some(d=>d.id==='cabin');
+        const specific=match.refs.length===1&&ref.id.startsWith('note/');
+        const shortcut=['reminder','remember','model'].includes(ref?.id);
+        if(match.direct&&!match.unknown&&(!preferGuide||directory||specific||shortcut))return fromSite(match);
+      }else if(!follow&&!recommend){
+        const location=Cabin.sectionAnswer(question);
+        if(location)return [location.text,action('all-sections',t('all_sections'),()=>Cabin.show())];
+      }
       switch (key) {
         case 'sidebar': return [t('sidebar_help'),
           action('all-sections',t('all_sections'),()=>Cabin.show()),
           action('settings',t('settings_label'),leave(()=>openPane('settings'))),
           action('appearance',t('settings_theme'),leave(()=>openPane('appearance'))),
           action('other',t('nav_other'),leave(()=>openPane('other')))];
-        case 'hello': return [say('welcome'), ...suggestions()];
+        case 'hello': return [say('welcome'), ...suggestions(),prompt('bored')];
         case 'night': return [say('night')];
         case 'bored':
           return [say('secret'),action('try',say('try'),leave(()=>{
@@ -341,16 +361,12 @@
     return () => {
       cancelAnimationFrame(focus);
       showLocal=null;chat?.shutdown();
-      viewport?.removeEventListener('resize',fit);
-      viewport?.removeEventListener('scroll',fit);
-      panel.style.removeProperty('--guide-height');
-      panel.style.removeProperty('--guide-top');
       field.value='';
       log.replaceChildren();
     };
   }
   if(window.GuideModel&&window.GuideChat)window.GuideAccess={
-    aiTitle:GuideChat.aiTitle,openAI(from){Cabin.show('guide',from);showLocal?.()}
+    aiTitle:GuideChat.aiTitle,tip:say,openAI(from){Cabin.show('guide',from);showLocal?.()}
   };
   Cabin.add('guide',{title:()=>say('title'),detail:()=>say('detail'),icon:bubble,color:'#5a55df',
     aliases:['问小 G','小 G 智能助手','小G','助手','向导','問小 G','ask g','guide','assistant'],refresh,build});

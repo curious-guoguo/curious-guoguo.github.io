@@ -152,8 +152,8 @@ async function motion(browser){
   const result=await p.evaluate(()=>{
     const $=s=>document.querySelector(s);
     $('#islandKey').click();
-    const opening=$('.cabin-panel').getAnimations().find(a=>a.animationName==='expand-glass');
-    const overshoot=opening?.effect.getKeyframes().some(f=>f.transform?.includes('scale(1.0'));
+    const opening=$('.cabin-panel').getAnimations().find(a=>a.animationName==='enter-view');
+    const overshoot=opening?.effect.getKeyframes().some(f=>f.translate?.includes('-2px'));
     const oldWidth=$('.cabin-panel').getBoundingClientRect().width;
     $('[data-cabin=layout]').click();
     const aligned=Math.abs($('.cabin-panel').getBoundingClientRect().width-oldWidth)<2;

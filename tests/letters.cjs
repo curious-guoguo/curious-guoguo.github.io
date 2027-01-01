@@ -201,9 +201,16 @@ async function verify(b,engine) {
   assert.equal(await count('.mail-drafts .mail-row'),2);
   await tap('.mail-drafts summary');await p.locator('.mail-drafts .mail-row').first().tap();
   assert.equal(await p.inputValue('#letterTitle'),'第二份草稿');
-  p.once('dialog',d=>d.dismiss());await tap('.mail-button.danger');
+  const prompts=[];
+  p.on('dialog',d=>{prompts.push(d.type());d.dismiss()});
+  await tap('#discardDraft');await wait('#draftRemove');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.isVisible('#draftRemove'),false);
+  assert.equal(await p.isVisible('#letterTitle'),true);
+  await tap('#discardDraft');await tap('#draftRemove .quiet');
   assert.equal(await p.inputValue('#letterTitle'),'第二份草稿');
-  p.once('dialog',d=>d.accept());await tap('.mail-button.danger');
+  await tap('#discardDraft');await tap('#draftRemove .danger');
+  assert.deepEqual(prompts,[]);
   await wait('.mail-drafts');
   assert.equal(await count('.mail-drafts .mail-row'),1);
   await clear();

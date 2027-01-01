@@ -64,7 +64,8 @@ async function check(b, engine) {
       await p.click('#islandKey');await p.waitForSelector('#cabin[open]');
       const fit = await p.evaluate(()=>{
         const el=document.querySelector('#cabinBody'),r=document.getElementById('cabin').getBoundingClientRect();
-        return [el.scrollWidth-el.clientWidth, r.x>=0, r.y>=0 && Math.abs(innerHeight - r.y - r.bottom)<2, r.bottom<=innerHeight+1, r.right<=innerWidth+1];
+        const top=document.querySelector('.topbar').getBoundingClientRect().bottom;
+        return [el.scrollWidth-el.clientWidth, r.x===0, Math.abs(top-r.y)<1, Math.abs(r.bottom-innerHeight)<1, Math.abs(r.right-innerWidth)<1];
       });
       assert.deepEqual(fit,[0,true,true,true,true],lang+' '+width+' '+JSON.stringify(fit));
       await p.keyboard.press('Escape');

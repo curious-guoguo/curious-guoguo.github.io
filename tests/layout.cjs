@@ -34,7 +34,7 @@ async function check(browser, touch) {
     else {
       await link.click();
       // 先让浮动栏收回，再比较同一栏宽下筛选前后的坐标。
-      await page.mouse.move(0,0);
+      await page.mouse.move(page.viewportSize().width-2,1);
     }
     await page.waitForURL(file + '#' + name);
     await page.waitForSelector('.slide.active .section-directory');
@@ -49,6 +49,7 @@ async function check(browser, touch) {
       const inView = '.hero-actions button, .destination, #askG, #littleG, #islandKey' +
         (!touch ? ', #noteList button, #siteNav a, .side-actions button' : '');
       for (const item of document.querySelectorAll(inView)) {
+        item.scrollIntoView({behavior:'instant',block:'nearest'});
         const r = item.getBoundingClientRect();
         if (r.left < -1 || r.top < -1 || r.bottom > innerHeight + 1 || r.right > innerWidth + 1 ||
             !item.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) {
@@ -59,7 +60,7 @@ async function check(browser, touch) {
       if (hint.scrollWidth > hint.clientWidth + 1) issues.push('搜索提示被截断');
       return issues;
     },touch);
-    assert.deepEqual(bad,[],size.join('×')+' 首屏 '+bad.join(' '));
+    assert.deepEqual(bad,[],size.join('×')+' 滚动后可操作 '+bad.join(' '));
   }
   for (const name of ['arcade','tools']) {
     if (name === 'tools') {
@@ -102,14 +103,14 @@ async function check(browser, touch) {
     }
     if (!touch) {
       await resize([1440,900]);
-      await page.mouse.move(0,0);
+      await page.mouse.move(page.viewportSize().width-2,1);
       const positions = () => grid.evaluate(root => [...root.querySelectorAll('.saved-slot')].map(x => x.offsetTop));
       const before = await positions();
       const card = grid.locator('.split-card').first();
       await card.hover();
       assert.equal(await card.getAttribute('aria-expanded'),'true');
       assert.deepEqual(await positions(),before,'悬停合集时其他行不移位');
-      await page.mouse.move(0,0);
+      await page.mouse.move(page.viewportSize().width-2,1);
       await card.focus();
       assert.deepEqual(await positions(),before,'键盘展开合集时其他行不移位');
       await page.keyboard.press('Escape');

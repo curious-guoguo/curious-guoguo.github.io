@@ -25,20 +25,7 @@ dialog[data-closing] > * { pointer-events:none; }
   .slide:not(.active) :is(.probe, .orbit)::after, .slide:not(.active) .orbit::before { animation-play-state: paused; }
   .destination-icon { transition: transform .45s var(--bounce-soft); }
   :where(html[data-input="mouse"]) .destination:hover .destination-icon { transform: scale(1.065); }
-  .credit-notes { transform-origin: 90% 100%; }
-  details[open] .credit-notes, #settingsMenu[open] .settings-options, #cabin[open] .cabin-panel,
-  .release-dialog[open] .release-panel, .reader[open] .reader-page, .search-dialog[open] .ps-box, .xk-help[open] .xk-panel {
-    animation: expand-glass .46s linear;
-  }
-  @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
-    .popover:not([open])::details-content { transition:content-visibility .16s allow-discrete; }
-    .popover:not([open]) > .credit-notes {
-      pointer-events:none; opacity:0; scale:.945 .90;
-      transition:opacity .15s ease-in,scale .16s cubic-bezier(.44,-.33,.63,1);
-    }
-  }
-  .search-dialog[open] .ps-box { transform-origin: 50% 8%; }
-  :is(.reader, .search-dialog, .xk-help, .release-dialog)[open] { animation: shade .22s ease-out; }
+  details[open] .credit-notes { animation:menu-in .33s var(--bounce-soft) both; }
   #themeSwitch :is(.sun, .moon) { animation: turn-light .46s var(--bounce-soft); }
   :is(.cat-chip,.ps-filter).on, :is(.shelf-filter,.folder-tab,.tune-option,.reading-actions button,
     .machine-tabs button,.settings-sub button,.guide-options button)[aria-pressed=true],
@@ -82,29 +69,14 @@ dialog[data-closing] > * { pointer-events:none; }
   :is(.link-card:not(.is-split), .destination, .cabin-tile, .cabin-switch, .vote-card, .ps-item, .note-link,
     .directory-entry, .shelf-open, .cabin-news, .mail-row):active { scale:.979 .948; }
   :is(button:enabled.icon-button, button:enabled.dialog-round, button:enabled.save-site, button:enabled.personal-icon):active { scale: .86 .81; }
-  @media (max-width: 768px) {
-    #cabin[open] .cabin-panel,.release-dialog[open] .release-panel, .reader[open] .reader-page, .xk-help[open] .xk-panel { animation-name: sheet-rise; }
-  }
+
 }
 @keyframes unfold {
   from { clip-path: inset(0 0 85% 83% round 32px); transform: translateY(-14px) scale(.85); }
   to { clip-path: inset(0 round 25px); transform: none; }
 }
-@keyframes shade { from { background-color: transparent; } }
 @keyframes precess { from { rotate: -3deg; } to { rotate: 4deg; } }
 @keyframes bob { from { translate: 0 -3px; } to { translate: 1px 4px; } }
-@keyframes expand-glass {
-  from { opacity:.1; transform:translateY(17px) scale(.91,.86); animation-timing-function:cubic-bezier(.18,.74,.29,1); }
-  53% { opacity:1; transform:translateY(-3px) scale(1.016,1.027); animation-timing-function:ease-in-out; }
-  77% { transform:translateY(1px) scale(.996,.991); animation-timing-function:ease-out; }
-  to { transform:none; }
-}
-@keyframes sheet-rise {
-  from { opacity:.12; transform:translateY(44px) scale(.945,.903); animation-timing-function:cubic-bezier(.16,.75,.29,1); }
-  56% { opacity:1; transform:translateY(-5px) scale(1.008,1.014); animation-timing-function:ease-in-out; }
-  78% { transform:translateY(1.5px) scale(.997,.995); animation-timing-function:ease-out; }
-  to { transform:none; }
-}
 @keyframes menu-in { from { opacity:.32; transform:translateY(11px) scale(.985,.956); } }
 @keyframes turn-light { from { opacity: .25; transform: rotate(-80deg) scale(.65); } }
 @keyframes select-chip {

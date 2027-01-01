@@ -54,9 +54,10 @@ async function run(browser) {
       const body = document.querySelector('.hero-body');
       return {
         gutter: rect('#sidebar').left,
-        gapBetween: rect('.journal').left - rect('.collection').right,
-        bottom: Math.abs(rect('.destinations').bottom - rect('#noteList').bottom),
-        top: Math.abs(rect('.collection-heading').top - rect('#journalTitle').top),
+        gapBetween: rect('.journal').top - rect('.collection').bottom,
+        aligned: ['left','right'].every(edge=>Math.abs(rect('.destinations')[edge] - rect('#noteList')[edge])<1),
+        cards: [...document.querySelectorAll('.destination')].map(el=>el.getBoundingClientRect().top),
+        notes: [...document.querySelectorAll('#noteList .note-link')].map(el=>el.getBoundingClientRect().left),
         left: rect('.destinations').left - rect('#sidebar').right,
         right: innerWidth - rect('.home-footer').right,
         gap: rect('.illustration img').left - rect('.grad').right,
@@ -64,9 +65,10 @@ async function run(browser) {
         articles: rect('#noteList').bottom
       };
     });
-    assert.ok(layout.gutter >= 12 && layout.gutter <= 21,'浮动侧边栏留有边距 '+width);
-    assert.ok(layout.gapBetween >= 22 && layout.bottom < 1 && layout.top < 1,
-      '收藏与文章上下对齐 ' + width + ' ' + JSON.stringify(layout));
+    assert.equal(layout.gutter,0,'侧栏贴齐窗口左侧 '+width);
+    assert.ok(layout.gapBetween >= 18 && layout.aligned && layout.cards.length===3 && new Set(layout.cards).size===1 &&
+      layout.notes.length===6 && new Set(layout.notes).size===2,
+      '三组站点在上，六篇文章分两列在下，左右对齐 ' + width + ' ' + JSON.stringify(layout));
     assert.ok(layout.left > 0 && Math.abs(layout.left - layout.right) < 1, '侧栏右侧正文两边留白相等');
     assert.ok(layout.gap > 0 && layout.overflow <= 1 && layout.articles <= height + 1, '首页六篇文章布局 ' + width + ' ' + JSON.stringify(layout));
     assert.equal(await count('.home-footer .directory-link'),16);

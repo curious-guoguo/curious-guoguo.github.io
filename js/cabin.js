@@ -139,7 +139,7 @@ window.Cabin = (() => {
     hide.setAttribute('aria-label', t('modal_close'));
     island.classList.toggle('can-open', !!open);
     island.classList.add('show');
-    if (island.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (island.animate && !motionQuery.matches) {
       // 时钟旁只做原地回弹，窄屏起始帧也不会碰到顶部导航。
       island.animate([{scale:'.74 .8',translate:inline ? '0 0' : '0 -8px',borderRadius:'44px'},
         {scale:'1.028 1.06',offset:.66},{scale:'1',translate:'0 0'}],
@@ -569,7 +569,7 @@ window.Cabin = (() => {
       add('cabin/'+id,page.title(),page.detail(),() => icon(page.icon),() => show(id),page.aliases || []);
     }
   }
-  return { tr, button, toggle, icon, panel, show, notice, seen, start, refresh, search, placeDirectory, sectionText, sectionAnswer, readingLinks,
+  return { tr, button, toggle, icon, panel, show, notice, seen, start, refresh, search, placeDirectory, sections, sectionText, sectionAnswer, readingLinks,
     titleOf(id) { return pages.get(id)?.title(); },
     detailOf(id) { return pages.get(id)?.detail(); },
     add(id,page) { pages.set(id,page); } };

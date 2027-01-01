@@ -47,12 +47,12 @@ async function verify(browser,touch) {
   };
   const open = async () => {
     await menu(); await use('#sideDirectory'); await one(all);
-    assert.equal(await p.locator('#cabin:modal').count(),touch?1:0);
-    assert.equal(await p.locator('#cabin[data-docked]').count(),touch?0:1);
+    assert.equal(await p.locator('#cabin:modal').count(),0);
+    assert.equal(await p.locator('#cabin[data-docked]').count(),1);
   };
   await p.goto(site+'#sections');
   await one(all);
-  assert.equal(await p.locator('#cabin[data-docked]').count(),touch?0:1);
+  assert.equal(await p.locator('#cabin[data-docked]').count(),1);
   await p.waitForSelector('html:not(.starting):not(.first-surface)');
   for (const lang of ['en','fr','ja','ko','zh-TW','zh']) {
     const result=await p.evaluate(lang=>{

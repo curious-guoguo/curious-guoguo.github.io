@@ -150,7 +150,7 @@ const Search = (() => {
         const summary = parent + ' · ' + url.replace(/^https?:\/\//,'');
         const aliases = [child.label.zh, parent+' '+title, title+' '+parent].filter(Boolean);
         catalog.push({
-          section, child, local:'link/'+id+'/'+child.url, title, url, summary, parent,
+          section, child, owner:card, local:'link/'+id+'/'+child.url, title, url, summary, parent,
           aliases:aliases.map(s=>s.toLowerCase()), name:title.toLowerCase(),
           address:url.toLowerCase(), desc:summary.toLowerCase(),
           visit:() => Cards.reveal({section,card,child})
@@ -162,7 +162,7 @@ const Search = (() => {
       for (const {game,id,url} of entries) {
         const summary = [tx(card.title), game.desc && tx(game.desc)].filter(Boolean).join(' · ');
         catalog.push({
-          section:'arcade', game:id, local:'game/' + id, title:game.name, url, summary,
+          section:'arcade', game:id, owner:card, local:'game/' + id, title:game.name, url, summary,
           visit:() => Cards.reveal({section:'arcade', card, game:id}),
           name:game.name.toLowerCase(), address:url.toLowerCase(), desc:summary.toLowerCase()
         });
@@ -376,7 +376,6 @@ const Search = (() => {
 
   function fitViewport() {
     const height = window.visualViewport?.height || innerHeight;
-    dialog.style.setProperty('--search-height', height + 'px');
     const short = height < 470;
     if (dialog.classList.contains('short-search') !== short) {
       dialog.classList.toggle('short-search', short);
@@ -497,5 +496,18 @@ const Search = (() => {
         visit: item.visit || (() => Cards.reveal(item))
       }));
   }
-  return { refresh, toggle, open, suggest, guideIndex };
+  // 收藏夹只展示可收藏的站点。多条子链接命中同一合集时保留排名最靠前的一条。
+  function sites(term) {
+    const key=term.trim().toLowerCase();
+    if (!key) return [];
+    const seen=new Set(), rows=[];
+    for (const item of match(key,'all').results) {
+      const card=item.card || item.owner;
+      if (!card || seen.has(card)) continue;
+      seen.add(card);
+      rows.push({card,title:item.title});
+    }
+    return rows;
+  }
+  return { refresh, toggle, open, suggest, guideIndex, sites };
 })();

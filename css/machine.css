@@ -1,5 +1,4 @@
 /* 小站时光机。两张照片始终铺满相同的画幅，只移动裁剪边界。 */
-#cabin[data-page="machine"] { --cap-width: clamp(490px, 140dvh - 440px, 862px); }
 #cabin[data-page="machine"] [hidden] { display:none; }
 #cabin[data-page="machine"] #cabinBody { padding-top:12px; }
 .machine-head, .machine-tabs, .machine-tools, .machine-marks, .machine-error {

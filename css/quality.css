@@ -185,29 +185,8 @@ html[data-glass="full"] :is(.cat-chip,.toast,.history-meta button,.note-action,.
   -webkit-backdrop-filter: blur(4px) saturate(136%);
   backdrop-filter: var(--pill-refract, blur(4px) saturate(136%));
 }
-html[data-glass="full"] :is(.settings-options, .credit-notes) {
-  background: var(--pane-shine), var(--pane-deep);
-  -webkit-backdrop-filter: blur(19px) saturate(145%);
-  backdrop-filter: var(--panel-refract, blur(19px) saturate(145%));
-  box-shadow: var(--pane-rim), 0 18px 45px -10px #01113352;
-}
-/* 把外侧虚化放在遮罩上。若对整个 dialog 先做模糊，面板内部就采样不到原页面。 */
-html[data-glass="full"] dialog[open] {
-  -webkit-backdrop-filter: none; backdrop-filter: none;
-}
-html[data-glass="full"] dialog[open]::backdrop {
-  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
-}
-html[data-glass="full"] dialog > :is(.reader-page,.ps-box,.release-panel,.xk-panel,.boardgames-panel,.cabin-panel) {
-  position: relative;
-  border-color: #f0faff59;
-  background: var(--pane-shine), var(--pane-deep);
-  -webkit-backdrop-filter: blur(17px) saturate(142%);
-  backdrop-filter: var(--refract, var(--panel-refract, blur(17px) saturate(142%)));
-  box-shadow: var(--pane-rim), 0 20px 57px -10px #05184760;
-}
-html[data-refraction="wallpaper"] dialog > :is(.reader-page,.ps-box,.release-panel,.xk-panel,.boardgames-panel,.cabin-panel) {
-  isolation: isolate;
+html[data-glass="full"] #navDrawer[open]::backdrop {
+  -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
 }
 html[data-refraction="wallpaper"][data-glass="full"] dialog .glass-sample {
   --rim-mask: linear-gradient(#000, transparent 54px, transparent calc(100% - 54px), #000),
@@ -215,18 +194,6 @@ html[data-refraction="wallpaper"][data-glass="full"] dialog .glass-sample {
 }
 html[data-refraction="wallpaper"][data-glass="full"] dialog .glass-sample::before { opacity: .62; }
 html[data-refraction="wallpaper"][data-glass="full"][data-theme="light"] dialog .glass-sample::before { opacity: .45; }
-@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
-  html[data-glass="full"] dialog > :is(.reader-page,.ps-box,.release-panel,.xk-panel,.boardgames-panel,.cabin-panel)::after {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; box-sizing: border-box;
-    padding: 1.5px; pointer-events: none;
-    background: conic-gradient(from -50deg, #fcffff, #ecfaff33 20deg, transparent 85deg,
-      #ebfaff36 148deg, #f2ffffdb 175deg, #95d1ff21 211deg, transparent 265deg, #e6ffff38 324deg, white);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask-composite: exclude;
-  }
-}
 @media (min-width: 769px) {
   html[data-glass="full"] #noteList {
     -webkit-backdrop-filter: blur(5px) saturate(138%);
@@ -237,7 +204,6 @@ html[data-glass="lite"] :is(.link-card,.vote-card) { --sheet: #0b224b6e; }
 html[data-theme="light"][data-glass="lite"] :is(.link-card,.vote-card) { --sheet: #f6fbff78; }
 html[data-glass="lite"] .hero-actions button { -webkit-backdrop-filter: none; backdrop-filter: none; }
 [data-group="glass"][hidden] { display: none; }
-[data-group="glass"] .settings-sub { grid-template-columns: repeat(3, minmax(0,1fr)); }
 [data-group="glass"] .settings-sub button { padding-inline: 2px; }
 [data-group="glass"] small {
   display: block; margin-top: 8px; color: var(--ink-2); line-height: 1.5; font-size: .78rem;
@@ -314,11 +280,9 @@ html.first-surface .illustration .probe { filter: none; animation: none; }
 }
 
 /* 桌面和手机设置复用反馈与分享操作。长文案可换行，手动复制框始终独占一行。 */
-.page-share {
-  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px;
-}
+.page-share { display:flex; flex-wrap:wrap; gap:.5em; }
 .page-share > :is(.page-copy, .bug-report, #paneHelp, #paneCredits) {
-  flex: 1 0 auto; min-height: 44px; display: flex; align-items: center; text-decoration: none;
+  max-width:100%; min-height:44px; display:flex; align-items:center; text-decoration:none;
   justify-content: center; gap: .55em; padding: 9px 12px;
   color: var(--ink); line-height: 1.4;
   font-family: inherit; font-size: .86rem; font-weight: 600;
@@ -431,25 +395,13 @@ html[data-theme="light"] .paper-swatch { background-color: #a9bded; background-b
   font: 700 11px/16px system-ui; border-radius: 50%; background: #fff; color: #0054be;
   box-shadow: 0 2px 6px #06174254;
 }
-/* 设置列表内部滚动，镜片始终停在面板边缘。 */
+/* 设置列表内部滚动，标题和操作区保持可见。 */
 .settings-options { padding: 0; overflow: hidden; }
 .settings-scroll {
   max-height: inherit; overflow-y: auto; max-width: 100%; padding: 18px;
   overscroll-behavior: contain; scrollbar-width: thin;
 }
-html[data-glass="full"] :is(.settings-options, .credit-notes) {
-  backdrop-filter: var(--sheet-refract, var(--panel-refract, blur(17px) saturate(142%)));
-}
-html[data-refraction="wallpaper"] :is(.settings-options, .credit-notes, .note-link) {
-  isolation: isolate;
-}
-html[data-refraction="wallpaper"][data-glass="full"] :is(.settings-options, .credit-notes) > .glass-sample {
-  --rim-mask: linear-gradient(#000, transparent 41px, transparent calc(100% - 41px), #000),
-    linear-gradient(to right, #000, transparent 41px, transparent calc(100% - 41px), #000);
-}
-html[data-refraction="wallpaper"][data-glass="full"] :is(.settings-options, .credit-notes) > .glass-sample::before {
-  opacity: .52;
-}
+html[data-refraction="wallpaper"] .note-link { isolation:isolate; }
 @media (max-width: 768px) {
   html[data-glass="full"] .note-link { backdrop-filter: var(--refract, blur(5px) saturate(135%)); }
 }

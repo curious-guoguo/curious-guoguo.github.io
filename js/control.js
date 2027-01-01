@@ -133,7 +133,7 @@
 // 两个相邻圆角之间用同一对切线构造连接面。只绘制间隙，字、图标和命中区始终独立。
 (() => {
   const root=document.documentElement;
-  const low=matchMedia('(prefers-reduced-motion:reduce)');
+  const low=motionQuery;
   const ns='http://www.w3.org/2000/svg';
   function svgNode(type,attrs={}) {
     const el=document.createElementNS(ns,type);

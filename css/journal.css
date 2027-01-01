@@ -1,14 +1,6 @@
-/* 文章操作单独一行。六篇文章从左到右、从上到下，窄屏时降为单列。 */
-.journal {
-  display: grid; grid-template-columns: minmax(0,1fr) auto;
-  grid-template-areas: "name shuffle" "tools tools" "articles articles";
-  grid-template-rows: minmax(var(--heading-height),auto) auto 1fr;
-  column-gap: .6em; row-gap: var(--section-gap); align-items: stretch;
-}
-.journal h2, .note-link, .reader-bar, .reader-close, .angle-control, .project-actions,
+/* 首页仅保留文章按钮的外观和交互。阅读器独立于首页排版。 */
+.note-link, .reader-bar, .reader-close, .angle-control, .project-actions,
 .project-actions button, .note-action { display: flex; align-items: center; }
-.journal h2 { grid-area: name; }
-.journal-tools { grid-area: tools; display: grid; gap: .55em; grid-template-columns: repeat(4,minmax(0,1fr)); }
 .journal-tools .all-notes, .journal-shuffle {
   display: inline-flex; align-items: center; justify-content: center; gap: .5em;
   padding: .48em .65em; min-height: 40px; min-width: 0; color: var(--ink);
@@ -18,82 +10,30 @@
 }
 .journal-tools :is(.icon,.cabin-icon), .journal-shuffle .icon { color: var(--accent); width: 18px; height: 18px; flex: none; }
 .journal-shuffle {
-  grid-area: shuffle; justify-self: end; padding-inline: .2em; color: var(--ink-2);
+  padding-inline: .2em; color: var(--ink-2);
   font-size: .82em; min-height: 34px;
 }
 .journal-shuffle[hidden] { display: none; }
 :where(html[data-input="mouse"]) :is(.all-notes, .journal-shuffle):hover { background: var(--surface-hover); }
 #noteList {
-  grid-area: articles; min-width: 0; display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: minmax(0,1fr);
-  border-radius: var(--card-radius); background: var(--panel-fill); box-shadow: var(--panel-shadow);
+  border-radius: 1rem; background: var(--panel-fill); box-shadow: var(--panel-shadow);
   border: 1px solid var(--panel-stroke);
 }
 .note-link, .reader button {
   color: inherit; border: 0; background: transparent; cursor: pointer; font: inherit;
 }
 .note-link {
-  position: relative; min-width: 0; padding: .84em 1em; text-align: left; gap: .86em;
-  transition: background-color .2s; border-radius: calc(var(--card-radius) - 1px);
+  position: relative; max-width: 100%; min-width: 0; padding: .84em 1em; text-align: left; gap: .86em;
+  transition: background-color .2s; border-radius: 1rem;
 }
 .note-link .thumb { width: 4.35em; height: 3.25em; }
-.note-link:nth-of-type(n+3)::before {
-  content: ""; position: absolute; inset: 0 1em auto; height: 1px; background: var(--line);
-}
-.note-link:nth-of-type(even) { border-left: 1px solid var(--line); border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .note-label {
-  display: grid; gap: .28em; min-width: 0; overflow-wrap: anywhere; color: var(--ink);
+   min-width: 0; overflow-wrap: anywhere; color: var(--ink);
   font-size: .94em; font-weight: 620; line-height: 1.4; text-wrap: pretty;
 }
-.note-group { font-size: .8em; font-weight: 500; color: var(--ink-2); }
+.note-group { display:block; font-size: .8em; font-weight: 500; color: var(--ink-2); }
 .note-chevron { margin-left: auto; font: 400 1.35em/1 Arial, sans-serif; color: var(--ink-3); }
 :where(html[data-input="mouse"]) .note-link:hover, .note-link:focus-visible { background-color: var(--surface); }
-@container page (max-width: 1080px) {
-  .journal-tools .all-notes { padding-inline: .48em; font-size: .82rem; }
-  .note-link { padding: .78rem; gap: .7em; }
-  .note-link .thumb { width: 3.85rem; height: 3.04rem; }
-  .note-label { gap: .2em; font-size: .9rem; }
-  .note-chevron { display: none; }
-}
-@container page (720px <= width < 855px) {
-  .journal-tools .all-notes { padding-inline: .25em; gap: .35em; font-size: .8rem; }
-  .note-link { padding: .7rem .64rem; gap: .6em; }
-  .note-link .thumb { width: 3.2rem; height: 2.62rem; }
-  .note-label { font-size: .86rem; }
-}
-@media (max-width: 768px) {
-  .journal-tools .all-notes { min-height: 42px; }
-  #noteList { background: none; box-shadow: none; border: 0; gap: 10px; grid-auto-rows: auto; }
-  #noteList .note-link {
-    border-radius: 15px; background: var(--panel-fill); box-shadow: var(--panel-shadow);
-    border: 1px solid var(--panel-stroke);
-  }
-  #noteList .note-link::before { display: none; }
-}
-@container page (max-width: 595px) {
-  .journal-tools { gap: clamp(5px, 2cqw, 10px); }
-  .journal-tools .all-notes {
-    flex-direction: column; min-height: 56px; padding: 7px 3px; gap: 4px;
-    font-size: clamp(.75rem,3.6cqw,.84rem); border-radius: 14px;
-  }
-  .journal-tools .all-notes :is(.icon,.cabin-icon) { width: 19px; height: 19px; }
-  #noteList { grid-template-columns: minmax(0,1fr); gap: 9px; }
-  .note-link { gap: .8em; padding: .56em .8em .56em .6em; }
-  .note-link .thumb { width: 3.85em; height: 2.85em; }
-  .note-label { font-size: .94rem; gap: .32em; }
-  .note-chevron { display: block; }
-}
-@container page (max-width: 470px) {
-  html:not(:lang(zh)) .journal-tools { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  html:not(:lang(zh)) .journal-tools .all-notes {
-    flex-direction: row; min-height: 44px; padding: 6px; gap: 6px;
-  }
-}
-@media (max-height:700px) {
-  @container page (max-width: 595px) {
-    .journal-tools .all-notes { min-height: 48px; gap: 3px; padding-block: 4px; }
-  }
-}
 
 .thumb {
   flex: none; display: block; width: 3.75em; height: 2.8em; border-radius: .66em;
@@ -117,18 +57,7 @@
 .thumb-search::before { width: .88em; height: .88em; border: 2px solid #e6ffff; border-radius: 50%; transform: translate(-.15em, -.15em); }
 .thumb-search::after { width: .62em; height: 2px; border-radius: 2px; background: #e6ffff; transform: translate(.48em,.48em) rotate(45deg); }
 /* 站内阅读器 */
-.reader[open] {
-  display: grid; place-items: center; position: fixed; inset: 0;
-  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
-  background: var(--backdrop); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-}
-.reader [hidden] { display: none; }
-.reader-page {
-  display: flex; flex-direction: column; width: min(620px, 100%); max-height: min(88dvh, 860px);
-  background: var(--dense); color: var(--ink); border: 1px solid var(--edge); border-radius: var(--dialog-radius);
-  backdrop-filter: var(--frost); -webkit-backdrop-filter: var(--frost);
-  box-shadow: var(--glass-shadow), 0 24px 90px #03092738; overflow: hidden;
-}
+.reader [hidden] { display:none; }
 .reader-bar { flex: none; justify-content: space-between; gap: 8px; padding: 10px 18px; font-size: .9rem; }
 #readerHeading { margin-right: auto; }
 #readerIndex:not([hidden]) { display: flex; align-items: center; gap: 6px; color: var(--accent); }
@@ -338,8 +267,6 @@ html[data-theme="light"] .theme-scene { background: linear-gradient(#ffffff65,#f
   .reader .directory-entry { font-size: .91rem; padding: 10px; gap: 12px; }
   .directory-entry .thumb { width: 56px; height: 42px; }
   .thumb-flight { background-position: 90% 38%; }
-  .reader[open] { padding-left: 10px; padding-right: 10px; }
-  .reader-page { max-height: 92dvh; }
   .reader-bar { padding: 6px 8px; font-size: .83rem; }
   .reader-bar button { min-height: 44px; }
   .project { background: url("../assets/flight.svg") center top / 100% auto no-repeat, #222c59; }
@@ -484,6 +411,9 @@ html[data-theme="light"] .letter-paper { background: #ffffff6b; }
 }
 .mail-issued { display: block; background: var(--surface); border-radius: 13px; margin: 15px 0; padding: 9px 14px; }
 .mail-confirm p { margin-top: 10px; }
+.draft-remove { border-top:1px solid var(--line); margin-block:10px; padding-block:6px; }
+.draft-remove .mail-tools { flex-wrap:wrap; }
+#mailDesk .draft-remove .danger { background:color-mix(in srgb,currentColor 10%,transparent); }
 #checkMail:not([hidden]) { display: flex; margin-bottom: 10px; }
 @media (hover:hover) {
   :where(html[data-input="mouse"]) #mailDesk :is(.mail-button,.mail-link):hover { border-color: var(--specular); }

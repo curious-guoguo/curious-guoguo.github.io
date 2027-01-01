@@ -1,0 +1,215 @@
+/* 主导航之外的功能也使用整片正文区。旧页面保持原滚动位置，关闭时直接恢复。 */
+.page-host:has(>dialog[open]) #deck { visibility:hidden; opacity:0; pointer-events:none; }
+.page-host:has(>dialog[open]) #deck * { visibility:hidden !important; }
+body:has(dialog[data-docked][open]) #readingBar { display:none; }
+.page-host { --measure:980px; }
+:root[data-keyboard] .page-host:has(>dialog[open]) {
+  top:var(--visible-top); max-height:calc(var(--visible-height) - var(--top-space,0px));
+}
+.page-host > :is(#cabin,#settingsMenu,dialog)[data-docked][open] {
+  --gutter:max(clamp(18px,3.2vw,60px), (100% - var(--measure))/2, env(safe-area-inset-left), env(safe-area-inset-right));
+  display:flex; position:absolute; inset:0; transform:none; align-items:stretch; justify-content:normal;
+  width:100%; height:100%; min-height:0; max-width:none; max-height:none; z-index:4;
+  background:none; border:0; box-shadow:none; margin:0; padding:0; overflow:hidden;
+  -webkit-backdrop-filter:none; backdrop-filter:none; animation:none;
+}
+.page-host > :is(#cabin,#settingsMenu,dialog)[data-docked][open] > :first-child {
+  display:flex; flex-direction:column; justify-content:flex-start; position:relative; inset:auto;
+  flex:1; min-width:0; min-height:0; width:100%; height:100%; max-width:none; max-height:none;
+  padding:var(--view-padding,0); margin:0; border:0; background:none; box-shadow:none; border-radius:0;
+  -webkit-backdrop-filter:none; backdrop-filter:none; transform-origin:center; overflow:hidden;
+  color:var(--ink); animation:none;
+}
+.page-host > :is(#cabin,#settingsMenu,dialog)[data-docked][open] > :first-child::after { content:none; }
+.page-host > :is(#cabin,#settingsMenu,dialog)[data-docked][open] > :first-child > .glass-sample { display:none; }
+.page-host > :is(#cabin,#settingsMenu,dialog)[data-docked] .dialog-bar {
+  min-height:clamp(72px,11dvh,108px); padding:15px var(--gutter); gap:14px;
+  border:0; isolation:isolate; position:relative;
+}
+.page-host > :is(#cabin,#settingsMenu,dialog)[data-docked] .dialog-bar :is(h2,h3,#readerHeading) {
+  font-size:clamp(1.45rem,2.1vw,2rem); font-weight:700; letter-spacing:-.028em;
+}
+.page-host .dialog-bar .dialog-round,.page-host .ps-close {
+  width:44px; height:44px; padding:0; border-radius:14px;
+}
+.page-host > :is(#cabin,#settingsMenu,dialog)[data-docked] .dialog-bar::after {
+  content:""; position:absolute; bottom:0; height:1px; inset-inline:var(--gutter); background:var(--line);
+}
+.page-host > :is(#cabin,#settingsMenu,dialog)[data-docked] :is(.settings-scroll,#cabinBody,#releaseList,.xk-rows,.boardgames-grid,#noteDirectory,#mailDesk,.reader-body) {
+  min-height:0; padding:24px var(--gutter) max(30px,env(safe-area-inset-bottom));
+  scroll-padding-block:15px; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--line) transparent;
+}
+.page-host #settingsMenu[data-docked] { --measure:940px; }
+.page-host #settingsMenu .settings-scroll { flex:1; max-height:none; }
+.page-host #settingsMenu .settings-options { border:0; border-radius:0; box-shadow:none; background:none; }
+.page-host #settingsMenu :is(.settings-sub button,.feature-link,.page-share button,.page-share a) {
+  min-height:56px; padding:13px 17px; font-size:.96rem; line-height:1.5;
+}
+.page-host #settingsMenu :is(.settings-sub,.settings-shortcuts,.other-group,.page-share) { gap:12px; }
+.page-host #settingsMenu .settings-shortcuts { grid-template-columns:repeat(3,minmax(0,1fr)); margin-block:26px; padding-top:26px; }
+.page-host #settingsMenu .settings-shortcuts .feature-link { grid-column:auto; }
+.page-host #settingsMenu [data-tools=appearance] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.page-host #settingsMenu .settings-group + .settings-group { margin-top:28px; }
+.page-host #settingsMenu .paper-swatch { height:clamp(60px,11vh,114px); }
+.page-host #settingsMenu .settings-switches .cabin-switch { min-height:62px; padding-inline:2px; font-size:1rem; }
+.page-host #settingsMenu .settings-switches .cabin-switch + .cabin-switch { border-top:1px solid var(--line); }
+.page-host #settingsMenu :is(.feature-heading,.settings-group h3) { font-size:1.04rem; margin:0 0 12px; }
+.page-host #settingsMenu .other-features { gap:30px; margin-bottom:30px; }
+.page-host #settingsMenu .other-group .feature-heading { margin:0; }
+.page-host #settingsMenu .other-group,.page-host #settingsMenu .page-share { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.page-host #settingsMenu .other-group:first-child { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.page-host #settingsMenu .page-share :is(.feature-link,button,a) { gap:10px; }
+.page-host #settingsMenu .feature-link :is(.cabin-icon,.icon) { width:21px; height:21px; }
+.page-host #settingsMenu .glass-effective { font-size:.85rem; margin-top:12px; }
+.page-host #cabin[data-page=""] { --measure:1160px; }
+.page-host #cabin[data-page=""] #cabinBody { flex:1; }
+.page-host #cabin[data-page=""] .cabin-group + .cabin-group { margin-top:23px; }
+.page-host #cabin[data-page=""] .feature-heading { margin:0 0 12px; font-size:1rem; }
+.page-host #cabin .cabin-grid { gap:10px; }
+.page-host #cabin .cabin-grid > * { min-height:54px; padding:9px 13px; }
+.page-host #cabin .cabin-grid .cabin-switch { border-radius:14px; }
+.page-host #cabin:is([data-page=machine],[data-page=library]) { --measure:1080px; }
+.page-host #cabin:not([data-page=""],[data-page=machine],[data-page=library]) { --measure:900px; }
+.page-host #cabin[data-page=guide] #cabinBody {
+  flex:1; min-height:0; height:auto; max-height:none; padding:0 var(--gutter) max(16px,env(safe-area-inset-bottom));
+}
+.page-host #cabin[data-page=guide] .guide-question { max-width:min(85%,650px); }
+.page-host #cabin .guide-log { scrollbar-gutter:stable; }
+.page-host #cabin .guide-reply > p { font-size:1rem; line-height:1.75; }
+.page-host #cabin[data-page=guide] .guide-form { padding:6px 8px 6px 15px; }
+.page-host #cabin .guide-starters { gap:12px; }
+.page-host #cabin .guide-starters > button { min-height:62px; }
+.page-host #cabin[data-page=favorites] .favorite-hits { max-height:38dvh; }
+.page-host .reader[data-docked] { --measure:820px; }
+.page-host .reader[data-docked] .note-text { padding:24px 0 6px; font-size:1.06rem; }
+.page-host .reader[data-docked] .reader-body { flex:1; }
+.page-host .reader[data-docked] footer.reader-bar {
+  padding:14px var(--gutter) max(14px,env(safe-area-inset-bottom)); border-top:1px solid var(--line);
+}
+.page-host .reader[data-docked] .directory-entry { min-height:71px; }
+.page-host .reader[data-docked] .directory-entry .thumb { width:76px; height:54px; }
+.page-host .reader[data-docked] #mailDesk .letter-body-input { height:clamp(180px,41dvh,580px); }
+.page-host .release-dialog[data-docked] { --measure:890px; }
+.page-host .release-dialog .release:first-child { padding-top:0; }
+.page-host .release-dialog .release { padding-block:26px; }
+.page-host .release-dialog .release h3 { font-size:1.2rem; }
+.page-host .release-dialog .release li { font-size:.98rem; }
+.page-host .xk-help[data-docked] { --measure:850px; }
+.page-host .xk-panel .xk-rows { row-gap:16px; }
+.page-host .xk-panel .xk-d { font-size:1rem; }
+.page-host .xk-panel .xk-foot { padding-inline:var(--gutter); }
+.page-host .boardgames-overlay[data-docked] { --measure:1160px; }
+.page-host .boardgames-grid { align-content:start; }
+.page-host .boardgames-grid > a { min-height:64px; }
+.page-host #polishSearchDialog[data-docked] { --measure:960px; }
+.page-host #polishSearchDialog .ps-box {
+  --view-padding:clamp(24px,5dvh,60px) var(--gutter) max(14px,env(safe-area-inset-bottom));
+}
+.page-host .ps-box .ps-row {
+  min-height:62px; border-radius:17px; background:var(--panel-fill); padding:8px 10px 8px 20px;
+  border:1px solid var(--line); box-shadow:var(--panel-shadow);
+}
+.page-host .ps-row:focus-within { border-color:var(--accent); }
+.page-host .ps-row .ps-input { font-size:1.08rem; }
+.page-host .ps-filters { gap:10px; padding:17px 0; border:none; }
+.page-host .ps-filter { font-size:.88rem; border-radius:12px; min-height:40px; }
+.page-host .ps-list { flex:1; padding:8px 0; min-height:0; border-top:1px solid var(--line); }
+.page-host .ps-list .ps-item { gap:15px; padding:12px 15px; }
+.page-host .ps-item .ps-copy { gap:5px; }
+.page-host .ps-item .ps-snippet { font-size:.875rem; }
+.page-host .ps-footer { padding-inline:6px; }
+@media (min-width:1211px) and (max-height:935px) {
+  .page-host > #cabin[data-page=""][data-docked] .dialog-bar { min-height:64px; padding-block:10px; }
+  .page-host > #cabin[data-page=""][data-docked] #cabinBody { padding-block:clamp(10px,1.6dvh,14px); }
+  .page-host #cabin[data-page=""] .cabin-group + .cabin-group { margin-top:clamp(12px,1.95dvh,18px); }
+  .page-host #cabin[data-page=""] .feature-heading { margin:0 0 6px; font-size:.92rem; }
+  .page-host #cabin[data-page=""] .cabin-grid { gap:clamp(6px,1dvh,9px); }
+  .page-host #cabin[data-page=""] .cabin-grid > * { min-height:clamp(44px,6.1dvh,52px); padding:6px 12px; }
+}
+@media (min-width:961px) and (max-width:1210px) {
+  .page-host #settingsMenu .other-group,.page-host #settingsMenu .page-share { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .page-host #cabin .cabin-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .page-host #cabin [data-area=settings] .cabin-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .page-host #cabin [data-area=settings] .cabin-grid .cabin-switch { grid-column:auto; }
+}
+@media (min-width:961px) and (min-height:640px) {
+  .page-host #cabin .guide-log:not(:has(.guide-turn,.guide-batch)) .guide-greeting { margin-block:clamp(24px,7dvh,88px) 30px; }
+  .page-host #cabin .guide-greeting .island-avatar { width:90px; height:90px; }
+  .page-host #cabin .guide-greeting strong { font-size:1.32rem; }
+  .page-host #cabin .guide-greeting p { font-size:.97rem; line-height:1.55; }
+  .page-host #cabin .guide-form { min-height:56px; }
+  .page-host #cabin .personal-row { min-height:70px; }
+}
+@media (max-width:960px) {
+  .page-host { --top-space:var(--header-height); }
+  .page-host dialog[data-docked] :is(input:not([type=range]),textarea) { font-size:max(16px,1rem); }
+  :root[data-short-keyboard]:has(.page-host > dialog[open]) .topbar { display:none; }
+  :root[data-short-keyboard] .page-host { --top-space:0px; }
+  .page-host > :is(#cabin,#settingsMenu,dialog)[data-docked][open] {
+    --gutter:max(16px,4.25vw,env(safe-area-inset-left),env(safe-area-inset-right));
+    --dialog-button:44px;
+  }
+  .page-host > :is(#cabin,#settingsMenu,dialog)[data-docked] .dialog-bar { min-height:58px; padding:8px var(--gutter); gap:8px; }
+  .page-host > :is(#cabin,#settingsMenu,dialog)[data-docked] .dialog-bar :is(h2,h3,#readerHeading) { font-size:1.2rem; }
+  .page-host > .reader[data-docked] .reader-bar #readerHeading { font-size:1rem; }
+  .page-host > :is(#cabin,#settingsMenu,dialog)[data-docked] :is(#cabinBody,#releaseList,.xk-rows,.boardgames-grid,#noteDirectory,#mailDesk,.reader-body) {
+    padding:15px var(--gutter) max(18px,env(safe-area-inset-bottom));
+  }
+  .page-host #cabin .cabin-grid { gap:8px; }
+  .page-host #cabin .cabin-grid > * { padding:8px 9px; min-height:50px; }
+  .page-host #cabin .guide-starters > button { min-height:50px; }
+  .page-host #cabin .guide-starters { gap:8px; }
+  .page-host #cabin .guide-reply > p { font-size:.92rem; line-height:1.62; }
+  .page-host .reader[data-docked] footer.reader-bar {
+    padding-block:7px max(7px,env(safe-area-inset-bottom)); gap:6px;
+  }
+  .page-host .reader[data-docked] .note-text { padding-block:16px; }
+  .page-host .reader .note-art { border-radius:15px; }
+  .page-host #polishSearchDialog .ps-box { --view-padding:5px var(--gutter) max(8px,env(safe-area-inset-bottom)); }
+  .page-host .ps-box .ps-row { min-height:52px; padding:4px 6px 4px 14px; gap:8px; }
+  .page-host .ps-box .ps-filters { padding-block:10px; gap:6px; }
+  .page-host .ps-box .ps-filter { font-size:.8rem; min-height:42px; }
+  .page-host .ps-box .ps-list .ps-item { gap:10px; padding:10px 8px; }
+  .page-host .ps-item .ps-sec { font-size:.72rem; }
+  .page-host .ps-item .ps-snippet { font-size:.8rem; }
+  .page-host .ps-pages button { width:44px; height:44px; }
+  .page-host .boardgames-grid { grid-template-columns:repeat(auto-fit,minmax(min(122px,100%),1fr)); }
+  .page-host .xk-panel .xk-d { font-size:.9rem; }
+  #navDrawer #sidebar[data-docked] { padding-inline:var(--page-gutter); }
+  #navDrawer #settingsMenu { background:none; color:var(--ink); margin:0; padding:0; border:0; overflow:hidden; max-width:none; max-height:none; width:100%; }
+  #navDrawer #settingsMenu .settings-scroll { padding:18px 4px; }
+  #navDrawer #settingsMenu .settings-options { border-radius:0; }
+  #navDrawer #settingsMenu .settings-sub button { min-height:48px; }
+}
+@media (max-width:400px) {
+  .page-host > :is(#cabin,#settingsMenu,dialog)[data-docked][open] { --gutter:max(12px,env(safe-area-inset-left),env(safe-area-inset-right)); }
+  #navDrawer #sidebar[data-docked] { padding-inline:max(12px,env(safe-area-inset-left)); }
+  .page-host .reader .dialog-bar { gap:4px; }
+  .page-host .reader[data-docked] .reader-bar #readerHeading { font-size:.88rem; }
+}
+@media (max-height:500px) {
+  :root { --header-height:calc(48px + env(safe-area-inset-top)); }
+  .page-host > :is(#cabin,#settingsMenu,dialog)[data-docked] .dialog-bar { padding-block:2px; min-height:48px; }
+  .page-host #polishSearchDialog .ps-box { --view-padding:4px var(--gutter); }
+  .page-host .ps-filters { padding-block:4px; }
+  .page-host .ps-box .ps-row { min-height:44px; }
+  .page-host .ps-footer { min-height:44px; padding-block:0; }
+  .page-host #cabin[data-page=guide] #cabinBody { padding-bottom:max(4px,env(safe-area-inset-bottom)); }
+  .page-host .reader[data-docked] #mailDesk .letter-body-input { height:130px; }
+}
+:root[data-short-keyboard] .page-host > dialog[data-docked][open] .dialog-bar { padding-block:2px; min-height:48px; }
+:root[data-short-keyboard] .page-host :is(.guide-toolbar,.guide-hint,.ps-filters) { display:none; }
+:root[data-short-keyboard] .page-host #cabin[data-page=guide] #cabinBody { padding-bottom:3px; }
+:root[data-short-keyboard] .page-host #cabin .guide-form { padding-block:0; margin-block:3px; }
+:root[data-short-keyboard] .page-host .ps-box .ps-footer { min-height:44px; padding-block:0; }
+@media (prefers-reduced-motion:no-preference) {
+  #navDrawer #settingsMenu[open] .settings-options,
+  .page-host > :is(#cabin,#settingsMenu,dialog)[data-docked][open]:not(.boardgames-overlay) > :first-child {
+    animation:enter-view .36s var(--bounce-soft) both;
+  }
+  @keyframes enter-view {
+    from { opacity:.38; translate:0 16px; }
+    62% { opacity:1; translate:0 -2px; }
+    to { opacity:1; translate:0 0; }
+  }
+}

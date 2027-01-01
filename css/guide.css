@@ -1,9 +1,9 @@
 /* 对话按钮与机器人是独立的触控目标。 */
 .guide-launch {
-  position:absolute; pointer-events:auto; bottom:4%; right:0;
-  display:inline-flex; gap:8px; width:max-content; align-items:center; justify-content:center;
+  pointer-events:auto;
+  display:inline-flex; gap:8px; max-width:100%; align-items:center; justify-content:center;
   color:var(--ink); background:var(--dense); box-shadow:var(--glass-shadow);
-  border:0; padding:9px 12px; min-height:42px; max-width: var(--guide-width); cursor:pointer;
+  border:0; padding:9px 12px; min-height:42px; cursor:pointer;
   line-height:1.25; font-family:inherit; font-size:.94rem; font-weight:600;
   border-radius:9px 22px 22px 22px;
 }
@@ -18,34 +18,11 @@ html[data-glass="full"] .guide-launch {
   backdrop-filter:var(--pill-refract, blur(9px) saturate(150%));
 }
 .guide-launch:lang(fr) .cabin-icon, .guide-launch:lang(ko) .cabin-icon, .guide-launch:lang(ja) .cabin-icon { display: none; }
-@container page (max-width: 870px) {
-  .guide-launch { right: 0; min-height: 38px; font-size: .8rem; gap: 5px; padding: 7px 8px; }
-}
-@container page (max-width: 595px) {
-  .illustration .guide-launch {
-    bottom: -44px; right: auto; max-width: 100%; min-height: 40px;
-    font-size: .8rem; padding: 6px 10px; gap: 5px; border-radius: 20px;
-  }
-  .guide-launch .cabin-icon { width: 17px; height: 17px; }
-}
-@container page (max-width: 335px) {
-  .guide-launch .cabin-icon { display: none; }
-  .illustration .guide-launch { font-size: .755rem; padding-inline: 7px; }
-}
 
-/* 用实际可见高度限制面板，键盘弹起后仍保留输入框和发送按钮。 */
-#cabin[data-page="guide"] {
-  --cap-width:570px;
-  --room:var(--guide-height,100dvh);
-  top:calc(var(--guide-top,0px) + var(--room) / 2);
-  bottom:auto; transform:translateY(-50%);
-}
-#cabin[data-page="guide"] .cabin-panel {
-  max-height:calc(var(--room) - 26px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
-}
+/* 表单和消息共用当前可见高度。键盘弹起时只滚动消息。 */
 #cabin[data-page="guide"] #cabinBody {
   display:flex; flex-direction:column; min-height:0; padding:0 18px 15px;
-  container-type:size; height:532px; overflow:hidden;
+  container-type:size; flex:1; overflow:hidden;
 }
 .guide-log {
   flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
@@ -213,9 +190,6 @@ html[data-glass="full"] .guide-launch {
 .guide-toolbar:has(.guide-mode[data-chat=guide][aria-pressed=true]) ~ .guide-log :is(.guide-elaborate,.guide-batch),
 .guide-log:has([aria-busy=true]) :is(.guide-elaborate,.guide-batch) { display:none; }
 @media (max-width:470px) {
-  #cabin[data-page="guide"]:has(.guide-mode[data-chat=ai][aria-pressed=true]) #cabinBody {
-    height:clamp(532px,calc(var(--room) - 155px),678px);
-  }
   #cabin .guide-reference { padding-inline:9px; font-size:.8rem; }
   .guide-source-title { font-size:.77rem; }
 }

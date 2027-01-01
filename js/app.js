@@ -107,7 +107,7 @@ const alignNavigation = (() => {
   nav.addEventListener('keydown', e => {
     const i = links.indexOf(e.target);
     if (i < 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-    const columns = getComputedStyle(nav).display === 'grid' ? 2 : 1;
+    const columns = links.filter(link=>link.offsetTop === links[0].offsetTop).length || 1;
     const next = {ArrowUp:i-columns, ArrowDown:i+columns, ArrowLeft:i-1, ArrowRight:i+1,
       Home:0, End:links.length-1}[e.key];
     if (next == null) return;
@@ -555,25 +555,9 @@ function initSidebarMotion() {
   const drawer = document.getElementById('navDrawer');
   const side = document.getElementById('sidebar');
   const toggle = document.getElementById('sidebarToggle');
-  const deck = document.getElementById('deck');
-  // 正文每次只排版一次。光标快速进出时从当前画面续接，固定右沿和菜单按钮的位置。
-  let previousWidth = deck.offsetWidth, viewport = innerWidth;
-  new ResizeObserver(() => {
-    const width = deck.offsetWidth;
-    const before = previousWidth, sameScreen = viewport === innerWidth;
-    previousWidth = width;
-    viewport = innerWidth;
-    if (!sameScreen || !width || before === width || drawer.contains(side) || motionQuery.matches) return;
-    const scale = parseFloat(getComputedStyle(deck).scale) || 1;
-    Motion.play(deck, [
-      {scale:(before * scale / width)+' 1',easing:'cubic-bezier(.22,1.19,.32,1)'},
-      {scale:'1'}
-    ],380);
-  }).observe(deck);
   toggle.addEventListener('click', () => {
     if (!drawer.contains(side)) Motion.pop(toggle.querySelector('.rail-mark'),3);
   });
-  window.addEventListener('resize', () => Motion.cancel(deck));
   // 横向往左扫收回抽屉，纵向滚动或划过导航不触发。
   let swipe;
   drawer.addEventListener('pointerdown', e => {
@@ -604,7 +588,7 @@ function initSidebarMotion() {
     if (!started) return;
     const from = side.style.translate;
     side.style.removeProperty('translate');
-    if (e?.type === 'pointerup' && distance > Math.min(90, side.offsetWidth*.25)) Sidebar.hide();
+    if (e?.type === 'pointerup' && distance > Math.min(90, side.offsetWidth*.25)) Sidebar.closeDrawer();
     else if (from && drawer.open) Motion.play(side, [
       {translate:from, easing:'cubic-bezier(.2,.8,.34,1)'},{translate:'3px 0',offset:.7},{translate:'0 0'}
     ], 285);

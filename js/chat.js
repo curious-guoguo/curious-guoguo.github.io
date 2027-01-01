@@ -344,7 +344,8 @@ window.GuideChat = (() => {
         const shared=ref.parent&&match.refs.some(d=>d.id!==ref.id&&d.title===ref.title);
         const link=button(shared?ref.parent+' · '+ref.title:ref.title,()=>{
           if(!live)return;
-          if(!ref.id.startsWith('cabin'))Cabin.panel.close();
+          if(ref.id==='model'){showSetup(true);return}
+          if(!ref.id.startsWith('cabin')&&ref.id!=='guide')Cabin.panel.close();
           ref.visit();
         },'guide-choice guide-reference');
         link.dataset.siteSource=ref.id;

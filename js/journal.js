@@ -114,6 +114,7 @@ const Journal = (() => {
   }
 
   function previewTime() {
+    if (!time.value || !time.validity.valid) return;
     const minutes = time.valueAsNumber;
     const hour = Math.floor(minutes / 60);
     const period = Home.periodAt(hour);
@@ -140,7 +141,7 @@ const Journal = (() => {
     reader.setAttribute('aria-labelledby','readerHeading');
     address('#'+path,t('letters')[path==='write'?'write':'title']);
     const inReader = reader.open;
-    if (!inReader) reader.showModal();
+    if (!inReader) Sidebar.present(reader);
     ReaderMail.show(path,options);
     if (inReader) Motion.reveal(document.getElementById('mailDesk'),path === 'letters' ? -1 : 1);
   }
@@ -160,13 +161,14 @@ const Journal = (() => {
     const inReader = reader.open;
     setDirectory(true);
     address('#notes', t('journal_title'));
-    if (!inReader) reader.showModal();
+    if (!inReader) Sidebar.present(reader);
     directory.scrollTop = 0;
     directory.querySelectorAll('button')[inReader ? current : 0]?.focus();
     if (inReader) Motion.reveal(directory,-1);
   }
 
   function updateAngle() {
+    if (!angle.value || !angle.validity.valid) return;
     reader.querySelector('.orbit').style.transform = 'rotate(' + angle.value + 'deg)';
     const tilt = Number(angle.value);
     reader.querySelector('.orbit-scene .probe').dataset.face =
@@ -175,7 +177,7 @@ const Journal = (() => {
     angle.setAttribute('aria-valuetext', angle.value + '°');
   }
 
-  function show(index) {
+  function show(index, from) {
     window.Library?.end();
     const turn = reader.open && (!directory.hidden || index !== current);
     const side = !directory.hidden || index > current ? 1 : -1;
@@ -196,7 +198,7 @@ const Journal = (() => {
     document.getElementById('noteTitle').textContent = title;
     document.getElementById('noteParagraphs').replaceChildren(...paragraphs.map(p => element('p', '', p)));
     document.getElementById('noteIndex').textContent = (current + 1) + ' / ' + notes.length;
-    if (!reader.open) reader.showModal();
+    if (!reader.open) Sidebar.present(reader, from);
     else if (!reader.contains(document.activeElement) || document.activeElement.closest('[hidden]')) {
       close.focus({ preventScroll: true });
     }
@@ -267,7 +269,7 @@ const Journal = (() => {
       const label = element('span', 'note-label');
       label.append(element('span', 'note-group', t(note.group || 'journal_notes')), element('span', 'note-long', title));
       button.append(art, label, arrow);
-      button.addEventListener('click', () => show(index));
+      button.addEventListener('click', () => show(index, button));
       return button;
     }));
     window.Library?.decorate();

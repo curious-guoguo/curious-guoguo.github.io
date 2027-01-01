@@ -41,7 +41,7 @@ html.lang-pending .bug-report [data-i18n] { visibility: visible; }
 
 html.starting .clock-dot, html.starting #allNotes { visibility: hidden; }
 html.starting .hero-actions button { opacity: .65; pointer-events: none; }
-.pending-notes { grid-column: 1 / -1; color: var(--ink-2); font-size: .9rem; }
+.pending-notes { color: var(--ink-2); font-size: .9rem; }
 .load-status:not([hidden]) {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
   gap: 10px; color: var(--ink-2); font-size: .92rem; padding: 14px;
@@ -439,7 +439,7 @@ html[data-theme="light"] .card-fallback {
   color: #3a5a9a;
 }
 
-/* 原生对话框负责焦点和 Esc，整屏容器负责遮罩。 */
+/* 页面视图共用焦点管理和关闭行为。手机侧边栏是独立的导航抽屉。 */
 dialog {
   width: 100%; height: 100%; max-width: none; max-height: none; margin: 0;
   padding: 0; border: 0; color: inherit; font: inherit; overscroll-behavior: contain;
@@ -447,25 +447,8 @@ dialog {
 dialog::backdrop { background: transparent; }
 
 /* =========================================================
-   桌游与精选游戏浮层
+   桌游与精选游戏
    ========================================================= */
-.boardgames-overlay[open] {
-  position: fixed; inset: 0; z-index: 10000;
-  background: var(--backdrop);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  display: flex; align-items: center; justify-content: center;
-  opacity: 0; transition: opacity .3s ease;
-}
-.boardgames-overlay[open].show { opacity: 1; }
-.boardgames-panel {
-  width: min(720px, 92vw); max-height: 85vh;
-  display: flex; flex-direction: column;
-  border-radius: var(--dialog-radius); border: 1px solid var(--edge);
-  background: var(--dense); box-shadow: var(--glass-shadow), 0 30px 80px #0003;
-  backdrop-filter: var(--frost); -webkit-backdrop-filter: var(--frost);
-  overflow: hidden;
-  will-change: transform, opacity;
-}
 .boardgames-grid {
   flex: 1; min-height: 0; overflow-y: auto;
   -webkit-overflow-scrolling: touch;
@@ -510,7 +493,6 @@ html[data-theme="light"]:where([data-input="mouse"]) .boardgames-item:hover {
 }
 
 @media (max-width: 768px) {
-  .boardgames-panel { width: 94vw; max-height: 88vh; }
   .boardgames-grid {
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
     gap: 8px; padding: 12px;
@@ -743,7 +725,7 @@ html[data-theme="light"] .card-fb { color: hsl(var(--fb-h,215) 46% 26%);
   transition: background .2s,border-color .2s,color .2s;
 }
 :where(html[data-input="mouse"]) .cat-chip:hover { color: var(--ink); background: var(--surface-hover); border-color: var(--accent); }
-.cat-chip.on { color: #fff; background: linear-gradient(118deg,#3a6fea,#395ee0); box-shadow: 0 4px 12px -6px #1f54cd66; border-color: #fff4; }
+.cat-chip.on { color: #fff; background:var(--blue); box-shadow:var(--blue-shadow); border-color:#fff4; }
 .cat-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cat-count { font-size: .72rem; opacity: .8; font-variant-numeric: tabular-nums; }
 @container directory (max-width: 679px) {

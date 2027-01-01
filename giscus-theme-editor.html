@@ -75,6 +75,24 @@ input[type=range]{width:100%;margin:6px 0 0;cursor:pointer;accent-color:#1387ff;
   .section-title h1,.section-title h2{font-size:22px}.mark{height:33px;width:33px;border-radius:11px}.mark svg{width:22px;height:22px}.glass{border-radius:22px}.bottom-note{font-size:12px}
 }
 @media(max-width:370px){.primary{font-size:13px;gap:4px;padding-inline:10px}.brand{font-size:15px;gap:6px}.badge{font-size:12px}.primary svg{width:16px}}
+/* 编辑器外框与主页共用深蓝和紫色，示例留言保留所编辑的主题。 */
+:root{--fg:#f2f4ff;--muted:#c2cae0;--line:#a9bdf22c;--edge:#a9bdf23b;--panel:#172037da;--on:#394879;--accent:#adb9ff;--blue:#6b62eb;--shine:#ffffff30}
+:root[data-mode=light]{--fg:#17233e;--muted:#425678;--accent:#4e50c2;--blue:#5952d5;--panel:#f9fbffdb;--on:#fff}
+#sky{background:radial-gradient(ellipse 68% 64% at 80% 8%,#393c78,transparent 85%),linear-gradient(150deg,#0e1730,#0b1021 65%)}
+#sky::after{opacity:.23}
+html[data-mode=light] #sky{background:radial-gradient(ellipse 70% 65% at 85% 20%,#cfd9ff,transparent),#edf2fd}
+html[data-mode=light] #sky::after{opacity:.17}
+.mark,.primary{background:linear-gradient(143deg,#8280ff,#5f56d7);color:white}
+.modes,.primary,#copy{border-radius:15px}
+.glass{border-radius:19px}
+.modes button{border-radius:11px}
+.brand .mark{text-decoration:none}
+.brand .mark:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+#resetQuestion{border-block:1px solid var(--line);padding:14px 0;margin-bottom:15px}
+#resetQuestion p{margin:0 0 10px}
+#resetQuestion button{border-radius:11px;min-height:44px}
+#resetApply{background:var(--blue);color:white;margin-left:6px}
+@media(pointer:coarse){.modes button,.panel .modes button,#reset,#copy,.mark{min-height:44px}.mark{min-width:44px}#source{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--panel:#0f2242}:root[data-mode=light]{--panel:#f4f8ff}}
 </style>
@@ -83,7 +101,7 @@ input[type=range]{width:100%;margin:6px 0 0;cursor:pointer;accent-color:#1387ff;
 <div id="sky"></div>
 <div class="shell">
 <header>
- <div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M20 11c0 4.6-3.6 8-8.5 8-1.3 0-2.4-.15-3.5-.6L3.5 20l1.1-4.4A7.4 7.4 0 0 1 3 11c0-4.5 3.8-8 8.5-8S20 6.5 20 11Z"/><path d="M7.7 11h.1m3.7 0h.1m3.7 0h.1" stroke-width="2.5"/></svg></div>giscus 主题编辑器</div>
+ <div class="brand"><a class="mark" aria-label="返回留言板" title="返回留言板" href="index.html#guestbook"><svg viewBox="0 0 24 24"><path d="m11 5-7 7 7 7M4 12h16"/></svg></a>giscus 主题编辑器</div>
  <div class="tools">
   <div class="modes" aria-label="主题" role="group">
    <button class="mode" id="light" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>晨光</button>
@@ -101,6 +119,11 @@ input[type=range]{width:100%;margin:6px 0 0;cursor:pointer;accent-color:#1387ff;
 <aside>
  <div class="section-title"><h2>自定义外观</h2><button id="reset"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 .5 8"/></svg>还原</button></div>
  <div class="glass panel">
+  <section id="resetQuestion" aria-labelledby="resetTitle" hidden>
+   <p id="resetTitle">还原当前主题的全部修改？另一套主题会保留。</p>
+   <button id="resetCancel" aria-describedby="resetTitle">继续编辑</button>
+   <button id="resetApply">确认还原</button>
+  </section>
   <div class="modes" role="group" aria-label="编辑方式">
    <button aria-pressed="true" id="controls">外观</button>
    <button aria-pressed="false" id="code">CSS 源码</button>
@@ -170,6 +193,7 @@ function update(){
  byId('reset').disabled=base[mode]===drafts[mode];
 }
 function changeMode(next){
+ closeReset();
  mode=next;
  document.documentElement.dataset.mode=mode;
  for(const k of ['dark','light'])byId(k).setAttribute('aria-pressed',String(mode===k));
@@ -193,10 +217,28 @@ byId('controls').onclick=()=>editCode(false);
 byId('source').oninput=e=>{drafts[mode]=e.target.value;commit();update()};
 byId('dark').onclick=()=>changeMode('dark');
 byId('light').onclick=()=>changeMode('light');
+const question=byId('resetQuestion');
+function closeReset(returnFocus=false){
+ question.hidden=true;
+ byId('reset').setAttribute('aria-expanded','false');
+ if(returnFocus)byId('reset').focus();
+}
+byId('reset').setAttribute('aria-controls',question.id);
+byId('reset').setAttribute('aria-expanded','false');
 byId('reset').onclick=()=>{
- if(!confirm('还原当前主题的全部修改？另一套主题会保留。'))return;
- drafts[mode]=base[mode];commit();update();
+ if(!question.hidden)return closeReset();
+ question.hidden=false;
+ byId('reset').setAttribute('aria-expanded','true');
+ byId('resetCancel').focus();
 };
+byId('resetCancel').onclick=()=>closeReset(true);
+byId('resetApply').onclick=()=>{
+ drafts[mode]=base[mode];commit();update();closeReset(true);notice('已还原当前主题');
+};
+document.addEventListener('keydown',event=>{
+ if(!question.hidden&&event.key==='Escape'){event.preventDefault();closeReset(true);}
+});
+document.addEventListener('input',()=>closeReset());
 byId('save').onclick=()=>{
  if(!drafts[mode].trim())return notice('请先填写 CSS');
  const blob=new Blob([drafts[mode]],{type:'text/css;charset=utf-8'});

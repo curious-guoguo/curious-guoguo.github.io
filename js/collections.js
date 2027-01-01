@@ -126,7 +126,6 @@ const Collections = (() => {
     const source = sources[key];
     if (!source || dialog.open) return;
     opener = trigger;
-    const from = trigger.getBoundingClientRect();
     dialog.querySelector('h3').textContent = t(source.title);
     close.setAttribute('aria-label', t('modal_close'));
     grid.classList.toggle('poki-grid', key !== 'boardgames');
@@ -136,17 +135,15 @@ const Collections = (() => {
       link.textContent = game.name;
       return link;
     }));
-    dialog.showModal();
+    Sidebar.present(dialog,trigger);
     grid.scrollTop = 0;
     dialog.classList.add('show');
     if (motionQuery.matches || !panel.animate) return;
-    const to = panel.getBoundingClientRect();
-    const start = `translate(${from.left - to.left}px, ${from.top - to.top}px) `
-      + `scale(${from.width / to.width}, ${from.height / to.height})`;
-    animation = panel.animate([
-      { transformOrigin: 'top left', transform: start, opacity: 0 },
-      { transformOrigin: 'top left', transform: 'none', opacity: 1 }
-    ], { duration: 395, easing: 'cubic-bezier(.22,1.095,.34,1)' });
+    animation = Motion.play(panel,[
+      { translate:'0 18px', opacity:.24, easing:'cubic-bezier(.15,.72,.26,1)' },
+      { translate:'0 -3px', opacity:1, offset:.6, easing:'ease-in-out' },
+      { translate:'0 0' }
+    ], 370);
   }
 
   function dismiss() {

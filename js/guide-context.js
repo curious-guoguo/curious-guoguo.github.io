@@ -2,7 +2,7 @@
 window.GuideContext = (() => {
   if(!window.Cabin)return;
   const labels={
-    intro:['试试「找图片工具」，再问「第二个呢？」','試試「找圖片工具」，再問「第二個呢？」','Try “Find image tools”, then “What about the second?”','「画像ツール」のあとに「2番目は？」と聞いてね。','“이미지 도구”를 찾고 “두 번째는?”이라고 물어보세요.','Essaie « Outils image », puis « Et le deuxième ? »'],
+    intro:['可以问我「怎么收藏网站」，或告诉我你想找什么。','可以問我「怎麼收藏網站」，或告訴我想找什麼。','Ask how to save a site or tell me what you’re looking for.','サイトの保存方法を聞いたり、探しているものを教えてね。','사이트 저장 방법을 묻거나 찾고 있는 걸 알려 주세요.','Demande comment ajouter un site aux favoris ou dis-moi ce que tu cherches.'],
     images:['找图片工具','找圖片工具','Find image tools','画像ツール','이미지 도구','Outils image'],
     game:['推荐小游戏','推薦小遊戲','Suggest games','ゲームを探す','게임 추천','Des jeux'],
     more:['换一批','換一批','More results','次の候補','다른 결과','Autres résultats'],
@@ -103,9 +103,12 @@ window.GuideContext = (() => {
       const group=groups.find(([, ,exp])=>exp.test(simple));
       const options=group?{section:group[0],category:group[1],limit:200}:{limit:60};
       const hits=Search.suggest(group?'':term,options);
+      return results(hits);
+    }
+    function results(hits,message){
       if(!hits.length)return;
       context={kind:'results',hits};
-      return showBatch(0);
+      return showBatch(0,message);
     }
     function rememberArticle(note){
       const data=tx(note.text);
@@ -158,7 +161,7 @@ window.GuideContext = (() => {
       if(!context)return;
       return {ids:context.hits.map(h=>h.id).filter(Boolean),offset:context.offset,index:context.index};
     }
-    return {reset,follow,search,rememberArticle,rememberSetting,snapshot};
+    return {reset,follow,search,results,rememberArticle,rememberSetting,snapshot};
   }
   return {create,say,followIntent,groupFor:q=>groups.find(([, ,exp])=>exp.test(simplify(q)))?.slice(0,2)};
 })();

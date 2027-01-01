@@ -251,8 +251,7 @@ const glassProjection = (() => {
       sample(node, value, radius);
       align();
     } else {
-      const panel = node.matches('.settings-options, .credit-notes');
-      node.style.setProperty(panel ? '--sheet-refract' : '--refract', value);
+      node.style.setProperty('--refract', value);
     }
   }
   const pending = new Set();
@@ -269,10 +268,7 @@ const glassProjection = (() => {
       observer.observe(node);
     });
   }
-  // 对话框会随搜索词、字号和方向改变长宽。仅展开后为当前尺寸生成位移图。
-  observe('.ps-box, .release-panel, .reader-page, .xk-panel, .boardgames-panel', 'dialog-rim', 88, 6);
-  observe('.cabin-panel', 'cabin-rim', 88, 6);
-  observe('.settings-options, .credit-notes', 'popover-rim', 69, 8);
+  // 正文页直接显示壁纸。只在较小的控件和侧栏上采样，避免重绘全屏位移图。
   observe('.sidebar', 'sidebar-rim', 68, 5);
   observe('.guest-actions', 'guest-rim', 40, 3);
   observe('.halo', 'orb-rim', 96, .75);
