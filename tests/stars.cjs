@@ -26,7 +26,8 @@ async function run(browser,touch) {
     bubbles:true,cancelable:true,button:2,pointerType:touch?'touch':'mouse',shiftKey:!touch
   }));
   const off=[0,false,false],on=[1,true,false],saved=[1,true,true];
-  const moveOff=()=>page.mouse.move(1,1);
+  // 左边缘会展开侧栏。量卡片标题宽度时，先回到正文上方的空白处。
+  const moveOff=()=>page.mouse.move(680,1);
   const state=async expected=>assert.deepEqual(await star.evaluate(visual),expected);
   const checkThemes=async()=>{
     const choose=mode=>page.locator('#settingsMenu button[data-theme="'+mode+'"]').evaluate(el=>el.click());
@@ -113,6 +114,8 @@ async function run(browser,touch) {
     await page.keyboard.press('Tab');await state(off);
     await label.dispatchEvent('pointerover',{pointerType:'touch'});
     await state(on);await page.mouse.move(10,20);await state(off);
+    await page.waitForSelector('#sidebar[data-peek]');
+    await moveOff();await page.waitForSelector('#sidebar:not([data-peek])');
     const group=page.locator('.link-card[data-site-id="tools/Desmos"]');
     const second=page.locator('[data-save-site="tools/Desmos"]');
     const child=group.locator('a.split-item').first();

@@ -106,7 +106,7 @@ const model=process.env.GUIDE_GGUF;
     for (const word of ['站点分类','文章','自定义首页']) assert.ok(data.layout.direct.includes(word));
     for(const word of ['四个图标','向页面顶部滚动','松手切页','取消','更多'])assert.ok(data.bar.direct.includes(word),word);
     assert.deepEqual(data.sidebar.ids,['settings','theme','other-actions']);
-    for (const word of ['底部','更多','全屏菜单','标题旁','设置','外观','其他']) assert.ok(data.sidebar.direct.includes(word));
+    for (const word of ['高亮','窗口最左侧','底部','更多','全屏菜单','标题旁','设置','外观','其他']) assert.ok(data.sidebar.direct.includes(word),word);
     assert.ok(data.wallpaper.direct.includes('外观'));
     assert.equal(data.share.ids[0],'share');
     assert.equal(data.lastPage.ids[0],data.pageIDs.at(-1));

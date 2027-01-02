@@ -415,7 +415,8 @@ async function run(browser) {
   const menuKey = await page.locator('#sidebarOpen').boundingBox();
   const bar = await page.locator('#mobileBottomNav').boundingBox();
   assert.equal(bar.x,16);
-  assert.equal(bar.height,64);
+  assert.equal(bar.height,56);
+  assert.ok([logo,middle,menuKey].every(cell=>cell.height>=44 && cell.width>=44));
   assert.ok(logo.x < middle.x && middle.x + middle.width <= menuKey.x + 1);
   assert.ok(menuKey.x + menuKey.width <= bar.x + bar.width + 1);
   await page.setViewportSize({ width: 390, height: 844 });

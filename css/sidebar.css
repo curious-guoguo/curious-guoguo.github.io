@@ -18,7 +18,7 @@ html[data-theme=light] {
   --rail-choice:linear-gradient(125deg,#ffffffc9,#e5efff8a);
 }
 .mobile-bottom-nav,.side-head { display:none; }
-#sidebar,.mobile-bottom-nav {
+#sidebar {
   border:1px solid var(--rail-line);
   color:var(--ink); background:var(--rail-surface);
   box-shadow:var(--rail-rim);
@@ -102,10 +102,9 @@ html.starting :is(.side-tools,.side-actions,#sideFavorites,#sideArticles) { visi
   :root[data-rail]:has(#sidebar[data-peek]) .page-host { margin-inline-start:calc(var(--rail-left) + var(--sidebar-width) + 4px); }
   :root[data-rail] #sidebar:not([data-peek]) { width:var(--rail-width); }
   :root[data-rail] #sidebar:not([data-peek]) .side-scroll :is(a,button)>span { opacity:0; transform:translateX(-6px); }
-  :root[data-rail] #sidebar:not([data-peek]) .nav-lens { opacity:0; }
-  :root[data-rail] #sidebar:not([data-peek]) .side-scroll :is(#siteNav,.side-tools,.side-actions) :is(a,button) {
-    box-shadow:none; color:var(--ink-2); background:none; font-weight:500; outline:none;
-  }
+  /* 同一片选中高光随栏宽伸缩。打开功能页时让位给该页图标。 */
+  :root[data-rail] #sidebar:not([data-peek]):not(:has(.side-scroll [aria-expanded=true])) #siteNav a[aria-current=page],
+  :root[data-rail] #sidebar:not([data-peek]) .side-scroll button[aria-expanded=true] { color:var(--accent); }
   :root[data-rail][data-glass] #sidebar[data-peek] { background:var(--pane-shine),color-mix(in srgb,var(--panel) 64%,transparent); }
   html:lang(fr) #sidebar .side-scroll :is(a,button) { font-size:.89rem; gap:10px; }
   html[data-input=mouse] #sidebar .side-scroll :is(a,button):hover {
@@ -121,7 +120,6 @@ html.starting :is(.side-tools,.side-actions,#sideFavorites,#sideArticles) { visi
     body>#sidebar { transition:width .38s cubic-bezier(.22,1.2,.36,1),background-color .24s; }
     #sidebar .side-scroll :is(a,button)>span { transition:opacity .2s .045s,transform .3s var(--bounce-soft); }
     :root[data-rail] #sidebar:not([data-peek]) .side-scroll :is(a,button)>span { transition:opacity .13s,transform .23s; }
-    #sidebar .nav-lens { transition:opacity .2s; }
     #sidebar .side-scroll :is(.icon,.cabin-icon) { transition:transform .35s var(--bounce); }
     #sidebar .side-scroll :is(a,button) { transition:scale .4s var(--bounce),background-color .18s,color .2s; }
     html[data-input=mouse] #sidebar .side-scroll :is(a,button):hover > svg { transform:scale(1.09); }
@@ -144,22 +142,53 @@ html.starting :is(.side-tools,.side-actions,#sideFavorites,#sideArticles) { visi
 @media (max-width:960px) {
   :root {
     --slide-pad-top:calc(24px + env(safe-area-inset-top));
-    --header-height:env(safe-area-inset-top); --rail-bottom:calc(96px + env(safe-area-inset-bottom));
+    --header-height:env(safe-area-inset-top);
+    --bar-height:56px;
+    --bar-gap:16px;
+    --rail-bottom:calc(var(--bar-height) + 2 * var(--bar-gap) + env(safe-area-inset-bottom));
   }
   body { height:100dvh; flex-direction:column; }
   body>#sidebar { display:none; }
+  /* 底栏保留一层透光的底，不重复叠加卡片的色调。高光集中在上下边缘。 */
   .mobile-bottom-nav {
-    position:fixed; z-index:105; bottom:calc(16px + env(safe-area-inset-bottom));
+    position:fixed; z-index:105; bottom:calc(var(--bar-gap) + env(safe-area-inset-bottom));
     inset-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right));
-    margin-inline:auto; max-width:620px; display:flex; align-items:center; height:64px;
-    padding:0 8px; border-radius:32px; overflow:hidden;
+    margin-inline:auto; max-width:620px; display:flex; align-items:center; height:var(--bar-height);
+    padding:0 8px; border-radius:999px; overflow:hidden; isolation:isolate;
+    --bar-tint:rgb(var(--glass-rgb,162 196 242) / .055);
+    --bar-glint:linear-gradient(180deg,#eef8ff30,transparent 18%,#e2f2ff04 77%,#daeeff12);
+    --bar-face:rgb(13 25 47 / .52);
+    --bar-line:#e4f2ff42;
+    --bar-top:#ffffff69;
+    --bar-bottom:#d9eeff3b;
+    --bar-shadow:#0209192b;
+    --bar-pick:#e5efff20;
+    --bar-press:#e5efff36;
+    --bar-frost:blur(calc(16px * var(--glass-blur,1))) saturate(125%);
+    background:var(--bar-glint),linear-gradient(var(--bar-tint),var(--bar-tint)),var(--bar-face);
+    box-shadow:0 0 0 .45px var(--bar-line),inset 0 1px .65px var(--bar-top),
+      inset 0 -1px .85px var(--bar-bottom),inset 0 0 0 .5px var(--bar-bottom),
+      0 2px 9px -2px var(--bar-shadow);
+    -webkit-backdrop-filter:var(--bar-frost); backdrop-filter:var(--bar-frost);
   }
+  html[data-theme=light] .mobile-bottom-nav {
+    --bar-tint:rgb(var(--glass-rgb,205 232 255) / .04);
+    --bar-glint:linear-gradient(180deg,#ffffff8a,#ffffff0d 17%,transparent 65%,#ffffff45 94%,#ffffff91);
+    --bar-face:rgb(250 253 255 / .35);
+    --bar-line:#283a5554;
+    --bar-top:#fff;
+    --bar-bottom:#ffffffdc;
+    --bar-shadow:#334a6716;
+    --bar-pick:#213c6015;
+    --bar-press:#ffffff9e;
+  }
+  html[data-glass=lite] .mobile-bottom-nav { --bar-frost:var(--frost); }
   .mobile-bottom-nav :is(a,button) {
     width:25%; height:calc(100% - 8px); min-height:44px; border-radius:28px; padding:3px 1px;
-    justify-content:center; flex-direction:column; gap:4px; font-size:.75rem;
+    justify-content:center; flex-direction:column; gap:2px; font-size:.75rem;
     line-height:1.15; text-align:center; overflow-wrap:anywhere;
   }
-  .mobile-bottom-nav svg { width:22px; height:22px; flex:none; }
+  .mobile-bottom-nav svg { width:21px; height:21px; flex:none; }
   .mobile-bottom-nav.has-glass {
     --bar-room:calc(100% - max(16px,env(safe-area-inset-left)) - max(16px,env(safe-area-inset-right)));
     width:min(620px,var(--bar-room)); touch-action:pan-y pinch-zoom;
@@ -167,20 +196,20 @@ html.starting :is(.side-tools,.side-actions,#sideFavorites,#sideArticles) { visi
   }
   .mobile-bottom-nav.has-glass :is(a,button) { position:relative; overflow:visible; }
   .mobile-bottom-nav.has-glass :is(a,button) span {
-    position:absolute; bottom:6px; inset-inline:0; white-space:nowrap;
+    position:absolute; bottom:4px; inset-inline:0; white-space:nowrap;
   }
-  .mobile-bottom-nav.has-glass svg { translate:0 -8.5px; }
+  .mobile-bottom-nav.has-glass svg { translate:0 -8px; }
   .mobile-bottom-nav.has-glass .tab-glass {
     position:absolute; inset:4px auto 4px 8px; width:calc((100% - 16px)/4); z-index:-1;
     pointer-events:none; border-radius:99px;
-    background:var(--pane-shine),color-mix(in srgb,var(--accent) 11%,var(--surface));
-    box-shadow:inset 0 1px 1px var(--top-light),0 1px 5px -3px var(--shade);
+    background:var(--bar-pick);
   }
   .mobile-bottom-nav.has-glass[data-holding] .tab-glass {
-    background:var(--pane-shine),color-mix(in srgb,var(--accent) 18%,var(--surface));
-    box-shadow:inset 0 0 0 1px #ffffff70,inset 0 -2px 5px #ffffff30,0 3px 11px -3px var(--shade);
+    background:var(--bar-press);
+    box-shadow:inset 0 0 0 .6px var(--bar-top),inset 0 -1px 3px var(--bar-bottom),0 2px 8px -2px var(--shade);
   }
-  .mobile-bottom-nav.has-glass[data-compact] { width:min(228px,var(--bar-room)); height:52px; }
+  .mobile-bottom-nav.has-glass[data-compact] { width:min(228px,var(--bar-room)); height:50px; }
+  .mobile-bottom-nav.has-glass[data-compact] .tab-glass { inset-block:3px; }
   .mobile-bottom-nav.has-glass[data-compact] span { opacity:0; translate:0 6px; pointer-events:none; }
   .mobile-bottom-nav.has-glass[data-compact] svg { translate:0; }
   #mobileBottomNav.has-glass :is(a,button) { background:none; box-shadow:none; transform:none; scale:1; }
@@ -192,13 +221,18 @@ html.starting :is(.side-tools,.side-actions,#sideFavorites,#sideArticles) { visi
   }
   .mobile-bottom-nav .active svg { color:var(--accent); }
   .mobile-bottom-nav :is(a,button):active { background-color:var(--surface-hover); }
+  /* 轻触返回时「更多」会恢复焦点。键盘仍显示完整焦点环。 */
+  html[data-input=touch] #sidebarOpen:focus-visible { outline:none; }
   html:lang(fr) .mobile-bottom-nav span { font-size:.7rem; }
   .page-host { margin-bottom:var(--rail-bottom); }
-  /* 内容从底栏后方经过，滚至末尾或用键盘定位时保留完整的操作空间。 */
+  /* 正文在图标前淡出。即使系统没有合成模糊，底栏下也只有壁纸。 */
   :root:not([data-keyboard]) .page-host #deck {
     height:calc(100% + var(--rail-bottom));
-    --bottom-fade:linear-gradient(#000 calc(100% - var(--rail-bottom)),#0005 calc(100% - var(--rail-bottom) + 48px),transparent);
+    --fade-stop:calc(var(--rail-bottom) - var(--bar-gap) - 6px);
+    --bottom-fade:linear-gradient(#000 calc(100% - var(--rail-bottom)),
+      #0005 calc(100% - var(--fade-stop) - 6px),transparent calc(100% - var(--fade-stop)));
     -webkit-mask-image:var(--bottom-fade); mask-image:var(--bottom-fade);
+    clip-path:inset(0 0 var(--fade-stop));
   }
   :root:not([data-keyboard]) #deck .slide-body {
     padding-bottom:var(--rail-bottom);
@@ -227,9 +261,6 @@ html.starting :is(.side-tools,.side-actions,#sideFavorites,#sideArticles) { visi
   html[data-glass=full] #navDrawer #sidebar { backdrop-filter:var(--refract,none); }
   /* 部分 WebKit 合成路径会跳过顶层对话框的背景模糊。保留壁纸，避免两页文字重叠。 */
   @supports (-webkit-backdrop-filter:blur(1px)) or (not (backdrop-filter:blur(1px))) {
-    html[data-glass] .mobile-bottom-nav {
-      background:var(--pane-shine),color-mix(in srgb,var(--panel) 81%,transparent);
-    }
     #navDrawer[open] ~ .page-host { opacity:0; }
     @media (prefers-reduced-motion:no-preference) {
       .page-host { transition:opacity .13s; }
@@ -293,8 +324,7 @@ html.starting :is(.side-tools,.side-actions,#sideFavorites,#sideArticles) { visi
     #settingsMenu .settings-sub { gap:5px; }
   }
   @media(max-height:540px) and (orientation:landscape) {
-    :root { --rail-bottom:calc(64px + env(safe-area-inset-bottom)); --slide-pad-top:calc(12px + env(safe-area-inset-top)); }
-    .mobile-bottom-nav { height:52px; bottom:calc(6px + env(safe-area-inset-bottom)); }
+    :root { --bar-height:52px; --bar-gap:6px; --slide-pad-top:calc(12px + env(safe-area-inset-top)); }
     .mobile-bottom-nav :is(a,button) { gap:2px; font-size:.71rem; }
     .mobile-bottom-nav svg { height:19px; width:19px; }
     .mobile-bottom-nav.has-glass :is(a,button) span { bottom:3px; }
@@ -317,10 +347,10 @@ html.starting :is(.side-tools,.side-actions,#sideFavorites,#sideArticles) { visi
     .mobile-bottom-nav.has-glass :is(a,button) { transition:color .15s; }
     .mobile-bottom-nav.has-glass svg { transition:translate .36s var(--bounce-soft); }
     .mobile-bottom-nav.has-glass .tab-glass {
-      transition:translate .39s cubic-bezier(.22,1.11,.28,1),scale .39s var(--bounce-soft),box-shadow .24s;
+      transition:translate .39s cubic-bezier(.22,1.11,.28,1),scale .39s var(--bounce-soft),box-shadow .24s,background-color .2s;
     }
-    .mobile-bottom-nav.has-glass[data-holding] .tab-glass { scale:1.065 1.10; transition-duration:.38s,.12s,.12s; }
-    .mobile-bottom-nav.has-glass[data-sliding] .tab-glass { scale:1.12 1.1; transition-property:scale,box-shadow; }
+    .mobile-bottom-nav.has-glass[data-holding] .tab-glass { scale:1.065 1.08; transition-duration:.38s,.12s,.12s,.12s; }
+    .mobile-bottom-nav.has-glass[data-sliding] .tab-glass { scale:1.12 1.08; transition-property:scale,box-shadow,background-color; }
     #navDrawer[open] { clip-path:inset(0 round 0); animation:unfold-menu .39s cubic-bezier(.2,.8,.23,1) backwards; }
     #navDrawer[open] .side-scroll>* { animation:menu-rise .32s .045s cubic-bezier(.24,1.05,.31,1) both; }
     @keyframes unfold-menu {
@@ -349,6 +379,7 @@ html.starting :is(.side-tools,.side-actions,#sideFavorites,#sideArticles) { visi
 }
 @media (forced-colors:active),(prefers-contrast:more),(prefers-reduced-transparency:reduce) {
   #sidebar,.mobile-bottom-nav, :root[data-rail] #sidebar[data-peek] { background:var(--panel); border:1px solid currentColor; }
+  .mobile-bottom-nav { box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
   #sidebar [aria-current],#sidebar .side-scroll button[aria-expanded=true],.mobile-bottom-nav .active { outline:2px solid currentColor; outline-offset:-3px; }
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {

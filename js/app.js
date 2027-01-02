@@ -432,6 +432,7 @@ function initSettings() {
       if (paper === 'tide') delete document.documentElement.dataset.wallpaper;
       else document.documentElement.dataset.wallpaper = paper;
       safeSet('site_wallpaper', paper);
+      syncBrowserColor();
       for (const choice of document.querySelectorAll('button[data-paper]')) {
         choice.setAttribute('aria-pressed', String(choice.dataset.paper === paper));
       }
@@ -547,6 +548,26 @@ function entryFromHash() {
   if(location.hash==='#ask-g'&&document.getElementById('askG'))return ()=>Cabin.show('guide');
 }
 
+// 快速横拖后紧接着轻点，浏览器有时只发送 pointerup，省略 click。
+// 仅在同一个触摸目标内松手才算点选。竖向滚动、取消和拖出均不触发。
+function releasedTap(e, cell) {
+  if (e?.type !== 'pointerup' || e.pointerType !== 'touch' || !cell) return null;
+  return cell.contains(document.elementFromPoint(e.clientX,e.clientY)) ? cell : null;
+}
+
+// 手势已经提交或取消时，阻止浏览器在原坐标补点新打开的菜单。
+// 保留键盘、辅助技术和程序触发的点击，以及未接管的原生操作。
+function guardGestureClicks(bar, handled, signal) {
+  bar.addEventListener('touchend',e => {
+    if (handled() && e.cancelable && !e.touches.length) e.preventDefault();
+  },{passive:false,signal});
+  bar.addEventListener('click',e => {
+    if (!e.detail || !handled()) return;
+    e.preventDefault();
+    e.stopPropagation();
+  },{capture:true,signal});
+}
+
 // 底栏只有一片活动玻璃。拖动期间仅预览，抬手后仍由原来的入口负责导航。
 function initMobileBar() {
   const bar = document.getElementById('mobileBottomNav');
@@ -601,7 +622,7 @@ function initMobileBar() {
   bar.addEventListener('pointerdown',e => {
     if (!e.isPrimary || e.button || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || gesture) return;
     suppress = false;
-    gesture = {id:e.pointerId,x:e.clientX,y:e.clientY};
+    gesture = {id:e.pointerId,x:e.clientX,y:e.clientY,cell:e.target.closest('a,button')};
     bar.setAttribute('data-holding','');
   });
   bar.addEventListener('dragstart',e => { if (gesture) e.preventDefault(); });
@@ -641,23 +662,17 @@ function initMobileBar() {
     const inside = e?.type === 'pointerup' && e.clientX >= box.left && e.clientX <= box.right &&
       e.clientY >= box.top && e.clientY <= box.bottom;
     if (sliding && inside) slide(e.clientX);
-    const choice = preview;
+    const choice = sliding ? preview : releasedTap(e,gesture.cell);
     gesture = preview = null;
-    suppress = sliding || !inside;
+    suppress = sliding || !inside || !!choice;
     choice?.removeAttribute('data-preview');
     bar.removeAttribute('data-sliding');
     bar.removeAttribute('data-holding');
     if (bar.hasPointerCapture(id)) bar.releasePointerCapture(id);
-    if (sliding && inside && choice) choice.click();
+    if (inside && choice) choice.click();
     follow();
   }
-  // 拖动产生的兼容 click 不应触发第二次跳转，键盘和无障碍激活不受影响。
-  bar.addEventListener('click',e => {
-    if (!suppress || !e.detail) return;
-    suppress = false;
-    e.preventDefault();
-    e.stopPropagation();
-  },true);
+  guardGestureClicks(bar,() => suppress);
   for (const type of ['pointerup','pointercancel','lostpointercapture']) {
     bar.addEventListener(type,e => { if (type !== 'lostpointercapture' || e.target === bar) finish(e); });
   }
@@ -707,18 +722,19 @@ function initSegmentInput(bar) {
     const inside = e?.type === 'pointerup' && e.clientX >= r.left && e.clientX <= r.right &&
       e.clientY >= r.top && e.clientY <= r.bottom;
     if (drag && inside) point(e);
-    const target = preview;
+    const target = drag ? preview : releasedTap(e,press.cell);
     press = preview = null;
-    suppress = drag || !inside;
+    suppress = drag || !inside || !!target;
     target?.removeAttribute('data-preview');
     bar.removeAttribute('data-dragging');
     if (bar.hasPointerCapture(id)) bar.releasePointerCapture(id);
-    if (drag && inside && target?.isConnected) target.click();
+    if (inside && target?.isConnected) target.click();
   }
   bar.addEventListener('pointerdown',e => {
-    if (!e.isPrimary || e.button || press || !e.target.closest('button')) return;
+    const cell = e.target.closest('button');
+    if (!e.isPrimary || e.button || press || !cell) return;
     suppress = false;
-    press = {id:e.pointerId,x:e.clientX,y:e.clientY};
+    press = {id:e.pointerId,x:e.clientX,y:e.clientY,cell};
   });
   bar.addEventListener('pointermove',e => {
     if (press?.id !== e.pointerId) return;
@@ -738,13 +754,7 @@ function initSegmentInput(bar) {
   bar.addEventListener('pointerleave',e => {
     if (press && !press.drag && e.pointerType === 'mouse') end();
   });
-  // 拖动提交一次，跳过随后产生的兼容鼠标点击。
-  bar.addEventListener('click',e => {
-    if (!suppress || !e.detail) return;
-    suppress = false;
-    e.preventDefault();
-    e.stopPropagation();
-  },true);
+  guardGestureClicks(bar,() => suppress,signal);
   bar.addEventListener('keydown',e => {
     if (e.altKey || e.metaKey || e.ctrlKey || !e.target.matches('button')) return;
     const buttons = [...bar.querySelectorAll('button')];

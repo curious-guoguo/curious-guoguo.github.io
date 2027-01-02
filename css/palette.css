@@ -93,6 +93,22 @@ html[data-theme=light]:not([data-wallpaper]) .starfield { opacity:.51; }
 html:not([data-wallpaper]) .glass-sample::before { opacity:.43; }
 html[data-wallpaper]:not([data-theme=light]) { --ink-2:#e1eaff; --ink-3:#cfdef9; --sheet-color:#08163251; }
 html[data-wallpaper][data-theme=light] { --ink-2:#223451; --ink-3:#354867; --sheet-color:#f8fbff64; }
+/* 浏览器可能只沿用文档底色。让壁纸两端柔和过渡到同一种颜色，安全区仍由各控件留出。 */
+@media (max-width:960px) and (display-mode:browser) {
+  :root { --browser-edge:#102041; }
+  :root[data-wallpaper=aurora] { --browser-edge:#0d243e; }
+  :root[data-wallpaper=sunset] { --browser-edge:#281740; }
+  :root[data-theme=light] { --browser-edge:#daeaff; }
+  :root[data-theme=light][data-wallpaper=aurora] { --browser-edge:#e0f5f7; }
+  :root[data-theme=light][data-wallpaper=sunset] { --browser-edge:#f6e6f7; }
+  html:root,html:root body { background-color:var(--browser-edge); }
+  body::after {
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    --fade:clamp(38px,10dvh,84px);
+    background:linear-gradient(to bottom,var(--browser-edge) 6px,transparent var(--fade),
+      transparent calc(100% - var(--fade)),var(--browser-edge) calc(100% - 6px));
+  }
+}
 dialog { --dialog-radius:22px; }
 html[data-glass] :is(.link-card,.vote-card,.project),
 .help-links > :is(button,a), html .feature-link {

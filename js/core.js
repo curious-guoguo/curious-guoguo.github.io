@@ -12,8 +12,18 @@ const InputMode = (() => {
   function select(mode) {
     if (root.dataset.input !== mode) root.dataset.input = mode;
   }
+  let mouseX, mouseY;
   function pointer(event) {
-    select(event.pointerType === 'mouse' && hover.matches ? 'mouse' : 'touch');
+    if (event.pointerType === 'mouse' && hover.matches) {
+      // 窗口缩放或正文让位时，静止指针下方的元素也会更换。此时保留键盘焦点。
+      if (event.type === 'pointerover' && event.clientX === mouseX && event.clientY === mouseY) return;
+      mouseX = event.clientX;
+      mouseY = event.clientY;
+      select('mouse');
+    } else {
+      mouseX = mouseY = undefined;
+      select('touch');
+    }
   }
   function reset() {
     select(hover.matches ? 'keyboard' : 'touch');
@@ -380,6 +390,13 @@ function updateThemeLabel() {
   button.setAttribute('aria-label', label);
   button.dataset.hint = label + ' (T)';
 }
+function syncBrowserColor() {
+  const root = document.documentElement;
+  const edge = getComputedStyle(root).getPropertyValue('--browser-edge').trim();
+  const color = edge || (root.dataset.theme === 'light' ? '#f5f7ff' : '#0b1021');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+}
+matchMedia('(max-width:960px) and (display-mode:browser)').addEventListener('change',syncBrowserColor);
 function applyTheme(pref) {
   if (pref !== 'auto' && pref !== 'light' && pref !== 'dark') pref = 'dark';
   themePreference = pref;
@@ -389,9 +406,7 @@ function applyTheme(pref) {
   if (resolved === 'light') document.documentElement.dataset.theme = 'light';
   else document.documentElement.removeAttribute('data-theme');
 
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', resolved === 'light' ? '#f5f7ff' : '#0b1021');
-
+  syncBrowserColor();
   updateThemeLabel();
   updateThemeButtons(pref);
   syncGiscusTheme(resolved);

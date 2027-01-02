@@ -50,8 +50,18 @@ async function verify(browser) {
       assert.ok(position >= 0, width + 'px 已选按钮被遮挡 ' + (-position));
     }
     assert.ok(visible > 0);
+    // 弹出全屏菜单后，原触点下方可能正好是「外观」或「其他」，避免一次点按操作两次。
+    await page.evaluate(() => {
+      window.menuTaps = [];
+      window.recordMenuTap = e => window.menuTaps.push(e.target.closest('a,button')?.id || e.target.tagName);
+      document.addEventListener('click', window.recordMenuTap);
+    });
     await page.tap('#sidebarOpen');
     await page.waitForSelector('#navDrawer[open] .main-nav');
+    assert.deepEqual(await page.evaluate(() => {
+      document.removeEventListener('click', window.recordMenuTap);
+      return window.menuTaps;
+    }), ['sidebarOpen'], width + 'px 更多只触发一次');
     const cells=await page.locator('.side-scroll :is(button,a)').evaluateAll(ns=>ns.map(el=>{
       el.scrollIntoView({block:'nearest',behavior:'instant'});
       const r=el.getBoundingClientRect();
@@ -95,8 +105,22 @@ async function verify(browser) {
   assert.equal(await page.locator('#sidebar').evaluate(n=>getComputedStyle(n).borderRadius),'26px');
   assert.ok(Math.abs(original.y+original.height/2-384)<1);
   assert.ok(closed.every((c,i)=>c.opacity==='0' && c.x===closed[0].x && c.h>=32 && c.y>=0 && c.b<=768 && (!i||c.y>=closed[i-1].b)));
-  assert.equal(new Set(closed.map(({fg,bg,shadow})=>fg+bg+shadow)).size,1,'没有提前标识选中项');
-  assert.equal(await page.locator('.nav-lens').evaluate(n=>getComputedStyle(n).opacity),'0');
+  assert.equal(closed.filter(item=>item.fg!==closed[0].fg).length,1,'收起只高亮一个入口');
+  assert.notEqual(closed.find(item=>item.label==='首页').fg,closed[0].fg);
+  assert.equal(await page.locator('.nav-lens').evaluate(n=>getComputedStyle(n).opacity),'1');
+  const marker=await rect('.nav-lens'),selected=await rect('#siteNav [aria-current=page]');
+  assert.ok(Math.abs(marker.y-selected.y)<1 && Math.abs(marker.height-selected.height)<1);
+  for(const y of [1,384,767]){
+    await page.mouse.move(1,y);
+    await page.waitForSelector('#sidebar[data-peek]');
+    assert.equal((await rect('#sidebar')).width,208);
+    await page.mouse.move(17,384);
+    await enter();
+    await page.mouse.move(0,384);
+    assert.equal((await rect('#sidebar')).width,208,'从侧栏移至窗口边缘不应收起');
+    await leave();
+    await page.waitForSelector('#sidebar:not([data-peek])');
+  }
   assert.equal(await page.locator('#sidebarToggle:visible').count(),0);
   await enter();
   const expanded=await rect('#sidebar'),shifted=await rect('#deck'),opened=await state();
@@ -105,8 +129,29 @@ async function verify(browser) {
   assert.ok(opened.every((n,i)=>n.opacity==='1'&&n.label&&n.y===closed[i].y&&n.x===closed[i].x),'图标展开时保持原位');
   assert.equal(opened.filter((r,i)=>i&&r.y-opened[i-1].b>12).length,2);
   await leave();assert.deepEqual(await rect('#sidebar'),original);assert.deepEqual(await rect('#deck'),deck);
+  // 矮窗口需要滚动图标列。来回切页后，普通页面和功能页都只标出一个可见入口。
+  await page.setViewportSize({width:1160,height:400});
+  const inside=async selector=>{
+    const view=await rect('.side-scroll'),target=await rect(selector);
+    assert.ok(target.y>=view.y-1 && target.y+target.height<=view.y+view.height+1,selector);
+    const rows=await state();
+    assert.equal(rows.filter(r=>r.fg!==rows[0].fg).length,1,'只有当前入口高亮');
+  };
+  await page.evaluate(()=>document.querySelector('#featureMenu').click());
+  await page.waitForSelector('#settingsMenu[open]');
+  await inside('#featureMenu');
+  await page.click('#settingsClose');await leave();await inside('#siteLogo');
+  await page.setViewportSize({width:1366,height:768});
   await page.keyboard.press('Tab');
   await page.focus('#sideGuide');
+  assert.equal((await rect('#sidebar')).width,expanded.width);
+  await page.evaluate(() => {
+    // 模拟窗口缩放后静止指针下方的内容换了位置。
+    document.querySelector('#deck').dispatchEvent(new PointerEvent('pointerover',{
+      pointerType:'mouse',bubbles:true,clientX:1060,clientY:15
+    }));
+  });
+  assert.equal(await page.getAttribute('html','data-input'),'keyboard');
   assert.equal((await rect('#sidebar')).width,expanded.width);
   await page.click('#settingsButton');
   await page.click('#pinSidebar');

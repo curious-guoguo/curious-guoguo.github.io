@@ -1,6 +1,54 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "7.2.2",
+    "date": "2027-01-02",
+    "text": {
+      "zh": {
+        "title": "手机底栏更薄，侧栏标出当前位置",
+        "items": [
+          "手机的四个入口共用一条更薄的玻璃底栏。壁纸在页面上下边缘过渡到与主题相配的底色。",
+          "电脑侧栏收起后仍会高亮当前入口。鼠标移到侧栏或窗口最左侧的任意高度都能展开。"
+        ]
+      },
+      "zh-TW": {
+        "title": "手機底欄更輕薄，側邊欄標出目前位置",
+        "items": [
+          "手機的四個入口共用一條更薄的玻璃底欄。桌布在頁面上下邊緣漸變為搭配主題的底色。",
+          "電腦側邊欄收合後仍會標示目前所在的位置。將滑鼠移到側邊欄或視窗最左側的任意高度即可展開。"
+        ]
+      },
+      "en": {
+        "title": "A slimmer bar and a visible current tab",
+        "items": [
+          "The four mobile tabs share a thinner glass bar. The wallpaper fades into a matching background color at the top and bottom of the page.",
+          "The collapsed desktop sidebar highlights the current page. Move the pointer over it or anywhere along the left edge of the window to expand it."
+        ]
+      },
+      "ja": {
+        "title": "スマホの下部バーを薄く、現在地をわかりやすく",
+        "items": [
+          "スマホでは4つの項目を薄いガラスのバーにまとめました。ページの上下で壁紙がテーマに合った背景色になじみます。",
+          "パソコンではサイドバーを閉じても現在の項目が強調されます。サイドバーかウィンドウの左端にポインタを合わせると展開します。"
+        ]
+      },
+      "ko": {
+        "title": "더 얇은 하단 막대와 현재 위치 표시",
+        "items": [
+          "휴대폰에서 네 개의 탭을 얇은 유리 막대 하나에 담았습니다. 페이지 위아래 가장자리에서는 배경 화면이 테마에 맞는 색으로 자연스럽게 이어집니다.",
+          "컴퓨터에서 사이드바를 접어도 현재 항목이 강조됩니다. 사이드바나 창의 왼쪽 가장자리 어디에나 포인터를 올려 펼칠 수 있습니다."
+        ]
+      },
+      "fr": {
+        "title": "Une barre plus fine et un onglet actif bien visible",
+        "items": [
+          "Sur mobile, les quatre onglets partagent une barre en verre plus fine. Le fond d’écran se fond dans une couleur assortie au thème en haut et en bas de la page.",
+          "Sur ordinateur, la page active reste en surbrillance dans la barre latérale réduite. Pour la déployer, survolez la barre ou le bord gauche de la fenêtre à n’importe quelle hauteur."
+        ]
+      }
+    }
+  },
+  {
     "version": "7.2.1",
     "date": "2027-01-02",
     "text": {

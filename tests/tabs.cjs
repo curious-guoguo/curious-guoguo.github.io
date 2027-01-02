@@ -26,7 +26,7 @@ async function inspect(browser, motion) {
     return { lens:center(b.querySelector('.tab-glass')), cells:cells.map(center),
       names:cells.map(c=>getComputedStyle(c.querySelector('span')).opacity),
       heights:cells.map(c=>c.offsetHeight), active:cells.indexOf(b.querySelector('.active')),
-      compact:b.hasAttribute('data-compact'), width:b.offsetWidth, actions:cells.length };
+      compact:b.hasAttribute('data-compact'), width:b.offsetWidth, height:b.offsetHeight, actions:cells.length };
   });
   const settle = async () => p.waitForFunction(()=>!document.querySelector('#mobileBottomNav')
     .getAnimations({subtree:true}).some(a=>a.playState==='running' && a.effect.getTiming().iterations!==Infinity));
@@ -36,9 +36,12 @@ async function inspect(browser, motion) {
     await settle();
     const state = await position();
     assert.equal(state.actions,4);
+    assert.equal(state.height,compact?50:p.viewportSize().height<=540?52:56);
     assert.ok(state.heights.every(h=>h>=44));
     assert.ok(state.names.every(x=>x===(compact?'0':'1')));
     assert.ok(Math.abs(state.lens.x-state.cells[state.active].x)<1.1);
+    assert.ok(await p.evaluate(cells=>cells.every(({x,y})=>
+      !document.elementsFromPoint(x,y).some(el=>el.closest('#deck'))),state.cells),'不应点到底栏后面的卡片');
     return state;
   };
   const hash = () => new URL(p.url()).hash;
@@ -114,8 +117,23 @@ async function inspect(browser, motion) {
   const menu = p.locator('#navDrawer');
   assert.deepEqual(await menu.boundingBox(),{x:0,y:0,...p.viewportSize()});
   await p.tap('#appearanceButton');
+  const edge=async()=>p.evaluate(()=>{
+    const root=document.documentElement,color=getComputedStyle(root).getPropertyValue('--browser-edge').trim();
+    const actual=getComputedStyle(root).backgroundColor;
+    return {color,match:color===document.querySelector('meta[name=theme-color]').content &&
+      getComputedStyle(document.body).backgroundColor===actual &&
+      getComputedStyle(document.body,'::after').backgroundImage.includes(actual)};
+  });
+  await p.tap('#settingsMenu button[data-theme=light]');
+  const tide=await edge();
+  assert.ok(tide.match);
+  await p.tap('#settingsMenu button[data-paper=aurora]');
+  const aurora=await edge();
+  assert.ok(aurora.match && aurora.color!==tide.color);
   await p.tap('#settingsMenu button[data-theme=dark]');
   await p.waitForSelector('#settingsMenu button[data-theme=dark][aria-pressed=true]');
+  const dark=await edge();
+  assert.ok(dark.match && dark.color!==aurora.color);
   await p.waitForFunction(()=>{
     const g = document.querySelector('#settingsMenu [data-group=theme]');
     const a = g.querySelector('[aria-pressed=true]').getBoundingClientRect();
