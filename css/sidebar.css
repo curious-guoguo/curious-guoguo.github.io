@@ -86,13 +86,19 @@ html:not([data-glass]) :is(#sidebar,.mobile-bottom-nav) {
 #sidebar :is(button,a):focus-visible,html[data-input=keyboard] #sidebar .side-scroll :is(a,button):focus,
 .mobile-bottom-nav :is(button,a):focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
 html.starting :is(.side-tools,.side-actions,#sideFavorites,#sideArticles) { visibility:hidden; }
+@property --rail-rest {
+  syntax:'<length>';
+  inherits:false;
+  initial-value:0px;
+}
 @media (min-width:961px) {
+  .page-host { --rail-rest:calc(var(--rail-left) + var(--rail-width) + 4px); }
   body>#sidebar {
     position:fixed; left:var(--rail-left); inset-block:0; margin-block:auto; height:max-content; z-index:120;
     max-height:calc(100dvh - clamp(24px,9vh,80px));
   }
   .page-host { margin-inline-start:calc(var(--rail-left) + var(--sidebar-width) + 4px); }
-  :root[data-rail] .page-host { margin-inline-start:calc(var(--rail-left) + var(--rail-width) + 4px); }
+  :root[data-rail] .page-host { margin-inline-start:var(--rail-rest); }
   :root[data-rail]:has(#sidebar[data-peek]) .page-host { margin-inline-start:calc(var(--rail-left) + var(--sidebar-width) + 4px); }
   :root[data-rail] #sidebar:not([data-peek]) { width:var(--rail-width); }
   :root[data-rail] #sidebar:not([data-peek]) .side-scroll :is(a,button)>span { opacity:0; transform:translateX(-6px); }
@@ -366,16 +372,6 @@ html.starting :is(.side-tools,.side-actions,#sideFavorites,#sideArticles) { visi
 #settingsMenu .help-links > :is(a,button) { min-width:0; }
 #settingsMenu .feature-link:focus-visible { outline-offset:2px; }
 
-.option-heading { display:flex; align-items:center; gap:10px; justify-content:space-between; margin-bottom:10px; }
-#settingsMenu .option-heading h3 { margin:0; }
-#settingsMenu .option-heading .feature-link {
-  padding:5px 11px; min-height:38px; border-radius:12px; box-shadow:none; background:var(--surface); color:var(--accent);
-}
-#settingsMenu .option-heading .feature-link:hover { background:var(--surface-hover); }
-#settingsMenu .option-heading .feature-link .cabin-icon { width:17px; height:17px; }
 #settingsMenu #pinSidebar {
   min-height:62px; border-top:1px solid var(--line); cursor:pointer; font:inherit; color:inherit;
-}
-@media (max-width:960px) {
-  #settingsMenu .option-heading .feature-link { min-height:44px; }
 }

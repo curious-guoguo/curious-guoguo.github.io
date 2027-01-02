@@ -10,7 +10,7 @@
 .app-heading strong { overflow-wrap:anywhere; }
 .app-heading p { margin-top:4px; }
 .app-motion,.credit-list {
-  width:100%; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));
+  width:100%; display:grid; --tile-min:230px; grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--tile-fit,var(--tile-min))),1fr));
   align-items:center; gap:12px; margin-bottom:8px;
 }
 .credit-list { grid-template-columns:repeat(3,minmax(0,1fr)); }

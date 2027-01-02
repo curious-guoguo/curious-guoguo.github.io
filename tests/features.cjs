@@ -8,7 +8,7 @@ const locations = {
   sidebar:['search','guide','favorites'],
   articles:['notes','letters','library','write'],
   settings:['space','model'],
-  appearance:['sky','controls','motion','layout'],
+  appearance:['controls','sky','motion','layout'],
   other:['badges','machine','roadmap','releases','credits']
 };
 const externalPanels = {

@@ -213,7 +213,7 @@ const Cards = (() => {
       const counts = { all: this.cards.length };
       for (const { category } of this.cards) counts[category] = (counts[category] || 0) + 1;
       this.bar.setAttribute('aria-label', labels.label);
-      this.bar.replaceChildren(element('span', 'cat-bar-label', labels.label));
+      for (const previous of this.bar.querySelectorAll('button')) previous.remove();
       for (const key of ['all', ...SITE_DATA.categories[this.section]]) {
         const button = element('button', 'cat-chip');
         button.type = 'button';

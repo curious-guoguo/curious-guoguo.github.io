@@ -6,7 +6,7 @@
   };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const selector = '.destination, .hero-actions button, .icon-button, .sidebar, .illustration, .recovery nav a, .recovery .zero';
-  const extras = '.link-card, .vote-card, .note-link, .all-notes, .release, .directory-entry, .ps-item, .boardgames-item, .poki-game, .split-item, .cat-chip, .ps-filter, .settings-sub button, .project-actions button, .history-meta button';
+  const extras = '.link-card, .vote-card, .note-link, .all-notes, .release, .directory-entry, .ps-item, .boardgames-item, .poki-game, .split-item, .ps-filter, .settings-sub button, .project-actions button, .history-meta button';
   const detailed = () => document.documentElement.dataset.glass === 'full' && !document.documentElement.hasAttribute('data-still');
   let frame, current;
   function clear() {
@@ -45,7 +45,7 @@
   // 按下时，侧栏和卡片的高光落在实际触点。
   document.addEventListener('pointerdown', e => {
     if (reduce.matches || !e.isPrimary || e.button !== 0) return;
-    const surface = e.target.closest('.sidebar, .icon-button, .hero-actions button, .destination, .cat-chip, .recovery nav a')
+    const surface = e.target.closest('.sidebar, .icon-button, .hero-actions button, .destination, .recovery nav a')
       || (detailed() ? e.target.closest(extras) : null);
     if (!surface) return;
     const bounds = surface.getBoundingClientRect();
@@ -355,7 +355,7 @@ const glassProjection = (() => {
     if (surface.matches('.probe')) surface = surface.closest('.illustration').querySelector('.halo');
     if (surface.matches('.note-link') && !narrow.matches) surface = surface.closest('#noteList');
     if (samples.has(surface)) return samples.get(surface);
-    if (!surface.matches('.link-card, .vote-card, .cat-chip')) return null;
+    if (!surface.matches('.link-card, .vote-card')) return null;
     const radius = parseFloat(getComputedStyle(surface).borderTopLeftRadius);
     const value = lens('focus-rim', surface.offsetWidth, surface.offsetHeight, radius, 42, 2);
     if (!value) return null;
@@ -370,7 +370,7 @@ const glassProjection = (() => {
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const selector = '.destination, .hero-actions button, .icon-button, .sidebar, ' +
-    '.link-card, .vote-card, .note-link, .cat-chip, .guest-actions, .page-copy, .help-links .bug-report, .illustration .probe, .recovery nav a, .recovery .zero';
+    '.link-card, .vote-card, .note-link, .guest-actions, .page-copy, .help-links .bug-report, .illustration .probe, .recovery nav a, .recovery .zero';
   const light = document.createElement('div');
   light.className = 'contact-light';
   const reflection = document.createElement('span');

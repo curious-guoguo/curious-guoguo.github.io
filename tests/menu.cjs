@@ -47,8 +47,8 @@ async function run(browser, engine) {
   await close();
   await open('appearance');
   assert.equal(await page.innerText('#settingsTitle'),'Apparence');
-  assert.deepEqual(await groups(),['theme','wallpaper','glass']);
-  assert.deepEqual(await names(),['sky','controls','motion','layout']);
+  assert.deepEqual(await groups(),['theme','glass','wallpaper']);
+  assert.deepEqual(await names(),['controls','sky','motion','layout']);
   await page.tap('#settingsMenu [data-theme="light"]');
   await page.tap('#settingsMenu [data-paper="sunset"]');
   await page.tap('#settingsMenu [data-glass-mode="lite"]');

@@ -29,10 +29,14 @@ async function run(name){
     await p.waitForFunction(()=>document.querySelector('[id^="card-rim"] feDisplacementMap'));
     assert.equal(await bend(),1);
     await bridge('.hero-actions');
-    await p.click('#appearanceButton');await p.click('.control-launch');
+    await p.click('#appearanceButton');
+    await p.click('#settingsMenu [data-paper="sunset"]');assert.equal(await p.getAttribute('html','data-wallpaper'),'sunset');
+    await p.click('#settingsMenu [data-theme="light"]');assert.equal(await p.getAttribute('html','data-theme'),'light');
+    await p.click('.glass-options .control-launch');
     await p.waitForSelector('#cabin[data-page="controls"][open]');
-    await tab('paper','sunset');assert.equal(await p.getAttribute('html','data-wallpaper'),'sunset');
-    await tab('theme','light');assert.equal(await p.getAttribute('html','data-theme'),'light');
+    assert.equal(await p.locator('[data-tune=theme],[data-tune=paper]').count(),0);
+    assert.equal(await p.locator('.tune-choices .choice-glass').count(),2);
+    assert.equal(await p.locator('.cabin-bar #tuneReset').count(),1);
     await tab('tone','iris');assert.equal(await p.getAttribute('html','data-tint'),'iris');
     await fill('bend',60);await fill('fog',150);
     assert.ok(Math.abs(await bend()-.6)<.001);
@@ -42,11 +46,12 @@ async function run(name){
       return layer ? getComputedStyle(layer).filter : getComputedStyle(e).backdropFilter;
     });
     assert.match(active,/blur\(2\.7/);
-    await bridge('[data-tune="theme"] .tune-choices');
+    await bridge('[data-tune="quality"] .tune-choices');
     await p.click('#tune-join');
     await p.waitForSelector('.lens-join',{state:'detached'});
     assert.equal(await p.locator('#tune-calm').count(),0);
     await p.click('#cabinBack');await p.click('#settingsMenu [data-feature=motion]');
+    assert.equal(await p.locator('#tuneReset').count(),0);
     await p.click('#tune-calm');
     assert.equal(await p.locator('.bg-base').evaluate(e=>getComputedStyle(e,'::after').animationPlayState),'paused');
     await p.click('#tune-calm');
@@ -75,7 +80,7 @@ async function run(name){
     for(const lang of ['zh','zh-TW','en','ja','ko','fr']){
       await p.evaluate(l=>applyLanguage(l),lang);
       assert.ok(await p.locator('#cabinBody').evaluate(el=>el.scrollWidth<=el.clientWidth+1),lang);
-      assert.equal(await p.locator('#cabinBody .tune-option').count(),14);
+      assert.equal(await p.locator('#cabinBody .tune-option').count(),8);
     }
     if(name==='chromium'){
       await p.emulateMedia({contrast:'more'});

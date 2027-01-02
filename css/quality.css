@@ -95,9 +95,6 @@ html[data-glass] .poki-game-desc { color: var(--ink-2); }
     opacity: 0; transition: opacity .3s ease-out;
   }
   html[data-glass="full"] .release::after { inset: 5px -10px; }
-  html[data-glass="full"] .cat-chip.lit:not(:active)::after {
-    background: radial-gradient(76px 35px at var(--gx,50%) var(--gy,0%), #ffffff37, transparent);
-  }
   html[data-glass="full"] .lit:not(.sidebar, .hero-actions button, .icon-button, .destination)::after { opacity: 1; }
   html[data-glass="full"] :is(.link-card, .vote-card, .note-link, .all-notes, .directory-entry, .ps-item,
       .boardgames-item, .poki-game, .split-item, .ps-filter, .settings-sub button,
@@ -115,7 +112,7 @@ html[data-glass="lite"] { --frost: blur(9px) saturate(125%); }
   }
 }
 html[data-glass="lite"] .bg-base::after { animation-play-state: paused; }
-html[data-glass="lite"] :is(.sidebar, .destination, .cat-chip, .toast) {
+html[data-glass="lite"] :is(.sidebar, .destination, .toast) {
   -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost);
 }
 html[data-glass="lite"] :is(.halo, .release-dialog, .reader, .search-dialog, .xk-help, .boardgames-overlay) {
@@ -125,7 +122,7 @@ html[data-glass="lite"] :is(.halo, .release-dialog, .reader, .search-dialog, .xk
 /* 每个弧形边缘是两束非均匀高光。镜片的形状由元素的圆角决定，不遮住内容。 */
 @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
   :is(.sidebar, .nav-lens, .destination, .hero-actions button,
-     .icon-button, .link-card, .vote-card, .cat-chip, .note-action, .vote-btn)::before {
+     .icon-button, .link-card, .vote-card, .note-action, .vote-btn)::before {
     content: ""; position: absolute; pointer-events: none; inset: -1px; border-radius: inherit;
     padding: 1.5px;
     background: radial-gradient(ellipse 88px 75px at var(--gx, -200px) var(--gy, 0%), #fff, transparent),
@@ -140,12 +137,12 @@ html[data-glass="lite"] :is(.halo, .release-dialog, .reader, .search-dialog, .xk
     opacity: .29;
   }
   :is(.link-card,.vote-card,.destination)::before { inset: 0; padding: 1.5px; }
-  :is(.hero-actions button,.icon-button,.nav-lens,.cat-chip,.note-action,.vote-btn)::before {
+  :is(.hero-actions button,.icon-button,.nav-lens,.note-action,.vote-btn)::before {
     inset: 0; padding: 1.5px;
   }
   :is(.sidebar, .destination, .hero-actions button, .link-card, .vote-card, .icon-button).lit::before { opacity: 1; }
 }
-:where(.cat-chip,.note-action,.vote-btn) { position: relative; }
+:where(.note-action,.vote-btn) { position: relative; }
 :is(.sidebar, .destination, .hero-actions button,
      .icon-button, .link-card, .vote-card, .nav-lens) { border-color: #edfaff36; }
 .nav-lens {
@@ -178,7 +175,7 @@ html[data-glass="full"] .icon-button {
   -webkit-backdrop-filter: blur(4px) saturate(140%);
   backdrop-filter: var(--round-refract, blur(4px) saturate(140%));
 }
-html[data-glass="full"] :is(.cat-chip,.toast,.history-meta button,.note-action,.vote-btn) {
+html[data-glass="full"] :is(.toast,.history-meta button,.note-action,.vote-btn) {
   -webkit-backdrop-filter: blur(4px) saturate(136%);
   backdrop-filter: var(--pill-refract, blur(4px) saturate(136%));
 }
@@ -220,7 +217,7 @@ html[data-theme="light"] .glass-effective:is([data-state="lite"],[data-state="sa
 
 /* 系统偏好改变的当帧直接生效，即使浏览器还没有派发 matchMedia 的 change 事件。 */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  :is(.sidebar,.nav-lens,.hero-actions button,.icon-button,.link-card,.vote-card,.destination,.cat-chip,.note-action,.vote-btn)::before {
+  :is(.sidebar,.nav-lens,.hero-actions button,.icon-button,.link-card,.vote-card,.destination,.note-action,.vote-btn)::before {
     display: none;
   }
   #siteNav .nav-lens { background: var(--surface-hover); box-shadow: inset 0 0 0 1px var(--line); }
@@ -305,7 +302,7 @@ html[data-refraction="wallpaper"][data-glass="full"]:not(.first-surface) .glass-
   -webkit-mask-image: var(--rim-mask); mask-image: var(--rim-mask);
 }
 html[data-refraction="wallpaper"] :is(.page-copy, .help-links .bug-report, .guest-actions, #noteList, .destination, .link-card,
-    .vote-card, .cat-chip, .hero-actions button, .icon-button) { isolation: isolate; }
+    .vote-card, .hero-actions button, .icon-button) { isolation: isolate; }
 .glass-sample::before {
   content: ""; position: absolute; inset: -6vmax;
   --wx: calc(var(--wave-x) + 6vmax);

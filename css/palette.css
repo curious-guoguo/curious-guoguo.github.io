@@ -95,10 +95,9 @@ html[data-wallpaper]:not([data-theme=light]) { --ink-2:#e1eaff; --ink-3:#cfdef9;
 html[data-wallpaper][data-theme=light] { --ink-2:#223451; --ink-3:#354867; --sheet-color:#f8fbff64; }
 dialog { --dialog-radius:22px; }
 html[data-glass] :is(.link-card,.vote-card,.project),
-html .cat-bar .cat-chip, .help-links > :is(button,a), html .feature-link {
+.help-links > :is(button,a), html .feature-link {
   border-radius:var(--ui-radius);
 }
-html .cat-bar .cat-chip { border-radius:99px; }
 html[data-glass] .dialog-round { box-shadow:var(--control-shadow); border:1px solid var(--line); }
 :where(.slide) .slide-title { letter-spacing:-.026em; }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {

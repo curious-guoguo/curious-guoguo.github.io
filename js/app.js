@@ -681,43 +681,146 @@ function initMobileBar() {
   follow();
 }
 
-// 换语言、字体、窗口宽度时按实际按钮重新定位；连续点击从当前画面衔接。
-function initGlassControls() {
-  for (const group of document.querySelectorAll('.settings-group:not([data-group=wallpaper]) .settings-sub,.side-actions')) {
-    const actions = group.classList.contains('side-actions');
-    const selected = actions ? 'aria-expanded' : 'aria-pressed';
-    const lens = element('i','choice-glass');
-    lens.setAttribute('aria-hidden','true');
-    group.append(lens);
-    group.classList.add('has-choice');
-    function align(move) {
-      const cell = group.querySelector('button['+selected+'=true]');
-      if (!cell?.offsetWidth || (actions && !group.closest('#navDrawer'))) {
-        Motion.cancel(lens);
-        lens.hidden = true;
-        return;
-      }
-      const x = cell.offsetLeft, y = cell.offsetTop, w = cell.offsetWidth, h = cell.offsetHeight;
-      if (!lens.hidden && x === lens.offsetLeft && y === lens.offsetTop && w === lens.offsetWidth && h === lens.offsetHeight) return;
-      const from = lens.getBoundingClientRect();
-      Motion.cancel(lens);
-      lens.hidden = false;
-      Object.assign(lens.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
-      if (!move || !from.width || motionQuery.matches) return;
-      const to = lens.getBoundingClientRect();
-      const dx = from.x-to.x+(from.width-to.width)/2, dy = from.y-to.y+(from.height-to.height)/2;
-      Motion.play(lens,[
-        { translate:dx+'px '+dy+'px',scale:(from.width/w)+' '+(from.height/h),easing:'cubic-bezier(.28,0,.52,.68)' },
-        { translate:dx*.57+'px '+dy*.57+'px',scale:'1.12 1.05',offset:.32,easing:'cubic-bezier(.14,.67,.27,1)' },
-        { translate:-Math.sign(dx)*2+'px '+(-Math.sign(dy)*1.4)+'px',scale:'1.018 .98',offset:.72,easing:'ease-out' },
-        { translate:'0 0',scale:'1' }
-      ],390);
+// 分段控件支持点选、横拖和方向键。触摸时让竖向阅读优先，划出再松手不提交。
+function initSegmentInput(bar) {
+  const controller = new AbortController();
+  const {signal} = controller;
+  let press, preview, suppress = false;
+  function point(e) {
+    const cells = bar.querySelectorAll('button');
+    let nearest, best = Infinity;
+    for (const cell of cells) {
+      const r = cell.getBoundingClientRect();
+      if (e.clientY < r.top-2 || e.clientY > r.bottom+2) continue;
+      const d = Math.abs(e.clientX-r.x-r.width/2);
+      if (d < best) { nearest = cell; best = d; }
     }
-    const size = new ResizeObserver(() => align(false));
+    if (nearest === preview) return;
+    preview?.removeAttribute('data-preview');
+    preview = nearest;
+    preview?.setAttribute('data-preview','');
+  }
+  function end(e) {
+    if (!press || (e && e.pointerId !== press.id)) return;
+    const {id,drag} = press;
+    const r = bar.getBoundingClientRect();
+    const inside = e?.type === 'pointerup' && e.clientX >= r.left && e.clientX <= r.right &&
+      e.clientY >= r.top && e.clientY <= r.bottom;
+    if (drag && inside) point(e);
+    const target = preview;
+    press = preview = null;
+    suppress = drag || !inside;
+    target?.removeAttribute('data-preview');
+    bar.removeAttribute('data-dragging');
+    if (bar.hasPointerCapture(id)) bar.releasePointerCapture(id);
+    if (drag && inside && target?.isConnected) target.click();
+  }
+  bar.addEventListener('pointerdown',e => {
+    if (!e.isPrimary || e.button || press || !e.target.closest('button')) return;
+    suppress = false;
+    press = {id:e.pointerId,x:e.clientX,y:e.clientY};
+  });
+  bar.addEventListener('pointermove',e => {
+    if (press?.id !== e.pointerId) return;
+    if (!press.drag) {
+      const dx = Math.abs(e.clientX-press.x), dy = Math.abs(e.clientY-press.y);
+      if (dy > 8 && dy > dx && e.pointerType !== 'mouse') return end();
+      if (Math.max(dx,dy) < 7) return;
+      press.drag = true;
+      bar.setPointerCapture(e.pointerId);
+      bar.setAttribute('data-dragging','');
+    }
+    point(e);
+  });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    bar.addEventListener(type,e => { if (type !== 'lostpointercapture' || e.target === bar) end(e); });
+  }
+  bar.addEventListener('pointerleave',e => {
+    if (press && !press.drag && e.pointerType === 'mouse') end();
+  });
+  // 拖动提交一次，跳过随后产生的兼容鼠标点击。
+  bar.addEventListener('click',e => {
+    if (!suppress || !e.detail) return;
+    suppress = false;
+    e.preventDefault();
+    e.stopPropagation();
+  },true);
+  bar.addEventListener('keydown',e => {
+    if (e.altKey || e.metaKey || e.ctrlKey || !e.target.matches('button')) return;
+    const buttons = [...bar.querySelectorAll('button')];
+    const i = buttons.indexOf(e.target);
+    const next = {Home:0,End:buttons.length-1,ArrowLeft:i-1,ArrowRight:i+1}[e.key];
+    if (next == null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const target = buttons[(next+buttons.length)%buttons.length];
+    target.focus({preventScroll:true});
+    target.click();
+  });
+  for (const event of ['blur','resize']) window.addEventListener(event,() => end(),{signal});
+  document.addEventListener('keydown',e => { if (press && e.key === 'Escape') { e.preventDefault(); end(); } },{signal});
+  document.addEventListener('visibilitychange',() => { if (document.hidden) end(); },{signal});
+  return () => { end(); controller.abort(); };
+}
+
+// 设置、分类和玻璃细调共用一块滑动选中标记。动态页面关闭时释放监听。
+function initChoiceGroup(group) {
+  const actions = group.classList.contains('side-actions');
+  const category = group.classList.contains('cat-bar');
+  const selected = actions ? 'aria-expanded' : 'aria-pressed';
+  const lens = element('i','choice-glass');
+  lens.setAttribute('aria-hidden','true');
+  group.append(lens);
+  group.classList.add('has-choice');
+  function align(move) {
+    const cell = group.querySelector('button[data-preview]') || group.querySelector('button['+selected+'=true]');
+    if (!cell?.offsetWidth || (actions && !group.closest('#navDrawer'))) {
+      Motion.cancel(lens);
+      lens.hidden = true;
+      return;
+    }
+    const x = cell.offsetLeft, y = cell.offsetTop, w = cell.offsetWidth, h = cell.offsetHeight;
+    if (!lens.hidden && x === lens.offsetLeft && y === lens.offsetTop && w === lens.offsetWidth && h === lens.offsetHeight) return;
+    const from = lens.getBoundingClientRect();
+    Motion.cancel(lens);
+    lens.hidden = false;
+    Object.assign(lens.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+    if (!move || !from.width || motionQuery.matches) return;
+    const to = lens.getBoundingClientRect();
+    const dx = from.x-to.x+(from.width-to.width)/2, dy = from.y-to.y+(from.height-to.height)/2;
+    Motion.play(lens,[
+      { translate:dx+'px '+dy+'px',scale:(from.width/w)+' '+(from.height/h),easing:'cubic-bezier(.28,0,.52,.68)' },
+      { translate:dx*.57+'px '+dy*.57+'px',scale:'1.12 1.05',offset:.32,easing:'cubic-bezier(.14,.67,.27,1)' },
+      { translate:-Math.sign(dx)*2+'px '+(-Math.sign(dy)*1.4)+'px',scale:'1.018 .98',offset:.72,easing:'ease-out' },
+      { translate:'0 0',scale:'1' }
+    ],390);
+  }
+  const size = new ResizeObserver(() => align(false));
+  function observeButtons() {
+    size.disconnect();
     size.observe(group);
     for (const cell of group.querySelectorAll('button')) size.observe(cell);
-    new MutationObserver(() => align(true)).observe(group,{subtree:true,attributes:true,attributeFilter:[selected]});
     align(false);
+  }
+  const selection = new MutationObserver(() => align(true));
+  selection.observe(group,{subtree:true,attributes:true,attributeFilter:[selected,'data-preview']});
+  // 分类按钮会在首次进入或切换语言时创建，选中块始终复用。
+  const buttons = category ? new MutationObserver(observeButtons) : null;
+  buttons?.observe(group,{childList:true});
+  const unbind = group.matches('.cat-bar,.tune-choices') ? initSegmentInput(group) : null;
+  observeButtons();
+  return () => {
+    selection.disconnect();
+    buttons?.disconnect();
+    size.disconnect();
+    unbind?.();
+    Motion.cancel(lens);
+  };
+}
+
+function initGlassControls() {
+  for (const group of document.querySelectorAll('.settings-group:not([data-group=wallpaper]) .settings-sub,.side-actions,.cat-bar')) {
+    initChoiceGroup(group);
   }
   const timers = new WeakMap();
   document.addEventListener('click',e => {
@@ -774,7 +877,62 @@ function initSidebarMotion() {
   window.addEventListener('resize', () => endSwipe());
 }
 
+// 用收起侧栏时的正文宽度算列数。侧栏动画期间，每一列只跟着变宽或变窄。
+// 仍交给 CSS 的 auto-fit 处理项目数少于总列数的情况。
+function initDirectoryColumns() {
+  const host = document.querySelector('.page-host');
+  const desktop = matchMedia('(min-width:961px)');
+  const selector = '[data-cards=tools],[data-cards=arcade],[data-cards=about],.vote-grid,#otherContainer,' +
+    '.boardgames-grid,.settings-preferences,.app-motion,.game-group[data-source=boardgames] .game-links,.collection-links';
+  const root = document.documentElement;
+  const previous = new WeakMap();
+  const size = new ResizeObserver(entries => {
+    const css = getComputedStyle(host);
+    const rem = parseFloat(getComputedStyle(root).fontSize);
+    const extra = parseFloat(css.marginInlineStart) - parseFloat(css.getPropertyValue('--rail-rest'));
+    const updates = [];
+    for (const {target:grid,contentRect:{width}} of entries) {
+      if (!desktop.matches || !width || !Number.isFinite(extra)) {
+        previous.delete(grid);
+        updates.push([grid,'']);
+        continue;
+      }
+      const style = getComputedStyle(grid);
+      const unit = style.getPropertyValue('--tile-min').trim();
+      const min = parseFloat(unit) * (unit.endsWith('rem') ? rem : 1);
+      if (!min) continue;
+      const gap = parseFloat(style.columnGap) || 0;
+      // 仅窗口、字号或间距改变时重新分列。侧栏的逐帧变化由 CSS 百分比吸收。
+      const key = [root.clientWidth,min,gap].join('/');
+      if (previous.get(grid) === key) continue;
+      previous.set(grid,key);
+      const columns = Math.max(1,Math.floor((width+extra+gap+.01)/(min+gap)));
+      // 留出亚像素舍入余量，避免刚好在临界宽度时换行。
+      updates.push([grid,'calc((100% - '+gap*(columns-1)+'px) / '+columns+' - .125px)']);
+    }
+    for (const [grid,value] of updates) {
+      if (grid.style.getPropertyValue('--tile-fit') !== value) grid.style.setProperty('--tile-fit',value);
+    }
+  });
+  function track(node,add) {
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    const visit = grid => add ? size.observe(grid) : size.unobserve(grid);
+    if (node.matches(selector)) visit(node);
+    node.querySelectorAll(selector).forEach(visit);
+  }
+  track(host,true);
+  // 设置、游戏目录和个人收藏会在进入页面时生成。
+  new MutationObserver(changes => {
+    for (const change of changes) {
+      for (const child of change.removedNodes) track(child,false);
+      for (const child of change.addedNodes) track(child,true);
+    }
+  }).observe(host,{childList:true,subtree:true});
+}
+
+
 function initNavigation() {
+  initDirectoryColumns();
   initSidebarMotion();
   initMobileBar();
   initGlassControls();

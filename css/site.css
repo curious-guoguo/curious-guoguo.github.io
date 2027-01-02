@@ -147,7 +147,7 @@ html:not([data-theme="light"]) img.invert-dark { filter: invert(1); }
    站点卡片。让列表内容保持平静，悬停和展开时才抬升。
    ========================================================= */
 .card-container {
-  display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,16.2rem),1fr));
+  display: grid; --tile-min:16.2rem; grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--tile-fit,var(--tile-min))),1fr));
   gap: clamp(12px, 1.25vw, 22px); align-items: stretch;
 }
 .card-container > * { min-width: 0; }
@@ -294,7 +294,7 @@ a.link-card .link-title::after {
    ========================================================= */
 .vote-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.1rem), 1fr));
+  --tile-min:14.1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--tile-fit,var(--tile-min))),1fr));
   gap: 18px;
 }
 
@@ -458,7 +458,7 @@ dialog::backdrop { background: transparent; }
   -webkit-overflow-scrolling: touch;
   padding: 14px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  --tile-min:140px; grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--tile-fit,var(--tile-min))),1fr));
   gap: 10px;
 }
 .boardgames-grid::-webkit-scrollbar { width: 8px; }
@@ -508,7 +508,7 @@ html[data-theme="light"]:where([data-input="mouse"]) .boardgames-item:hover {
    poki 精选游戏浮层
    ========================================================= */
 .poki-grid {
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  --tile-min:160px;
 }
 .poki-game {
   display: flex;
@@ -591,6 +591,12 @@ html[data-theme="light"] .poki-game-tile {
 [data-cards="about"] {
   display: flex; flex-wrap: wrap; gap: clamp(12px,1.25vw,20px);
 }
+@media (min-width:961px) {
+  [data-cards="about"] {
+    display:grid; --tile-min:12.4rem;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--tile-fit,var(--tile-min))),1fr));
+  }
+}
 [data-cards="about"] .link-card { flex: 1 1 12.4rem; }
 [data-cards="about"] .desc { overflow-wrap: anywhere; }
 [data-cards="links"] {
@@ -632,12 +638,12 @@ html[data-theme="light"] .poki-game-tile {
 [data-cards="links"] .desc { padding-inline-start: 52px; }
 [data-cards="links"] .friend-domain { margin-top: 12px; }
 [data-cards="links"] .split-list { grid-template-columns: repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
-@container friends (max-width: 665px) {
+@container friends (max-width: 620px) {
   .card-container .link-card .split-list { display: flex; flex-wrap: wrap; }
   .card-container .saved-slot .link-card .split-item { flex: 1 1 auto; padding: 8px; max-width: 100%; min-height: 44px; }
   .card-container .link-card .friend-domain { min-height: 44px; }
 }
-@container friends (min-width: 665.01px) {
+@container friends (width > 620px) {
   [data-cards="links"] .saved-slot .link-card { padding-right: 60px; }
   [data-cards="links"] .saved-slot .link-card { min-height:clamp(104px,16dvh,188px); padding-left:clamp(22px,2.5cqw,42px); }
   [data-cards="links"] :is(.card-fb,.split-header-icon,.card-fallback,.card-favicon) {
@@ -662,7 +668,7 @@ html[data-theme="light"] .poki-game-tile {
   [data-cards="links"] .friend-domain { grid-area: host; margin-top: 0; }
   [data-cards="links"] .saved-slot > .save-site { top: 50%; translate: 0 -50%; right: 12px; }
 }
-#otherContainer { grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); }
+#otherContainer { --tile-min:16rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--tile-fit,var(--tile-min))),1fr)); }
 #otherContainer .link-card { display: flex; flex-direction: column; justify-content: center; min-height: 5.7rem; }
 
 /* 留言板直接铺在页面背景上，卡片和输入区由 giscus 主题绘制。 */
@@ -710,55 +716,83 @@ html[data-theme="light"] .card-fb { color: hsl(var(--fb-h,215) 46% 26%);
   .split-item { min-height:44px; }
 }
 
-/* 筛选栏根据正文可用宽度换行，按钮与站点网格的两侧对齐。 */
-.slide-body:has(> .cat-bar) { container: directory / inline-size; }
+/* 分类共用一个背景。点击和拖动时只移动选中块，分类文字与计数不换位置。 */
+.slide-body:has(> .cat-bar) { container:directory / inline-size; }
+:is(.cat-bar,.tune-choices) {
+  --segment-ink:var(--ink);
+  --segment-base:rgb(227 237 255 / .12);
+  --segment-face:linear-gradient(160deg,#ffffff24,#ffffff09),rgb(149 172 214 / .21);
+  --segment-shadow:inset 0 1px .7px #ffffff4a,inset 0 0 0 .5px #ffffff30,0 2px 7px #07142538;
+}
 .cat-bar {
-  display: grid; gap: 8px; grid-template-columns: repeat(8, minmax(0,1fr));
-  padding-bottom: clamp(14px,1.4cqw,20px); margin-bottom: clamp(15px,1.6cqw,24px);
-  border-bottom: 1px solid var(--panel-stroke);
+  --segment-gap:clamp(15px,1.6cqi,24px);
+  display:flex; align-items:stretch; position:relative; isolation:isolate; align-self:flex-start;
+  width:max-content; max-width:100%; padding:3px; margin-bottom:var(--segment-gap);
+  background:var(--segment-base); border-radius:99px;
+  box-shadow:inset 0 0 0 .5px #1c344013;
+  -webkit-user-select:none; user-select:none; touch-action:pan-y pinch-zoom;
 }
-.cat-bar[data-cat-bar="tools"] { grid-template-columns: repeat(7,minmax(0,1fr)); }
-.cat-bar-label { position: absolute; clip-path: inset(50%); white-space: nowrap; }
+html[data-theme=light] :is(.cat-bar,.tune-choices) {
+  --segment-base:rgb(35 46 69 / .09);
+  --segment-face:rgb(255 255 255 / .88);
+  --segment-shadow:inset 0 1px .5px white,0 2px 7px #1d30501a,0 0 0 .5px #313e5314;
+}
 .cat-chip {
-  appearance: none;
-  justify-content: center; min-width: 0;
-  min-height: 39px; line-height: 1.3; overflow-wrap: anywhere;
-  padding: 7px 5px; text-wrap: balance;
-  border-radius: 12px;
-  border: 1px solid var(--panel-stroke); background: var(--panel-fill); box-shadow: var(--panel-shadow);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  color: var(--ink-2);
-  font: inherit;
-  font-size: .84rem;
-  letter-spacing: .01em;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: background .2s,border-color .2s,color .2s;
+  position:relative; display:flex; justify-content:center; align-items:center; min-width:0;
+  font:inherit; font-weight:500; font-size:.875rem; line-height:1.28; gap:6px;
+  padding:6px clamp(6px,calc(3cqi - 12px),18px); min-height:36px;
+  overflow-wrap:anywhere; text-wrap:balance; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  color:var(--ink-2); border:0; background:none; box-shadow:none; border-radius:inherit;
 }
-:where(html[data-input="mouse"]) .cat-chip:hover { color: var(--ink); background: var(--surface-hover); border-color: var(--accent); }
-.cat-chip.on { color: #fff; background:var(--blue); box-shadow:var(--blue-shadow); border-color:#fff4; }
-.cat-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.cat-count { font-size: .72rem; opacity: .8; font-variant-numeric: tabular-nums; }
-@container directory (max-width: 679px) {
-  .cat-bar { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; }
-  .cat-bar[data-cat-bar=tools] { grid-template-columns: repeat(12,minmax(0,1fr)); }
-  [data-cat-bar=tools] .cat-chip { grid-column: span 3; }
-  [data-cat-bar=tools] .cat-chip:nth-last-child(-n+3) { grid-column: span 4; }
-  .cat-chip { padding: 6px 3px; gap: 4px; font-size: .795rem; }
+.cat-chip > :first-child { min-width:0; }
+.cat-chip .cat-count { flex:none; font-size:.75rem; opacity:.72; }
+.cat-bar:not(.has-choice) .cat-chip.on,:is(.cat-bar,.tune-choices) .choice-glass {
+  background:var(--segment-face); box-shadow:var(--segment-shadow); border-radius:99px;
+}
+:is(.cat-bar,.tune-choices) .choice-glass { transition:filter .16s; }
+.cat-bar:not([data-dragging]) .cat-chip.on,.cat-chip[data-preview] { color:var(--segment-ink); }
+.cat-bar:not([data-dragging]) .cat-chip.on > :first-child,.cat-chip[data-preview] > :first-child {
+  -webkit-text-stroke:.42px currentColor;
+}
+.cat-count { font-size:.72rem; opacity:.8; font-variant-numeric:tabular-nums; }
+.cat-chip:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+@media (hover:hover) {
+  html[data-input=mouse] .cat-bar:not([data-dragging]) .cat-chip:not(.on):hover {
+    color:var(--ink); background:rgb(255 255 255 / .14);
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .cat-chip { transition:color .15s,background-color .15s; }
+  .cat-bar:has(.cat-chip:active) .choice-glass,.cat-bar[data-dragging] .choice-glass {
+    filter:brightness(1.06); box-shadow:var(--segment-shadow),0 4px 12px -4px var(--shade);
+  }
+}
+@container directory (max-width:620px) {
+  .cat-bar {
+    width:100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+    border-radius:23px; row-gap:2px;
+  }
+  .cat-bar[data-cat-bar=tools] { grid-template-columns:repeat(12,minmax(0,1fr)); }
+  [data-cat-bar=tools] .cat-chip { grid-column:span 3; }
+  [data-cat-bar=tools] .cat-chip:nth-last-of-type(-n+3) { grid-column:span 4; }
+  .cat-chip { padding:6px 2px; font-size:.795rem; gap:4px; }
+  .cat-chip .cat-count { font-size:.7rem; }
 }
 @container directory (width < 350px) {
-  [data-cat-bar=tools] .cat-chip { flex-direction: column; gap: 1px; }
-  .cat-chip { font-size: .77rem; }
+  [data-cat-bar=tools] .cat-chip { flex-direction:column; gap:1px; }
+  .cat-chip { font-size:.77rem; }
 }
 @container directory (width < 500px) {
-  html:not(:lang(zh)) .cat-chip { flex-direction: column; gap: 2px; padding-inline: 2px; font-size: clamp(.72rem,3.62cqw,.795rem); }
+  html:not(:lang(zh)) .cat-chip { flex-direction:column; gap:2px; font-size:clamp(.72rem,3.62cqw,.795rem); }
 }
 @media (pointer:coarse) { .cat-chip { min-height:44px; } }
-@media (prefers-reduced-motion: reduce) {
-  .cat-chip { transition: none; }
+@media (prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active) {
+  :is(.cat-bar,.tune-choices) { background:var(--panel); box-shadow:inset 0 0 0 1px var(--line); }
+  .cat-bar .cat-count { opacity:1; }
+  :is(.cat-bar,.tune-choices) .choice-glass { box-shadow:none; background:var(--surface-hover); outline:2px solid currentColor; outline-offset:-2px; }
+  .cat-chip.on { text-decoration:underline; text-underline-offset:3px; }
 }
+
 
 /* 游乐场里同一页的游戏索引。窄屏让链接自动换行，保留完整名称。 */
 .game-jump, .game-back, .game-link {
@@ -797,7 +831,7 @@ html[data-theme="light"] .card-fb { color: hsl(var(--fb-h,215) 46% 26%);
 .game-group { align-items:baseline; padding-top:16px; margin-top:16px; border-top:1px solid var(--line); }
 .game-group h3 { display:flex; align-items:baseline; gap:8px; font-size:1rem; flex:0 0 15%; }
 .game-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); flex:1; gap:7px; min-width:0; }
-.game-group[data-source=boardgames] .game-links { grid-template-columns:repeat(auto-fit,minmax(min(100%,6.25rem),1fr)); }
+.game-group[data-source=boardgames] .game-links { --tile-min:6.25rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--tile-fit,var(--tile-min))),1fr)); }
 .game-link { padding-inline:8px; border-radius:13px; min-height:41px; }
 .game-link:has(.game-summary) {
   flex-direction:column; align-items:stretch; text-align:start; justify-content:flex-start;

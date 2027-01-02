@@ -9,7 +9,7 @@ const expectedFor = touch => ({
   sidebar: ['search','guide','home','arcade','tools','links','favorites','guestbook','vote','about','secret'],
   articles: ['notes','letters','library','write'],
   settings: ['lang','remember',...(touch?[]:['pinSidebar']),'space','model'],
-  appearance: ['theme','wallpaper','glass','sky','controls','motion','layout'],
+  appearance: ['theme','glass','wallpaper','controls','sky','motion','layout'],
   other: ['badges','machine','roadmap','releases','reminder','help','credits','bug']
 });
 

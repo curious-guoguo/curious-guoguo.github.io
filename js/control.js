@@ -62,6 +62,11 @@
 
   function build(box){
     const readings=[];
+    const choicesPanel=element('div','tune-modes');
+    const effects=element('div','tune-effects');
+    const layout=element('div','tune-layout');
+    layout.append(choicesPanel,effects);
+    box.append(layout);
     function group(title,items,read,write,name) {
       const block=element('div','tune-group');
       block.dataset.tune=name;
@@ -71,25 +76,20 @@
         const opt=button(label,()=>{write(value);draw?.()},'tune-option');
         opt.dataset.value=value;
         if(name==='tone')opt.prepend(element('span','tune-dot'));
-        if(name==='paper')opt.prepend(element('span','tune-paper'));
         readings.push(()=>opt.setAttribute('aria-pressed',String(read()===value)));
         choices.append(opt);
       }
-      block.append(element('h3','',title),choices);box.append(block);
+      block.append(element('h3','',title),choices);choicesPanel.append(block);
       return block;
     }
     const setting=(prop,value)=>document.querySelector('#settingsMenu button[data-'+prop+'="'+value+'"]')?.click();
-    group(t('settings_theme'),THEME_PREFS.map(({code,key})=>[code,t(key)]),
-      ()=>themePreference,applyTheme,'theme');
-    group(t('settings_wallpaper'),['tide','aurora','sunset'].map(v=>[v,t('paper_'+v)]),
-      ()=>root.dataset.wallpaper||'tide',v=>setting('paper',v),'paper');
     const status=element('p','glass-effective');
     status.setAttribute('role','status');
     if(window.glassQuality){
       const glass=group(t('settings_glass'),['auto','full','lite'].map(v=>[v,t('glass_'+v)]),
         ()=>glassQuality.preference,v=>setting('glass-mode',v),'quality');
       glass.append(status);
-    }else box.append(status);
+    }else choicesPanel.append(status);
     group(say('tint'),tones.map(v=>[v,say(v)]),()=>config.tone,v=>change('tone',v),'tone');
     const form=element('div','tune-sliders');
     for(const [name,min,max] of [['bend',0,150],['fog',50,175]]){
@@ -103,26 +103,30 @@
       readings.push(()=>{
         range.value=config[name];value.textContent=config[name]+'%';
         range.setAttribute('aria-valuetext',value.textContent);
+        range.style.setProperty('--fill',100*(config[name]-min)/(max-min)+'%');
         range.disabled=!root.dataset.glass || (name==='bend'&&(!window.setLensStrength||root.dataset.glass==='lite'));
       });
       row.append(element('span','',say(name)),range,value);form.append(row);
     }
-    box.append(form);
-    for(const name of ['join']){
-      const item=toggle(say(name),config[name],on=>change(name,on));item.id='tune-'+name;
-      readings.push(()=>item.setAttribute('aria-checked',String(config[name])));box.append(item);
-    }
+    effects.append(form);
+    const join=toggle(say('join'),config.join,on=>change('join',on));
+    join.id='tune-join';
+    readings.push(()=>join.setAttribute('aria-checked',String(config.join)));
+    effects.append(join);
     const tip=element('p','cabin-hint tune-tip');
     const feedback=element('span','cabin-hint');feedback.setAttribute('role','status');
-    const reset=button(say('reset'),()=>{
+    const reset=button('',()=>{
       config={...base,calm:config.calm};
       setting('glass-mode','auto');apply();
       if(config.calm) safeSet(key,JSON.stringify(config));
       else try{localStorage.removeItem(key)}catch{}
       feedback.textContent=say('done');
-    });
+    },'cabin-action tune-reset');
     reset.id='tuneReset';
-    const actions=element('div','tune-bottom');actions.append(reset,feedback);box.append(tip,actions);
+    reset.setAttribute('aria-label',say('reset'));
+    reset.append(icon('M3.5 4v5h5M4 9a8.5 8.5 0 1 1 .35 6.6'),element('span','',say('reset')));
+    document.getElementById('cabinClose').before(reset);
+    effects.append(tip,feedback);
     draw=()=>{
       feedback.textContent='';
       readings.forEach(f=>f());
@@ -130,9 +134,15 @@
       tip.textContent=say(root.dataset.glass?'tip':'system');
     };
     draw();
+    const dispose=[...choicesPanel.querySelectorAll('.tune-choices')].map(initChoiceGroup);
     const observer=new MutationObserver(draw);
     observer.observe(root,{attributes:true,attributeFilter:['data-glass','data-ambient','data-refraction','data-theme','data-wallpaper']});
-    return ()=>{observer.disconnect();draw=null};
+    return ()=>{
+      observer.disconnect();
+      dispose.forEach(remove=>remove());
+      reset.remove();
+      draw=null;
+    };
   }
   Cabin.add('controls',{title:()=>say('title'),detail:()=>say('subtitle'),icon:sliders,color:'#3361b9',
     aliases:['外观','控制中心','折射','透明度','融合','色调','模糊','effects','control center','glass tint'],build});

@@ -177,6 +177,10 @@ html .hero #islandKey {
   .journal .journal-shuffle { min-width:44px; justify-content:center; }
   .journal .journal-tools { margin:0; gap:6px; }
   .journal-tools .all-notes { min-height:44px; padding:7px 3px; gap:5px; font-size:.8rem; flex-direction:column; }
+  .home-footer { gap:8px; }
+}
+@media (max-width:960px) {
+ @container home (max-width:685px) {
   .journal #noteList {
     width:100%; grid-template-columns:1fr; background:var(--panel-fill); box-shadow:var(--panel-shadow);
     padding:2px 12px; border-radius:22px; gap:0; margin-top:10px;
@@ -189,7 +193,7 @@ html .hero #islandKey {
     background:var(--line); pointer-events:none;
   }
   #noteList .note-link .thumb { width:58px; height:48px; }
-  .home-footer { gap:8px; }
+ }
 }
 @container home (max-width:415px) {
   .collection-heading .personal-tools { flex:auto; }

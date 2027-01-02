@@ -26,7 +26,7 @@ dialog[data-closing] > * { pointer-events:none; }
   .destination-icon { transition: transform .45s var(--bounce-soft); }
   :where(html[data-input="mouse"]) .destination:hover .destination-icon { transform: scale(1.065); }
   #themeSwitch :is(.sun, .moon) { animation: turn-light .46s var(--bounce-soft); }
-  :is(.cat-chip,.ps-filter).on, :is(.shelf-filter,.folder-tab,.tune-option,.reading-actions button,
+  .ps-filter.on, :is(.shelf-filter,.folder-tab,.reading-actions button,
     .machine-tabs button,.settings-sub button,.guide-options button)[aria-pressed=true],
   .sky-mode[aria-pressed=true] .sky-preview { animation: select-chip .39s ease-out; }
   .cabin-graphic, .home-star svg, #featureMenu .icon, .all-notes :is(.icon,.cabin-icon) {
@@ -101,13 +101,12 @@ dialog[data-closing] > * { pointer-events:none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .cat-chip { position: relative; }
-  :is(.sidebar, .icon-button, .hero-actions button, .destination, .cat-chip)::after {
+  :is(.sidebar, .icon-button, .hero-actions button, .destination)::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
     background: radial-gradient(160px 95px at var(--contact-x,50%) var(--contact-y,50%), #ffffff57, #ffffff18 55%, transparent);
     opacity: 0; transition: opacity .42s ease-out;
   }
-  :is(.sidebar, .icon-button, .hero-actions button, .destination, .cat-chip):active::after,
+  :is(.sidebar, .icon-button, .hero-actions button, .destination):active::after,
   .sidebar:has(.main-nav.sliding)::after { opacity: 1; transition-duration: 30ms; }
 }
 @media (prefers-contrast: more), (forced-colors: active) {

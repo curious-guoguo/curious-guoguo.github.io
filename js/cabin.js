@@ -146,7 +146,7 @@ window.Cabin = (() => {
   const settings = document.getElementById('settingsMenu');
   const quick = document.getElementById('sidebar');
   const direct = ['guide','favorites'];
-  const sidebarTools = {settings:['space','model'], appearance:['sky','controls','motion','layout']};
+  const sidebarTools = {settings:['space','model'], appearance:['controls','sky','motion','layout']};
   const writing = ['notes','letters','library','write'];
   const updates = ['badges','machine','roadmap','releases'];
   const otherGroups = () => {
@@ -227,11 +227,10 @@ window.Cabin = (() => {
         const target = {sky:'wallpaper',controls:'glass'}[id];
         const group = target && settings.querySelector('[data-group="'+target+'"]:not([hidden])');
         const item = shortcut(id,'feature-link' + (id === 'controls' ? ' control-launch' : ''));
-        if (group) {
-          const heading=group.querySelector('h3');
-          const bar=element('div','option-heading');
-          heading.before(bar);
-          bar.append(heading,item);
+        if (group && id === 'controls') {
+          group.querySelector('.glass-options').append(item);
+        } else if (group) {
+          group.append(item);
         } else row.append(item);
       }
     }

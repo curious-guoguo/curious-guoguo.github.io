@@ -140,7 +140,7 @@ body:has(dialog[data-docked][open]) #readingBar { display:none; }
   .page-host .reader-body [data-note]:has(.guide-controls) .note-art { border-radius:20px 20px 0 0; }
   .page-host .reader-body .guide-controls { border-bottom:0; }
   .page-host #settingsMenu .settings-preferences {
-    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:12px;
+    display:grid; --tile-min:220px; grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--tile-fit,var(--tile-min))),1fr)); gap:12px;
     margin-top:26px; border-top:1px solid var(--line); padding-top:26px;
   }
   .page-host #settingsMenu .settings-switches { display:contents; }
@@ -304,18 +304,63 @@ html[data-theme=light] #settingsMenu { --option-bg:#ffffff94; --marked:#0075ed; 
 #settingsMenu .paper-swatch::after { background:var(--marked); color:white; }
 #settingsMenu [data-group=glass] .settings-sub { border-radius:32px; }
 #settingsMenu [data-group=glass] .settings-sub button { border-radius:28px; }
+#settingsMenu [data-group=glass] { container:glass-line / inline-size; min-width:0; }
+#settingsMenu .glass-options { display:flex; align-items:center; gap:12px; }
+#settingsMenu .glass-options .settings-sub {
+  flex:1; min-width:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+}
+#settingsMenu .glass-options .control-launch {
+  flex:none; max-width:36%; gap:7px; border-radius:99px; justify-content:center;
+  background:var(--option-bg); color:var(--accent); box-shadow:var(--option-edge);
+}
+#settingsMenu .glass-options .control-launch .cabin-icon { width:17px; height:17px; }
+@media (hover:hover) {
+  html[data-input=mouse] #settingsMenu .glass-options .control-launch:hover { background:var(--surface-hover); }
+}
+@container glass-line (max-width:470px) {
+  #settingsMenu .glass-options { gap:8px; }
+  #settingsMenu .glass-options .settings-sub { gap:2px; }
+  #settingsMenu .glass-options .settings-sub button { padding-inline:2px; min-width:0; overflow-wrap:anywhere; }
+  #settingsMenu .glass-options .control-launch { font-size:.84rem; padding-inline:10px; gap:5px; min-height:44px; }
+  #settingsMenu .glass-options .control-launch .feature-label { overflow-wrap:anywhere; }
+}
+@container glass-line (max-width:355px) {
+  #settingsMenu .glass-options .control-launch { padding-inline:8px; }
+  #settingsMenu .glass-options .settings-sub button { font-size:.84rem; }
+}
+#settingsMenu [data-group=wallpaper] > .feature-link {
+  display:flex; width:100%; margin-top:14px; justify-content:flex-start;
+  border-radius:18px; padding-inline:16px; min-height:46px; gap:10px;
+  box-shadow:var(--option-edge); background:var(--option-bg);
+}
+#settingsMenu [data-group=wallpaper] > .feature-link::after {
+  content:""; width:8px; height:8px; margin-inline: auto 3px;
+  border:solid var(--ink-3); border-width:1.5px 1.5px 0 0;
+  transform:rotate(45deg); opacity:.72;
+}
+@media (hover:hover) {
+  html[data-input=mouse] #settingsMenu [data-group=wallpaper] > .feature-link:hover { background:var(--surface-hover); }
+}
 #settingsMenu .settings-sub button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
 @media(hover:hover) {
   html[data-input=mouse] #settingsMenu .settings-group .settings-sub button:hover { background-color:var(--surface-hover); }
 }
 @media(min-width:961px) {
+  /* 左侧的主题和玻璃选项共用列宽，壁纸在右侧。手机依照同样的阅读顺序排列。 */
   .page-host #settingsMenu [data-pane=appearance] {
     display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:clamp(16px,1.8vw,30px);
-    align-items:end;
+    grid-template-areas:"theme paper" "glass paper" "actions actions";
+    align-items:start;
   }
   .page-host #settingsMenu [data-pane=appearance][hidden] { display:none; }
-  .page-host #settingsMenu [data-group=wallpaper] { margin-top:0; }
-  .page-host #settingsMenu [data-group=glass],.page-host #settingsMenu [data-tools=appearance] { grid-column:1/-1; }
+  .page-host #settingsMenu [data-group=theme] { grid-area:theme; }
+  .page-host #settingsMenu [data-group=glass] { grid-area:glass; }
+  .page-host #settingsMenu [data-pane=appearance] [data-group=wallpaper] {
+    grid-area:paper; min-width:0; margin-top:0;
+  }
+  .page-host #settingsMenu [data-pane=appearance] .settings-group h3 { min-height:34px; margin:0 0 10px; }
+  .page-host #settingsMenu [data-group=wallpaper] .paper-swatch { background-size:cover; }
+  .page-host #settingsMenu [data-tools=appearance] { grid-area:actions; }
   .page-host #settingsMenu .settings-sub { gap:5px; }
 }
 @media(max-width:960px) {

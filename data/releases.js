@@ -1,6 +1,66 @@
 // 按发布时间从新到旧排列。日期与各版本 data/content.js 的 updated 一致。
 window.SITE_DATA.releases = [
   {
+    "version": "7.2.1",
+    "date": "2027-01-02",
+    "text": {
+      "zh": {
+        "title": "分类更紧凑，侧栏展开不减列",
+        "items": [
+          "百宝箱和游乐场改用一条浅底分类栏，保留数量。点选、横向拖动或按左右方向键都能切换分类。",
+          "电脑上展开侧栏时，卡片会平滑收窄，原来的列数保持不变。",
+          "外观页把主题和液态玻璃上下排在左侧，右侧展示壁纸。手机上依次显示主题、液态玻璃和壁纸。",
+          "「玻璃细调」移到「自动、完整、轻量」旁。主题和壁纸只在「外观」里设置。"
+        ]
+      },
+      "zh-TW": {
+        "title": "分類更精簡，展開側邊欄保留原欄數",
+        "items": [
+          "百寶箱和遊樂場的分類共用一條淺色底板並顯示數量。可點選、橫向拖曳或按左右方向鍵切換。",
+          "電腦上展開側邊欄時，卡片平順縮窄，原有欄數維持不變。",
+          "外觀頁左側依序顯示主題和液態玻璃，右側顯示桌布。手機上依序排列主題、液態玻璃和桌布。",
+          "「玻璃微調」移到模式選項旁。主題與桌布只在「外觀」設定。"
+        ]
+      },
+      "en": {
+        "title": "Compact filters and a stable grid",
+        "items": [
+          "The Toolbox and Arcade now show categories and counts together in one compact bar. Click, drag sideways or use the arrow keys to switch categories.",
+          "On desktop, expanding the sidebar narrows the cards smoothly and keeps the same number of columns.",
+          "Appearance places Theme above Liquid Glass on the left and Wallpaper on the right. On phones, Wallpaper follows Liquid Glass.",
+          "Glass details sits next to the three modes. Theme and Wallpaper stay in Appearance."
+        ]
+      },
+      "ja": {
+        "title": "コンパクトな分類バーと安定した列数",
+        "items": [
+          "ツールボックスとゲーム広場では、分類と件数をひとつのバーにまとめました。クリック、横方向のドラッグ、左右の矢印キーで切り替えられます。",
+          "パソコンでサイドバーを開くと、列数を保ったままカードの幅が滑らかに変わります。",
+          "外観の左側にテーマとリキッドグラスを縦に並べ、右側に壁紙を配置しました。スマートフォンでは壁紙がリキッドグラスの下に続きます。",
+          "ガラスの調整をモードの横に移しました。テーマと壁紙は外観で設定できます。"
+        ]
+      },
+      "ko": {
+        "title": "간결한 분류 표시줄과 일정한 열 수",
+        "items": [
+          "도구 상자와 놀이터의 분류와 개수를 한 줄의 표시줄에 모았습니다. 클릭하거나 가로로 드래그하거나 좌우 방향키로 전환할 수 있습니다.",
+          "컴퓨터에서 사이드바를 펼치면 열 수를 유지하면서 카드 너비가 부드럽게 줄어듭니다.",
+          "모양 설정 왼쪽에 테마와 리퀴드 글래스를 위아래로 배치하고 오른쪽에 배경화면을 표시합니다. 휴대폰에서는 배경화면이 리퀴드 글래스 아래에 표시됩니다.",
+          "유리 세부 설정은 모드 옆에 있습니다. 테마와 배경화면은 모양에서 설정하세요."
+        ]
+      },
+      "fr": {
+        "title": "Des filtres compacts et des colonnes stables",
+        "items": [
+          "Les catégories et leurs compteurs partagent une barre compacte dans la boîte à outils et la salle de jeux. Cliquez, faites glisser ou utilisez les flèches gauche et droite pour changer de catégorie.",
+          "Sur ordinateur, les cartes se resserrent en douceur quand la barre latérale se déploie. Le nombre de colonnes reste le même.",
+          "Dans Apparence, le thème et Liquid Glass se trouvent à gauche, le fond d’écran à droite. Sur téléphone, le fond d’écran vient après Liquid Glass.",
+          "Les réglages du verre se trouvent à côté des trois modes. Le thème et le fond d’écran se règlent dans Apparence."
+        ]
+      }
+    }
+  },
+  {
     "version": "7.2.0",
     "date": "2027-01-02",
     "text": {
